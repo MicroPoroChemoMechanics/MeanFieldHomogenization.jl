@@ -772,6 +772,31 @@ combines ``J_{\mathrm{long}}`` and ``J_{\mathrm{shear}}`` alone (§3):
 \widetilde{L}_{m} = \eta^{2}\mathcal{S}\,(\alpha + 2\beta) + \mathcal{C}\,(2\alpha + \beta).
 ```
 
+With the factor ``\alpha + 2\beta`` between the two inverses, each kernel is in
+fact a sum of two inverses. Since ``\alpha + 2\beta`` is a combination with
+scalar coefficients of ``\widetilde{L}_{\ell}`` and ``\beta``,
+``\alpha + 2\beta = a_{\ell}\,\widetilde{L}_{\ell} + b_{\ell}\,\beta`` with
+``a_{\ell} = 1/(\mathcal{C} + 2\eta^{2}\mathcal{S})`` and
+``b_{\ell} = 3\eta^{2}\mathcal{S}/(\mathcal{C} + 2\eta^{2}\mathcal{S})``, and likewise for
+``\widetilde{L}_{m}`` and for ``2\alpha + \beta``,
+
+```math
+\begin{aligned}
+\widetilde{B}_{\ell} &= \tfrac{8}{3}\,\bigl(a_{\ell}\,\beta^{-1^{\circ}} + b_{\ell}\,\widetilde{L}_{\ell}^{-1^{\circ}}\bigr),
+&\quad a_{\ell} &= \frac{1}{\mathcal{C} + 2\eta^{2}\mathcal{S}}, \quad b_{\ell} = \frac{3\eta^{2}\mathcal{S}}{\mathcal{C} + 2\eta^{2}\mathcal{S}},\\
+\widetilde{B}_{m} &= \tfrac{8}{3}\,\bigl(a_{m}\,\beta^{-1^{\circ}} + b_{m}\,\widetilde{L}_{m}^{-1^{\circ}}\bigr),
+&\quad a_{m} &= \frac{1}{2\mathcal{C} + \eta^{2}\mathcal{S}}, \quad b_{m} = \frac{3\,\mathcal{C}}{2\mathcal{C} + \eta^{2}\mathcal{S}},\\
+\widetilde{B}_{n} &= \tfrac{8}{3\,\mathcal{E}}\,\bigl(\tfrac12\,\beta^{-1^{\circ}} + \tfrac32\,(2\alpha + \beta)^{-1^{\circ}}\bigr).
+\end{aligned}
+```
+
+The kernels therefore do not depend on the order of the two outer factors,
+``\widetilde{L}_{\ell}^{-1^{\circ}}\circ(\alpha + 2\beta)\circ\beta^{-1^{\circ}} = \beta^{-1^{\circ}}\circ(\alpha + 2\beta)\circ\widetilde{L}_{\ell}^{-1^{\circ}}``;
+what the flat limit of the void ellipsoid prescribes is that ``\alpha + 2\beta``
+stands between them, an order such as
+``(\alpha + 2\beta)\circ\widetilde{L}_{\ell}^{-1^{\circ}}\circ\beta^{-1^{\circ}}`` giving another
+kernel for an aging matrix.
+
 Under a constant (Heaviside) kernel each line is the elastic closed form. The
 compliance ``\widetilde{\mathbb{H}}`` is assembled from the three scalar
 kernels and stored in the class of the crack: transversely isotropic about
@@ -791,7 +816,8 @@ factors,
 ```math
 \widetilde{B}_{\ell} = \pi\,\beta^{-1^{\circ}},
 \qquad
-\widetilde{B}_{m} = \widetilde{B}_{n} = \pi\,(2\alpha + \beta)^{-1^{\circ}}\circ(\alpha + 2\beta)\circ\beta^{-1^{\circ}}.
+\widetilde{B}_{m} = \widetilde{B}_{n} = \pi\,(2\alpha + \beta)^{-1^{\circ}}\circ(\alpha + 2\beta)\circ\beta^{-1^{\circ}}
+  = \pi\,\bigl(\tfrac12\,\beta^{-1^{\circ}} + \tfrac32\,(2\alpha + \beta)^{-1^{\circ}}\bigr).
 ```
 
 It is the limit ``\eta \to 0`` of the elliptic kernels times ``3\pi/8``: as
