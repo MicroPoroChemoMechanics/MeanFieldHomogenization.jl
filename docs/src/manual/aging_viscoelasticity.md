@@ -392,6 +392,45 @@ J_eff = inv(C_eff)                       # the creep operator
 [ε[i][1] for i in eachindex(times)]      # ε_xx(tᵢ)
 ```
 
+### [A confocal layered spheroid](@id man-visco-layered-spheroid)
+
+A [`LayeredSpheroid`](@ref MeanFieldHomogenization.LayeredSpheroids.LayeredSpheroid)
+whose layers are aging isotropic laws enters the dilute, Mori–Tanaka and
+Maxwell schemes, and gives its concentration and contribution kernels, by the
+derivation of [The confocal layered spheroid](@ref th-visco-layered-spheroid).
+Its interfaces are perfect and its axis is ``\underline{e}_3``. Here a core of
+the aging matrix of §2.3 in an elastic coating, the two confocal (the squares
+of their semi-axes differ by the same amount):
+
+```@example vo
+coating = TensISO{3}(3 * 8.0, 2 * 3.0)
+grain = LayeredSpheroid((0.5, 0.7), (0.3, sqrt(0.49 - 0.16)), (law_M, coating))
+A_core = gradient_gradient_concentration_alv(grain, law_M, times; layer = 1)
+size(A_core)                             # 6n × 6n, the instants of `times`
+```
+
+With a single layer, the kernel is that of the Eshelby route for a homogeneous
+spheroid, [`hill_kernel`](@ref) and [`dilute_concentration_alv`](@ref):
+
+```@example vo
+single = LayeredSpheroid((0.5,), (0.3,), (coating,))
+C₀ = Matrix(VolterraOperator(law_M, TimeGrid(times)))                  # the 6n × 6n blocks
+C_c = Matrix(VolterraOperator(heaviside_law(coating), TimeGrid(times)))
+A_eshelby = dilute_concentration_alv(C_c, C₀, hill_kernel(Ellipsoid(0.3, 0.3, 0.5), law_M, times))
+maximum(abs, gradient_gradient_concentration_alv(single, law_M, times) - A_eshelby)
+```
+
+The tutorial [An aging layered spheroid, checked three ways](@ref tut-aging-layered-spheroid)
+adds the comparison with the correspondence principle for laws that do not
+age. In a cell, the spheroid is a phase like the others:
+
+```@example vo
+grains = RVE()
+add_phase!(grains, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
+add_phase!(grains, :G, grain, Dict(:C => coating); fraction = 0.2)
+homogenize_alv(grains, MoriTanaka(), :C; times)
+```
+
 ### [Cells of the plane](@id man-visco-plane)
 
 A cell of the plane takes the operators of the plane, as in elasticity

@@ -160,6 +160,8 @@ C33i = [blk(Mi, i)[3, 3] for i in eachindex(ts)]
 # ## Where to go next
 #
 # The laminate is the one microstructure whose aging response needs no scheme.
+# A layered inclusion needs one, and its own solution:
+# [An aging layered spheroid, checked three ways](@ref tut-aging-layered-spheroid).
 # The derivatives used throughout these tutorials have their own group, from
 # [Derivatives and sensitivities](@ref tut-sensitivities); the Volterra assembly
 # is differentiated in

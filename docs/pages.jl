@@ -290,6 +290,7 @@ pages = [
             "tutorials/generated/aging_ages_aspect.md",
             "tutorials/generated/alv_sensitivities.md",
             "tutorials/generated/laminate_alv.md",
+            "tutorials/generated/aging_layered_spheroid.md",
         ],
         "Differentiation and solvers" => [
             "tutorials/sensitivities.md",

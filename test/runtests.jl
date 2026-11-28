@@ -534,6 +534,7 @@ end
         include("Viscoelasticity/test_layered_alv.jl")
         include("Viscoelasticity/test_layered_alv_order2.jl")
         include("Viscoelasticity/test_layered_alv_layers.jl")
+        include("Viscoelasticity/test_layered_spheroid_alv.jl")
         include("Viscoelasticity/test_layered_alv_local_fields.jl")
         include("Viscoelasticity/test_layered_cylinder_alv.jl")
         include("Viscoelasticity/test_layered_cylinder_alv_schemes.jl")

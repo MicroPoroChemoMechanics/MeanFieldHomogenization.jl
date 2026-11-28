@@ -229,4 +229,5 @@ coefficients are Volterra kernels, as [The elastic confocal spheroid](@ref th-sp
 does with numbers. The Volterra algebra and its discretization are in
 [Aging linear Volterra behavior](@ref th-viscoelasticity), whose §6 relies on
 this representation to carry the shear modes of the
-[layered sphere](@ref th-layered-sphere) over to aging layers.
+[layered sphere](@ref th-layered-sphere) over to aging layers, and to solve the
+[confocal layered spheroid](@ref th-visco-layered-spheroid) with aging layers.

@@ -336,7 +336,7 @@ would blow up every expression downstream of it. `real(eltype(A))` and not
 `eltype(A)`, because an oblate spheroid carries `Complex` entries and is still
 numeric.
 """
-function _equilibrated_solve(A::AbstractMatrix, b::AbstractVector)
+function _equilibrated_solve(A::AbstractMatrix, b::AbstractVecOrMat)
     is_hard_numeric(real(eltype(A))) || return A \ b
     d = [sqrt(sum(abs2, @view A[:, j])) for j in axes(A, 2)]
     As = similar(A)
@@ -396,22 +396,8 @@ function _solve_elastic(
     c = s.c
     qs = s.q
 
-    regs = Vector{Tuple{Vararg{Symbol}}}(undef, N + 1)
-    regs[1] = (:regular,)
-    for ℓ in 2:N
-        regs[ℓ] = (:regular, :irregular)
-    end
-    regs[N + 1] = (:irregular,)
-
-    colcount = [
-        length(
-            [
-                (gi, r, n) for gi in eachindex(groups) for r in regs[ℓ]
-                    for n in groups[gi].degrees
-            ]
-        ) for ℓ in 1:(N + 1)
-    ]
-    offs = cumsum(vcat(0, colcount))
+    regs = _regions(N)
+    cols, offs = _region_columns(groups, regs)
     nrow = 6 * length(tdegs) * N
     A = zeros(Tp, nrow, offs[end])
     rhs = zeros(Tp, nrow)
@@ -445,8 +431,7 @@ function _solve_elastic(
     # direction a future case might introduce.
     # The field-free combination of `_gauge_group` is removed too, in every
     # region that has regular modes (all but the matrix).
-    gauge = _gauge_columns(_gauge_group(case), groups, regs, offs, N)
-    keep = [j for j in axes(A, 2) if !(j in gauge) && any(!iszero, @view A[:, j])]
+    keep = _kept_columns(case, groups, regs, offs, N, A)
     # The column scaling lives in `_equilibrated_solve`, whose docstring says
     # why it is a change of unknowns and not a tolerance.
     solk = _equilibrated_solve(A[:, keep], rhs)
@@ -454,17 +439,27 @@ function _solve_elastic(
     sol[keep] .= solk
     nr = sqrt(sum(abs2, rhs))
     residual = sqrt(sum(abs2, A * sol - rhs)) / (nr > 0 ? nr : one(nr))
-    amplitudes = [
-        [
-            (col, sol[offs[ℓ] + i]) for (i, col) in enumerate(
-                    [
-                        (gi, r, n) for gi in eachindex(groups) for r in regs[ℓ]
-                        for n in groups[gi].degrees
-                    ]
-                )
-        ] for ℓ in 1:(N + 1)
-    ]
+    amplitudes = [[(col, sol[offs[ℓ] + i]) for (i, col) in enumerate(cols[ℓ])] for ℓ in 1:(N + 1)]
     return (; amplitudes, groups, residual)
+end
+
+# The regularities of the regions `1:N+1`: the core regular, each shell both,
+# the matrix irregular (its regular part is the remote field).
+_regions(N::Int) = [ℓ == 1 ? (:regular,) : ℓ ≤ N ? (:regular, :irregular) : (:irregular,) for ℓ in 1:(N + 1)]
+
+# The columns `(gi, r, n)` of each region, in the order `_elastic_block` lists
+# them, and the offsets of the regions in the global system.
+function _region_columns(groups, regs)
+    cols = [[(gi, r, n) for gi in eachindex(groups) for r in reg for n in groups[gi].degrees] for reg in regs]
+    return cols, cumsum(vcat(0, length.(cols)))
+end
+
+# The columns the solve keeps: the identically zero ones of `A` and the
+# field-free gauge combination are dropped, for the reasons given where the
+# elastic system is solved.
+function _kept_columns(case, groups, regs, offs, N, A)
+    gauge = _gauge_columns(_gauge_group(case), groups, regs, offs, N)
+    return [j for j in axes(A, 2) if !(j in gauge) && any(!iszero, @view A[:, j])]
 end
 
 # The global indices of the gauge column in regions `1:N`, each listing its

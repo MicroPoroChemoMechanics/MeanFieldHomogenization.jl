@@ -121,6 +121,7 @@ for the N-body schemes, [interaction tensors](@ref th-interaction),
 | [Aging creep: loading age against inclusion shape](@ref tut-aging-ages-aspect) | aging and morphology on the same output: three loading ages × three aspect ratios, and why the shape effect is an offset independent of the age |
 | [Derivatives through the aging-viscoelastic calculation](@ref tut-alv-sensitivities) | `ForwardDiff` through the Volterra assembly: the `set_param` lens for RVE parameters, closure capture for moduli and relaxation times |
 | [A creeping laminate](@ref tut-laminate-alv) | the exact multilayer in aging viscoelasticity: the same algebra with Volterra products in place of tensor products |
+| [An aging layered spheroid, checked three ways](@ref tut-aging-layered-spheroid) | the confocal layered spheroid with aging layers against the elastic spheroid, the Eshelby solution of one spheroid, and the correspondence principle with a Laplace–Carson inversion; what aging changes |
 
 ## Differentiation and solvers
 
