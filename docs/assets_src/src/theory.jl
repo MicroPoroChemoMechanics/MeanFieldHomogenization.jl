@@ -619,8 +619,128 @@ function theory_contour_stress(; path = "theory/contour_stress", panel::Bool = t
     end
 end
 
+"""
+    theory_crack_closure()
+
+Irwin's closure argument: the crack of state 1 ends at `x = 0`, that of state 2
+at `x = δ`; on the segment Γ between them, the traction of state 1 and the
+opening of state 2.
+"""
+function theory_crack_closure(; path = "theory/crack_closure", panel::Bool = true)
+    y0, x0, s, δ = 175.0, 330.0, 1.0, 150.0          # crack line, tip 1, scale, advance on the sheet
+    return sheet(path, 720, 330; panel = panel) do
+        rve_box(Point(360, 175), 660, 270)
+        # state 2: opening √(δ - x) behind its tip, over the old crack and Γ
+        lip(sg) = [Point(x, y0 - sg * 2.0 * sqrt(max(x0 + δ - x, 0.0)) ) for x in range(60, x0 + δ; length = 200)]
+        upper, lower = lip(1), lip(-1)
+        @layer (setcolor(PORE); poly(vcat(upper, reverse(lower)), :fill; close = true))
+        @layer (setcolor(CRACK); setline(1.4); setdash([5, 3]); poly(upper, :stroke); poly(lower, :stroke))
+        # state 1: the crack up to x = 0
+        @layer (setcolor(CRACK); setline(2.6); line(Point(60, y0), Point(x0, y0), :stroke))
+        disk(Point(x0, y0), 3.5; fill = CRACK, stroke = nothing)
+        disk(Point(x0 + δ, y0), 3.5; fill = CRACK, stroke = nothing)
+        # traction of state 1 on Γ, as 1/√x, drawn on the upper lip of state 2
+        for x in range(x0 + 12, x0 + δ - 10; length = 6), sg in (1, -1)
+            ξ = x - x0
+            L = min(60.0, 260 / sqrt(ξ))
+            yl = y0 - sg * 2.0 * sqrt(x0 + δ - x)
+            arrow_ab(Point(x, yl - sg * L), Point(x, yl); color = VECTOR, lw = 1.5, head = 7)
+        end
+        label(txt("closing ") * m("Gamma") * txt(": ") * m("minus.plus underline(t)^1, quad underline(t)^1 = underline(K) \\/ sqrt(2 pi x)"), Point(70, 66); size = 15, color = VECTOR, halign = :left)
+        label(m("[| underline(u)^2 |] = 8 sqrt((delta - x) \\/ (2 pi)) underline(N)"), Point(70, y0 + 66); size = 15, color = CRACK, halign = :left)
+        # the segment Γ and its length
+        @layer (setcolor(MUTED); setline(1.0); line(Point(x0, y0 + 96), Point(x0 + δ, y0 + 96), :stroke))
+        for x in (x0, x0 + δ)
+            @layer (setcolor(MUTED); setline(1.0); line(Point(x, y0 + 90), Point(x, y0 + 102), :stroke))
+        end
+        label(m("Gamma") * txt(", length ") * m("delta"), Point(x0 + δ / 2, y0 + 114); size = 14, color = MUTED)
+        label(m("x = 0"), Point(x0, y0 - 18); size = 13, halign = :right, bg = MATRIX)
+        label(m("x = delta"), Point(x0 + δ + 8, y0 - 14); size = 13, halign = :left, bg = MATRIX)
+        # the frame at the front
+        o = Point(620, 280)
+        arrow_ab(o, o + Point(40, 0); color = INK, lw = 1.6)
+        arrow_ab(o, o + Point(0, -40); color = INK, lw = 1.6)
+        label(m("underline(nu)"), o + Point(52, 0); size = 15)
+        label(m("underline(n)"), o + Point(0, -52); size = 15)
+    end
+end
+
+"A smooth closed contour around `c`: a circle of radius `r` modulated by two harmonics."
+blob(c::Point, r, θ) = c + r * (1 + 0.12cos(2θ) + 0.07sin(3θ)) * Point(cos(θ), -sin(θ))
+
+"""
+    theory_cauchy_residues()
+
+A closed contour ``L`` run counterclockwise, the bounded region ``S^+`` on its
+left and the unbounded ``S^-`` outside; poles ``z_1, …, z_n`` inside, each
+cut out by a small circle ``C_k``.
+"""
+function theory_cauchy_residues(; path = "theory/cauchy_residues", panel::Bool = true)
+    c, r = Point(250, 175), 128.0
+    return sheet(path, 520, 340; panel = panel) do
+        pts = [blob(c, r, θ) for θ in range(0, 2π; length = 361)]
+        @layer (setcolor(MATRIX); poly(pts, :fill; close = true))
+        @layer (setcolor(VECTOR); setline(2.0); poly(pts, :stroke; close = true))
+        # the direction of travel, counterclockwise as the plane is read: leftwards at the top
+        top = blob(c, r, π / 2)
+        @layer (setcolor(VECTOR); poly([top + Point(-7, 0), top + Point(5, -5.5), top + Point(5, 5.5)], :fill; close = true))
+        label(m("L"), blob(c, r, π / 4) + Point(16, -12); size = 18, color = VECTOR)
+        label(m("S^+"), c + Point(-70, 62); size = 18)
+        label(m("S^-"), Point(470, 60); size = 18)
+        poles = [(Point(195, 130), "z_1", "C_1"), (Point(300, 120), "z_2", "C_2"), (Point(290, 225), "z_n", "C_n")]
+        for (p, zl, cl) in poles
+            contour_circle(p, 22.0)
+            pole_marker(p, 1)
+            label(m(zl), p + Point(0, 14); size = 15, valign = :top)
+            label(m(cl), p + Point(26, -18); size = 14, color = VECTOR, halign = :left)
+        end
+        label(m("dots.h"), Point(250, 180); size = 18, color = MUTED)
+    end
+end
+
+"""
+    theory_plemelj_arc()
+
+An arc ``L`` from ``a`` to ``b``; around its point ``t_0`` the small arc
+between ``t_1`` and ``t_2`` is removed for the principal value, and ``z``
+tends to ``t_0`` from the left of the direction of travel (``+``) or from its
+right (``-``).
+"""
+function theory_plemelj_arc(; path = "theory/plemelj_arc", panel::Bool = true)
+    a, b = Point(70, 250), Point(470, 110)
+    curve(t) = a + t * (b - a) + Point(0, 60 * t * (1 - t))     # sags towards the bottom of the sheet
+    t₀, δ = 0.5, 0.06
+    return sheet(path, 540, 320; panel = panel) do
+        pts = [curve(t) for t in range(0, 1; length = 200)]
+        @layer (setcolor(INK); setline(2.0); poly(pts, :stroke))
+        removed = [curve(t) for t in range(t₀ - δ, t₀ + δ; length = 20)]
+        @layer (setcolor(PANEL); setline(4.0); poly(removed, :stroke))
+        @layer (setcolor(GUIDE); setline(1.2); setdash([4, 3]); poly(removed, :stroke))
+        p₀, p₁, p₂ = curve(t₀), curve(t₀ - δ), curve(t₀ + δ)
+        foreach(p -> disk(p, 3.5; fill = INK, stroke = nothing), (a, b, p₁, p₂))
+        disk(p₀, 4.0; fill = CRACK, stroke = nothing)
+        label(m("a"), a + Point(-10, 6); size = 16, halign = :right)
+        label(m("b"), b + Point(10, -4); size = 16, halign = :left)
+        label(m("t_0"), p₀ + Point(20, -14); size = 16, color = CRACK)
+        label(m("t_1"), p₁ + Point(-4, 18); size = 14)
+        label(m("t_2"), p₂ + Point(6, 16); size = 14)
+        # the direction of travel and the two sides
+        tang = (b - a) / hypot((b - a).x, (b - a).y)
+        nrm = Point(tang.y, -tang.x)                              # a quarter turn to the left on the sheet
+        mid = curve(0.78)
+        arrow_ab(mid, mid + 34 * tang; color = INK, lw = 1.6)
+        zp, zm = p₀ + 62 * nrm, p₀ - 62 * nrm
+        foreach(((z, sgn),) -> arrow_ab(z, p₀ + sgn * 10 * nrm; color = VECTOR, lw = 1.6), ((zp, 1), (zm, -1)))
+        label(m("z -> t_0^+"), zp + Point(0, -10); size = 15, color = VECTOR, valign = :bottom)
+        label(m("z -> t_0^-"), zm + Point(0, 10); size = 15, color = VECTOR, valign = :top)
+        label(txt("side +"), p₀ + 120 * nrm + Point(-40, 0); size = 13, color = MUTED)
+        label(txt("side −"), p₀ - 120 * nrm + Point(40, 0); size = 13, color = MUTED)
+    end
+end
+
 theory_figures() = (
     theory_residue_poles(), theory_gaussian_crack(), theory_conformal_map(), theory_plane_problem(),
     theory_parameter_classes(), theory_radial_problem(),
-    theory_holomorphic_map(), theory_affine_ellipses(), theory_contour_stress(),
+    theory_holomorphic_map(), theory_affine_ellipses(), theory_contour_stress(), theory_crack_closure(),
+    theory_cauchy_residues(), theory_plemelj_arc(),
 )

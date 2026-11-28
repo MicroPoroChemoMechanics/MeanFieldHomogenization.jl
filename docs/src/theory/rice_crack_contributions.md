@@ -26,9 +26,12 @@ plane tangent to the crack, and the front advances along ``\underline{\nu}`` by
 ``\mathbb{S}(\lambda)``, with ``\mathbb{S}(\lambda_0) = \mathbb{S}_0``.
 
 At fixed ``\boldsymbol{\Sigma}``, the complementary energy of ``V`` is
-``\tfrac12 V\,\boldsymbol{\Sigma}:\mathbb{S}(\lambda):\boldsymbol{\Sigma}``, and its
-increase is the energy released at the front, the energy release rate ``G``
-integrated over the area the front sweeps:
+``\tfrac12 V\,\boldsymbol{\Sigma}:\mathbb{S}(\lambda):\boldsymbol{\Sigma}``. The
+energy release rate ``G`` is the decrease of the potential energy per unit area
+created, that is the increase of the complementary energy, since the two are
+opposite at the solution ([The energy release rate](@ref th-cod-energy-release)).
+Integrated over the area the front sweeps, it gives the increase of the
+complementary energy:
 
 ```math
 \frac{1}{2}\,V\,\boldsymbol{\Sigma}:\frac{\mathrm{d}\mathbb{S}}{\mathrm{d}\lambda}:\boldsymbol{\Sigma}
@@ -44,8 +47,9 @@ Integrated from the nucleus to the current crack, with
 \tag{1}
 ```
 
-The energy release rate is a quadratic form in the stress intensity factor
-vector ``\underline{K}`` ([§7 of the COD page](@ref th-cod-tensors)),
+By Irwin's closure integral and the exchange of the two intensity factors
+([§7 of the COD page](@ref th-cod-irwin)), the energy release rate is a
+quadratic form in the stress intensity factor vector ``\underline{K}``,
 
 ```math
 G = \frac{1}{\pi}\,\underline{K}\cdot\boldsymbol{B}^{\mathcal{R}}(\underline{\nu},\underline{n})\cdot\underline{K},

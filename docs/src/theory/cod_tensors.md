@@ -752,52 +752,114 @@ the ribbon, ``a\to\infty`` leaves
 ``\boldsymbol{S}^{\dagger}\to\underline{m}\otimes\underline{m}/b`` and the
 contour integral reduces to ``\int_0^{2\pi}|\sin\varphi|\,\mathrm{d}\varphi/4 = 1``.
 
-```@raw html
-<details><summary>Fourier conventions, the reduced transform and the ellipsoidal profile</summary>
-```
+### [The traction of an ellipsoidal opening](@id th-cod-uniform-traction)
 
-The Fourier transform of a function ``\phi`` on ``\mathbb{R}^{d}`` and its
-inverse are taken as
+The uniform traction used above follows from the integral equation of the crack
+in four steps.
+
+**Fourier conventions.** The transform of a function ``\phi`` on ``\mathbb{R}^{d}``
+and its inverse are
 
 ```math
 \hat{\phi}(\underline{\xi}) = \int_{\mathbb{R}^{d}}
   e^{-i\,\underline{\xi}\cdot\underline{x}}\,\phi(\underline{x})\,\mathrm{d}\Omega_{x},
 \qquad
 \phi(\underline{x}) = \frac{1}{(2\pi)^{d}}\int_{\mathbb{R}^{d}}
-  e^{i\,\underline{\xi}\cdot\underline{x}}\,\hat{\phi}(\underline{\xi})\,\mathrm{d}\Omega_{\xi}.
+  e^{i\,\underline{\xi}\cdot\underline{x}}\,\hat{\phi}(\underline{\xi})\,\mathrm{d}\Omega_{\xi},
 ```
 
-Splitting ``\underline{\xi} = \underline{\xi}^{\star}+\xi_n\underline{n}`` in
-the inverse transform and integrating over ``\xi_n`` first shows that the
+so that ``\hat\delta = 1``. Splitting ``\underline{\xi} = \underline{\xi}^{\star}+\xi_n\underline{n}``
+and integrating over ``\xi_n`` first, with
+``\frac{1}{2\pi}\int e^{-i\xi_n x_n}\,\mathrm{d}\xi_n = \delta(x_n)``, shows that the
 reduced transform
 ``\hat{\phi}^{\star}(\underline{\xi}^{\star}) = \frac{1}{2\pi}\int
 \hat{\phi}(\underline{\xi}^{\star}+\xi_n\underline{n})\,\mathrm{d}\xi_n`` is the
-``(d-1)``-dimensional Fourier transform of the restriction of ``\phi`` to the
-plane ``\underline{n}^{\perp}``. A shift of ``\xi_n`` leaves it unchanged, so it
-ignores any component of its argument along ``\underline{n}``; a change of
-variable ``\xi_n\to\lambda\xi_n`` shows that it raises the degree of
-homogeneity by one, which is how ``\hat{\mathbb{Q}}``, of degree ``0``, gives a
-kernel of degree ``1``.
+``(d-1)``-dimensional transform of the restriction of ``\phi`` to the plane
+``\underline{n}^{\perp}``. A change of variable ``\xi_n\to\lambda\xi_n`` shows that
+it raises the degree of homogeneity by one: ``\hat{\mathbb{Q}}``, of degree ``0``,
+gives ``\hat{\boldsymbol{Q}}^{\star}_{nn}``, of degree ``1``, and even.
 
-The ellipsoidal opening enters through the transform of the hemispherical cap
-on the unit disc,
+**The integral equation.** A crack is a surface across which the displacement
+jumps; seen from the matrix, the jump is the free strain
+``[\![\underline{u}]\!]\stackrel{s}{\otimes}\underline{n}\,\delta_{\mathcal{I}}``
+carried by the crack surface ``\mathcal{I}``. In the infinite matrix under the
+remote stress ``\boldsymbol{\Sigma}``, the stress it creates is given by the
+kernel ``\mathbb{Q}``, of transform ``\hat{\mathbb{Q}}``, and its traction on the
+crack plane is, for ``\underline{x}`` in that plane,
 
 ```math
-\int_{\|\underline{x}\|\le 1}
-  e^{-i\,\underline{\xi}\cdot\underline{x}}\,\sqrt{1-\|\underline{x}\|^{2}}\;\mathrm{d}S_{x}
-= 2\pi\,\frac{j_1(\|\underline{\xi}\|)}{\|\underline{\xi}\|},
+\underline{t}(\underline{x}) = \boldsymbol{\Sigma}\cdot\underline{n}
+- \int_{\mathcal{I}}\bigl[\underline{n}\cdot\mathbb{Q}(\underline{x}-\underline{x}')\cdot\underline{n}\bigr]\cdot
+  [\![\underline{u}]\!](\underline{x}')\,\mathrm{d}S' ,
+```
+
+where the kernel restricted to the plane has the transform
+``\hat{\boldsymbol{Q}}^{\star}_{nn}``. The faces being free, ``\underline{t} = \underline{0}``
+on ``\mathcal{I}``.
+
+**The ellipsoidal opening.** Try
+``[\![\underline{u}]\!](\underline{x}') = \underline{\beta}\,\sqrt{1 - \|\boldsymbol{S}^{\dagger}\cdot\underline{x}'\|^{2}}``.
+Mapped onto the unit disc by ``\underline{x}' = \boldsymbol{S}\cdot\underline{y}'``,
+with ``\mathrm{d}S' = ab\,\mathrm{d}S_{y'}``, its transform is that of the
+hemispherical cap,
+
+```math
+\int_{\|\underline{y}'\|\le 1}
+  e^{-i\,\underline{Z}\cdot\underline{y}'}\,\sqrt{1-\|\underline{y}'\|^{2}}\;\mathrm{d}S_{y'}
+= \int_0^1\!\!\int_0^{2\pi} e^{-i\|\underline{Z}\| r\cos\theta}\sqrt{1-r^2}\,r\,\mathrm{d}\theta\,\mathrm{d}r
+= 2\pi\,\frac{j_1(\|\underline{Z}\|)}{\|\underline{Z}\|},
 \qquad
 j_1(s) = \frac{\sin s - s\cos s}{s^{2}},
 ```
 
-an elliptical crack being mapped onto the unit disc by its semi-axis tensor.
-Inserted in the integral equation, this transform is what turns it into the
-uniform traction ``\boldsymbol{\Lambda}\cdot\underline{\beta}`` above
-[barthelemyIJSS2026](@cite).
+with ``\underline{Z} = \boldsymbol{S}\cdot\underline{\xi}^{\star}``. The integral of the
+equation is then ``\boldsymbol{\Lambda}(\underline{x})\cdot\underline{\beta}``, with,
+after the change of variable ``\underline{Z} = \boldsymbol{S}\cdot\underline{\xi}^{\star}``
+(``\mathrm{d}S_{\xi} = \mathrm{d}S_Z/(ab)``) and with
+``\underline{y} = \boldsymbol{S}^{\dagger}\cdot\underline{x}``,
 
-```@raw html
-</details>
+```math
+\boldsymbol{\Lambda}(\underline{x})
+= \frac{1}{2\pi}\int_{\mathbb{R}^2}
+  \hat{\boldsymbol{Q}}^{\star}_{nn}(\boldsymbol{S}^{\dagger}\cdot\underline{Z})\,
+  e^{i\,\underline{Z}\cdot\underline{y}}\,\frac{j_1(\|\underline{Z}\|)}{\|\underline{Z}\|}\,\mathrm{d}S_Z .
 ```
+
+**The radial integral.** In polar coordinates
+``\underline{Z} = \rho\,\underline{\kappa}^{\star}(\varphi)``, the kernel being of degree ``1``,
+``\hat{\boldsymbol{Q}}^{\star}_{nn}(\boldsymbol{S}^{\dagger}\cdot\underline{Z}) = \rho\,\hat{\boldsymbol{Q}}^{\star}_{nn}(\boldsymbol{S}^{\dagger}\cdot\underline{\kappa}^{\star})``,
+and ``\mathrm{d}S_Z = \rho\,\mathrm{d}\rho\,\mathrm{d}\varphi``. The kernel being even,
+the directions ``\varphi`` and ``\varphi+\pi`` pair into an integral over the whole
+line, and
+
+```math
+\boldsymbol{\Lambda}(\underline{x})
+= \frac12\int_0^{2\pi}\hat{\boldsymbol{Q}}^{\star}_{nn}(\boldsymbol{S}^{\dagger}\cdot\underline{\kappa}^{\star})\,
+  g(\underline{\kappa}^{\star}\cdot\underline{y})\,\mathrm{d}\varphi ,
+\qquad
+g(s) = \frac{1}{2\pi}\int_{-\infty}^{+\infty}\rho\,j_1(\rho)\,e^{i\rho s}\,\mathrm{d}\rho
+= \frac12\bigl[\mathbb{1}_{|s|<1} - \delta(s-1) - \delta(s+1)\bigr] ,
+```
+
+the last equality being checked on the direct transform:
+``\int\frac12[\mathbb{1}_{|s|<1} - \delta(s-1) - \delta(s+1)]\,e^{-i\rho s}\,\mathrm{d}s
+= \frac{\sin\rho}{\rho} - \cos\rho = \rho\,j_1(\rho)``. Altogether,
+
+```math
+\boldsymbol{\Lambda}(\underline{x})
+= \frac14\int_0^{2\pi}\hat{\boldsymbol{Q}}^{\star}_{nn}(\boldsymbol{S}^{\dagger}\cdot\underline{\kappa}^{\star})
+  \bigl[\mathbb{1}_{|\underline{\kappa}^{\star}\cdot\underline{y}|<1}
+  - \delta(\underline{\kappa}^{\star}\cdot\underline{y}-1)
+  - \delta(\underline{\kappa}^{\star}\cdot\underline{y}+1)\bigr]\,\mathrm{d}\varphi .
+```
+
+Inside the crack, ``\|\underline{y}\| < 1``: every ``|\underline{\kappa}^{\star}\cdot\underline{y}|``
+is below 1, the Dirac terms vanish, and ``\boldsymbol{\Lambda}`` is the uniform
+tensor of the previous subsection. The free faces then require
+``\boldsymbol{\Sigma}\cdot\underline{n} = \boldsymbol{\Lambda}\cdot\underline{\beta}``: the
+ellipsoidal opening solves the problem. Outside the crack the same expression
+gives the traction ahead of the front, from which §7 reads the stress intensity
+factor.
 
 ### The crack-plane integral: where the elliptic integrals enter
 
@@ -1373,9 +1435,107 @@ expansions of the jump and the traction read [irwin1957, kassir1968, willis1968]
 ```
 
 ``\underline{N}`` is the **displacement intensity factor** (DIF) and
-``\underline{K}`` the **stress intensity factor** (SIF), normalized so that the
-local energy release rate is simply
-``G = \underline{K}\cdot\underline{N}`` [barnett1972, rice1989](@cite).
+``\underline{K}`` the **stress intensity factor** (SIF). The factor 8 in the
+definition of ``\underline{N}`` is chosen so that the energy release rate is simply
+``G = \underline{K}\cdot\underline{N}`` [barnett1972, rice1989](@cite), as the two
+next subsections show: the first defines ``G`` from the energy, the second
+evaluates it on the asymptotic fields.
+
+### [The energy release rate](@id th-cod-energy-release)
+
+A body ``\Omega`` with a crack is loaded by tractions ``\underline{T}^d`` given on
+a part ``S_T`` of its boundary and by displacements ``\underline{u}^d`` given on
+the rest ``S_u``. The potential energy of
+a displacement field is the strain energy ``W`` minus the work ``\Phi`` of the
+given tractions, and the complementary energy of a stress field is the
+complementary strain energy ``W^\ast`` minus the work ``\Phi^\ast`` of the given
+displacements:
+
+```math
+\mathcal{P}(\underline{u}) = W(\underline{u}) - \Phi(\underline{u})
+= \frac12\int_\Omega\boldsymbol{\varepsilon}:\mathbb{C}:\boldsymbol{\varepsilon}\,\mathrm{d}V
+  - \int_{S_T}\underline{T}^d\cdot\underline{u}\,\mathrm{d}S ,
+\qquad
+\mathcal{P}^\ast(\boldsymbol{\sigma}) = W^\ast(\boldsymbol{\sigma}) - \Phi^\ast(\boldsymbol{\sigma})
+= \frac12\int_\Omega\boldsymbol{\sigma}:\mathbb{S}:\boldsymbol{\sigma}\,\mathrm{d}V
+  - \int_{S_u}\underline{T}\cdot\underline{u}^d\,\mathrm{d}S .
+```
+
+At the solution, by Clapeyron's theorem
+``\int_\Omega\boldsymbol{\sigma}:\boldsymbol{\varepsilon}\,\mathrm{d}V = \Phi + \Phi^\ast``, and
+the two energies are opposite, ``\mathcal{P} = -\mathcal{P}^\ast``. When the crack
+grows by an area ``\delta A`` under fixed loading data, the energy release rate is
+the decrease of the potential energy per unit area created,
+
+```math
+G = -\frac{\partial\mathcal{P}}{\partial A} = \frac{\partial\mathcal{P}^\ast}{\partial A} .
+```
+
+Under a remote stress ``\boldsymbol{\Sigma}`` prescribed on the whole boundary,
+``\Phi^\ast = 0`` and ``\mathcal{P}^\ast = \frac12\,V\,\boldsymbol{\Sigma}:\mathbb{S}^{\mathrm{hom}}:\boldsymbol{\Sigma}``:
+``G`` is the **increase** of the complementary energy at fixed stress, which is
+positive since a crack only adds compliance. This is the form used on
+[Contributions from intensity factors](@ref th-rice-contributions).
+
+### [Irwin's closure integral](@id th-cod-irwin)
+
+Compare two states under the same loading data: state 1 with the crack, state 2
+with the crack advanced by ``\delta`` along ``\underline{\nu}`` over a unit length of
+front. The new crack faces form the segment ``\Gamma`` between the two fronts,
+free in state 2 and loaded by the traction of state 1 there.
+
+![The crack of state 1 ends at x = 0, that of state 2 at x = δ; the segment Γ between them carries the traction of state 1 ahead of its front and opens as state 2 behind its own.](../assets/theory/crack_closure.svg)
+
+The reciprocity theorem of Maxwell and Betti, applied on the body cut along the
+crack of state 2 to the fields of the two states, reads
+
+```math
+\int_{\partial\Omega}\underline{T}^1\cdot\underline{u}^2\,\mathrm{d}S
++ \int_{\Gamma^\pm}\underline{T}^1\cdot\underline{u}^2\,\mathrm{d}S
+= \int_{\partial\Omega}\underline{T}^2\cdot\underline{u}^1\,\mathrm{d}S ,
+```
+
+the term of state 2 on ``\Gamma^\pm`` being absent since its faces are free. On
+``S_T`` both tractions are ``\underline{T}^d``, on ``S_u`` both displacements are
+``\underline{u}^d``, so that
+
+```math
+\mathcal{P}_2 - \mathcal{P}_1
+= \frac12\Bigl[\int_{S_u}(\underline{T}^2 - \underline{T}^1)\cdot\underline{u}^d\,\mathrm{d}S
+  - \int_{S_T}\underline{T}^d\cdot(\underline{u}^2 - \underline{u}^1)\,\mathrm{d}S\Bigr]
+= \frac12\int_{\Gamma^\pm}\underline{T}^1\cdot\underline{u}^2\,\mathrm{d}S ,
+```
+
+where ``\mathcal{P}_k = \frac12\int_{S_u}\underline{T}^k\cdot\underline{u}^d\,\mathrm{d}S - \frac12\int_{S_T}\underline{T}^d\cdot\underline{u}^k\,\mathrm{d}S``
+is the potential energy of state ``k`` by Clapeyron's theorem. On the upper face
+of ``\Gamma`` the outer normal of the body is ``-\underline{n}`` and on the lower one
+``+\underline{n}``: with ``\underline{t}^1 = \boldsymbol{\sigma}^1\cdot\underline{n}``,
+the integral is ``-\int_0^\delta\underline{t}^1\cdot[\![\underline{u}^2]\!]\,\mathrm{d}x``,
+``x`` being measured from the front of state 1. Hence
+
+```math
+G = \lim_{\delta\to 0}\frac{\mathcal{P}_1 - \mathcal{P}_2}{\delta}
+= \lim_{\delta\to 0}\frac{1}{2\delta}\int_0^\delta\underline{t}^1(x)\cdot[\![\underline{u}^2]\!](x)\,\mathrm{d}x :
+```
+
+the energy released is the work needed to close the advance again. As
+``\delta\to 0`` the two fields take their asymptotic forms, the traction of state 1
+at the distance ``x`` ahead of its front and the opening of state 2 at the
+distance ``\delta - x`` behind its own, with the same factors to first order:
+
+```math
+G = \lim_{\delta\to 0}\frac{1}{2\delta}\int_0^\delta
+\frac{\underline{K}}{\sqrt{2\pi x}}\cdot 8\sqrt{\frac{\delta - x}{2\pi}}\,\underline{N}\,\mathrm{d}x
+= \frac{2}{\pi}\,\underline{K}\cdot\underline{N}\int_0^1\sqrt{\frac{1-u}{u}}\,\mathrm{d}u
+= \underline{K}\cdot\underline{N} ,
+```
+
+since ``\int_0^1\sqrt{(1-u)/u}\,\mathrm{d}u = \int_0^{\pi/2}2\cos^2\varphi\,\mathrm{d}\varphi = \pi/2``
+(``u = \sin^2\varphi``). [leblond2003](@citet) derives this relation in an isotropic
+solid. Nothing in the derivation uses isotropy: only linearity, reciprocity and
+the square-root forms of the two fields, which hold for any anisotropy.
+
+### [The exchange of the two factors](@id th-cod-exchange)
 
 The central result of the anisotropic theory [kanaun1981, kunin1983, kanaun2008](@cite) is that SIF and DIF are **purely local**
 and are exchanged by the COD tensor of the **ribbon crack tangent** to the real
@@ -1391,12 +1551,82 @@ crack at the observation point:
 
 This holds whatever the matrix anisotropy and whatever the remote loading — and
 it is why ``\boldsymbol{B}^{\mathcal{R}}``, with its ``3\pi/8`` factor, cannot be
-dispensed with even when studying elliptic cracks. With
-``\boldsymbol{B}^{\mathcal{R}}(\underline{\nu},\underline{n})
-= \frac{\pi}{4}\bigl(\hat{\boldsymbol{Q}}^{\star}_{nn}(\underline{\nu})\bigr)^{-1}``
-(§4) it also reads
+dispensed with even when studying elliptic cracks.
+
+For an elliptic crack the relation follows from the traction of
+[§4](@ref th-cod-uniform-traction) outside the crack. Take the front point
+``\underline{x}^\star_0 = \boldsymbol{S}\cdot\underline{y}^\star_0`` and the point
+``\underline{x} = \underline{x}^\star_0 + r\,\underline{\nu}`` at the distance ``r > 0``
+ahead of it, so that ``\underline{y} = \underline{y}^\star_0 + r\,\boldsymbol{S}^{\dagger}\cdot\underline{\nu}``
+and, with ``c = \|\boldsymbol{S}^{\dagger}\cdot\underline{y}^\star_0\|``,
+``\underline{y}^\star_0\cdot\boldsymbol{S}^{\dagger}\cdot\underline{\nu} = c``. In
+``\underline{t} = \boldsymbol{\Sigma}\cdot\underline{n} - \boldsymbol{\Lambda}(\underline{x})\cdot\underline{\beta}``,
+the bounded terms of ``\boldsymbol{\Lambda}(\underline{x})`` stay bounded; only the
+Dirac terms diverge as ``r\to 0``, and
+
+```math
+\underline{t}(\underline{x}) \underset{r\to 0}{\sim}
+\frac14\int_0^{2\pi}\hat{\boldsymbol{Q}}^{\star}_{nn}(\boldsymbol{S}^{\dagger}\cdot\underline{\kappa}^{\star})
+\bigl[\delta(\underline{\kappa}^{\star}\cdot\underline{y}-1) + \delta(\underline{\kappa}^{\star}\cdot\underline{y}+1)\bigr]\,\mathrm{d}\varphi\cdot\underline{\beta} .
+```
+
+Measure ``\varphi`` from ``\underline{y}^\star_0``. The first Dirac term vanishes
+where ``\cos\varphi = 1 - r\,\underline{\kappa}^{\star}\cdot\boldsymbol{S}^{\dagger}\cdot\underline{\nu}\simeq 1 - rc``,
+at the two angles ``\varphi\simeq\pm\sqrt{2rc}``, where
+``|\mathrm{d}(\underline{\kappa}^{\star}\cdot\underline{y})/\mathrm{d}\varphi|\simeq|\sin\varphi|\simeq\sqrt{2rc}``
+and ``\underline{\kappa}^{\star}\simeq\underline{y}^\star_0``; the second, at the two
+angles near ``\pi``, where ``\underline{\kappa}^{\star}\simeq -\underline{y}^\star_0``.
+The kernel being even and of degree 1,
+``\hat{\boldsymbol{Q}}^{\star}_{nn}(\pm\boldsymbol{S}^{\dagger}\cdot\underline{y}^\star_0) = c\,\hat{\boldsymbol{Q}}^{\star}_{nn}(\underline{\nu})``,
+and the four roots give
+
+```math
+\underline{t}(\underline{x}) \underset{r\to 0}{\sim}
+\frac14\cdot\frac{4\,c\,\hat{\boldsymbol{Q}}^{\star}_{nn}(\underline{\nu})}{\sqrt{2rc}}\cdot\underline{\beta}
+= \frac{\sqrt{\pi c}\;\hat{\boldsymbol{Q}}^{\star}_{nn}(\underline{\nu})\cdot\underline{\beta}}{\sqrt{2\pi r}} ,
+\qquad
+\underline{K} = \sqrt{\pi c}\;\hat{\boldsymbol{Q}}^{\star}_{nn}(\underline{\nu})\cdot\underline{\beta} .
+```
+
+Behind the front, at ``r < 0``, the opening
+``\underline{\beta}\sqrt{1 - \|\underline{y}\|^2}\simeq\underline{\beta}\sqrt{2|r|c}``
+gives ``\underline{N} = \frac14\sqrt{\pi c}\;\underline{\beta}`` by the definition of
+``\underline{N}``. Eliminating ``\underline{\beta}``,
 ``\underline{K} = 4\,\hat{\boldsymbol{Q}}^{\star}_{nn}(\underline{\nu})\cdot\underline{N}``,
-and the energy release rate is a quadratic form in either factor
+and with ``\boldsymbol{B}^{\mathcal{R}}(\underline{\nu},\underline{n}) = \frac{\pi}{4}\bigl(\hat{\boldsymbol{Q}}^{\star}_{nn}(\underline{\nu})\bigr)^{-1}``
+(§4) this is the boxed relation. The front point and the shape of the ellipse
+have dropped out: only the direction ``\underline{\nu}`` remains, that of the
+ribbon tangent to the front.
+
+The ribbon gives a check of Irwin's relation through the energy. A ribbon of
+half-width ``b`` under the traction ``\underline{T} = \boldsymbol{\Sigma}\cdot\underline{n}``
+opens as ``[\![\underline{u}]\!] = \underline{\beta}\sqrt{1 - y^2/b^2}``, whose mean is
+``\frac{\pi}{4}\underline{\beta} = b\,\boldsymbol{B}^{\mathcal{R}}\cdot\underline{T}``. At the
+distance ``s = b - |y|`` behind a front,
+``[\![\underline{u}]\!]\simeq\underline{\beta}\sqrt{2s/b}``, so that
+
+```math
+\underline{N}^{\mathcal{R}} = \frac{\sqrt{2\pi}}{8}\,\frac{4\sqrt{2}}{\pi}\,\sqrt{b}\;\boldsymbol{B}^{\mathcal{R}}\cdot\underline{T}
+= \sqrt{\frac{b}{\pi}}\;\boldsymbol{B}^{\mathcal{R}}\cdot\underline{T},
+\qquad
+\underline{K}^{\mathcal{R}} = \pi\,(\boldsymbol{B}^{\mathcal{R}})^{-1}\cdot\underline{N}^{\mathcal{R}} = \sqrt{\pi b}\;\underline{T} ,
+```
+
+the SIF of the ribbon being independent of the stiffness. Per unit length, one
+ribbon in an area ``A`` adds ``\pi b^2\,\mathbb{H}/A`` to the compliance, with
+``\mathbb{H} = \frac{2}{\pi}\,\underline{n}\stackrel{s}{\otimes}\boldsymbol{B}^{\mathcal{R}}\stackrel{s}{\otimes}\underline{n}``
+(§3), so that ``\mathcal{P}^\ast`` exceeds that of the sound body by
+``b^2\,\underline{T}\cdot\boldsymbol{B}^{\mathcal{R}}\cdot\underline{T}``. When ``b``
+grows by ``\delta b`` both fronts advance by ``\delta b``, and each releases
+
+```math
+G^{\mathcal{R}} = \frac12\,\frac{\partial}{\partial b}\bigl(b^2\,\underline{T}\cdot\boldsymbol{B}^{\mathcal{R}}\cdot\underline{T}\bigr)
+= b\;\underline{T}\cdot\boldsymbol{B}^{\mathcal{R}}\cdot\underline{T}
+= \underline{K}^{\mathcal{R}}\cdot\underline{N}^{\mathcal{R}} ,
+```
+
+as Irwin's relation states. With the exchange relation, the energy release rate
+of any front is a quadratic form in either factor
 [barthelemyIJSS2026](@cite):
 
 ```math
@@ -1420,7 +1650,22 @@ Parametrize the front by an angle ``\theta_y``:
 ```
 
 with ``\boldsymbol{S}`` the in-plane semi-axis tensor and
-``\boldsymbol{S}^{\dagger}`` its pseudo-inverse. Then
+``\boldsymbol{S}^{\dagger}`` its pseudo-inverse. For the same reason as for the
+ribbon, the opening is proportional to the thickness of the flattened ellipsoid,
+``[\![\underline{u}]\!](\underline{x}) = \underline{\beta}\,\sqrt{f(\underline{x})}``
+with ``f(\underline{x}) = 1 - \|\boldsymbol{S}^{\dagger}\cdot\underline{x}\|^2``,
+whose mean over the disk-like domain is ``\frac23\underline{\beta}``; the COD tensor
+gives it as ``b\,\boldsymbol{B}^{\mathcal{E}}\cdot\boldsymbol{\Sigma}\cdot\underline{n}``, so
+``\underline{\beta} = \frac32\,b\,\boldsymbol{B}^{\mathcal{E}}\cdot\boldsymbol{\Sigma}\cdot\underline{n}``.
+At the front point ``\underline{x}^\star_0 = \boldsymbol{S}\cdot\underline{y}^\star_0``,
+``f = 0`` and its gradient is
+``-2\,\boldsymbol{S}^{\dagger}\cdot\boldsymbol{S}^{\dagger}\cdot\underline{x}^\star_0 = -2\,\|\boldsymbol{S}^{\dagger}\cdot\underline{y}^\star_0\|\,\underline{\nu}``,
+so that at the distance ``s`` behind the front
+``f \simeq 2s\,\|\boldsymbol{S}^{\dagger}\cdot\underline{y}^\star_0\| = 2s\,\varrho/b``,
+with the front factor ``\varrho`` defined below, and
+``[\![\underline{u}]\!]\simeq\underline{\beta}\sqrt{2s\varrho/b}``. The definition
+``[\![\underline{u}]\!]\simeq 8\sqrt{s/2\pi}\,\underline{N}`` and the exchange
+relation then give
 
 ```math
 \begin{aligned}
@@ -1499,9 +1744,9 @@ Here ``\underline{\nu} = \pm\underline{m}`` and ``\varrho = 1``:
 = \sqrt{\pi b}\;\boldsymbol{\Sigma}\cdot\underline{n}.
 ```
 
-The SIF of an infinite ribbon crack is **independent of the matrix stiffness** —
-the ``\boldsymbol{B}^{\mathcal{R}}`` of the DIF cancels against its inverse in
-the exchange relation — and the energy release rate is
+The SIF of an infinite ribbon crack is **independent of the matrix stiffness**,
+as found with the exchange relation above, and the energy release rate of each
+front is
 ``G^{\mathcal{R}} = b\,(\boldsymbol{\Sigma}\cdot\underline{n})\cdot
 \boldsymbol{B}^{\mathcal{R}}(\underline{m},\underline{n})\cdot
 (\boldsymbol{\Sigma}\cdot\underline{n})``.
