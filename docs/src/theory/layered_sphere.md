@@ -245,7 +245,27 @@ in the incompressibility limit ``\kappa \to \infty``.
 With ``\boldsymbol{\Phi}(r)`` the matrix whose columns are the states of the
 four modes, the transfer matrix of a layer is
 ``\boldsymbol{T} = \boldsymbol{\Phi}(r_{\mathrm{out}})\,\boldsymbol{\Phi}(r_{\mathrm{in}})^{-1}``,
-the inverse being written in closed form.
+the inverse being written in closed form. With
+``s=\mu/(\kappa+\mu)``, ``d=1/(s+3)`` and the state ordered as above,
+
+```math
+\boldsymbol{\Phi}(r)^{-1}=d\begin{pmatrix}
+\dfrac{9-5s}{5r} & \dfrac{9(s-1)}{5r} & \dfrac{3}{10\mu} & \dfrac{3s}{5\mu}\\[3mm]
+-\dfrac{4}{35r^3} & \dfrac{8}{35r^3} & -\dfrac{1}{70\mu r^2} & \dfrac{1}{35\mu r^2}\\[3mm]
+\dfrac{(3-5s)\,r^4}{35} & \dfrac{2(19s-24)\,r^4}{35} & \dfrac{(3-5s)\,r^5}{35\mu} & \dfrac{(15-4s)\,r^5}{35\mu}\\[3mm]
+\dfrac{2r^2}{5} & \dfrac{6r^2}{5} & -\dfrac{r^3}{5\mu} & -\dfrac{3r^3}{5\mu}
+\end{pmatrix} :
+```
+
+only ``\mu`` and ``s+3=(4\mu+3\kappa)/(\kappa+\mu)`` are inverted, which keeps
+the expression regular for an incompressible layer, ``s\to0``, and makes it
+the one carried over to aging layers, where every inverse is a Volterra
+inverse ([Aging linear Volterra behavior](@ref th-viscoelasticity), §6). It
+inverts the matrix of the modes:
+
+```@example layered_sphere
+LS._shear_M_inverse(r_in, κ, μ) * LS._shear_M_matrix(r_in, κ, μ) ≈ I(4)
+```
 
 In the core the two regular modes are kept (``a_1 = 1, b_1 = 0``
 and ``a_1 = 0, b_1 = 1``; the two singular amplitudes ``c_1 = d_1 = 0``
@@ -551,7 +571,45 @@ For the deviatoric part, on ``(U, W, \sigma_{rr}, \sigma_{r\theta})``:
   ``[\![W]\!] = s_t\,\sigma_{r\theta} = \sigma_{r\theta}/k_t``, the traction being
   continuous.
 - **Membrane**: a surface-elastic shell of moduli ``(\kappa^{\mathrm s}, \mu^{\mathrm s})``
-  generates a jump in the tractions driven by the surface-stress divergence.
+  generates a jump in the tractions driven by the surface-stress divergence,
+  derived below.
+
+**The membrane on the sphere.** The surface stress of the membrane,
+``\boldsymbol\sigma^{\mathrm s}=\lambda^{\mathrm s}(\operatorname{tr}\boldsymbol\varepsilon^{\mathrm s})\,\boldsymbol 1_T+2\mu^{\mathrm s}\boldsymbol\varepsilon^{\mathrm s}``,
+``\kappa^{\mathrm s}=\lambda^{\mathrm s}+\mu^{\mathrm s}``, balances the jump of
+the traction across it: ``[\![\boldsymbol\sigma]\!]\cdot\underline n+\operatorname{div}_{\mathrm s}\boldsymbol\sigma^{\mathrm s}=\underline 0``.
+On the sphere of radius ``r``, whose curvature gives the normal component, its
+three components read, for a field independent of ``\varphi``,
+
+```math
+\sigma^{\mathrm s}_{\theta\theta}+\sigma^{\mathrm s}_{\varphi\varphi}-r\,[\![\sigma_{rr}]\!]=0,
+\qquad
+\partial_\theta\sigma^{\mathrm s}_{\theta\theta}+(\sigma^{\mathrm s}_{\theta\theta}-\sigma^{\mathrm s}_{\varphi\varphi})\cot\theta+r\,[\![\sigma_{r\theta}]\!]=0,
+```
+
+the third being identically satisfied. The surface strains of
+``u_r=U\,P_2``, ``u_\theta=W\,\mathrm dP_2/\mathrm d\theta`` are
+``\varepsilon^{\mathrm s}_{\theta\theta}=(\partial_\theta u_\theta+u_r)/r`` and
+``\varepsilon^{\mathrm s}_{\varphi\varphi}=(u_\theta\cot\theta+u_r)/r``, whose
+sum is ``(2U-6W)\,P_2/r`` since the surface Laplacian of ``P_2`` is
+``-6P_2/r^2``. Substituting,
+
+```math
+[\![\sigma_{rr}]\!]=\frac{4\kappa^{\mathrm s}\,U-12\kappa^{\mathrm s}\,W}{r^2},
+\qquad
+[\![\sigma_{r\theta}]\!]=\frac{-2\kappa^{\mathrm s}\,U+(6\kappa^{\mathrm s}+4\mu^{\mathrm s})\,W}{r^2},
+```
+
+and, for the spherical part ``u_r=U``, ``W=0`` without the factor ``P_2``, the
+first gives the ``4\kappa^{\mathrm s}/r^2`` of the matrix above.
+
+**The surface-conductive interface.** A tangential flux
+``\underline w=-k^{\mathrm s}\,\operatorname{grad}_{\mathrm s}T`` along the
+interface takes what crosses the sphere and does not leave it on the other
+side: ``[\![q_n]\!]+\operatorname{div}_{\mathrm s}\underline w=0``. For a field
+of harmonic degree ``\ell``,
+``\operatorname{div}_{\mathrm s}\operatorname{grad}_{\mathrm s}Y_\ell=-\ell(\ell+1)\,Y_\ell/r^2``,
+so that ``[\![q_n]\!]=-\ell(\ell+1)\,k^{\mathrm s}\,T/r^2``: the matrix above.
 
 These matrices act on the state without the factor ``r``. On the state ``Y``
 of a system of the first order the same interface has the matrix
