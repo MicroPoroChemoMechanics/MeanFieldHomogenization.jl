@@ -86,6 +86,16 @@ the factor ``1 - 0.3\,\nu_0`` (the exact dilute ratio of the changes of ``E`` an
 [Elastic and conductive properties of porous and cracked materials](@ref app-cross-property)
 computes both ratios from the contributions.
 
+The connection does not need the circular shape. For a flat crack of any
+contour in an isotropic matrix, with or without contacts between its faces, the
+normal opening per unit traction and the jump of potential per unit flux solve
+the same equation up to a constant ([Planar cracks of any contour](@ref th-gaussian-cracks), §5),
+so that ``B_{nn}/b = k_0(1-\nu_0)/\mu_0`` [kachanov2023](@cite). The normal part of
+the compliance contribution and the resistivity contribution of such a crack
+are then in a fixed ratio, whatever its contour: a contact that reduces one
+reduces the other by the same factor
+([Cracks with contacts between their faces](@ref app-crack-contacts)).
+
 ## 3. Pores
 
 For spheroidal pores the contributions are not proportional to one another

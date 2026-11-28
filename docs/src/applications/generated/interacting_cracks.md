@@ -354,11 +354,114 @@ make the two tips of a crack differ. A negative ``K_{\mathrm I}``, which a
 crack shielded enough by its neighbors may show, would mean that its faces
 come into contact near that tip: the method, linear, does not prevent it.
 
+## Circular cracks of a solid
+
+The same method holds for circular cracks of an isotropic solid
+([theory, §5](@ref th-interacting-penny)): each crack sends the field of its
+mean normal and shear tractions, now Fabrikant's fields of a loaded circular
+crack, and the factors come along its front. [kachanovIJF1989](@citet)
+tabulate them for two equal cracks of radius ``a``, coplanar with a gap
+``\Delta`` between their edges or stacked at a distance ``\Delta`` between their
+planes, against values of the literature:
+
+````@example interacting_cracks
+lit3 = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "kachanovIJF1989.json"))
+Main.show_literature("kachanovIJF1989") # hide
+nothing #hide
+````
+
+Their factors are written without the factor ``\sqrt{2\pi}`` of the usual
+normalization; the ratios ``K/K^0`` to the factors of an isolated crack do not
+depend on it. The cracks have the radius 1, the solid a Young's modulus 1:
+
+````@example interacting_cracks
+iso(ν) = TensISO{3}(1 / (1 - 2ν), 1 / (1 + ν))
+tension = Tens([0.0 0.0 0.0; 0.0 0.0 0.0; 0.0 0.0 1.0])
+shear = Tens([0.0 0.0 1.0; 0.0 0.0 0.0; 1.0 0.0 0.0])
+pair(center) = [[0.0, 0.0, 0.0] => PennyCrack(1.0), center => PennyCrack(1.0)]
+coplanar(d) = pair([2 + 2d, 0.0, 0.0])                     ## gap Δ = 2a d between the edges
+stacked(d) = pair([0.0, 0.0, 2d])                          ## planes 2a d apart
+KI₀ = 2 / sqrt(π)
+KII₀(ν) = 4 / sqrt(π) / (2 - ν)
+nothing #hide
+````
+
+**Normal load.** The maximum of ``K_{\mathrm I}/K_{\mathrm I}^0``, at the point of
+the front nearest to the other crack (``\varphi = 0``) for coplanar cracks and
+all along the front for stacked ones, and the mean traction, against Tables 2
+and 5:
+
+````@example interacting_cracks
+kl_rows(name) = lit3["tables"][name]
+println("coplanar   Δ/2a   K_I/K⁰ (article, package)   ⟨p⟩/p∞ (article, package)")
+for row in kl_rows("table_2")
+    d = row["Delta_over_2a"]
+    r = first(sif(coplanar(d), iso(0.25), tension; angles = [0.0]))
+    @printf "          %7.5f      %.4f   %.4f            %.4f   %.4f\n" d row["maxK_basic"] r.K_I[1] / KI₀ row["p_avg_over_pinf"] r.traction[1]
+end
+println("stacked    Δ/2a   K_I/K⁰ (article, package)   ⟨p⟩/p∞ (article, package)")
+for row in kl_rows("table_5")
+    d = row["Delta_over_2a"]
+    r = first(sif(stacked(d), iso(0.25), tension; angles = [0.0]))
+    @printf "          %7.5f      %.4f   %.4f            %.4f   %.4f\n" d row["K_basic"] r.K_I[1] / KI₀ row["p_avg_over_pinf"] r.traction[1]
+end
+````
+
+The package recovers the tables to their last digit but at two rows of
+Table 2: the closest cracks, where the traction varies over a ten-thousandth
+of the radius and the two values differ by 0.1 %, and ``\Delta/2a = 0.5``,
+where the package gives 1.0235 against 1.0224 while the neighboring rows
+agree to the digit (its mean traction, 1.0104, agrees there too). Coplanar
+cracks amplify each other at their nearest points, by a factor that grows
+without bound as the gap closes; stacked cracks shield each other all along
+their fronts.
+
+**Shear load.** Under a remote shear along the line of the centers,
+``K_{\mathrm{II}}/K_{\mathrm{II}}^0`` at ``\varphi = 0`` and the mean shear traction,
+against Table 4:
+
+````@example interacting_cracks
+println("coplanar   Δ/2a   K_II/K⁰ (article, package)   ⟨τ⟩/τ∞ (article, package)")
+for row in kl_rows("table_4")
+    d = row["Delta_over_2a"]
+    r = first(sif(coplanar(d), iso(0.25), shear; angles = [0.0]))
+    @printf "          %7.5f      %.4f   %.4f            %.4f   %.4f\n" d row["maxK_basic"] r.K_II[1] / KII₀(0.25) row["tau_avg_over_tauinf"] r.traction[2]
+end
+````
+
+The values agree to the last digit up to a spacing of one diameter, and by
+``4\times10^{-4}`` beyond, where the interaction itself is of that order. The
+table is captioned ``\nu = 0.5``; its values are those of ``\nu = 0.25``,
+which is the Poisson's ratio used above. With ``\nu = 0.5``, the package gives
+at the smallest gap
+
+````@example interacting_cracks
+ν = 0.5 - 1.0e-12                                          ## incompressible, approached
+first(sif(coplanar(0.005), iso(ν), shear; angles = [0.0])).K_II[1] / KII₀(ν)
+````
+
+which is the ratio ``1.3136/0.6002 = 2.189`` of the factors of Table 3 at
+``\nu = 0.5`` and the same gap. That table, around the front:
+
+````@example interacting_cracks
+r3 = first(sif(coplanar(0.005), iso(ν), shear; angles = deg2rad.(0:15:180)))
+println("  φ     K_II/(τ√a) article, package     K_III/(τ√a) article, package")
+for (i, row) in enumerate(kl_rows("table_3"))
+    @printf "%4d°        %8.4f  %8.4f              %8.4f  %8.4f\n" row["phi_deg"] row["KII_our"] r3.K_II[i] / sqrt(2π) row["KIII_our"] r3.K_III[i] / sqrt(2π)
+end
+````
+
+All the values agree but two of ``K_{\mathrm{III}}``: at ``30°`` the package gives
+``-0.2127``, the value the article prints in its column of Fabrikant's exact
+results, where its own column prints ``-0.2369``; at ``105°``, ``-0.3041`` where
+the article prints ``-0.3401``.
+
 ## Where to go next
 
 - [Interacting cracks](@ref th-interacting-cracks): the derivation of the
-  method, of the fields of a loaded crack and of the factors at the tips.
-- [Interacting cracks of a plane](@ref man-interacting-cracks): the syntax.
+  method, of the fields of a loaded crack and of the factors at the tips and
+  along the front of a circular crack.
+- [Interacting cracks](@ref man-interacting-cracks): the syntax.
 - [Cracks seen as fractures](@ref th-fracture-compliance): many cracks at
   once, through the schemes, as sets of fractures.
 - [Cracks of the KTB gneiss read on its velocities](@ref app-ktb-cracks): the

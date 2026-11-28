@@ -52,6 +52,7 @@ include("saturn.jl")
 include("api.jl")
 include("plane.jl")           # the crack of a two-dimensional cell
 include("interacting_plane.jl") # interacting cracks of a plane, by average tractions
+include("interacting_penny.jl") # interacting circular cracks of a solid, by average tractions
 
 # ── Geometry ─────────────────────────────────────────────────────────────────
 export CrackShape, Penny, EllipticShape, Ribbon

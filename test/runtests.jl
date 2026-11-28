@@ -204,6 +204,7 @@ end
         include("Cracks/test_annular.jl")
         include("Cracks/test_arc.jl")
         include("Cracks/test_interacting_plane.jl")
+        include("Cracks/test_interacting_penny.jl")
     end
 
     rungroup("Conductivity") && @testset "Conductivity" begin
