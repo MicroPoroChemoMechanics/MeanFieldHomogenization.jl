@@ -1,5 +1,80 @@
 # Changelog
 
+## v0.32.0 — aging layered spheroids, interacting circular cracks, stress-induced anisotropy
+
+A minor release of new capabilities. The confocal layered spheroid, solved in
+elasticity in the previous releases, now has aging viscoelastic layers; cracks
+gain the density tensors of their orientations, a share in the differential
+scheme, interactions in three dimensions, and the anisotropy that a stress
+induces by closing them. The documentation gains the derivations that were
+missing behind several of these results.
+
+### Breaking
+
+- None in the API: every addition is new, and no function changes its
+  results. Below 1.0 the resolver treats a minor release as breaking, so a
+  package whose compat bound is `MeanFieldHomogenization = "0.31"` must widen
+  it (to `"0.31, 0.32"` or `"0.32"`) to install this one.
+
+### Added
+
+- **The aging layered spheroid.** A `LayeredSpheroid` of aging isotropic layers
+  is accepted by the aging viscoelastic schemes of `homogenize_alv` in
+  elasticity, as the layered sphere and cylinder were (conduction is refused
+  with a message): the
+  Papkovich–Neuber solution of each layer carried over to aging viscoelasticity,
+  its fields split on the powers of the Poisson kernel, the interface system
+  lower-triangular in time and solved by forward substitution, one elastic-size
+  solve per time step. Constant kernels give the elastic results, one layer the
+  Eshelby route of `hill_alv`, a coating equal to the matrix the bare core;
+  non-aging kernels agree with the correspondence principle and a numerical
+  inversion of the Laplace–Carson transform.
+- **Crack density tensors.** `crack_density_tensors(families)` (or of an `RVE`)
+  gives the second- and fourth-rank tensors ``α = Σ ε n⊗n`` and
+  ``β = Σ ε n⊗n⊗n⊗n``; `dilute_crack_compliance(α, β, C₀)` the compliance they
+  add to an isotropic matrix without interaction (the `DiluteDual` estimate).
+- `crack_family_compliances` decomposes the estimate of the differential
+  scheme, each family bringing what it added along the path.
+- **Interacting circular cracks of a solid.** `sif` on a list of
+  `center => PennyCrack` pairs with a stiffness of the solid gives the stress
+  intensity factors along the fronts of interacting circular cracks by the
+  method of average tractions of Kachanov and Laures (1989): Fabrikant's fields
+  of a circular crack under uniform normal and shear tractions, the factors
+  from any traction by the integrals of a circular crack, regularized at the
+  front. The tables of the article are recomputed to their last digit.
+- **Stress-induced anisotropy of a cracked rock.**
+  `acoustoelastic_coefficients(law, Σ′)` for a `ClosingCrackPoroelasticity` law:
+  the derivatives of the drained wave moduli with respect to a uniaxial
+  compression and the coefficients ``a_P`` and ``b_S`` of the induced anisotropy,
+  by automatic differentiation through the closure of every family and the
+  homogenization, with the fields of TensND's method for third-order
+  elasticity.
+
+### Documentation
+
+- Theory: Papkovich–Neuber in aging viscoelasticity (an appendix) and the
+  aging layered spheroid; the harmonic regime (complex modulus, phase,
+  dissipated energy, attenuation, resonance, the Kramers–Kronig relations and
+  their gain–phase approximation, after Booij and Thoone); the double-inclusion
+  reading of the Ponte Castañeda–Willis estimate (Hori and Nemat-Nasser, Hu and
+  Weng); the energy release rate, Irwin's closure integral and the exchange
+  relation; Muskhelishvili's Cauchy integrals, the residue theorem and the
+  Plemelj formulas in the complex-variable appendices, with the circular and
+  elliptic holes; the closed-form inverse, membrane and surface-flow jumps of
+  the layered sphere; circular cracks in the interacting-cracks page; the
+  anisotropy that a stress induces by closing cracks, with closed forms for an
+  isotropic distribution; cracks and fractures told apart; the
+  non-interaction approximation of Kachanov and Sevostianov named as the
+  `DiluteDual` estimate wherever their work is cited; symmetrized products
+  written with a stacked s throughout.
+- Tutorials and applications: the aging layered spheroid against the Eshelby
+  route and the correspondence principle; ellipsoidal cavities and their
+  mixtures with cracks (Kachanov, Tsukrov and Shafiro); the anisotropy induced
+  by closing cracks against the rocks of Johnson and Rasolofosaon; circular
+  interacting cracks (Kachanov and Laures); annular cracks and a short-fiber
+  composite in the cross-property application (Sevostianov; Sevostianov and
+  Kachanov); a drawing of the squirt flow.
+
 ## v0.31.0 — seismic signatures, fluids in the pores, interacting cracks
 
 A minor release: it needs TensND 0.18.1, whose elastic waves turn the
