@@ -950,3 +950,5 @@ end
 # compliance for any anisotropy, of which eq. 41 is the transversely isotropic
 # case. The tutorial [Hill tensors by reduction to a sphere](@ref tut-hill-reduction)
 # applies the reduction through the library on other shapes and matrices.
+# The next application, [Ellipsoidal cavities and their mixtures with cracks](@ref app-ellipsoidal-cavities),
+# uses these tensors for cavities of every ellipsoidal shape.

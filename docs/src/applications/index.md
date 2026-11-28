@@ -24,6 +24,7 @@ One inclusion whose shape is not an ellipsoid, or whose Hill tensor is derived s
 | Page | What it models |
 | :--- | :--- |
 | [Hill tensors by transformation: closed forms derived step by step](@ref app-hill-transformation) | the Hill tensor of an ellipsoid as that of a sphere in a transformed medium, and the closed form it gives for a spheroid in a coaxial transversely isotropic matrix, derived symbolically and held to the numerical back-ends |
+| [Ellipsoidal cavities and their mixtures with cracks](@ref app-ellipsoidal-cavities) | the compressibility of an ellipsoidal cavity of any shape and its limits, and spherical pores mixed with penny cracks under three schemes, after Kachanov, Tsukrov and Shafiro |
 | [Concave pores: superspheres and superspheroids](@ref app-concave-pores) | pores with no Eshelby solution, computed by finite elements and set against the only published data for this shape family |
 | [A concave pore through every route](@ref app-pore-routes) | one superspherical pore by a published table, a finite-element cell, a neural surrogate and a grid of Gaussians, with the deviations measured |
 | [Ring-shaped pores in a conducting matrix](@ref app-insulating-torus) | the toroidal pore in conduction, by a series of toroidal harmonics, against a published study and spheroids of the same volume |

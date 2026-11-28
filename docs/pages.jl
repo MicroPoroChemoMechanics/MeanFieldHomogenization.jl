@@ -320,10 +320,12 @@ pages = [
         # shape, the interactions between several, the cracks, the coated
         # inclusions. Then transport, then the materials.
         "Inclusions of any shape" => [
-            # The Hill tensor of an ellipsoid in closed form, then the shapes
-            # without one: by finite elements, by the four routes, by a series
-            # (the torus), by a conformal map (prismatic pores).
+            # The Hill tensor of an ellipsoid in closed form and the cavities
+            # it gives, then the shapes without one: by finite elements, by the
+            # four routes, by a series (the torus), by a conformal map
+            # (prismatic pores).
             "applications/generated/hill_transformation.md",
+            "applications/generated/ellipsoidal_cavities.md",
             "applications/concave_pores.md",
             "applications/generated/pore_routes.md",
             "applications/generated/insulating_torus.md",
