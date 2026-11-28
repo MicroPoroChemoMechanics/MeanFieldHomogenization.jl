@@ -44,11 +44,11 @@ using MeanFieldHomogenization.LayeredSpheroids: local_temperature, local_gradien
 using TensND
 using Printf
 using Plots
-gr()
+gr();
 
 ## Interactive-3-D helpers (Plotly through require.js); see the file header for
 ## why the include goes through `pkgdir` rather than `@__DIR__`.
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 
 default(; left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)
 
@@ -72,7 +72,7 @@ function _flux_xz(s, coord, k₀, x, z)
     q, p = coord(max(abs(x), 1.0e-9), z)
     u1, _, u3 = local_flux(s, k₀, q, p, 0.0; H_axial = 1.0, H_trans = 0.0)
     return real(u1) * (x < 0 ? -1.0 : 1.0), real(u3)
-end
+end;
 
 # Two parameters deserve a word.
 #
@@ -109,7 +109,7 @@ function _streamline(
         push!(xs, x); push!(zs, z); push!(sp, hypot(f(x, z)...))
     end
     return xs, zs, sp
-end
+end;
 
 # Seeding both edges is what makes the picture complete: downstream from the
 # inflow edge, upstream from the outflow one.
@@ -125,14 +125,14 @@ function _draw_streamlines!(plt, s, coord, k₀, seeds, zedge; qmin = 0.0, clims
         end
     end
     return plt
-end
+end;
 
 # Meridian trace of a spheroid: `x²/ρ_t² + z²/ρ_a² = 1`.
 
 function _outline!(plt, ρ_a, ρ_t; color = :black, lw = 1.5)
     tt = range(0, 2π; length = 300)
     return plot!(plt, ρ_t .* cos.(tt), ρ_a .* sin.(tt); color, lw, label = false)
-end
+end;
 
 # ## Part 1 — Local fields in a two-layer prolate particle
 #
@@ -167,7 +167,7 @@ function _coord_prolate(x, z)
     r1 = sqrt(x^2 + (z - PRO_C)^2)
     r2 = sqrt(x^2 + (z + PRO_C)^2)
     return (r1 + r2) / (2PRO_C), clamp((r2 - r1) / (2PRO_C), -1.0, 1.0)
-end
+end;
 
 # Temperature on a meridian grid. The field is axisymmetric, so the `x < 0` half
 # is the mirror image of the computed one.
@@ -267,7 +267,7 @@ function _streamplot(β; title = "")
     ## finite conductance.
     _outline!(plt, OBL_A, OBL_T; lw = 1 + 2.5β)
     return plt
-end
+end;
 
 # ### Before and after
 #

@@ -38,7 +38,7 @@ third columns respectively.
 ```@example cylinders
 using MeanFieldHomogenization
 using TensND
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 nothing # hide
 ```
 

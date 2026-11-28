@@ -57,7 +57,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 # Hot-mix asphalt (HMA) — binders and experimental mix curves, aging H0/H3/H9
 E_BH0 = Model2S2P1D(1e-7, 1000.0, 2.2, 1.94507827e-3, 0.22, 0.63, 50.0)

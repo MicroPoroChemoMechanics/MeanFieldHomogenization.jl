@@ -36,7 +36,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 ## One model per phase: an elastic bulk channel, a standard-solid shear one.
 PHASE_M = iso_rheology(Spring(30.0), zener_maxwell(10.0, 5.0, 1.0))

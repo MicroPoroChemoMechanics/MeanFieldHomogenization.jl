@@ -84,7 +84,7 @@ on the interval, for each step:
 
 ```@example gaussapprox
 for n in (10, 20, 40, 80)
-    uh = extended(n)
+    local uh = extended(n)
     println("h = 1/", n, "   max |u_h - u| = ", round(maximum(abs(uh((x,)) - u(x)) for x in xs); sigdigits = 3))
 end
 ```

@@ -29,7 +29,7 @@ illustrative, with moduli in GPa and expansion coefficients in 1/K:
 using MeanFieldHomogenization
 using TensND
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 k_M, μ_M, α_M = 5.0, 2.0, 60.0e-6
 k_I, μ_I, α_I = 40.0, 30.0, 5.0e-6

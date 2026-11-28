@@ -135,14 +135,21 @@ norm(km(homogenize(asm, MultipoleExpansion(; nmax = 2), :C)) - km(homogenize(rve
 and the moduli of solids with arrays of cracks of unit radius on the lattice of
 periods ``(a_1, a_1, a_3)``. The overlap check of an assembly treats cracks as
 disks, so that parallel cracks in distinct planes may be stacked as closely as
-wished. For ``a_1 = 3`` and ``a_3 = a_1/2`` the table gives
-``\lambda^*_{33}/\lambda_0 = 0.830``:
+wished. For ``a_1 = 3`` and ``a_3 = a_1/2``, the table of the simple cubic
+arrangement and the package give ``\lambda^*_{33}/\lambda_0``:
 
 ```@example mem_cracks
+using JSON
+kushch = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "kushch2013.json"))
+published = only(r["a3_over_a1_1_2"] for r in kushch["tables"]["conductivity_cracks_so"] if r["a1"] == 3)
 cell = ParticleAssembly(; boundary = PeriodicBox((3.0, 3.0, 1.5)))
 add_matrix!(cell, Dict(:K => TensISO{3}(1.0)))
 add_particle!(cell, :c, (0.0, 0.0, 0.0), EllipticCrack(1.0, 1.0), Dict{Symbol, Any}())
-round(canonical_components(homogenize(cell, MultipoleExpansion(; nmax = 8), :K))[3, 3]; digits = 3)
+(computed = round(canonical_components(homogenize(cell, MultipoleExpansion(; nmax = 8), :K))[3, 3]; digits = 3), published)
+```
+
+```@example mem_cracks
+Main.show_literature("kushch2013") # hide
 ```
 
 The tables are recomputed in the application

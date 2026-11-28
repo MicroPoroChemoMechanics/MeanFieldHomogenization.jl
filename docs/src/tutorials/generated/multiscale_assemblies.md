@@ -44,7 +44,7 @@ using TensND
 using LinearAlgebra
 using Printf
 using Plots
-gr()
+gr();
 
 k_m, μ_m = 1.0, 0.4
 C_m = TensISO{3}(3k_m, 2μ_m)
@@ -55,7 +55,8 @@ C_void = TensISO{3}(3 * 1.0e-9, 2 * 1.0e-9)
 𝟏 = TensISO{3}(1.0)
 μ_of(C) = canonical_components(C)[1, 2, 1, 2]
 μ2_of(C) = (A = canonical_components(C); (A[1, 1, 1, 1] - A[1, 1, 2, 2]) / 2)
-κ_of(C) = (𝟏 ⊡ C ⊡ 𝟏) / 9          # 𝟏 : ℂ : 𝟏 / 9
+κ_of(C) = (𝟏 ⊡ C ⊡ 𝟏) / 9;         # 𝟏 : ℂ : 𝟏 / 9
+nothing #hide
 ````
 
 ## §1 An assembly as the inner cell

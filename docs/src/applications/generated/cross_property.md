@@ -22,7 +22,9 @@ against the closed forms of Bristow and of Sevostianov and Kachanov, as the
 review of [Sevostianov and Kachanov](@cite sevostianov2009) gives them, then
 uses the ratio on
 two sets of measurements reviewed in the same work: a closed-cell aluminum
-foam and plasma-sprayed zirconia coatings.
+foam and plasma-sprayed zirconia coatings. It ends with annular cracks, whose
+elastic and conductive equivalent radii coincide, and with a polymer filled
+with short glass fibers, whose stiffness is predicted from its conductivity.
 
 ````@example cross_property
 using MeanFieldHomogenization
@@ -32,7 +34,7 @@ using ForwardDiff
 using JSON
 using Printf
 using Plots
-gr()
+gr();
 nothing #hide
 ````
 

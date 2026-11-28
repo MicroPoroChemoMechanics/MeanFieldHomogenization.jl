@@ -40,7 +40,7 @@ import DECUHR, Integrals
 
 const canonical = TensND.CanonicalBasis{3, Float64}()
 const tol = (; abstol = 1.0e-12, reltol = 1.0e-10)
-relerr(A, B) = norm(canonical_components(A) - canonical_components(B)) / norm(canonical_components(B))
+relerr(A, B) = norm(canonical_components(A) - canonical_components(B)) / norm(canonical_components(B));
 
 # ## The flattened ellipsoid to first order
 #
@@ -79,7 +79,7 @@ function H_from_first_order(P₁, C, ℬ)
     H = zeros(eltype(Y), 6, 6)
     H[3:5, 3:5] = inv(Y[3:5, 3:5])
     return from_mandel(H, ℬ)
-end
+end;
 
 # Evaluating ``\rho\,\mathbb{Q}^{-1}`` at a small but finite flatness is the
 # obvious alternative, and the theory page does it: its error decreases only
@@ -137,12 +137,12 @@ function P₁_by_forwarddiff(a, b, R, C; ρ₀ = 1.0e-5)
     P(ρ) = mandel(hill_tensor(Ellipsoid(a, b, ρ * b, R), C; method = :nestedquadgk, tol...), canonical)
     P′(ρ) = ForwardDiff.derivative(P, ρ)
     return 2 * P′(ρ₀ / 2) - P′(ρ₀)
-end
+end;
 
 # A random stiffness and a random rotation, drawn by TensND: positive definite
 # (shifted by the identity to stay well away from singular), and uniform over
 # the rotations.
-random_stiffness(rng) = 100 * (rand(rng, Tens{4, 3}; definite = true) + tens_Id4(Val(3), Val(Float64)))
+random_stiffness(rng) = 100 * (rand(rng, Tens{4, 3}; definite = true) + tens_Id4(Val(3), Val(Float64)));
 
 # For each matrix and each aspect ratio ``\eta = b/a``, the table compares
 # ``\mathbb{H}`` from the flattening with ``\mathbb{H}`` from ``\boldsymbol{B}`` by the

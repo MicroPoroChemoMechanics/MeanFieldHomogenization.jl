@@ -20,8 +20,8 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr()  # hide
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))  # hide
+gr();
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 # rounded for display, without negative zeros
 tidy(M; digits = 3) = round.(Matrix(M); digits) .+ 0.0
 nothing # hide
@@ -67,7 +67,7 @@ and the section lies in the plane of the two others, with
 
 ```@example manconformal
 tilted = ConformalHole(polygon_map(3, 4)...; euler_angles = (0.0, π / 3, 0.0))
-plotly_scene(shape_traces(tilted); uid = "man-conformal", height = 420, title = "A prismatic cavity of triangular section, its axis <u><i>e</i></u><sub>1</sub> tilted by π/3") # hide
+plotly_scene(shape_traces(tilted); uid = "man-conformal", height = 420, title = "A prismatic cavity of triangular section, its axis <u><i>e</i></u><sub>1</sub> tilted by π/3")
 ```
 
 ## Its concentration tensors

@@ -27,7 +27,7 @@ using TensND
 using ForwardDiff
 using LinearAlgebra
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 const k_s, μ_s0 = 1.0e6, 1.0
 const TINY = 1.0e-12

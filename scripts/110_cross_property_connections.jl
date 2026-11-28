@@ -27,7 +27,7 @@ using ForwardDiff
 using JSON
 using Printf
 using Plots
-gr()
+gr();
 nothing #hide
 
 # ## Two contributions of one inhomogeneity

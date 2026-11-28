@@ -66,7 +66,7 @@ function print_voigt(C; label = "P", scale = 1.0e6, unit = "×10⁻⁶ MPa⁻¹"
         println()
     end
     return
-end
+end;
 
 # ## §1 Isotropic matrix, four geometries
 #
@@ -89,7 +89,7 @@ let ell = Ellipsoid(1.0)
     @printf "  theory     = %12.9e MPa⁻¹   (err = %.2e)\n" P1111_theory abs(P[1, 1, 1, 1] - P1111_theory)
     @printf "  isotropy   : |P[1111] − P[2222]| = %.2e\n\n" abs(P[1, 1, 1, 1] - P[2, 2, 2, 2])
     print_voigt(P)
-end
+end;
 
 # ### The prolate spheroid — a long fiber
 #
@@ -128,7 +128,7 @@ let ell = Ellipsoid(4.0, 2.0, 1.0)
     err_min = maximum(abs, p - permutedims(p, (2, 1, 3, 4)))
     err_maj = maximum(abs, p - permutedims(p, (3, 4, 1, 2)))
     @printf "\n  symmetry: minor %.2e,  major %.2e\n" err_min err_maj
-end
+end;
 
 # ## §2 Anisotropic matrix — two algorithms, one answer
 #

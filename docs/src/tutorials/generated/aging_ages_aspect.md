@@ -38,9 +38,10 @@ using TensND
 using LinearAlgebra
 using Printf
 using Plots
-gr()
+gr();
 
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
+nothing #hide
 ````
 
 ## The microstructure
@@ -117,7 +118,8 @@ function creep_times(tp; n1 = 30, n2 = 30, tmax = 50.0)
     first_decade = exp10.(range(log10(t0), log10(t0 + 1); length = n1 + 1))[1:(end - 1)]
     tail = exp10.(range(log10(t0 + 1), log10(tmax); length = n2))
     return vcat(first_decade, tail)
-end
+end;
+nothing #hide
 ````
 
 ## Uniaxial creep from the effective relaxation matrix
@@ -152,7 +154,8 @@ function creep_single(law, times)
     J = trapezoidal_matrix(law, times)
     R = volterra_inverse(J; block_size = 6)
     return uniaxial_creep(R, length(times))
-end
+end;
+nothing #hide
 ````
 
 ## The sweep

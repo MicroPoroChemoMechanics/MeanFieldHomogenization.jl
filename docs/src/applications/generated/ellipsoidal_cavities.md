@@ -28,7 +28,7 @@ using TensND
 using ForwardDiff
 using Printf
 using Plots
-gr()
+gr();
 nothing #hide
 ````
 

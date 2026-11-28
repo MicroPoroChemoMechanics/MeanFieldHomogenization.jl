@@ -36,7 +36,7 @@ using Random
 using Printf
 using LinearAlgebra
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" before Literate runs
+gr();  # headless backend; GKSwstype is set to "100" before Literate runs
 
 default(; left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)
 
@@ -49,7 +49,7 @@ function _stiff_Enu(E::Real, ν::Real)
     return TensISO{3}(3K, 2μ)
 end
 
-_iso_Kμ(C::TensISO{4, 3}) = (TensND.get_data(C)[1] / 3, TensND.get_data(C)[2] / 2)
+_iso_Kμ(C::TensISO{4, 3}) = (TensND.get_data(C)[1] / 3, TensND.get_data(C)[2] / 2);
 
 # Convert layer fractions (positive, sum = 1 expected) to ascending radii
 # given a target outer radius `R`. Layer `k` occupies `r_{k-1}..r_k` with
@@ -64,7 +64,7 @@ function _radii_from_fractions(f::AbstractVector{<:Real}, R::Real)
         radii[k] = cbrt(cum)
     end
     return Tuple(radii)
-end
+end;
 
 # ## Setup — random n-layer sphere + random reference
 #

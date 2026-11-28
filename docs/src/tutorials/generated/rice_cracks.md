@@ -25,11 +25,12 @@ using TensND
 using LinearAlgebra
 using Printf
 using Plots
-gr()
+gr();
 
 # Interactive 3-D helpers; `pkgdir` rather than `@__DIR__` so the include also
 # resolves inside a Documenter `@example` block.
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
+nothing #hide
 ````
 
 The matrix is isotropic, of Young modulus ``E``, Poisson ratio ``\nu`` and

@@ -820,6 +820,21 @@ factors,
   = \pi\,\bigl(\tfrac12\,\beta^{-1^{\circ}} + \tfrac32\,(2\alpha + \beta)^{-1^{\circ}}\bigr).
 ```
 
+For an aging matrix, whose kernels ``\alpha`` and ``\beta`` do not commute, the
+kernel that the package computes and the sum of inverses coincide:
+
+```@example alv_crack_inverses
+using MeanFieldHomogenization, TensND
+
+aging = ViscoLaw((t, t′) -> TensISO{3}(3 * (10.0 + 5t′) * (1 + exp(-(t - t′))) / 2,
+    2 * (4.0 + t′) * (1 + exp(-(t - t′) / 2)) / 2))
+times = collect(range(0.0, 2.0; length = 6))
+α, β = iso_params_from_blocks(trapezoidal_matrix(aging, times))   # 3k and 2μ
+J(M) = volterra_inverse(M; block_size = 1)
+B = cod_kernel_alv(RibbonCrack(1.0), aging, times)
+(commute = α * β ≈ β * α, sum_of_inverses = B.B_m ≈ π .* (J(β) ./ 2 .+ 3 .* J(2α .+ β) ./ 2))
+```
+
 It is the limit ``\eta \to 0`` of the elliptic kernels times ``3\pi/8``: as
 ``\eta \to 0``, ``\mathcal{C} \to 1``, ``\mathcal{E} \to 1`` and
 ``\eta^{2}\mathcal{S} \to 0``, so that ``\widetilde{L}_{\ell} \to \alpha + 2\beta``

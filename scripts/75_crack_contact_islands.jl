@@ -28,11 +28,11 @@ using LinearAlgebra
 using Printf
 using Random
 using Plots
-gr()
+gr();
 
 ## Interactive 3-D helpers; `pkgdir` rather than `@__DIR__` so the include also
 ## resolves inside a Documenter `@example` block.
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 
 # The matrix is isotropic, of Young modulus ``E``, Poisson ratio ``\nu``, shear
 # modulus ``\mu`` and conductivity ``k_0``. The crack has the radius ``a = 1``.

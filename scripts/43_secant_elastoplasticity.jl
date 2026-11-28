@@ -101,7 +101,7 @@ using TensND
 using ForwardDiff
 using Printf
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" before Literate runs
+gr();  # headless backend; GKSwstype is set to "100" before Literate runs
 
 # ## §1 The porous material
 #
@@ -134,7 +134,7 @@ const FPORE = 0.1     # porosity
 # outwards from the cavity is resolved shell by shell. Cut open, with the void
 # core at the center:
 
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 
 let n = 5, f = FPORE
     radii = ntuple(i -> i == 1 ? f^(1 / 3) : (f + (1 - f) * (i - 1) / n)^(1 / 3), n + 1)
@@ -167,7 +167,7 @@ function porous_sphere(μs, f)
         ntuple(i -> TensISO{3}(3 * T(KS), 2 * μs[i]), n)...,
     )
     return LayeredSphere(radii, moduli)
-end
+end;
 
 # The composite sphere fills the whole RVE (volume fraction 1) and is
 # homogenized self-consistently: the reference medium is the effective medium
@@ -184,7 +184,7 @@ function kmu_hom(μs, f)
     add_phase!(rve, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => C_ref); fraction = :rest)
     add_phase!(rve, :I, porous_sphere(μs, f), Dict(:C => C_ref); fraction = 1.0)
     return collect(k_mu(homogenize(rve, SelfConsistent(), :C)))
-end
+end;
 
 # ## §2 The secant closure by automatic differentiation
 #
@@ -201,7 +201,7 @@ function secant_update(μs, f, Ev, Ed2)
         x = sqrt(max(0.0, (0.5 * J[1, i] * Ev^2 + J[2, i] * Ed2) / fi))
         x ≤ ε₀ ? MUS : sqrt(2 / 3) * SIG0 / (2x)
     end
-end
+end;
 
 # Direct iteration converges in a few tens of steps; `converged` is returned so
 # that a silently unconverged point can never be plotted as if it were a result.
@@ -215,7 +215,7 @@ function solve_secant(μ0, f, Ev, Ed2; tol = 1.0e-9, maxiter = 200)
         Δ < tol && return μ, true
     end
     return μ, false
-end
+end;
 
 # ## §3 The stress–strain response
 #

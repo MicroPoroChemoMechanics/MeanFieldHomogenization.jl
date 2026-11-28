@@ -47,7 +47,7 @@ using Random
 using Statistics
 using Printf
 using Plots
-gr()
+gr();
 
 default(; left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)
 

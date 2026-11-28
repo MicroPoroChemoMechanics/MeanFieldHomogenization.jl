@@ -39,7 +39,7 @@ coefficient ``T`` is what this page computes.
 
 ```@example granular
 using MeanFieldHomogenization, TensND, ForwardDiff, JSON, Printf, Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 grain(ρ) = LayeredSphere(
     (1.0,), (iso_stiffness(Inf, 1.0e20),);       # a = 1, rigid core
@@ -235,7 +235,7 @@ The transition between the two modes is a matter of ``\rho`` alone, and the
 whole family can be seen at once:
 
 ```@example granular
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 φg = range(0.34, 0.5; length = 17)
 lρ = range(-4, -0.5; length = 15)
 Tg = [min(slope(φ, α, 10.0^l), 6.0) for l in lρ, φ in φg]

@@ -38,7 +38,7 @@ using TensND
 using LinearAlgebra
 using Printf
 using Plots
-gr()
+gr();
 
 default(; left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)
 
@@ -53,7 +53,7 @@ C_void = TensISO{3}(3 * 1.0e-9, 2 * 1.0e-9)
 
 𝟏 = TensISO{3}(1.0)
 μ_of(C) = canonical_components(C)[1, 2, 1, 2]
-κ_of(C) = (𝟏 ⊡ C ⊡ 𝟏) / 9          # 𝟏 : ℂ : 𝟏 / 9
+κ_of(C) = (𝟏 ⊡ C ⊡ 𝟏) / 9;         # 𝟏 : ℂ : 𝟏 / 9
 
 # The one-site schemes read the *same* assembly: `RVE(asm)` forgets the
 # positions and keeps the derived fractions, so no parallel cell has to be

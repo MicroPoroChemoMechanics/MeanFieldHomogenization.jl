@@ -35,7 +35,7 @@ using LinearAlgebra
 using StaticArrays
 using Printf
 using Plots
-gr()
+gr();
 nothing #hide
 ````
 
@@ -226,7 +226,8 @@ function mean_strains(closure::Closure, shapes, C, C₀)
     b = reduce(vcat, [factor * Matrix(1.0I, n, n) for (_, factor) in rows])
     X = A \ b
     return [X[(n * (K - 1) + 1):(n * K), :] for K in 1:N], φ
-end
+end;
+nothing #hide
 ````
 
 For a sphere in one spherical coating the article gives the result in

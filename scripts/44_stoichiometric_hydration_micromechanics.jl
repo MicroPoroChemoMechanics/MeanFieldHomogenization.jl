@@ -46,7 +46,7 @@ using TensND
 using ForwardDiff
 using Printf
 using Plots
-gr()
+gr();
 
 include(joinpath(@__DIR__, "common", "paste_micromechanics.jl"))
 include(joinpath(@__DIR__, "common", "stoichiometric_hydration.jl"))

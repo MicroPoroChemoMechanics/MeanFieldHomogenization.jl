@@ -45,7 +45,7 @@ the continuity conditions of a perfectly bonded interface.
 
 ````@example itz_elastic_limit
 using MeanFieldHomogenization, TensND, LinearAlgebra, JSON, Printf, Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 nothing #hide
 ````
 
@@ -457,7 +457,7 @@ hydrostatic axis, at ``\Sigma_m = T^{\mathrm{ult}}/B_{\mathrm{vol}}``, and its
 edges point to the three uniaxial compressions, far away:
 
 ````@example itz_elastic_limit
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 nothing #hide
 ````
 

@@ -52,7 +52,7 @@ using MeanFieldHomogenization
 using TensND
 using Printf
 using Plots
-gr()
+gr();
 
 default(; left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)
 
@@ -79,7 +79,7 @@ function _particle(ϖ, β; ρ_t = 1.0)
         interfaces = (MeanFieldHomogenization.SurfaceConductiveInterface(β),),
         Nseries = NSERIES,
     )
-end
+end;
 
 # `k^eq` from the volume-averaged concentration tensors. Both are transversely
 # isotropic and diagonal in the spheroid frame, so the ratio is taken
@@ -90,7 +90,7 @@ function _keq(ϖ, β)
     A = gradient_gradient_concentration(s, KC, K0)
     B = flux_gradient_concentration(s, KC, K0)
     return real(B[1, 1] / A[1, 1]), real(B[3, 3] / A[3, 3])
-end
+end;
 
 # ## Aspect-ratio sweep
 #

@@ -167,7 +167,7 @@ closed form on the following pages is written in. Semi-axes
 
 ```@example notation
 using MeanFieldHomogenization
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 nothing # hide
 ```
 

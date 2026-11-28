@@ -82,7 +82,8 @@ function build_rve_base(f::Real)
         fraction = f
     )
     return rve
-end
+end;
+nothing #hide
 ````
 
 The scalar being differentiated is the effective shear modulus at the last
@@ -94,7 +95,8 @@ function effective_mu_final(rve, scheme)
     R̃ = homogenize_alv(rve, scheme, :C; times = TIMES)
     _, β = iso_params_from_blocks(R̃)
     return β[end, end] / 2
-end
+end;
+nothing #hide
 ````
 
 ## §1 The `set_param` lens — ``\partial \mu^{\mathrm{hom}} / \partial f``

@@ -72,7 +72,8 @@ The function `first_order` builds ``\boldsymbol{M}`` from the expression of a
 state and from the equilibrium equations.
 
 ````@example layered_cylinder_radial_symbolic
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "radial_first_order.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "radial_first_order.jl"));
+nothing #hide
 ````
 
 ```@raw html

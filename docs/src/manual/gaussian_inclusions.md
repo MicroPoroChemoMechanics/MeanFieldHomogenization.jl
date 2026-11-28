@@ -27,7 +27,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 nothing # hide
 ```
 

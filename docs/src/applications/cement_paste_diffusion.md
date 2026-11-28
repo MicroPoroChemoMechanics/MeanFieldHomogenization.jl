@@ -36,7 +36,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 # Isotropic property helpers.
 Diso(d) = TensISO{3}(d)             # isotropic 2nd-order diffusivity d·𝟏
@@ -559,7 +559,7 @@ values, exactly as the Echoes book renders them with Plotly:
 # `plotly_surface` comes from the shared figure helpers — it emits a `<div>` plus
 # a `<script>` that pulls plotly.js in *through* require.js, which is what
 # Documenter pages need (see scripts/common/docviz.jl for why).
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 
 plotly_surface(logω, logω, Ze; title = "Elastic percolation threshold φ_elas (%)",
     zlabel = "φ_elas (%)", uid = "surf-phi-elas",

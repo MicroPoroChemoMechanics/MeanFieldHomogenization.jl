@@ -29,7 +29,7 @@ using LinearAlgebra
 using JSON
 using Printf
 using Plots
-gr()
+gr();
 nothing #hide
 ````
 

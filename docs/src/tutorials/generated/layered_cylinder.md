@@ -43,8 +43,8 @@ using LinearAlgebra
 using Printf
 using QuadGK: gauss
 using Plots
-gr()
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+gr();
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 default(; left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)
 
 const ez = (0.0, 0.0, 1.0)

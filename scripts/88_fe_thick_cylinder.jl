@@ -39,7 +39,7 @@ using Ferrite
 using LinearAlgebra
 using Printf
 using Plots
-gr()
+gr();
 
 # `import Ferrite` alone activates the Gauss-point glue — no gmsh needed.
 const EXT = Base.get_extension(

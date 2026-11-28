@@ -28,7 +28,7 @@ using Plots
 
 default(; left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)
 
-iso(k, μ) = TensISO{3}(3k, 2μ)
+iso(k, μ) = TensISO{3}(3k, 2μ);
 
 # The creeping phase is the COMPLIANT one — a binder between stiff, elastic
 # reinforcing layers. That is the configuration in which the two directions
@@ -39,7 +39,7 @@ C_reinf = iso(2.0, 0.8)     # elastic reinforcement
 f_binder, f_reinf = 0.4, 0.6
 
 # Diagonal time block of an ALV operator, as a 6×6 Mandel matrix.
-blk(M, i) = M[(6 * (i - 1) + 1):(6 * i), (6 * (i - 1) + 1):(6 * i)]
+blk(M, i) = M[(6 * (i - 1) + 1):(6 * i), (6 * (i - 1) + 1):(6 * i)];
 
 # ## The elastic limit
 #

@@ -30,7 +30,7 @@ using LinearAlgebra
 using JSON
 using ForwardDiff
 using Plots
-gr()
+gr();
 nothing #hide
 ````
 

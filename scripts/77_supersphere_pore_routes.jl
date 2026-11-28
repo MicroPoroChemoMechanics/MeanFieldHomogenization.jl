@@ -25,9 +25,9 @@ using LinearAlgebra
 using JSON
 using Printf
 using Plots
-gr()
-#md include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl")) # hide
-#md nothing # hide
+gr();
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
+nothing #hide
 
 # ## The pore and the quantity compared
 #
@@ -41,8 +41,8 @@ gr()
 # It is the sphere for ``p = 1`` and the regular octahedron for ``p = 1/2``; it
 # is concave below ``1/2`` and tends to the cube as ``p \to \infty``.
 
-#md X, Y, Z = supersphere_surface(2 * 0.4, 1.0, 1.0, 1.0)      # hide
-#md plotly_scene([surface_trace(X, Y, Z; color = "#f0ad4e", opacity = 0.9)]; uid = "routes-supersphere", height = 420, title = "Supersphere, a = 1, p = 0.4: concave, with conical points on the axes") # hide
+X, Y, Z = supersphere_surface(2 * 0.4, 1.0, 1.0, 1.0)
+plotly_scene([surface_trace(X, Y, Z; color = "#f0ad4e", opacity = 0.9)]; uid = "routes-supersphere", height = 420, title = "Supersphere, a = 1, p = 0.4: concave, with conical points on the axes")
 
 # A pore of volume ``V_p`` in a matrix of compliance ``\mathbb S_0``, under the
 # remote stress ``\boldsymbol\Sigma``, adds to the mean strain of a volume ``V``

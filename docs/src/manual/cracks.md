@@ -14,7 +14,7 @@ whose third vector is the normal.
 ```@example mancracks
 using MeanFieldHomogenization
 using TensND
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 nothing # hide
 ```
 

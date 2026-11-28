@@ -53,7 +53,7 @@ using LinearAlgebra
 using Printf
 using Plots
 
-gr()
+gr();
 
 default(; left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)
 
@@ -197,7 +197,8 @@ spheroid(ω; kw...) = ω ≥ 1 ? Ellipsoid(ω, 1.0, 1.0; kw...) : Ellipsoid(1.0,
 nn_spheroid(ω; kw...) = NeuralHillInclusion(
     spheroid(ω).semi_axes;
     elastic, transport = conduction, guard = :error, kw...
-)
+);
+nothing #hide
 ````
 
 `check_inclusion_interface` reports which level the inclusion satisfies. Level A

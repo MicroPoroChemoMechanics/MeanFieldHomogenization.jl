@@ -85,7 +85,7 @@ factor(σrr / r^(s - 1))
 # of the three problems (`first_order`); the moduli are taken as functions of
 # ``r``, to see whether their derivatives enter.
 
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "radial_first_order.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "radial_first_order.jl"));
 #md # ```@raw html
 #md # <details class="source-file"><summary>Show the code of <code>scripts/common/radial_first_order.jl</code>, which defines <code>first_order</code></summary>
 #md # ```

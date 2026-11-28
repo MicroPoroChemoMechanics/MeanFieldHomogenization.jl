@@ -23,7 +23,7 @@ using MeanFieldHomogenization
 using TensND
 using SymPyPythonCall
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 @syms k0::positive μ0::positive ki::positive μi::positive f::positive ν0::real
 

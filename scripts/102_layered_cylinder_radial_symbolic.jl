@@ -59,7 +59,7 @@ nothing #hide
 # The function `first_order` builds ``\boldsymbol{M}`` from the expression of a
 # state and from the equilibrium equations.
 
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "radial_first_order.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "radial_first_order.jl"));
 #md # ```@raw html
 #md # <details class="source-file"><summary>Show the code of <code>scripts/common/radial_first_order.jl</code>, which defines <code>first_order</code> and <code>first_order_forcing</code></summary>
 #md # ```

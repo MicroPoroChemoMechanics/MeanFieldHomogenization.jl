@@ -30,10 +30,10 @@ using JSON
 using Markdown
 using Printf
 using Plots
-gr()
+gr();
 
 ## Interactive 3D helpers (Plotly through require.js).
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 
 default(; left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)
 

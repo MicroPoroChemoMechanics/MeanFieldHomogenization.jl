@@ -25,7 +25,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 C_solid = iso_stiffness(90.0, 30.0)
 C_void = iso_stiffness(0.01, 0.005)   # soft, not exactly zero
@@ -100,7 +100,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 const k_s, μ_s = 72.0, 32.0        # solid moduli
 const k_p, μ_p = 1.0e-6, 1.0e-6    # pore moduli (numerical regularization)
@@ -117,7 +117,7 @@ different answer:
 
 ```@example tutporousbenchviz
 using MeanFieldHomogenization
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 nothing # hide
 ```
 

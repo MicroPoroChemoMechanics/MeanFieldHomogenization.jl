@@ -27,7 +27,7 @@ using Random
 using JSON
 using Printf
 using Plots
-gr()
+gr();
 nothing #hide
 
 # ## The data

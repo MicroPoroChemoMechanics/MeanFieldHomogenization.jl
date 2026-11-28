@@ -81,7 +81,7 @@ are the corresponding semi-axes, and the in-plane aspect ratio is
 
 ```@example codgeom
 using MeanFieldHomogenization
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 nothing # hide
 ```
 
@@ -496,7 +496,7 @@ tautology:
 
 ```@example Horacle
 using MeanFieldHomogenization, TensND, LinearAlgebra, Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 E, ν = 210.0, 0.3
 C₀ = TensISO{3}(E / (1 - 2ν), E / (1 + ν))   # (3k, 2μ)
@@ -1320,7 +1320,7 @@ cubic matrix of moduli ``C_{1111} = k + 4\mu/3``, ``C_{1122} = k - 2\mu/3`` and
 
 ```@example codresder
 using MeanFieldHomogenization, TensND, ForwardDiff, LinearAlgebra, Plots
-gr()
+gr();
 
 # Cubic matrix, isotropic at p = 0, entered as a general tensor.
 function cubic_matrix(p; k = 30.0, μ = 18.0)

@@ -23,7 +23,7 @@ using LinearAlgebra
 using JSON
 using ForwardDiff
 using Plots
-gr()
+gr();
 nothing #hide
 
 # ## 1. A particle and its zone

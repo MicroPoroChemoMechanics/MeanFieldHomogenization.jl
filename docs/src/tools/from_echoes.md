@@ -231,6 +231,10 @@ end
 plt
 ```
 
+```@raw html
+<details><summary>The bulk moduli of the three schemes, by MFH and by Echoes, at every porosity</summary>
+```
+
 ```@example tut-echoes
 for name in ("MT", "DIFF", "SC")
     scheme = mfh_schemes[name]
@@ -243,6 +247,10 @@ for name in ("MT", "DIFF", "SC")
                 "  k_Echoes=", k_e, "  relerr=", round(_relerr(k_jl, k_e), sigdigits = 3))
     end
 end
+```
+
+```@raw html
+</details>
 ```
 
 | Scheme | Agreement | Source of the residual |

@@ -39,7 +39,7 @@ using Random: Xoshiro
 using ForwardDiff
 using SymPyPythonCall
 using Plots
-gr()
+gr();
 default(; left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)
 
 relgap(P, Q) = norm(P - Q) / norm(Q)

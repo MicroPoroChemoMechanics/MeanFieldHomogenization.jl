@@ -104,7 +104,8 @@ of the three problems (`first_order`); the moduli are taken as functions of
 ``r``, to see whether their derivatives enter.
 
 ````@example layered_sphere_radial_symbolic
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "radial_first_order.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "radial_first_order.jl"));
+nothing #hide
 ````
 
 ```@raw html

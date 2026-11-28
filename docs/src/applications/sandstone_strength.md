@@ -39,7 +39,7 @@ self-consistent polycrystal with spherical pores of volume fraction ``\varphi``.
 
 ```@example sandstone
 using MeanFieldHomogenization, TensND, ForwardDiff, Printf, Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 brick(μs, kt) = LayeredSphere(
     (1.0,), (iso_stiffness(Inf, μs),);        # R = 1, incompressible grain
@@ -262,7 +262,7 @@ its length, so that the edges of the surface are the envelopes and their ends
 rather than the cells of the ``\kappa`` grid:
 
 ```@example sandstone
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 φv = 0.25
 coef = [coefficients(κv, φv) for κv in κs]
 ## n points evenly spaced along the polyline pts.

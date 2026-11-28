@@ -127,7 +127,7 @@ using LinearAlgebra
 using Printf
 using Plots
 
-gr()
+gr();
 default(; left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)
 
 const NI = MeanFieldHomogenization.NeuralInclusions
@@ -184,10 +184,9 @@ must not mesh anything. `scripts/nn/make_excentered_figures.jl` produces both
 the figure and the table below.
 
 ````@example neural_excentered_sphere
-for f in ("excentered_report.md", "excentered_comparison.md")
-    path = joinpath(NI.MODEL_DIR, f)
-    isfile(path) && print(read(path, String), "\n")
-end
+using Markdown
+reports = [joinpath(NI.MODEL_DIR, f) for f in ("excentered_report.md", "excentered_comparison.md")]
+Markdown.parse(join((join(filter(l -> !startswith(l, "<!--"), readlines(p)), "\n") for p in reports if isfile(p)), "\n\n"))
 ````
 
 ## §5 In a scheme

@@ -47,7 +47,7 @@ using TensND
 using ForwardDiff
 using LinearAlgebra
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 const d_clin, d_hyd, d_san = 3.15, 2.073, 2.648
 const K_clin, μ_clin = 116.7, 53.8

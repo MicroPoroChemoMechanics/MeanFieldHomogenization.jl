@@ -70,7 +70,7 @@ function build_rve_base(f::Real)
         fraction = f
     )
     return rve
-end
+end;
 
 # The scalar being differentiated is the effective shear modulus at the last
 # instant, ``\mu^{\mathrm{hom}}(t_n, t_n) = \beta_{nn}/2``, read off the isotropic
@@ -80,7 +80,7 @@ function effective_mu_final(rve, scheme)
     R̃ = homogenize_alv(rve, scheme, :C; times = TIMES)
     _, β = iso_params_from_blocks(R̃)
     return β[end, end] / 2
-end
+end;
 
 # ## §1 The `set_param` lens — ``\partial \mu^{\mathrm{hom}} / \partial f``
 #

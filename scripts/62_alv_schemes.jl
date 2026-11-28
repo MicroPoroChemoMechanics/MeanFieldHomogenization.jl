@@ -29,7 +29,7 @@ using TensND
 using LinearAlgebra
 using Printf
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" before Literate runs
+gr();  # headless backend; GKSwstype is set to "100" before Literate runs
 
 # ## §1 An aging matrix and elastic reinforcements
 #
@@ -84,7 +84,7 @@ function matrix_only()
     rve = RVE(; distribution_shape = Ellipsoid(1.0))
     add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
     return rve
-end
+end;
 
 # `symmetrize = :iso` averages the inclusion contribution over all orientations,
 # so the composite stays isotropic however flat the spheroids are. The RVE's
@@ -112,7 +112,7 @@ end
 
 const T = vcat(0.0, 10 .^ range(-2, log10(20.0); length = 60))
 
-creep(rve, scheme) = uniaxial_creep(homogenize_alv(rve, scheme, :C; times = T))
+creep(rve, scheme) = uniaxial_creep(homogenize_alv(rve, scheme, :C; times = T));
 
 # ## §3 Four schemes on spherical inclusions
 #

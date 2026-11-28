@@ -24,7 +24,7 @@ using TensND
 using JSON
 using Printf
 using Plots
-gr()
+gr();
 nothing #hide
 
 # ## A rock with cracks of every orientation
