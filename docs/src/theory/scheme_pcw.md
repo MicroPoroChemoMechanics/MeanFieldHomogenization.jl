@@ -20,7 +20,8 @@ inclusion phases, with these ellipsoids unrestricted. It builds the energy
 principle (§1), restricts it to a polarization uniform in each phase (§2),
 evaluates the statistical terms (§3) and solves the stationarity system (§4).
 The case of a single ellipsoid (§5), Mori–Tanaka (§6), the concentration
-tensors (§7) and the cracks (§8) follow, and §9 gathers the assumptions. The
+tensors (§7), a reading by double inclusions (§8) and the cracks (§9) follow,
+and §10 gathers the assumptions. The
 premises have nothing in common with those of the
 [Maxwell scheme](@ref th-scheme-maxwell), with which the estimate nevertheless
 coincides in one case.
@@ -180,7 +181,7 @@ requires ``\mathcal D^{ij} = \mathcal D^{ji}``.
 The figure shows a microstructure of this kind for one family of aligned flat
 inclusions and a spherical ellipsoid ``\mathcal D``: each inclusion is centered
 in a sphere of half the size of ``\mathcal D``, and these spheres do not overlap,
-so that no center comes closer to another than ``\mathcal D`` allows (§8).
+so that no center comes closer to another than ``\mathcal D`` allows (§9).
 
 Inside ``\mathcal D^{ij}`` the density vanishes and the integrand reduces to
 ``-\,n_j\,\mathbb T^{ij}(\underline r)``. Expanding the interaction tensor,
@@ -352,10 +353,158 @@ The field that loads the inclusions is the mean strain of the matrix when the
 bracket reduces to ``\mathbb I``, as it does when every inclusion has the shape of
 the distribution: the Mori–Tanaka case again.
 The package implements the estimate with a single distribution ellipsoid, and
-[`concentration_tensors`](@ref) returns these tensors, the crack families of §8
+[`concentration_tensors`](@ref) returns these tensors, the crack families of §9
 entering as they do in the [Maxwell](@ref th-scheme-maxwell) estimate.
 
-## 8. Cracks
+## 8. A double-inclusion reading
+
+The estimate was obtained from statistics, without any auxiliary problem. The
+double-inclusion model of [horiMM1993](@citet) gives it a mechanical reading,
+and [huMM2000](@citet) drew from it the links of the estimate with Mori–Tanaka and
+with the estimate of Kuster and Toksöz. The reading also shows where such a
+model stops being exact, which matters for coated inclusions.
+
+**The model.** Each inclusion ``\Omega_i`` of phase ``i`` is surrounded by a
+shell ``\Omega_i^a`` of stiffness ``\mathbb C_i^a``, such that the inclusion and
+the double inclusion ``\omega_i = \Omega_i\cup\Omega_i^a`` are both ellipsoids,
+neither similar nor coaxial in general. The shells occupy the volume fraction
+``\varphi_i``, the matrix outside every double inclusion the fraction
+``\varphi_0``, so that ``\varphi_0 + \sum_i (f_i + \varphi_i) = 1``, and the
+inclusion fills the fraction ``\alpha_i = f_i/(f_i + \varphi_i)`` of its double
+inclusion. The model assumes that each double inclusion responds as if it were
+alone in the matrix ``\mathbb C_0``, loaded at infinity by a strain
+``\boldsymbol E^\infty`` common to all of them, and that the matrix outside the
+double inclusions carries the mean strain ``\boldsymbol E^\infty``.
+
+![(a) Inclusions of any orientation, each inside an ellipsoid of fixed shape and orientation; (b) one double inclusion alone in the matrix under the remote strain.](../assets/schemes/double_inclusion.svg)
+
+**Two exact averages.** Alone in the matrix, the double inclusion obeys the
+integral equation
+
+```math
+\boldsymbol\varepsilon(\underline x) = \boldsymbol E^\infty
+  - \int_{\omega_i}\mathbb G^0(\underline x - \underline x'):\boldsymbol\tau(\underline x')\,\mathrm dV' ,
+\qquad
+\boldsymbol\tau = (\mathbb C - \mathbb C_0):\boldsymbol\varepsilon .
+```
+
+Averaging it over an ellipsoid that contains ``\underline x'`` brings in the
+integral of ``\mathbb G^0`` over that ellipsoid, which is its Hill tensor whatever
+the position of ``\underline x'`` inside it (the interior property of the Eshelby
+solution, together with the evenness of ``\mathbb G^0``). Over ``\omega_i``, every
+``\underline x'`` is inside, and with ``\bar{\boldsymbol\tau}_i`` and
+``\bar{\boldsymbol\tau}_i^a`` the means of the polarization over the inclusion
+and over the shell,
+
+```math
+\langle\boldsymbol\varepsilon\rangle_{\omega_i} = \boldsymbol E^\infty
+  - \mathbb P_d^i:\big[\alpha_i\,\bar{\boldsymbol\tau}_i + (1 - \alpha_i)\,\bar{\boldsymbol\tau}_i^a\big] ,
+```
+
+where ``\mathbb P_d^i`` is the Hill tensor of ``\omega_i`` in ``\mathbb C_0``. Over
+``\Omega_i``, the points ``\underline x'`` of the inclusion give
+``\mathbb P_i:\bar{\boldsymbol\tau}_i`` in the same way. For a point of the shell,
+the integral over ``\underline x\in\Omega_i`` is that of an exterior point, which
+varies with ``\underline x'``. Splitting the polarization of the shell into its
+mean and its fluctuation, the mean part gives
+``(\mathbb P_d^i - \mathbb P_i):\bar{\boldsymbol\tau}_i^a``, since for
+``\underline x`` in ``\Omega_i`` the integral of ``\mathbb G^0(\underline x - \cdot)``
+over the shell is the difference of the integrals over ``\omega_i`` and over
+``\Omega_i``. Hence, exactly,
+
+```math
+\langle\boldsymbol\varepsilon\rangle_{\Omega_i} = \boldsymbol E^\infty
+  - \mathbb P_i:\bar{\boldsymbol\tau}_i - (\mathbb P_d^i - \mathbb P_i):\bar{\boldsymbol\tau}_i^a - \boldsymbol R_i ,
+\qquad
+\boldsymbol R_i = \frac{1}{|\Omega_i|}\int_{\Omega_i}\int_{\Omega_i^a}
+  \mathbb G^0(\underline x - \underline x'):\big(\boldsymbol\tau(\underline x') - \bar{\boldsymbol\tau}_i^a\big)\,\mathrm dV'\,\mathrm dV .
+```
+
+[horiMM1993](@citet) leave out ``\boldsymbol R_i``. With
+``\bar{\boldsymbol\tau}_i = (\mathbb C_i - \mathbb C_0):\langle\boldsymbol\varepsilon\rangle_{\Omega_i}``
+and
+``\bar{\boldsymbol\tau}_i^a = (\mathbb C_i^a - \mathbb C_0):\langle\boldsymbol\varepsilon\rangle_{\Omega_i^a}``,
+the two averages are then two linear equations for the mean strains of the
+inclusion and of its shell. The term vanishes when the polarization of the shell
+is uniform, and in particular when it is zero.
+
+**A shell of matrix.** Take ``\mathbb C_i^a = \mathbb C_0``. The shell carries no
+polarization, ``\boldsymbol R_i = \boldsymbol 0``, and the inclusion sees
+``\boldsymbol E^\infty`` as if it were alone:
+``\langle\boldsymbol\varepsilon\rangle_{\Omega_i} = \mathbb A_i^{\mathrm{dil}}:\boldsymbol E^\infty``
+and ``\bar{\boldsymbol\tau}_i = \mathbb N_i:\boldsymbol E^\infty``, with the
+``\mathbb N_i`` of §4. The first average becomes
+``\langle\boldsymbol\varepsilon\rangle_{\omega_i} = (\mathbb I - \alpha_i\,\mathbb P_d^i:\mathbb N_i):\boldsymbol E^\infty``,
+and the mean over the whole volume, with ``(f_i + \varphi_i)\,\alpha_i = f_i``,
+
+```math
+\boldsymbol E = \varphi_0\,\boldsymbol E^\infty + \sum_i (f_i + \varphi_i)\,\langle\boldsymbol\varepsilon\rangle_{\omega_i}
+  = \Big(\mathbb I - \sum_j f_j\,\mathbb P_d^j:\mathbb N_j\Big):\boldsymbol E^\infty .
+```
+
+Eliminating ``\boldsymbol E^\infty``,
+
+```math
+\langle\boldsymbol\varepsilon\rangle_{\Omega_i} = \mathbb A_i^{\mathrm{dil}}:\Big(\mathbb I - \sum_j f_j\,\mathbb P_d^j:\mathbb N_j\Big)^{-1}:\boldsymbol E ,
+\qquad
+\mathbb C^{\mathrm{hom}} = \mathbb C_0 + \sum_i f_i\,\mathbb N_i:\Big(\mathbb I - \sum_j f_j\,\mathbb P_d^j:\mathbb N_j\Big)^{-1} .
+```
+
+The shells have dropped out: the double inclusion enters through the shape and
+the orientation of ``\omega_i`` only, by ``\mathbb P_d^i``, and not through its
+size. Two choices of these shapes give the estimates met so far
+[huMM2000](@cite).
+
+- **One shape and one orientation for every double inclusion**,
+  ``\mathbb P_d^i = \mathbb P_d``, whatever the shapes and orientations of the
+  inclusions inside: the effective stiffness is the estimate of §5, with
+  ``\mathbb N_\Sigma = \sum_i f_i\,\mathbb N_i``, and the concentration tensors
+  are those of §7. The outer ellipsoid of the double inclusion is the
+  distribution ellipsoid ``\mathcal D``; its size being free, it can be taken as
+  the safety ellipsoid ``\frac12\,\mathcal D`` of §9, which contains the inclusion
+  and does not overlap its neighbors, as in panel (a) of the figure.
+- **Each double inclusion similar and coaxial to its inclusion**,
+  ``\mathbb P_d^i = \mathbb P_i``: since
+  ``\mathbb I - \mathbb P_i:\mathbb N_i = \mathbb A_i^{\mathrm{dil}}``, the
+  bracket is ``f_0\,\mathbb I + \sum_j f_j\,\mathbb A_j^{\mathrm{dil}}``, and the
+  estimate is that of Mori and Tanaka. When the inclusions differ in shape or
+  orientation, the double inclusions differ too, and no single distribution
+  ellipsoid describes them: this is the asymmetry of §6.
+
+[huMM2000](@citet) also show that the estimate of Kuster and Toksöz, used in
+geophysics, in the form they recall, is the first case, the composite sphere of
+that estimate playing the role of ``\omega_i``. It thus describes a
+microstructure of the class of §3, provided the fraction respects the bound of
+§9: for spheroids of aspect ratio ``\omega`` in a spherical distribution,
+``f\le\omega`` if ``\omega\le 1`` and ``f\le 1/\omega^2`` if ``\omega\ge 1``.
+
+**A shell that is not the medium.** The term ``\boldsymbol R_i`` no longer
+vanishes as soon as the shell and the medium of the Green operator differ. This
+happens in two ways.
+
+- *A coating of its own stiffness*, ``\mathbb C_i^a\ne\mathbb C_0``: the strain
+  of the coating is not uniform, and neither is its polarization. The two
+  averages, ``\boldsymbol R_i`` left out, are then a closure of the coated
+  inclusion, the multi-inclusion model, and no longer an exact relation. Its
+  error against the exact solutions of the layered sphere and of the confocal
+  spheroid is measured in
+  [Coated inclusions: closures on the mean strains, and the exact solution](@ref app-coated-estimates);
+  in conduction, a coating relation without this term exists for confocal
+  layers ([Layered ellipsoid](@ref th-layered-ellipsoid), §3).
+- *A medium that is not the matrix*. [horiMM1993](@citet) also take the
+  effective medium as the medium of the Green operator, which loads the shell of
+  matrix with the polarization
+  ``(\mathbb C_0 - \mathbb C^{\mathrm{hom}}):\boldsymbol\varepsilon``. For
+  spheres, the double inclusion in the effective medium is the composite sphere
+  of the three-phase model of [christensenLo1979](@citet), and one expects its
+  result; the model gives
+  instead the [self-consistent](@ref th-scheme-sc) estimate.
+  [huMM2000](@citet) confirm it on the concentration tensors and trace it to the
+  term left out, which is not zero with this medium; they leave its evaluation
+  open. The exact solution of the composite sphere, from which the three-phase
+  model follows, is that of the [Layered sphere](@ref th-layered-sphere).
+
+## 9. Cracks
 
 Every phase so far has a volume. A crack family is the flat limit of a family
 of spheroids at a fixed density
@@ -406,7 +555,7 @@ density limit recedes to infinity, and the estimate reduces to the
 non-interaction approximation, which Mori–Tanaka also gives for cracks
 [ponte1995](@cite).
 
-## 9. Framework and limits
+## 10. Framework and limits
 
 The assumptions met along the derivation delimit where the estimate can be
 used, and are worth checking before using it.
@@ -419,7 +568,7 @@ used, and are worth checking before using it.
 - Two-point statistics only, homogeneous, without long-range order, and with
   ellipsoidal symmetry for each pair of phases, ``\mathcal D^{ij} = \mathcal D^{ji}``.
 - Impenetrable inclusions: each ``\mathcal D^{ij}`` contains
-  ``\Omega_i - \Omega_j``, which caps the fractions and the crack densities (§8).
+  ``\Omega_i - \Omega_j``, which caps the fractions and the crack densities (§9).
 - A rigorous bound only when the matrix is the softest or the stiffest phase,
   and only for the class of microstructures sharing these statistics.
 - Exact to first order in the fractions, the distribution acting at second order.

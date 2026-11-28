@@ -185,6 +185,13 @@ pair = (
   ratio of the volumes of confocal ellipsoids: the relation of section 3 is
   then an approximation, measured in
   [Coated inclusions: closures on the mean strains, and the exact solution](@ref app-coated-estimates).
+  The double-inclusion model of [horiMM1993](@citet) closes the coated
+  ellipsoid in the same spirit and leaves out the effect of the fluctuation of
+  the polarization in the coating. That term vanishes only when the coating has
+  the stiffness of the medium of the Green operator: the model is then exact and
+  reads the [Ponte Castañeda–Willis](@ref th-scheme-pcw) estimate (its §8); with
+  a coating of its own stiffness, or the matrix shell in an effective medium,
+  it is not, as [huMM2000](@citet) point out for the second case.
 - **Confocal boundaries.** Similar ellipsoids are not confocal; for them, as
   for any other shape of the layers, the response is computed on a
   finite-element cell ([Finite-element inclusions](@ref man-fe-inclusions)).

@@ -390,8 +390,45 @@ function scheme_mem()
     end
 end
 
+"""
+    double_inclusion()
+
+The double-inclusion reading of the Ponte Castañeda–Willis estimate: (a) each
+inclusion ``Ω_i`` inside an ellipsoid ``ω_i`` of fixed shape and orientation,
+whatever the orientation of the inclusion; (b) one double inclusion alone in the
+matrix under the remote strain, its shell of stiffness ``ℂ_i^a``.
+"""
+function double_inclusion()
+    return sheet("schemes/double_inclusion", 780, 400) do
+        # (a) the RVE: aligned outer ellipsoids, inclusions of any orientation
+        ca, side = Point(180, 222), 300.0
+        rve_box(ca, side, side)
+        rng = StableRNG(4)
+        A, B = 46.0, 30.0
+        centers = [ca + Point(x, y) for (x, y) in ((-92, -96), (8, -100), (100, -78), (-96, -10), (2, -6), (98, 20), (-90, 84), (8, 92), (102, 110))]
+        for (k, p) in enumerate(centers)
+            ell(p, A, B; fill = nothing, stroke = MUTED, lw = 1.1, dash = [4, 3])
+            ell(p, 24.0, 7.0, π * rand(rng); fill = BLUE, stroke = nothing)
+        end
+        label(m("Omega_i"), centers[5] + Point(-2, 44); size = 16)
+        label(m("omega_i"), centers[6] + Point(36, -40); size = 16, color = MUTED)
+        label(txt("(a)"), ca + Point(-side / 2 + 4, -side / 2 - 18); size = 15, halign = :left)
+        then_arrow(Point(348, 222), Point(392, 222))
+        # (b) one double inclusion in the matrix, under the remote strain
+        cb = Point(570, 222)
+        unbounded_box(cb, 330, 300; label_tensor = "bb(C)_0")
+        ell(cb, 118, 76; fill = COATING, stroke = INK, lw = 1.3)
+        ell(cb, 52, 18, -0.45; fill = BLUE, stroke = INK, lw = 1.2)
+        label(m("Omega_i, bb(C)_i"), cb + Point(0, 40); size = 16)
+        label(m("Omega_i^a, bb(C)_i^a"), cb + Point(0, -50); size = 16)
+        label(m("omega_i"), cb + Point(-104, -72); size = 16, halign = :right)
+        remote_loading(cb + Point(165, -150), "bold(E)^infinity"; len = 26)
+        label(txt("(b)"), cb + Point(-165 + 4, -150 - 18); size = 15, halign = :left)
+    end
+end
+
 scheme_figures() = (
-    rve_decomposition(), rve_mori_tanaka(), rve_self_consistent(), rve_maxwell(), rve_pcw(),
+    rve_decomposition(), rve_mori_tanaka(), rve_self_consistent(), rve_maxwell(), rve_pcw(), double_inclusion(),
     scheme_voigt(), scheme_reuss(), scheme_laminated(), scheme_dilute(), scheme_dilute_dual(),
     scheme_mori_tanaka(), scheme_self_consistent(), scheme_asymmetric_self_consistent(),
     scheme_differential(), scheme_cluster(), scheme_eim(), scheme_mem(),
