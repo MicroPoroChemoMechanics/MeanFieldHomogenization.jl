@@ -234,7 +234,7 @@ to ``\sigma_0 + 150`` MPa.
 
 A crystal deforms by slip on the systems of its lattice: a plane of normal
 ``\underline{n}_s`` and a direction ``\underline{m}_s`` in it, of Schmid tensor
-``\boldsymbol P_s = \operatorname{sym}(\underline m_s \otimes \underline n_s)``. Each
+``\boldsymbol P_s = \underline m_s\stackrel{s}{\otimes}\underline n_s``. Each
 system slips when its resolved shear stress exceeds its critical value, and
 hardens with the slip accumulated on all of them ([meric1991](@citet)):
 

@@ -66,9 +66,9 @@ to the bracket and ``-\,\kappa_c\,\varepsilon_c\,\mathbb C_0:\mathbb H_c:\mathbb
 \mathbb S^{\mathrm{MT}} = \mathbb S_0 + \mathbb X ,
 ```
 
-which is the non-interaction approximation of the
-[dual dilute estimate](@ref th-scheme-dilute-stress): for cracks, Mori–Tanaka and
-[`DiluteDual`](@ref) coincide. The crack term in the bracket is not optional: an
+which is the [dual dilute estimate](@ref th-scheme-dilute-stress), the
+non-interaction approximation of Kachanov and Sevostianov: for cracks,
+Mori–Tanaka and [`DiluteDual`](@ref) coincide. The crack term in the bracket is not optional: an
 additive crack term alone would make the stiffness vanish at a moderate density.
 
 ## 3. Concentration tensors

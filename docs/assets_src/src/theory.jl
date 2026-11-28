@@ -738,9 +738,50 @@ function theory_plemelj_arc(; path = "theory/plemelj_arc", panel::Bool = true)
     end
 end
 
+"""
+    theory_harmonic_cycle()
+
+A harmonic strain and the stress it produces (left): the stress leads by the
+loss angle δ and has |M*| times the amplitude; the same cycle in the plane
+(ε, σ) (right), an ellipse whose area is the energy dissipated per cycle.
+"""
+function theory_harmonic_cycle(; path = "theory/harmonic_cycle", panel::Bool = true)
+    δ, gain = 0.5, 1.6
+    return sheet(path, 760, 300; panel = panel) do
+        # left: the two signals over one period and a half
+        o, L, A = Point(40, 150), 330.0, 70.0
+        @layer (setcolor(GUIDE); setline(1.0); line(o, o + Point(L + 10, 0), :stroke); line(o + Point(0, -A * 1.4), o + Point(0, A * 1.4), :stroke))
+        ts = range(0, 3π; length = 300)
+        x(t) = o.x + L * t / (3π)
+        ε = [Point(x(t), o.y - A * cos(t)) for t in ts]
+        σ = [Point(x(t), o.y - A * cos(t + δ) * gain / 1.4) for t in ts]
+        @layer (setcolor(VECTOR); setline(2.2); poly(ε, :stroke))
+        @layer (setcolor(CRACK); setline(2.2); poly(σ, :stroke))
+        label(m("epsilon(t)"), Point(x(0.15), o.y - A - 16); size = 15, color = VECTOR, halign = :left)
+        label(m("sigma(t)"), Point(x(π - δ), o.y + A * gain / 1.4 + 20); size = 15, color = CRACK)
+        # the lead of the stress: from its crest to that of the strain
+        y = o.y - A - 6
+        @layer (setcolor(MUTED); setline(1.0); setdash([3, 2]);
+            line(Point(x(2π - δ), o.y - A * gain / 1.4), Point(x(2π - δ), y - 14), :stroke);
+            line(Point(x(2π), o.y - A), Point(x(2π), y - 14), :stroke))
+        arrow_ab(Point(x(2π), y - 10), Point(x(2π - δ), y - 10); color = MUTED, lw = 1.2, head = 6)
+        label(m("delta \\/ omega"), Point(x(2π - δ / 2), y - 26); size = 14, color = MUTED)
+        label(m("t"), o + Point(L + 16, 4); size = 15, halign = :left)
+        # right: the cycle in the plane (ε, σ)
+        c, R = Point(580, 150), 95.0
+        @layer (setcolor(GUIDE); setline(1.0); line(c + Point(-R - 20, 0), c + Point(R + 20, 0), :stroke); line(c + Point(0, -R - 20), c + Point(0, R + 20), :stroke))
+        cyc = [c + Point(R * cos(t), -R * cos(t + δ) * gain / 1.4 * 0.9) for t in range(0, 2π; length = 241)]
+        @layer (setcolor(tint(CRACK, 0.75)); poly(cyc, :fill; close = true))
+        @layer (setcolor(CRACK); setline(2.0); poly(cyc, :stroke; close = true))
+        label(m("epsilon"), c + Point(R + 26, 4); size = 15, halign = :left)
+        label(m("sigma"), c + Point(6, -R - 22); size = 15, halign = :left)
+        label(m("Delta W = pi M'' epsilon_0^2"), c + Point(0, R + 34); size = 15)
+    end
+end
+
 theory_figures() = (
     theory_residue_poles(), theory_gaussian_crack(), theory_conformal_map(), theory_plane_problem(),
     theory_parameter_classes(), theory_radial_problem(),
     theory_holomorphic_map(), theory_affine_ellipses(), theory_contour_stress(), theory_crack_closure(),
-    theory_cauchy_residues(), theory_plemelj_arc(),
+    theory_cauchy_residues(), theory_plemelj_arc(), theory_harmonic_cycle(),
 )

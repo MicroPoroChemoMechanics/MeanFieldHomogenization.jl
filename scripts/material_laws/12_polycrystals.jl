@@ -19,7 +19,7 @@
 # lattice, a critical resolved shear stress ``\tau_0`` and a viscous overstress.
 # On system ``s`` of the grain, of normal ``\underline{n}_s`` and direction
 # ``\underline{m}_s`` rotated with it, the resolved shear stress is
-# ``\tau_s = \boldsymbol{\sigma}:\operatorname{sym}(\underline{m}_s\otimes\underline{n}_s)``.
+# ``\tau_s = \boldsymbol{\sigma}:\underline{m}_s\stackrel{s}{\otimes}\underline{n}_s``.
 # As the viscous overstress becomes small (the parameter ``K`` of the law), a grain
 # slips only on the systems whose resolved stress reaches ``\tau_0``.
 #

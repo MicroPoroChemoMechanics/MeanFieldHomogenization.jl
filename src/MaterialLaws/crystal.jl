@@ -3,8 +3,8 @@
 #
 #  A crystal deforms plastically by slip on a finite set of systems, each a
 #  plane of unit normal n and a direction m in it. The slip rate of a system is
-#  driven by its resolved shear stress τ = σ : sym(m ⊗ n), the plastic strain is
-#  the sum of the slips times the Schmid tensors sym(m ⊗ n), and each system
+#  driven by its resolved shear stress τ = σ : m ⊗ˢ n, the plastic strain is
+#  the sum of the slips times the Schmid tensors m ⊗ˢ n, and each system
 #  hardens with the slip accumulated on all of them.
 #
 #  The systems of the cubic lattices are not a table: they follow from their
@@ -45,7 +45,7 @@ function slip_systems(lattice::Symbol)
     return [(n, m) for n in planes for m in directions if abs(dot(n, m)) < 1.0e-12]
 end
 
-# The Schmid tensor sym(m ⊗ n) of each system, as the columns of a 6 × N matrix
+# The Schmid tensor m ⊗ˢ n of each system, as the columns of a 6 × N matrix
 # in Kelvin–Mandel components: the resolved shear stresses are its transpose
 # times σ, and the plastic strain is it times the slips.
 function _schmid_matrix(systems, R)
@@ -66,7 +66,7 @@ Viscoplasticity of a single crystal by slip. The elasticity is cubic
 [`slip_systems`](@ref)), and the crystal is oriented by `frame`, the TensND basis
 whose vectors are its cube axes. On each system ``s`` of normal
 ``\\underline{n}_s`` and direction ``\\underline{m}_s``, with the Schmid tensor
-``\\boldsymbol{P}_s = \\operatorname{sym}(\\underline{m}_s \\otimes \\underline{n}_s)``,
+``\\boldsymbol{P}_s = \\underline{m}_s\\stackrel{s}{\\otimes}\\underline{n}_s``,
 
 ```math
 \\tau_s = \\boldsymbol{\\sigma}:\\boldsymbol{P}_s,\\qquad

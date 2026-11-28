@@ -299,7 +299,8 @@ last(sif(crack, c, Tens([0.0 0.5; 0.5 1.0]))), sqrt(π) .* (1.0, 0.5)
 ```
 
 A sheet with parallel cracks, normal to the second axis, at the density
-``\rho``: without interaction between the cracks its compliance across them is
+``\rho``: in the non-interaction approximation of Kachanov, that is the
+[`DiluteDual`](@ref) estimate, its compliance across them is
 ``(1+2\pi\rho)/E`` and the one along them is unchanged
 [kachanov1992](@cite).
 
@@ -316,7 +317,7 @@ S = canonical_components(inv(homogenize(cracked(c, ρ), MoriTanaka(), :C)))
 ```
 
 Cracks oriented at random leave the sheet isotropic. Young's modulus is
-``E/(1+\pi\rho)`` without interaction, which the scheme of Mori and Tanaka
+``E/(1+\pi\rho)`` in that approximation ([`DiluteDual`](@ref)), which the scheme of Mori and Tanaka
 keeps, and ``E\,\mathrm{e}^{-\pi\rho}`` by the differential scheme
 [kachanov1992](@cite):
 

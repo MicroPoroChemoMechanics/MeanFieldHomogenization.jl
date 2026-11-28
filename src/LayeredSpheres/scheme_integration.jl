@@ -356,7 +356,7 @@ in the isotropic reference `C₀`:
 
 The sums are the strain of the material of the layers. ``\\Delta\\alpha`` and ``\\Delta\\beta`` add the
 displacement jumps across its [`SpringInterface`](@ref)s,
-``\\frac{1}{V}\\oint[\\![\\underline{u}]\\!]\\otimes^{\\mathrm s}\\underline{n}\\,\\mathrm{d}S``, and vanish when every interface is
+``\\frac{1}{V}\\oint[\\![\\underline{u}]\\!]\\stackrel{s}{\\otimes}\\underline{n}\\,\\mathrm{d}S``, and vanish when every interface is
 perfect or a membrane. The jumps must belong to some phase for the strain
 average rule ``\\boldsymbol{E} = \\sum_i f_i\\,\\langle\\boldsymbol{\\varepsilon}\\rangle_i`` to hold: those of the inner
 interfaces always belong to the sphere, and `external` decides for the outer

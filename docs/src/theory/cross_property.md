@@ -15,7 +15,9 @@ and what the approximation drops; the subject is reviewed by
 
 ## 1. Two sums over the same inhomogeneities
 
-Without interactions between inhomogeneities, the compliance and the
+In the non-interaction approximation of these works, formulated in compliances
+and in resistivities, which is the [`DiluteDual`](@ref) estimate of the package
+([Dilute estimates](@ref th-scheme-dilute-stress)), the compliance and the
 resistivity ``\boldsymbol r = \boldsymbol K^{-1}`` of a material are those of the
 matrix plus one contribution per inhomogeneity,
 

@@ -244,6 +244,7 @@ problem itself that must be generalized.
 | Page | What it adds |
 | :--- | :----------- |
 | [The Laplace-Carson approach](@ref th-laplace-carson) | the correspondence principle: a non-aging problem solved as an elastic one, transform by transform |
+| [The harmonic regime](@ref th-harmonic-regime) | complex modulus, gain and phase, energy per cycle and quality factor, attenuation of a plane wave, a single relaxation, resonance, and causality: the relations of Kramers and Kronig |
 | [Aging linear Volterra behavior](@ref th-viscoelasticity) | moduli and conductivities become Volterra operators; the algebra of the chain is unchanged, the order of its factors is not free, and every scheme is restated in that algebra |
 
 ## Appendices

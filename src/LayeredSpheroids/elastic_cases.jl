@@ -479,7 +479,7 @@ end
 The unnormalized surface moment on one confocal surface,
 
 ```math
-\\oint_{q}\\operatorname{sym}(\\underline u\\otimes\\underline e_q)\\,\\mathrm dS,
+\\oint_{q}\\underline u\\stackrel{s}{\\otimes}\\underline e_q\\,\\mathrm dS,
 \\qquad \\mathrm dS = c^2\\,\\bar q\\,w\\,\\mathrm dp\\,\\mathrm d\\varphi .
 ```
 
@@ -533,8 +533,8 @@ difference of two surface moments,
 
 ```math
 \\langle\\boldsymbol\\varepsilon\\rangle_k \\, V_k
-   = \\oint_{q=q_{\\mathrm{out}}} \\operatorname{sym}(\\underline u\\otimes\\underline e_q)\\,\\mathrm dS
-   - \\oint_{q=q_{\\mathrm{in}}}  \\operatorname{sym}(\\underline u\\otimes\\underline e_q)\\,\\mathrm dS .
+   = \\oint_{q=q_{\\mathrm{out}}} \\underline u\\stackrel{s}{\\otimes}\\underline e_q\\,\\mathrm dS
+   - \\oint_{q=q_{\\mathrm{in}}}  \\underline u\\stackrel{s}{\\otimes}\\underline e_q\\,\\mathrm dS .
 ```
 
 Pass `q_in = 1` for the core: the confocal surface degenerates to the focal

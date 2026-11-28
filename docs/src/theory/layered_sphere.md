@@ -644,8 +644,8 @@ gives
 
 ```math
 \frac{1}{|B|}\int_B \boldsymbol\varepsilon\,\mathrm dV
-= \frac{1}{|B|}\oint_{\partial B^-}\underline u\otimes^{\mathrm s}\underline n\,\mathrm dS
-- \frac{1}{|B|}\sum_{r_k < R}\oint_{S_k}[\![\underline u]\!]\otimes^{\mathrm s}\underline n\,\mathrm dS,
+= \frac{1}{|B|}\oint_{\partial B^-}\underline u\stackrel{s}{\otimes}\underline n\,\mathrm dS
+- \frac{1}{|B|}\sum_{r_k < R}\oint_{S_k}[\![\underline u]\!]\stackrel{s}{\otimes}\underline n\,\mathrm dS,
 ```
 
 with ``S_k`` the interface of radius ``r_k``, ``\underline n`` its outward normal and

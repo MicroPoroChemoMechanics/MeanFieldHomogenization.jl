@@ -144,6 +144,7 @@ pages = [
         # no such map exists and the Eshelby problem itself is generalized.
         "Extension to viscoelasticity" => [
             "theory/laplace_carson.md",
+            "theory/harmonic_regime.md",
             "theory/viscoelasticity.md",
         ],
         "Appendices" => [

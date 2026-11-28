@@ -12,8 +12,8 @@ derivative in the complex sense and with the maps they define. This appendix
 gives the part of their theory that those solutions use: the derivatives
 (section 1), harmonic and biharmonic functions (sections 2 and 3), the
 integrals along a contour, which give the theorems of Cauchy and of the
-residues (section 4), the Cauchy integrals and their values on the contour
-(section 5), their special forms on the unit circle (section 6), the logarithm
+residues (section 4), the Cauchy integrals and their values on the contour, a
+closed curve or the real axis (section 5), their special forms on the unit circle (section 6), the logarithm
 (section 7) and the conformal maps (section 8). The proofs are given when they
 are short, and the sections of [Muskhelishvili](@cite muskhelishvili1977) are
 quoted otherwise.
@@ -432,6 +432,52 @@ the first case the Cauchy integral ``F`` is zero in ``S^-``, so that
 ``F(z)=-\frac{1}{2\pi\mathrm{i}}\oint_L\frac{f(t)}{t-z}\mathrm{d}t+a`` is
 holomorphic in ``S^-``, zero in ``S^+`` and jumps by ``-f``, so that
 ``F^-=f``.
+
+**On the real axis.** A function of time that vanishes before an instant has a
+transform holomorphic in a half-plane, and the contour becomes the real axis
+([Muskhelishvili](@cite muskhelishvili1977), sections 71 and 72). Run from
+``-\infty`` to ``+\infty``, the axis leaves the upper half-plane ``S^+`` on its
+left and the lower one ``S^-`` on its right. Let ``f`` be holomorphic in
+``S^-``, continuous up to the axis, and tend to zero at infinity. For ``z`` in
+``S^-``, close the segment ``[-R,R]`` by the half-circle ``C_R`` of radius
+``R`` in ``S^-``; the boundary of the half-disc, run counterclockwise, is the
+segment from ``R`` to ``-R`` followed by ``C_R``, and Cauchy's formula gives
+``-\int_{-R}^{R}\frac{f(t)}{t-z}\,\mathrm{d}t+\int_{C_R}\frac{f(t)}{t-z}\,\mathrm{d}t=2\pi\mathrm{i}\,f(z)``.
+The integral over ``C_R`` is at most ``\pi R\,\max_{C_R}\lvert f\rvert/(R-\lvert z\rvert)``,
+which tends to zero, so that
+
+```math
+\frac{1}{2\pi\mathrm{i}}\int_{-\infty}^{+\infty}\frac{f(t)}{t-z}\,\mathrm{d}t=
+\begin{cases} 0, & z\in S^+,\\ -f(z), & z\in S^- ,\end{cases}
+```
+
+the first case by Cauchy's theorem. The formulas of Plemelj hold on the axis
+as on an arc: the Cauchy integral ``F`` is zero on the side ``+`` and equal to
+``-f`` on the side ``-``, so that ``F^+-F^-=f`` holds, while
+``F^++F^-=-f(t_0)`` equals the principal value
+``\frac{1}{\mathrm{i}\pi}\,\mathrm{PV}\!\int\frac{f(t)}{t-t_0}\,\mathrm{d}t``. Hence
+
+```math
+f(t_0)=\frac{\mathrm{i}}{\pi}\,\mathrm{PV}\!\int_{-\infty}^{+\infty}\frac{f(t)}{t-t_0}\,\mathrm{d}t ,
+\qquad
+\operatorname{Re}f(t_0)=-\frac1\pi\,\mathrm{PV}\!\int_{-\infty}^{+\infty}\frac{\operatorname{Im}f(t)}{t-t_0}\,\mathrm{d}t,
+\qquad
+\operatorname{Im}f(t_0)=\frac1\pi\,\mathrm{PV}\!\int_{-\infty}^{+\infty}\frac{\operatorname{Re}f(t)}{t-t_0}\,\mathrm{d}t :
+```
+
+the real and imaginary parts of ``f`` on the axis determine each other, a pair
+of Hilbert transforms; for a function holomorphic in ``S^+`` the two signs
+change. The function ``f(z)=1/(1+\mathrm{i}z)``, whose pole ``z=\mathrm{i}`` lies in
+``S^+``, has ``\operatorname{Re}f=1/(1+t^2)`` and ``\operatorname{Im}f=-t/(1+t^2)``
+on the axis; the principal value, written as an ordinary integral by pairing
+``t_0\pm u``, gives the second from the first:
+
+```@example thholo
+using QuadGK
+A(t) = 1 / (1 + t^2)                              # Re f on the axis
+B_hilbert(t₀) = quadgk(u -> (A(t₀ + u) - A(t₀ - u)) / u, 0, Inf)[1] / π
+[B_hilbert(t₀) - (-t₀ / (1 + t₀^2)) for t₀ in (-2.0, 0.3, 1.7)]
+```
 
 ## 6. Series and Cauchy integrals on the unit circle
 

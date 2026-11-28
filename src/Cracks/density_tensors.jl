@@ -41,15 +41,16 @@ end
 
 Compliance added by circular cracks of density tensors `α` and `β`
 ([`crack_density_tensors`](@ref)) to an isotropic matrix of stiffness `C₀`,
-without interaction:
+without interaction, that is in the non-interaction approximation of Kachanov, the
+[`DiluteDual`](@ref MeanFieldHomogenization.Schemes.DiluteDual) estimate:
 
 ```math
-\\Delta\\mathbb S = h\\Bigl[\\tfrac12\\bigl(\\boldsymbol 1\\boxtimes^{\\mathrm s}\\boldsymbol\\alpha
-  + \\boldsymbol\\alpha\\boxtimes^{\\mathrm s}\\boldsymbol 1\\bigr) - \\frac{\\nu_0}{2}\\,\\mathbb\\beta\\Bigr],
+\\Delta\\mathbb S = h\\Bigl[\\tfrac12\\bigl(\\boldsymbol 1\\stackrel{s}{\\boxtimes}\\boldsymbol\\alpha
+  + \\boldsymbol\\alpha\\stackrel{s}{\\boxtimes}\\boldsymbol 1\\bigr) - \\frac{\\nu_0}{2}\\,\\mathbb\\beta\\Bigr],
 \\qquad h = \\frac{32\\,(1-\\nu_0^2)}{3\\,(2-\\nu_0)\\,E_0},
 ```
 
-``(\\boldsymbol a\\boxtimes^{\\mathrm s}\\boldsymbol b)_{ijkl} = (a_{ik}b_{jl}+a_{il}b_{jk})/2``. It is the sum
+``(\\boldsymbol a\\stackrel{s}{\\boxtimes}\\boldsymbol b)_{ijkl} = (a_{ik}b_{jl}+a_{il}b_{jk})/2``. It is the sum
 of the compliance contributions of the families, written with the moments of
 the orientations only.
 """

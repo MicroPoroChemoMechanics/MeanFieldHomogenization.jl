@@ -451,9 +451,9 @@ integral of the displacement, and the average of an equilibrated stress a
 contour integral of the traction:
 
 ```math
-\langle\boldsymbol\varepsilon\rangle = \frac{1}{\pi r^2}\oint \underline{u}\otimes^{\mathrm s}\underline{n}\,\mathrm{d}s,
+\langle\boldsymbol\varepsilon\rangle = \frac{1}{\pi r^2}\oint \underline{u}\stackrel{s}{\otimes}\underline{n}\,\mathrm{d}s,
 \qquad
-\langle\boldsymbol\sigma\rangle = \frac{1}{\pi r^2}\oint \underline{x}\otimes^{\mathrm s}(\boldsymbol\sigma\cdot\underline{n})\,\mathrm{d}s .
+\langle\boldsymbol\sigma\rangle = \frac{1}{\pi r^2}\oint \underline{x}\stackrel{s}{\otimes}(\boldsymbol\sigma\cdot\underline{n})\,\mathrm{d}s .
 ```
 
 They are therefore read on the state:

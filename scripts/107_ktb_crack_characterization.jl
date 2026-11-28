@@ -235,7 +235,7 @@ end
 #
 # ```math
 # \mathbb S^{\mathrm{model}} = \mathbb C(400\ \mathrm{MPa})^{-1}
-#   + \sum_{i=1}^{3}\operatorname{sym}\bigl(\underline e_i\otimes\boldsymbol Z_i\otimes\underline e_i\bigr),
+#   + \sum_{i=1}^{3}\underline e_i\stackrel{s}{\otimes}\boldsymbol Z_i\stackrel{s}{\otimes}\underline e_i,
 # \qquad
 # \boldsymbol Z_i = Z_N^i\,\underline e_i\otimes\underline e_i + Z_T^i\,(\boldsymbol 1 - \underline e_i\otimes\underline e_i) .
 # ```

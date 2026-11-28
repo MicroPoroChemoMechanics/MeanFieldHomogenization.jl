@@ -126,7 +126,7 @@ components(hole_H(disk, C_iso)), circle_closed_form(1.0, 1.0, 2.0)
 # ``\underline{n} = (-\sin\varphi, \cos\varphi)`` normal to it. Its opening
 # under the traction ``\underline{n}\cdot\boldsymbol{\sigma}`` is the tensor
 # ``\boldsymbol{B}`` ([`cod_tensor`](@ref)), and
-# ``\mathbb{H} = \frac{2}{\pi}\,\underline{n}\otimes^s\boldsymbol{B}\otimes^s\underline{n}``.
+# ``\mathbb{H} = \frac{2}{\pi}\,\underline{n}\stackrel{s}{\otimes}\boldsymbol{B}\stackrel{s}{\otimes}\underline{n}``.
 # [Tsukrov and Kachanov](@cite tsukrov2000), after Mauge and Kachanov, find
 # ``\boldsymbol{B}`` independent of the orientation of the crack in an
 # orthotropic plate, with the eigenvalues ``\pi C(1 \pm D)/2`` along the axes
@@ -232,8 +232,9 @@ end
 # Since ``\mathbb{H}`` holds no harmonic of ``\varphi`` beyond the second,
 # three families at ``0``, ``60^\circ`` and ``120^\circ`` give that average
 # exactly. The cell of the plane holds the plate and the families, each of
-# one third of the area fraction ``p``, and the scheme without interactions,
-# [`DiluteDual`](@ref), adds their contributions to the compliance:
+# one third of the area fraction ``p``, and [`DiluteDual`](@ref), the
+# non-interaction approximation of Kachanov, adds their contributions to the
+# compliance:
 
 function plate_with_holes(β, p; families = 3, C = C₀)
     rve = RVE()

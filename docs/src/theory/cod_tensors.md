@@ -1428,13 +1428,14 @@ is linear in ``\underline n\otimes\underline n`` and in
 ``\underline n\otimes\underline n\otimes\underline n\otimes\underline n``:
 
 ```math
-\frac{4\pi}{3}\,\mathbb H = h\Bigl[\tfrac12\bigl(\boldsymbol 1\boxtimes^{\mathrm s}\underline n\otimes\underline n
-  + \underline n\otimes\underline n\boxtimes^{\mathrm s}\boldsymbol 1\bigr)-\frac{\nu_0}{2}\,\underline n\otimes\underline n\otimes\underline n\otimes\underline n\Bigr],
+\frac{4\pi}{3}\,\mathbb H = h\Bigl[\tfrac12\bigl(\boldsymbol 1\stackrel{s}{\boxtimes}\underline n\otimes\underline n
+  + \underline n\otimes\underline n\stackrel{s}{\boxtimes}\boldsymbol 1\bigr)-\frac{\nu_0}{2}\,\underline n\otimes\underline n\otimes\underline n\otimes\underline n\Bigr],
 \qquad h=\frac{32\,(1-\nu_0^2)}{3\,(2-\nu_0)\,E_0},
 ```
 
-with ``(\boldsymbol a\boxtimes^{\mathrm s}\boldsymbol b)_{ijkl}=(a_{ik}b_{jl}+a_{il}b_{jk})/2``. Summed
-over families of densities ``\varepsilon_i`` without interaction, the
+with ``(\boldsymbol a\stackrel{s}{\boxtimes}\boldsymbol b)_{ijkl}=(a_{ik}b_{jl}+a_{il}b_{jk})/2``. Summed
+over families of densities ``\varepsilon_i`` in the non-interaction
+approximation of Kachanov, the [`DiluteDual`](@ref) estimate, the
 orientations enter through two moments only, the crack density tensors of
 [kachanov1993](@citet),
 
@@ -1443,7 +1444,7 @@ orientations enter through two moments only, the crack density tensors of
 \qquad
 \mathbb\beta=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i\otimes\underline n_i\otimes\underline n_i,
 \qquad
-\Delta\mathbb S=h\Bigl[\tfrac12\bigl(\boldsymbol 1\boxtimes^{\mathrm s}\boldsymbol\alpha+\boldsymbol\alpha\boxtimes^{\mathrm s}\boldsymbol 1\bigr)-\frac{\nu_0}{2}\,\mathbb\beta\Bigr] .
+\Delta\mathbb S=h\Bigl[\tfrac12\bigl(\boldsymbol 1\stackrel{s}{\boxtimes}\boldsymbol\alpha+\boldsymbol\alpha\stackrel{s}{\boxtimes}\boldsymbol 1\bigr)-\frac{\nu_0}{2}\,\mathbb\beta\Bigr] .
 ```
 
 They describe any distribution of orientations, discrete or continuous. For

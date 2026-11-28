@@ -29,7 +29,9 @@ nothing #hide
 
 # ## Two contributions of one inhomogeneity
 #
-# Without interactions, an inhomogeneity adds its compliance contribution
+# In the non-interaction approximation of Kachanov and Sevostianov, formulated in
+# compliances and resistivities, which is [`DiluteDual`](@ref) here (see
+# [Dilute estimates](@ref th-scheme-dilute-stress)), an inhomogeneity adds its compliance contribution
 # ``\mathbb{H}`` to the compliance ``\mathbb{S}_0`` of the matrix and its
 # resistivity contribution ``\boldsymbol{R}`` to the resistivity
 # ``\boldsymbol{K}_0^{-1}``. For pores of volume fraction ``f`` and for cracks
@@ -98,7 +100,7 @@ for ν in (0.0, 0.2, 0.33, 0.45)
 end
 
 # The same numbers come out of one cell that carries both properties, `:C`
-# and `:K`, homogenized twice by the scheme without interactions
+# and `:K`, homogenized twice by [`DiluteDual`](@ref)
 # ([`DiluteDual`](@ref)), here at the density ``\rho = 0.1``:
 
 function cracked_cell(E₀, ν₀, k₀, ρ)
@@ -148,7 +150,7 @@ end
 # ## Spheres and spheroids
 #
 # For spherical pores both contributions are isotropic and the connection is
-# exact in the approximation without interactions ([sevostianov2009](@citet),
+# exact in the non-interaction approximation ([sevostianov2009](@citet),
 # Eq. (5.12a)):
 #
 # ```math
@@ -260,7 +262,7 @@ function foam_cell(p)
     return rve
 end
 estimates(p, scheme) = (young(homogenize(foam_cell(p), scheme, :C)) / E₀, conductivity(homogenize(foam_cell(p), scheme, :K)) / k₀)
-schemes = ("no interaction" => DiluteDual(), "Mori-Tanaka" => MoriTanaka(), "differential" => DifferentialScheme(), "self-consistent" => SelfConsistent())
+schemes = ("DiluteDual (NIA)" => DiluteDual(), "Mori-Tanaka" => MoriTanaka(), "differential" => DifferentialScheme(), "self-consistent" => SelfConsistent())
 println("scheme             E/E₀ at p = 0.3   0.45   0.8      k/k₀ at p = 0.3   0.45   0.8")
 for (name, scheme) in schemes
     values = [estimates(p, scheme) for p in (0.3, 0.45, 0.8)]
@@ -297,9 +299,9 @@ for (name, scheme) in schemes[1:3]
     @printf "%-18s %10.4f %8.4f %8.4f %8.4f\n" name ratio.((0.1, 0.3, 0.5, 0.8))...
 end
 
-# Without interactions and with Mori and Tanaka's scheme the ratio is that of
+# In the non-interaction approximation ([`DiluteDual`](@ref)) and with Mori and Tanaka's scheme the ratio is that of
 # the contributions at every porosity: for pores, the Mori-Tanaka estimate is
-# the one without interactions with ``f`` replaced by ``f/(1-f)``, in both
+# that of the non-interaction approximation with ``f`` replaced by ``f/(1-f)``, in both
 # properties alike. The differential scheme raises it with the porosity, to
 # 2.4 at ``p = 0.8``; the measurements, which follow the constant coefficient
 # in the figure of the previous section, do not support that rise. The ratio
@@ -311,7 +313,7 @@ end
 # [kachanov2018](@citet), section 7.1) hold microcracks of two families,
 # roughly parallel to the substrate plane ``(x_1, x_2)`` and normal to it.
 # The Young modulus ``E_1`` was measured along the substrate and the thermal
-# conductivity ``k_3`` across it. Without interactions, a crack density tensor
+# conductivity ``k_3`` across it. In the non-interaction approximation, a crack density tensor
 # ``\boldsymbol{\alpha} = \frac1V\sum a^3\,\underline{n}\otimes\underline{n}``
 # governs the resistivity, ``(k_0 - k_i)/k_i = \frac83\alpha_{ii}``, and the
 # approximate connection ties ``E_1`` to ``k_1``; the ratio
@@ -373,7 +375,7 @@ end
 # approximate relation (7.16), closer to them, owes part of that to the term
 # it drops. The moduli are four to eleven times lower than that of dense
 # zirconia, and the cracks that produce such drops have densities of order
-# one and above, where the approximation without interactions is used well beyond its
+# one and above, where the non-interaction approximation is used well beyond its
 # range.
 #
 # ## Where to go next

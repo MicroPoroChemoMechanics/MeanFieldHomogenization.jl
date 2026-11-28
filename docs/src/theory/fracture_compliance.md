@@ -5,12 +5,32 @@
     compliance contribution ``\mathbb H`` of a crack, and the scheme pages of this
     chapter, whose estimates are decomposed here.
 
-A family of parallel cracks changes the compliance of a solid as a set of
-parallel fractures does, and seismology describes such a set by two numbers per
-unit length, its normal and tangential compliances. This page writes the excess
-compliance of a crack family under each scheme, reads the compliance of a
-fracture set on it, and adds up sets of fractures; the waves of the resulting
-medium are those of [TensND](@extref TensND th-plane-waves).
+The two words name two idealizations of a surface across which the
+displacement jumps, at two scales.
+
+- A **crack** is a flat inclusion of the microstructure: a surface of
+  discontinuity of the displacement bounded in its plane (a disk, an ellipse, a
+  ribbon), much smaller than the representative volume and than the wavelength.
+  It enters a cell through its density ``\varepsilon`` and its compliance
+  contribution ``\mathbb H``, which depends on its shape and on the matrix around
+  it ([Crack opening displacement and compliance](@ref th-cod-tensors)).
+- A **fracture** is a planar discontinuity that crosses the whole region of
+  interest, as a joint or a bedding plane does in a rock mass. Its detail (the
+  cracks, the contacts and the voids of its plane) is not described: the plane
+  is a *linear-slip interface*, across which the jump of displacement is
+  proportional to the traction it transmits,
+  ``[\![\underline u]\!] = \boldsymbol K\cdot(\boldsymbol\sigma\cdot\underline n)``,
+  ``\boldsymbol K`` its compliance, a symmetric second-rank tensor (a length per
+  unit stress). Seismology describes a set of parallel fractures, one every
+  length ``L``, by ``\boldsymbol Z = \boldsymbol K/L`` and its normal and
+  tangential parts ``Z_N``, ``Z_T`` (§2).
+
+Both change the compliance of the solid in the same way: a family of parallel
+flat cracks adds a term of the form that a set of fractures adds (§2). This page
+writes the excess compliance of a crack family under each scheme (§1), reads on
+it the compliance of the equivalent fracture set (§2), and adds up sets of
+fractures (§3); the waves of the resulting medium are those of
+[TensND](@extref TensND th-plane-waves).
 
 ## 1. The excess compliance of a crack family
 
@@ -67,19 +87,20 @@ body of each scheme, at its own estimate.
 ## 2. The compliance of a fracture set
 
 A set of parallel fractures of normal ``\underline n``, one every length ``L``,
-each of compliance ``\mathbb K`` (the jump of displacement per unit traction across
+each of compliance ``\boldsymbol K`` (the jump of displacement per unit traction across
 it), changes the compliance by [schoenberg1995](@cite)
 
 ```math
-\Delta\mathbb S = \operatorname{sym}(\underline n\otimes\boldsymbol Z\otimes\underline n),
+\Delta\mathbb S = \underline n\stackrel{s}{\otimes}\boldsymbol Z\stackrel{s}{\otimes}\underline n,
 \qquad
-\boldsymbol Z = \mathbb K/L ,
+\boldsymbol Z = \boldsymbol K/L ,
 ```
 
-the symmetrization being over the minor symmetries:
+the symmetrized product ``\stackrel{s}{\otimes}`` making the tensor symmetric in its first
+two and in its last two indices:
 ``\Delta S_{ijkl} = \tfrac14(n_i Z_{jk} n_l + n_j Z_{ik} n_l + n_i Z_{jl} n_k + n_j Z_{il} n_k)``.
 One set is exactly the periodic laminate of layers of thickness ``L`` with a
-spring interface of compliance ``\mathbb K`` ([Laminates](@ref th-laminate)).
+spring interface of compliance ``\boldsymbol K`` ([Laminates](@ref th-laminate)).
 
 Conversely, ``\boldsymbol Z`` is read on ``\Delta\mathbb S``. With
 ``\boldsymbol M = \underline n\cdot\Delta\mathbb S\cdot\underline n``
@@ -102,7 +123,7 @@ whence ``\underline n\cdot\boldsymbol M\cdot\underline n = Z_N``,
 A set invariant by rotation about its normal has
 ``\boldsymbol Z = Z_N\,\underline n\otimes\underline n + Z_T\,(\boldsymbol 1 - \underline n\otimes\underline n)``,
 with ``Z_T = (\operatorname{tr}\boldsymbol Z - Z_N)/2``. When the excess compliance of a
-crack family has the form ``\operatorname{sym}(\underline n\otimes\boldsymbol Z\otimes\underline n)``,
+crack family has the form ``\underline n\stackrel{s}{\otimes}\boldsymbol Z\stackrel{s}{\otimes}\underline n``,
 which is the case of flat cracks, whose contribution
 ``\mathbb H = k\,\underline n\stackrel{s}{\otimes}\boldsymbol B\stackrel{s}{\otimes}\underline n`` has it
 ([Crack opening displacement and compliance](@ref th-cod-tensors)), these formulas read on
@@ -114,7 +135,7 @@ estimate of the surroundings of the cracks.
 ## 3. Several sets, and three orthogonal ones
 
 The changes of several sets of fractures add up,
-``\mathbb S = \mathbb S_b + \sum_s \operatorname{sym}(\underline n_s\otimes\boldsymbol Z_s\otimes\underline n_s)``,
+``\mathbb S = \mathbb S_b + \sum_s \underline n_s\stackrel{s}{\otimes}\boldsymbol Z_s\stackrel{s}{\otimes}\underline n_s``,
 the sets not interacting. For three orthogonal sets of normals the vectors
 ``\underline e_i`` of a frame, each invariant about its normal, a set ``i`` changes
 in that frame ``\Delta S_{iiii}`` by ``Z_N^i`` and, for ``j \neq i``, ``\Delta S_{ijij}`` by
