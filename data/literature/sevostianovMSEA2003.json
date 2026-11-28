@@ -1,0 +1,158 @@
+{
+ "schema": "mfh-literature/1",
+ "source": {
+  "key": "sevostianovMSEA2003",
+  "doi": "10.1016/S0921-5093(03)00442-8",
+  "citation": "Sevostianov, Igor, Kachanov, Mark (2003). Connection between elastic moduli and thermal conductivities of anisotropic short fiber reinforced thermoplastics: theory and experimental verification. Materials Science and Engineering A 360(1-2), 339-344.",
+  "location": "Tables 1, 2 and 3"
+ },
+ "transcription": {
+  "from": "the published article (PDF)",
+  "checked_against_source": true,
+  "note": "Phases (Table 1): E and G in GPa, conductivity K in mW/(cm K), density in g/cm3. Composites of poly(phenylene sulfide) with short glass fibers of aspect ratio 16 (measurements of Choy et al., Polymer Composites 13, 1992, quoted by the article), at 30 and 40 % fibers by weight, each sampled twice (the article gives two columns per fraction, from two layers of the plates, without saying which is which; they are numbered (1) and (2) here). Table 2: stiffness components in GPa, two-index notation, measured (bold in the article) and predicted by the article from the conductivities (plain). Table 3: measured conductivities in mW/(cm K); axis 3 carries the largest values."
+ },
+ "quantities": {},
+ "tables": {
+  "phases": [
+   {
+    "phase": "glass fibers",
+    "E_GPa": 76,
+    "G_GPa": 30.4,
+    "nu": 0.25,
+    "K_mW_per_cm_K": 10.4,
+    "rho_g_per_cm3": 2.56
+   },
+   {
+    "phase": "PPS matrix",
+    "E_GPa": 4.0,
+    "G_GPa": 1.43,
+    "nu": 0.4,
+    "K_mW_per_cm_K": 2.0,
+    "rho_g_per_cm3": 1.36
+   }
+  ],
+  "conductivities": [
+   {
+    "sample": "30% (1)",
+    "weight_fraction": 0.3,
+    "K1": 2.86,
+    "K2": 2.62,
+    "K3": 3.82
+   },
+   {
+    "sample": "30% (2)",
+    "weight_fraction": 0.3,
+    "K1": 2.95,
+    "K2": 2.97,
+    "K3": 3.69
+   },
+   {
+    "sample": "40% (1)",
+    "weight_fraction": 0.4,
+    "K1": 3.24,
+    "K2": 2.79,
+    "K3": 4.08
+   },
+   {
+    "sample": "40% (2)",
+    "weight_fraction": 0.4,
+    "K1": 3.22,
+    "K2": 3.18,
+    "K3": 3.99
+   }
+  ],
+  "stiffnesses": [
+   {
+    "sample": "30% (1)",
+    "weight_fraction": 0.3,
+    "C11_measured": 11.4,
+    "C11_predicted": 10.93,
+    "C22_measured": 10.7,
+    "C22_predicted": 9.59,
+    "C33_measured": 18.9,
+    "C33_predicted": 16.89,
+    "C44_measured": 2.57,
+    "C44_predicted": 2.8,
+    "C55_measured": 2.72,
+    "C55_predicted": 3.03,
+    "C66_measured": 2.06,
+    "C66_predicted": 1.88,
+    "C12_measured": 6.2,
+    "C12_predicted": 6.5,
+    "C13_measured": 6.9,
+    "C13_predicted": 7.54,
+    "C23_measured": 6.5,
+    "C23_predicted": 7.33
+   },
+   {
+    "sample": "30% (2)",
+    "weight_fraction": 0.3,
+    "C11_measured": 12.2,
+    "C11_predicted": 11.2,
+    "C22_measured": 11.2,
+    "C22_predicted": 11.31,
+    "C33_measured": 17.5,
+    "C33_predicted": 15.34,
+    "C44_measured": 2.79,
+    "C44_predicted": 2.93,
+    "C55_measured": 3.82,
+    "C55_predicted": 2.91,
+    "C66_measured": 2.18,
+    "C66_predicted": 2.21,
+    "C12_measured": 6.4,
+    "C12_predicted": 6.83,
+    "C13_measured": 6.7,
+    "C13_predicted": 7.46,
+    "C23_measured": 6.6,
+    "C23_predicted": 7.48
+   },
+   {
+    "sample": "40% (1)",
+    "weight_fraction": 0.4,
+    "C11_measured": 12.1,
+    "C11_predicted": 12.45,
+    "C22_measured": 11.5,
+    "C22_predicted": 9.93,
+    "C33_measured": 24.7,
+    "C33_predicted": 17.14,
+    "C44_measured": 2.72,
+    "C44_predicted": 2.98,
+    "C55_measured": 3.12,
+    "C55_predicted": 3.41,
+    "C66_measured": 2.4,
+    "C66_predicted": 2.17,
+    "C12_measured": 7.1,
+    "C12_predicted": 6.85,
+    "C13_measured": 7.5,
+    "C13_predicted": 7.97,
+    "C23_measured": 7.1,
+    "C23_predicted": 7.58
+   },
+   {
+    "sample": "40% (2)",
+    "weight_fraction": 0.4,
+    "C11_measured": 13.0,
+    "C11_predicted": 12.13,
+    "C22_measured": 12.0,
+    "C22_predicted": 11.91,
+    "C33_measured": 21.2,
+    "C33_predicted": 16.43,
+    "C44_measured": 2.95,
+    "C44_predicted": 3.19,
+    "C55_measured": 3.45,
+    "C55_predicted": 3.22,
+    "C66_measured": 2.65,
+    "C66_predicted": 2.45,
+    "C12_measured": 6.9,
+    "C12_predicted": 7.13,
+    "C13_measured": 7.2,
+    "C13_predicted": 7.84,
+    "C23_measured": 7.1,
+    "C23_predicted": 7.8
+   }
+  ]
+ },
+ "notes": [
+  "With the densities of Table 1, 30 and 40 % by weight are 18.5 and 26.2 % by volume. The measured K3 of both samples at 30 % (3.82 and 3.69) exceeds the parallel (Voigt) bound of the two phases of Table 1 at 18.5 % (3.56); the samples at 40 % stay below theirs (4.20)."
+ ]
+}

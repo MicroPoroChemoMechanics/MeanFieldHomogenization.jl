@@ -76,7 +76,7 @@ The Stokes flow in the pores and the permeability it gives.
 
 | Page | What it models |
 | :--- | :--- |
-| [Elastic and conductive properties of porous and cracked materials](@ref app-cross-property) | the stiffness inferred from the conductivity through the contributions of the same pores and cracks: dry cracks, a closed-cell aluminum foam, plasma-sprayed coatings |
+| [Elastic and conductive properties of porous and cracked materials](@ref app-cross-property) | the stiffness inferred from the conductivity through the contributions of the same pores and cracks: dry cracks, a closed-cell aluminum foam, plasma-sprayed coatings, annular cracks, a polymer with short glass fibers |
 
 ## Cementitious materials
 
