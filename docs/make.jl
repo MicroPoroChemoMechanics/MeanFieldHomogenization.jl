@@ -8,6 +8,11 @@ using DocumenterCitations
 using DocumenterVitepress
 using Logging
 using MeanFieldHomogenization
+# SymPyPythonCall installs its Python through CondaPkg the first time it loads,
+# and logs that installation. Done here, quietly and before any page runs, so
+# that no page captures the log in its output.
+ENV["JULIA_CONDAPKG_VERBOSITY"] = get(ENV, "JULIA_CONDAPKG_VERBOSITY", "-1")
+import SymPyPythonCall
 
 # GR needs a headless display driver on CI runners; without this the figures in
 # the Applications pages fail to render.
