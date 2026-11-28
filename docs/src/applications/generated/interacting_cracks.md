@@ -451,9 +451,9 @@ for (i, row) in enumerate(kl_rows("table_3"))
 end
 ````
 
-All the values agree but two of ``K_{\mathrm{III}}``: at ``30°`` the package gives
+All the values agree but two of ``K_{\mathrm{III}}``: at ``30^\circ`` the package gives
 ``-0.2127``, the value the article prints in its column of Fabrikant's exact
-results, where its own column prints ``-0.2369``; at ``105°``, ``-0.3041`` where
+results, where its own column prints ``-0.2369``; at ``105^\circ``, ``-0.3041`` where
 the article prints ``-0.3401``.
 
 ## Where to go next

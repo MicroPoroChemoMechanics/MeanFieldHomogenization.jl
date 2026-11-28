@@ -427,7 +427,7 @@ range.
 A circular crack of outer radius ``a`` whose faces are bonded on a central disk
 is an annular crack of radial width ``c``, ``\lambda = c/a`` (``\lambda = 1`` is the
 circular crack). [sevostianovPTRSA2003](@citet) describes it, in each property,
-by the radius ``R_{\mathrm{eff}}`` of the circular crack of the same
+by the radius ``R_{\mathrm{eq}}`` of the circular crack of the same
 contribution, and finds the elastic and the conductive radii within 3 % of
 each other. In an isotropic matrix they are equal: the normal opening per unit
 traction and the jump of potential per unit flux of a flat crack solve the same
@@ -446,7 +446,7 @@ b_T(λ) = cod_tensor(annulus(λ), K₀a)
 maximum(abs(B_nn(λ) * μ₀a / (b_T(λ) * (1 - ν₀a))) - 1 for λ in λs)
 ````
 
-The two radii are therefore one, ``R_{\mathrm{eff}}/a = (b(\lambda)/b(1))^{1/3}``.
+The two radii are therefore one, ``R_{\mathrm{eq}}/a = (b(\lambda)/b(1))^{1/3}``.
 Table 1 of the article gives the change of resistivity that the author
 computed by finite elements; its normalization volume is not stated, and its
 ratio to the value at ``\lambda = 1`` is what can be compared:

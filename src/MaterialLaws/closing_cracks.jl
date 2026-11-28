@@ -153,7 +153,7 @@ for a solid of third-order elasticity:
   to both;
 - `P_hydrostatic`, `S_hydrostatic`: propagation along `axis` under an added
   pressure;
-- `a_P` and `b_S`, the coefficients of the induced anisotropy at ``90°`` from the
+- `a_P` and `b_S`, the coefficients of the induced anisotropy at ``90^\\circ`` from the
   stress, ``(V_{P\\parallel} - V_{P\\perp})/V_{P\\parallel} \\simeq -\\sigma\\,a_P`` and
   ``(V_{S_1} - V_{S_2})/V_{S_1} \\simeq -\\sigma\\,b_S``.
 
