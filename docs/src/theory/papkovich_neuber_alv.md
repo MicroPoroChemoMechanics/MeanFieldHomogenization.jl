@@ -135,7 +135,18 @@ Poisson ratio. A creep kernel measured as
 ``J_E(t,t')\,[(1-2\nu^\ell(t,t'))\,\mathbb J + (1+\nu^\ell(t,t'))\,\mathbb K]``, with a
 Poisson function ``\nu^\ell`` multiplying ``J_E`` pointwise, has this form with
 ``\nu^R`` defined by ``\nu^\ell J_E = \nu^R\circ J_E``, that is
-``\nu^R = (\nu^\ell J_E)\circ J_E^{-1^{\circ}}``.
+``\nu^R = (\nu^\ell J_E)\circ J_E^{-1^{\circ}}``. Every isotropic creep kernel
+``\mathbb S = (3k)^{-1^{\circ}}\mathbb J + (2\mu)^{-1^{\circ}}\mathbb K`` has this form, with
+
+```math
+J_E = \tfrac13\big[(3k)^{-1^{\circ}} + 2\,(2\mu)^{-1^{\circ}}\big] ,
+\qquad
+\nu^R = (2\mu)^{-1^{\circ}}\circ J_E^{-1^{\circ}} - H ,
+```
+
+as the ``\mathbb J`` and ``\mathbb K`` parts of the expression above confirm:
+``(H+\nu^R)\circ J_E = (2\mu)^{-1^{\circ}}`` by construction, and
+``(H-2\nu^R)\circ J_E = 3J_E - 2\,(2\mu)^{-1^{\circ}} = (3k)^{-1^{\circ}}``.
 
 The relaxation kernel is the Volterra inverse of ``\mathbb S``,
 ``\mathbb C = 3k\,\mathbb J + 2\mu\,\mathbb K``, with ``k = \lambda + \tfrac23\mu``. Since
@@ -216,4 +227,6 @@ the representation used by [the elastic confocal spheroid](@ref th-spheroid-elas
 The representation reduces a viscoelastic problem to harmonic potentials whose
 coefficients are Volterra kernels, as [The elastic confocal spheroid](@ref th-spheroid-elasticity)
 does with numbers. The Volterra algebra and its discretization are in
-[Aging linear Volterra behavior](@ref th-viscoelasticity).
+[Aging linear Volterra behavior](@ref th-viscoelasticity), whose §6 relies on
+this representation to carry the shear modes of the
+[layered sphere](@ref th-layered-sphere) over to aging layers.

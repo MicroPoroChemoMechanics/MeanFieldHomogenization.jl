@@ -427,6 +427,13 @@ end
 #  4×4 diagonal blocks, allowing `volterra_inverse(_; block_size = 4)`
 #  to invert it via block forward-substitution.
 #
+#  Why the elastic modes hold for an aging layer: the r and 1/r⁴ modes are
+#  gradients of harmonic functions; the r³ and 1/r² modes come from the
+#  harmonic vector of Papkovich–Neuber and carry the ratio μ^{-1∘}∘k, which
+#  is ⅔ (H + ν^R)∘(H − 2ν^R)^{-1∘}, a function of the single Poisson kernel
+#  ν^R (docs: theory/papkovich_neuber_alv.md, theory/viscoelasticity.md §6).
+#  Hence the inverse of μ stays on the left in `_shear_mode_operators_alv`.
+#
 #  Reference : herve1993 (elastic) ; sanahuja2013 ALV
 #  generalization ; ECHOES manual ch07 §"Layered sphere ALV".
 # =============================================================================

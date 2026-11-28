@@ -578,6 +578,22 @@ per-layer concentration kernels and the imperfect-interface transfers. The
 composite sphere then enters the schemes exactly as in elasticity — through its
 volume-averaged concentration kernel, having no Hill tensor of its own.
 
+That the elastic modes of a layer still hold when it ages is what
+[Papkovich–Neuber in aging linear viscoelasticity](@ref th-papkovich-neuber-alv)
+proves. Of the four ``Y_2`` modes, the two in ``r`` and ``1/r^4`` are gradients
+of the harmonic functions ``r^2Y_2`` and ``Y_2/r^3`` and carry no modulus; the two
+in ``r^3`` and ``1/r^2`` come from the harmonic vector of the representation and
+carry the kernel through the ratio ``\mu^{-1^{\circ}}\circ k``, always taken with the
+inverse on the left. With the relations of §5 of that appendix, this ratio is
+
+```math
+\mu^{-1^{\circ}}\circ k = \tfrac23\,(H + \nu^R)\circ(H - 2\nu^R)^{-1^{\circ}} ,
+```
+
+a function of the single kernel ``\nu^R``: the rational expressions of the
+elastic modes in ``k/\mu`` therefore carry over to an aging layer with no
+ordering left to choose.
+
 In conduction the temperature of layer ``k`` is
 ``(A_k\,r + B_k/r^2)\cos\theta`` and, with the flux analog
 ``\boldsymbol{\sigma}\equiv-\underline{q}``, the radial component is
