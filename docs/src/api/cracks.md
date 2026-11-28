@@ -16,6 +16,8 @@ MeanFieldHomogenization.Cracks.with_conductivity
 MeanFieldHomogenization.cod_tensor
 MeanFieldHomogenization.B_tensor
 MeanFieldHomogenization.Cracks.crack_density_factor
+MeanFieldHomogenization.Cracks.crack_density_tensors
+MeanFieldHomogenization.Cracks.dilute_crack_compliance
 MeanFieldHomogenization.Cracks.CrackShape
 MeanFieldHomogenization.Cracks.EllipticShape
 MeanFieldHomogenization.Cracks.Penny

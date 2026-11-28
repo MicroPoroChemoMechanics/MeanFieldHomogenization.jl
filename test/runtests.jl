@@ -193,6 +193,7 @@ end
         include("Cracks/test_cod_ti_aligned.jl")
         include("Cracks/test_cod_symbolic.jl")
         include("Cracks/test_crack_orientation.jl")
+        include("Cracks/test_density_tensors.jl")
         include("Cracks/test_conductive.jl")
         include("Cracks/test_residue_accuracy.jl")
         include("Cracks/test_cod_residue_derivatives.jl")

@@ -51,6 +51,18 @@ body of each scheme, at its own estimate.
 - **Self-consistent scheme**: the decomposition of
   [`crack_family_compliances`](@ref MeanFieldHomogenization.Schemes.crack_family_compliances)
   rests on its fixed point, ``\mathbb S_i = \mathbb H_i(\mathbb C^{\mathrm{hom}}):\mathbb C^{\mathrm{hom}}:\langle\mathbb C:\mathbb A\rangle^{-1}``.
+- **Differential scheme**: it has no closed form, but its concentration tensors
+  carry the strain of the openings of each family per unit density,
+  ``\mathbb G_i``, integrated with the medium along the path
+  ([The differential scheme](@ref th-differential-scheme)). The mean strain under a
+  stress ``\boldsymbol\Sigma`` splits over the phases,
+  ``\mathbb S^{\mathrm{hom}}:\boldsymbol\Sigma=\sum_rf_r\,\mathbb A_r:\mathbb S^{\mathrm{hom}}:\boldsymbol\Sigma+\sum_i\varepsilon_i\,\mathbb G_i:\mathbb S^{\mathrm{hom}}:\boldsymbol\Sigma``,
+  hence ``\mathbb S_i=\mathbb G_i:\mathbb S^{\mathrm{hom}}/\kappa_i``, ``\kappa_i=4\pi/3`` the
+  factor of the density of a crack bounded in its plane. With
+  cracks alone, ``\frac{\mathrm d}{\mathrm d\tau}\bigl(\sum_i\varepsilon_i\,\mathbb G_i:\mathbb S\bigr)``
+  is the increment of ``\mathbb S`` along the path, so that the solid part is the
+  compliance ``\mathbb S_s`` of the matrix, as for Mori–Tanaka, each family
+  bringing what it added along the path.
 
 ## 2. The compliance of a fracture set
 

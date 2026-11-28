@@ -1417,6 +1417,56 @@ the aging viscoelastic comparison script against Echoes (`scripts/bench_echoes/a
 elliptic cracks of ``\eta = 0.4``): the dilute estimates agree to ``3\times10^{-16}`` with
 this conversion, and differ by the factor ``\eta`` without it.
 
+### [Several families: the crack density tensors](@id th-cod-density-tensors)
+
+A circular crack of normal ``\underline n`` in an isotropic matrix of Young's
+modulus ``E_0`` and Poisson's ratio ``\nu_0`` has
+``\boldsymbol B = \frac{16(1-\nu_0^2)}{3\pi E_0}\bigl(\boldsymbol 1-\frac{\nu_0}{2}\,\underline n\otimes\underline n\bigr)\big/(1-\nu_0/2)``
+(§5), so that its dilute correction per unit density,
+``\frac{4\pi}{3}\,\mathbb H = \pi\,\underline n\stackrel{s}{\otimes}\boldsymbol B\stackrel{s}{\otimes}\underline n``,
+is linear in ``\underline n\otimes\underline n`` and in
+``\underline n\otimes\underline n\otimes\underline n\otimes\underline n``:
+
+```math
+\frac{4\pi}{3}\,\mathbb H = h\Bigl[\tfrac12\bigl(\boldsymbol 1\boxtimes^{\mathrm s}\underline n\otimes\underline n
+  + \underline n\otimes\underline n\boxtimes^{\mathrm s}\boldsymbol 1\bigr)-\frac{\nu_0}{2}\,\underline n\otimes\underline n\otimes\underline n\otimes\underline n\Bigr],
+\qquad h=\frac{32\,(1-\nu_0^2)}{3\,(2-\nu_0)\,E_0},
+```
+
+with ``(\boldsymbol a\boxtimes^{\mathrm s}\boldsymbol b)_{ijkl}=(a_{ik}b_{jl}+a_{il}b_{jk})/2``. Summed
+over families of densities ``\varepsilon_i`` without interaction, the
+orientations enter through two moments only, the crack density tensors of
+[kachanov1993](@citet),
+
+```math
+\boldsymbol\alpha=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i,
+\qquad
+\mathbb\beta=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i\otimes\underline n_i\otimes\underline n_i,
+\qquad
+\Delta\mathbb S=h\Bigl[\tfrac12\bigl(\boldsymbol 1\boxtimes^{\mathrm s}\boldsymbol\alpha+\boldsymbol\alpha\boxtimes^{\mathrm s}\boldsymbol 1\bigr)-\frac{\nu_0}{2}\,\mathbb\beta\Bigr] .
+```
+
+They describe any distribution of orientations, discrete or continuous. For
+random orientations of total density ``\varepsilon``,
+``\boldsymbol\alpha=\frac{\varepsilon}{3}\,\boldsymbol 1`` and
+``\mathbb\beta=\varepsilon\,(\mathbb J/3+2\,\mathbb K/15)``. An elliptic crack
+adds a dependence on its in-plane axes, and the two moments no longer suffice.
+[`crack_density_tensors`](@ref) returns ``\boldsymbol\alpha`` and ``\mathbb\beta`` of a
+list of families or of the crack phases of a cell, and
+[`dilute_crack_compliance`](@ref) the compliance above, which is the sum of the
+contributions of the families:
+
+```@example codgeom
+using TensND, LinearAlgebra
+C₀ = TensISO{3}(3 * 30.0, 2 * 18.0)
+families = [(0.06, PennyCrack(1.0)), (0.05, PennyCrack(1.0; euler_angles = (π / 4, 0.0))),
+    (0.04, PennyCrack(1.0; euler_angles = (π / 3, π / 5)))]
+α, β = crack_density_tensors(families)
+ΔS = dilute_crack_compliance(α, β, C₀)
+summed = sum(delta_inverse_property(c, inverse_property_contribution(c, C₀), ε) for (ε, c) in families)
+norm(TensND.express(ΔS - summed, CanonicalBasis{3, Float64}()))
+```
+
 ## 7. Intensity factors at the crack front
 
 At a point ``\underline{x}^{\star}_{0}`` of the crack front, with in-plane outer

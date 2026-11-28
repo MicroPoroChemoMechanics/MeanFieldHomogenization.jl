@@ -63,6 +63,7 @@ Summed over the cracks, the resistivity depends on the second-rank crack
 density ``\boldsymbol\alpha = \frac1V\sum a^3\,\underline n\otimes\underline n`` only, the
 compliance on ``\boldsymbol\alpha`` and on the fourth-rank
 ``\boldsymbol\beta = \frac1V\sum a^3\,\underline n\otimes\underline n\otimes\underline n\otimes\underline n``.
+Both are those of [Several families: the crack density tensors](@ref th-cod-density-tensors).
 Dropping the ``\boldsymbol\beta`` term, of relative weight ``\nu_0/2`` against the
 ``\boldsymbol\alpha`` term, ``\boldsymbol\alpha = \frac{3k_0}{8}(\boldsymbol r - \boldsymbol r_0)``
 gives the compliance as a function of the resistivity, for any orientation

@@ -183,3 +183,25 @@ end
     dec = crack_family_compliances(rve, DiluteDual(:M), C_hom)
     @test _g(dec.families[:F2]) ≈ _g(inverse_property_contribution(rve.phases[:F2].geometry, CS_FAM)) rtol = 1.0e-12
 end
+
+# The differential scheme: the share of a family is the strain of its openings,
+# integrated with the medium along the path. With cracks alone it adds up to the
+# increments of the compliance, so the solid part is the compliance of the
+# matrix itself, a check independent of the construction.
+@testset "DifferentialScheme — the openings integrate the increments" begin
+    diff = DifferentialScheme(:M; abstol = 1.0e-12, reltol = 1.0e-12)
+    rve = _fractured_rve()
+    C_hom = homogenize(rve, diff)
+    dec = crack_family_compliances(rve, diff, C_hom)
+    @test Set(keys(dec.families)) == Set((:F1, :F2, :F3))
+    @test _g(dec.solid) ≈ _g(inv(CS_FAM)) rtol = 1.0e-8
+    @test crack_family_residual(rve, diff, C_hom) < 1.0e-12
+    # Small densities: the share of a family is its contribution in the matrix.
+    rve₀ = _fractured_rve(; densities = (1.0e-7, 1.0e-7, 1.0e-7))
+    dec₀ = crack_family_compliances(rve₀, diff, homogenize(rve₀, diff))
+    @test _g(dec₀.families[:F2]) ≈ _g(inverse_property_contribution(rve₀.phases[:F2].geometry, CS_FAM)) rtol = 1.0e-5
+    # With a solid inclusion the solid part carries its share too.
+    add_phase!(rve, :I, Ellipsoid(1.0, 0.6, 0.4), Dict(:C => TensISO{3}(3 * 60.0, 2 * 30.0)); fraction = 0.15)
+    C_mixed = homogenize(rve, diff)
+    @test crack_family_residual(rve, diff, C_mixed) < 1.0e-12
+end

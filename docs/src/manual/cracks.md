@@ -61,6 +61,27 @@ R  = inverse_property_contribution(pc, K₀)     # R = (3/4) b (ŵ⊗ŵ)
 ΔR = delta_inverse_property(pc, R, 0.05)      # = (4π/3) ε³ᵈ R
 ```
 
+## [Crack density tensors](@id man-crack-density-tensors)
+
+Circular cracks in an isotropic matrix contribute through the moments of their
+orientations, ``\boldsymbol\alpha=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i`` and
+``\mathbb\beta=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i\otimes\underline n_i\otimes\underline n_i``
+([Several families](@ref th-cod-density-tensors)). [`crack_density_tensors`](@ref)
+reads them on a list of `(density, crack)` pairs or on the crack phases of a
+cell, [`dilute_crack_compliance`](@ref) gives the compliance they add without
+interaction:
+
+```@example mancracks
+C₀ = TensISO{3}(3 * 30.0, 2 * 18.0)
+cell = RVE()
+add_phase!(cell, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(cell, :vertical, PennyCrack(1.0; euler_angles = (π / 2, 0.0)), Dict(:C => C₀); density = 0.05)
+add_phase!(cell, :inclined, PennyCrack(1.0; euler_angles = (π / 4, π / 2)), Dict(:C => C₀); density = 0.03)
+α, β = crack_density_tensors(cell)
+ΔS = dilute_crack_compliance(α, β, C₀)
+inv(C₀) + ΔS ≈ inv(homogenize(cell, DiluteDual(:M)))        # the stress-driven dilute scheme
+```
+
 ## Cracks with finite interface stiffness
 
 A flat crack carrying a **spring-like interface elasticity** with stiffness

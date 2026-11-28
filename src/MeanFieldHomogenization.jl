@@ -231,6 +231,7 @@ export crack_basis, aspect_ratio, semi_major, semi_minor, crack_normal
 export cod_tensor, B_tensor
 export cod_from_compliance, compliance_from_cod
 export crack_density_factor
+export crack_density_tensors, dilute_crack_compliance
 export sif, dif, sif_from_dif
 export rice_cod_tensor, CircularFronts, AnnularCrack, RiceCrack, ArcShape, CircularArcCrack
 export saturn_ring_compliance
