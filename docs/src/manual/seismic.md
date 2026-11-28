@@ -89,12 +89,38 @@ frequency, connected at low frequency, exchanging in between
 stiffness gives complex velocities, whose real part of the slowness is the
 phase velocity and whose imaginary part is the attenuation.
 
+## A stress that closes cracks
+
+A rock whose cracks close under the effective stress is the material law
+[`ClosingCrackPoroelasticity`](@ref). Its drained wave moduli depend on the stress;
+[`acoustoelastic_coefficients`](@ref MeanFieldHomogenization.MaterialLaws.TensND.acoustoelastic_coefficients(::MeanFieldHomogenization.MaterialLaws.ClosingCrackLaw, ::MeanFieldHomogenization.MaterialLaws.TensND.AbstractTens{2, 3}))
+returns their derivatives with respect to a uniaxial compression added along
+`axis`, and the coefficients ``a_P`` and ``b_S`` of the induced anisotropy
+([theory, §4](@ref th-fracture-stress-induced)):
+
+```@example seis
+cracked = RVE()
+add_phase!(cracked, :M, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
+add_phase!(cracked, :F3, PennyCrack(1.0), Dict(:C => C_s); density = 0.1)
+add_phase!(cracked, :F1, PennyCrack(1.0; euler_angles = (π / 2, 0.0)), Dict(:C => C_s); density = 0.1)
+add_phase!(cracked, :F2, PennyCrack(1.0; euler_angles = (π / 2, π / 2)), Dict(:C => C_s); density = 0.1)
+law = ClosingCrackPoroelasticity(cracked; closure = ExponentialClosure(20.0e-3))   # GPa: σc = 20 MPa
+r = acoustoelastic_coefficients(law, -10.0e-3 * TensND.tens_Id2(3, Float64); axis = (0, 0, 1), across = (1, 0, 0))
+(a_P = r.a_P, b_S = r.b_S)
+```
+
+The waves along `axis` and `across` must be pure modes at the given stress, as
+here, where the three families keep the planes normal to the axes as planes of
+symmetry.
+
 ## Where to go next
 
 The applications of the section *Cracked and saturated rocks* follow these
 calls on data of the literature: the dispersion of a cracked rock by squirt
 flow ([Squirt flow in a cracked rock](@ref app-squirt-dispersion)), the cracks of
-a gneiss read on its velocities ([Cracks of the KTB gneiss](@ref app-ktb-cracks))
+a gneiss read on its velocities ([Cracks of the KTB gneiss](@ref app-ktb-cracks)),
+the anisotropy that a stress induces by closing cracks
+([Anisotropy induced by a stress](@ref app-stress-induced-anisotropy))
 and the pressure of the fluid in sealed pores
 ([Fluid-filled pores](@ref app-fluid-filled-pores)). The next chapter,
 [Sensitivities](@ref man-sensitivities), differentiates any of these

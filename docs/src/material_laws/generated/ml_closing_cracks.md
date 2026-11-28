@@ -350,6 +350,9 @@ check_material_interface(rock; verbose = false)
   more finely.
 - Each family may close in its own way: `closure = (F1 = …, F2 = …, F3 = …)`,
   or any function of the normal traction.
+- [`acoustoelastic_coefficients`](@ref MeanFieldHomogenization.MaterialLaws.TensND.acoustoelastic_coefficients(::MeanFieldHomogenization.MaterialLaws.ClosingCrackLaw, ::MeanFieldHomogenization.MaterialLaws.TensND.AbstractTens{2, 3}))
+  differentiates the wave moduli of the law with respect to a uniaxial stress:
+  the [anisotropy induced by a stress](@ref app-stress-induced-anisotropy).
 - The law has two fields and runs in a coupled finite-element computation as the
   poroelastic laws of the [finite-element coupling](@ref fe-quickstart) do.
 

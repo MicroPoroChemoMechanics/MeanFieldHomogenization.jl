@@ -126,6 +126,7 @@ limit_stress
 ```@docs
 ClosingCrackPoroelasticity
 ExponentialClosure
+MeanFieldHomogenization.MaterialLaws.TensND.acoustoelastic_coefficients(::MeanFieldHomogenization.MaterialLaws.ClosingCrackLaw, ::MeanFieldHomogenization.MaterialLaws.TensND.AbstractTens{2, 3})
 ```
 
 ## Driving a point

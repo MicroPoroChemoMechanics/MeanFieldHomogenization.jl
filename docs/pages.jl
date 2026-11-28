@@ -380,11 +380,13 @@ pages = [
         ],
         # What a wave sees of a rock whose cracks and pores hold a fluid: the
         # pressure in sealed pores, the dispersion when the fluid flows between
-        # cracks, then the cracks read back on measured velocities.
+        # cracks, then the cracks read back on measured velocities, and the
+        # anisotropy that a stress induces by closing them.
         "Cracked and saturated rocks" => [
             "applications/generated/fluid_filled_pores.md",
             "applications/generated/squirt_dispersion.md",
             "applications/generated/ktb_cracks.md",
+            "applications/generated/stress_induced_anisotropy.md",
         ],
         "Bituminous materials" => [
             "applications/bituminous.md",

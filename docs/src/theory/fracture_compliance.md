@@ -29,7 +29,8 @@ Both change the compliance of the solid in the same way: a family of parallel
 flat cracks adds a term of the form that a set of fractures adds (§2). This page
 writes the excess compliance of a crack family under each scheme (§1), reads on
 it the compliance of the equivalent fracture set (§2), and adds up sets of
-fractures (§3); the waves of the resulting medium are those of
+fractures (§3), then follows the anisotropy that a stress induces by closing
+cracks (§4); the waves of the resulting medium are those of
 [TensND](@extref TensND th-plane-waves).
 
 ## 1. The excess compliance of a crack family
@@ -158,19 +159,157 @@ components of ``\Delta\mathbb S`` in the frame (the couplings
 The frame is that of the best orthotropic approximation of the cracked medium
 ([`project`](@extref TensND TensND.project) with `:ORTHO` in TensND).
 
-## 4. Mass density
+## [4. The anisotropy that a stress induces by closing cracks](@id th-fracture-stress-induced)
+
+A compression closes the cracks it loads normally, the thinnest first: the
+crack density, hence the compliance, depends on the stress. A uniaxial stress
+closes the cracks normal to it more than the others, and the rock becomes
+anisotropic. In an intact solid, the same effect comes from the third-order
+elasticity, and [johnsonJGR1996](@citet) measure it
+by two coefficients ``a_P`` and ``b_S`` ([third-order elasticity in
+TensND](@extref TensND th-third-order)). This section computes the same
+coefficients for the closure of cracks.
+
+**The model.** The matrix is isotropic, of Young's modulus ``E_0`` and Poisson's
+ratio ``\nu_0``. Circular cracks of every orientation, with every crack open,
+have the density ``\varepsilon_0`` evenly spread over the unit sphere of normals
+``\underline n``. Under an effective stress ``\boldsymbol\Sigma'``, the cracks of normal
+``\underline n`` keep open the fraction ``f(\sigma_n)`` of their density, where
+``\sigma_n = \underline n\cdot\boldsymbol\Sigma'\cdot\underline n`` is the normal traction on their plane
+(negative in compression) and ``f`` is the law of closure of the material law
+[`ClosingCrackPoroelasticity`](@ref). Without interaction (the
+[`DiluteDual`](@ref MeanFieldHomogenization.Schemes.DiluteDual) estimate), the compliance
+is that of [the density tensors](@ref th-cod-density-tensors),
+
+```math
+\mathbb S = \mathbb S_0 + h\Bigl[\tfrac12\bigl(\boldsymbol 1\stackrel{s}{\boxtimes}\boldsymbol\alpha
+  + \boldsymbol\alpha\stackrel{s}{\boxtimes}\boldsymbol 1\bigr) - \frac{\nu_0}{2}\,\mathbb\beta\Bigr],
+\qquad
+\boldsymbol\alpha = \varepsilon_0\bigl\langle f(\sigma_n)\,\underline n\otimes\underline n\bigr\rangle ,
+\quad
+\mathbb\beta = \varepsilon_0\bigl\langle f(\sigma_n)\,\underline n\otimes\underline n\otimes\underline n\otimes\underline n\bigr\rangle ,
+```
+
+``\langle\cdot\rangle`` the average over the unit sphere and
+``h = 32(1-\nu_0^2)/(3(2-\nu_0)E_0)``.
+
+**The reference state.** Under a pressure, ``\boldsymbol\Sigma' = -p_0\,\boldsymbol 1``,
+every family keeps the same open density ``\varepsilon_o = \varepsilon_0 f(-p_0)``.
+With ``\langle\underline n\otimes\underline n\rangle = \boldsymbol 1/3`` and
+``\langle\underline n\otimes\underline n\otimes\underline n\otimes\underline n\rangle = (\boldsymbol 1\otimes\boldsymbol 1 + 2\,\mathbb I)/15``
+(``\mathbb I`` the identity of symmetric second-order tensors), the change of
+compliance is isotropic, and the bulk and shear moduli of the cracked rock are
+
+```math
+\frac{1}{3K} = \frac{1}{3K_0} + h\,\varepsilon_o\Bigl(\frac13 - \frac{\nu_0}{6}\Bigr),
+\qquad
+\frac{1}{2\mu} = \frac{1}{2\mu_0} + h\,\varepsilon_o\Bigl(\frac13 - \frac{\nu_0}{15}\Bigr),
+```
+
+those of penny cracks without interaction, ``K/K_0 = 1 - \frac{16(1-\nu_0^2)}{9(1-2\nu_0)}\varepsilon_o``
+to first order. ``\lambda = K - 2\mu/3`` and ``\mu`` are the Lamé moduli of the
+reference.
+
+**A uniaxial stress.** A compression ``\sigma > 0`` added along ``\underline e_3``,
+``\boldsymbol\Sigma' = -p_0\,\boldsymbol 1 - \sigma\,\underline e_3\otimes\underline e_3``, changes the
+normal traction of the cracks of normal ``\underline n`` by ``-\sigma n_3^2``. At
+``\sigma = 0``, all of them have the same ``f'(-p_0)``, and
+
+```math
+\frac{\mathrm d\mathbb S}{\mathrm d\sigma} = -\kappa\,\mathbb X ,
+\qquad
+\kappa = h\,\varepsilon_0\,f'(-p_0),
+\qquad
+\mathbb X = \tfrac12\bigl(\boldsymbol 1\stackrel{s}{\boxtimes}\boldsymbol A + \boldsymbol A\stackrel{s}{\boxtimes}\boldsymbol 1\bigr)
+  - \frac{\nu_0}{2}\,\mathbb B ,
+```
+
+with ``\boldsymbol A = \langle n_3^2\,\underline n\otimes\underline n\rangle`` and
+``\mathbb B = \langle n_3^2\,\underline n\otimes\underline n\otimes\underline n\otimes\underline n\rangle``,
+moments of order four and six of the sphere:
+``A_{ij} = (\delta_{ij} + 2\,\delta_{i3}\delta_{j3})/15``, and ``105\,B_{ijkl}`` is the sum of the
+products of Kronecker deltas over the 15 ways of pairing the six indices
+``(i, j, k, l, 3, 3)``. For the exponential closure ``f = \exp(\sigma_n/\sigma_c)`` in
+compression, ``\kappa = h\,\varepsilon_o/\sigma_c``. The components that the waves along
+``\underline e_3`` and ``\underline e_1`` need follow:
+
+| component | of ``\tfrac12(\boldsymbol 1\stackrel{s}{\boxtimes}\boldsymbol A + \boldsymbol A\stackrel{s}{\boxtimes}\boldsymbol 1)`` | of ``\mathbb B`` | ``\mathbb X`` |
+|:--|:--|:--|:--|
+| ``X_{3333}`` | ``A_{33} = 1/5`` | ``\langle n_3^6\rangle = 1/7`` | ``1/5 - \nu_0/14`` |
+| ``X_{1111}`` | ``A_{11} = 1/15`` | ``\langle n_1^4 n_3^2\rangle = 1/35`` | ``1/15 - \nu_0/70`` |
+| ``X_{1313}`` | ``(A_{33} + A_{11})/4 = 1/15`` | ``\langle n_1^2 n_3^4\rangle = 1/35`` | ``1/15 - \nu_0/70`` |
+| ``X_{1212}`` | ``A_{11}/2 = 1/30`` | ``\langle n_1^2 n_2^2 n_3^2\rangle = 1/105`` | ``1/30 - \nu_0/210`` |
+| ``X_{kk33}`` | ``A_{33} = 1/5`` | ``\langle n_3^4\rangle = 1/5`` | ``1/5 - \nu_0/10`` |
+| ``X_{kk11}`` | ``A_{11} = 1/15`` | ``\langle n_1^2 n_3^2\rangle = 1/15`` | ``1/15 - \nu_0/30`` |
+| ``X_{kkll}`` | ``\operatorname{tr}\boldsymbol A = 1/3`` | ``\langle n_3^2\rangle = 1/3`` | ``1/3 - \nu_0/6`` |
+
+The stiffness changes by ``\mathrm d\mathbb C/\mathrm d\sigma = -\mathbb C:(\mathrm d\mathbb S/\mathrm d\sigma):\mathbb C = \kappa\,\mathbb Y``,
+``\mathbb Y = \mathbb C:\mathbb X:\mathbb C``, and with the isotropic reference
+``C_{ijkl} = \lambda\,\delta_{ij}\delta_{kl} + \mu(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk})``,
+
+```math
+Y_{ijkl} = \lambda^2\,\delta_{ij}\delta_{kl}\,X_{mmnn}
+  + 2\lambda\mu\,\bigl(\delta_{ij}\,X_{mmkl} + X_{ijmm}\,\delta_{kl}\bigr) + 4\mu^2\,X_{ijkl} .
+```
+
+**The waves.** The modulus ``M = \rho_0V^2`` of a wave of propagation
+``\underline n`` and polarization ``\underline q`` is
+``\underline q\cdot\boldsymbol\Gamma(\underline n)\cdot\underline q = (\underline q\stackrel{s}{\otimes}\underline n):\mathbb C:(\underline q\stackrel{s}{\otimes}\underline n)``.
+The P wave along the stress has ``M = C_{3333}``, the one across it
+``C_{1111}``; the S wave across it is ``C_{1313}`` when polarized along the stress
+(``S_1``) and ``C_{1212}`` when polarized normal to both (``S_2``). Their
+derivatives are ``\kappa\,Y_{3333}``, ``\kappa\,Y_{1111}``, ``\kappa\,Y_{1313}``,
+``\kappa\,Y_{1212}``. Since ``V`` varies as ``\sqrt M``,
+``\mathrm dV/V = \mathrm dM/(2M)``, and the coefficients defined by
+``(V_{P\parallel} - V_{P\perp})/V_{P\parallel} \simeq -\sigma\,a_P`` and
+``(V_{S_1} - V_{S_2})/V_{S_1} \simeq -\sigma\,b_S`` are
+
+```math
+a_P = -\kappa\,\frac{Y_{3333} - Y_{1111}}{2(\lambda + 2\mu)}
+    = -\frac{2\kappa\mu}{15}\,\frac{\lambda(2 - \nu_0) + \mu\,(2 - 6\nu_0/7)}{\lambda + 2\mu},
+\qquad
+b_S = -\kappa\,\frac{Y_{1313} - Y_{1212}}{2\mu}
+    = -2\kappa\mu\Bigl(\frac{1}{30} - \frac{\nu_0}{105}\Bigr).
+```
+
+Both are negative, as those of the rocks measured by
+[johnsonJGR1996](@citet) (for ``\lambda \ge 0``): a compression stiffens most
+the waves that it loads most. Both are proportional to ``\kappa``, which holds
+the density, the pressure and the law of closure; their ratio does not depend
+on these,
+
+```math
+\frac{a_P}{b_S} = \frac{\lambda(2 - \nu_0) + \mu\,(2 - 6\nu_0/7)}{15\,(\lambda + 2\mu)\,(1/30 - \nu_0/105)} ,
+```
+
+but only on the moduli of the reference and on the Poisson's ratio of the
+matrix. One more consequence of a tangent stiffness with the major and minor
+symmetries: the shear wave along the stress, polarized across it, and the shear
+wave across the stress, polarized along it, have the same modulus
+``C_{1313} = C_{3131}``, hence the same derivative. In the third-order elasticity of
+a solid, the prestress adds a term to the acoustic tensor, which is no longer
+symmetric, and the two derivatives differ.
+
+[An application](@ref app-stress-induced-anisotropy) computes these coefficients
+for a rock under confinement, with and without interactions, and compares
+their ratio with the rocks of [johnsonJGR1996](@citet).
+
+## 5. Mass density
 
 The waves need the mass density of the cell, the volume average of the
 densities of its phases: the Voigt average of the phase property ``\rho``. A crack
 family, of no volume, contributes nothing.
 
-## 5. In the package
+## 6. In the package
 
 [`fracture_compliance`](@ref) reads ``\boldsymbol Z``, ``Z_N`` and ``Z_T`` of a crack family
 under a scheme, [`slip_compliance`](@ref) the formula of §2 on a given change of
 compliance, [`linear_slip_change`](@ref) and [`fractured_stiffness`](@ref) build the
 medium of §3, [`orthogonal_fracture_compliances`](@ref) inverts three orthogonal
-sets, and [`average_density`](@ref) gives ``\rho``. Their syntax is in
+sets, and [`average_density`](@ref) gives ``\rho``. The coefficients of §4 are
+[`acoustoelastic_coefficients`](@ref MeanFieldHomogenization.MaterialLaws.TensND.acoustoelastic_coefficients(::MeanFieldHomogenization.MaterialLaws.ClosingCrackLaw, ::MeanFieldHomogenization.MaterialLaws.TensND.AbstractTens{2, 3}))
+of a [`ClosingCrackPoroelasticity`](@ref) law, for any distribution of crack
+families and any scheme. Their syntax is in
 [Seismic signatures](@ref man-seismic).
 
 ## Where to go next

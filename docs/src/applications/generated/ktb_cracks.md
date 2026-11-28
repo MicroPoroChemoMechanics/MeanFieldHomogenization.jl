@@ -474,8 +474,9 @@ plot(
   filled with a fluid, whose response depends on the frequency.
 - [Interacting cracks](@ref app-interacting-cracks): cracks close enough to
   load each other, beyond the sets of non-interacting fractures used here.
-- [Viscoelastic complex modulus of a bituminous mixture](@ref app-bituminous):
-  the next application, which turns to time-dependent behavior.
+- [Anisotropy induced by a stress through the closure of cracks](@ref app-stress-induced-anisotropy):
+  the next application, where a stress closes the cracks and makes the rock
+  anisotropic.
 
 ---
 

@@ -106,6 +106,7 @@ The Stokes flow in the pores and the permeability it gives.
 | [Fluid-filled pores: pressure polarization](@ref app-fluid-filled-pores) | the pressure of a fluid sealed in pores of various shapes and orientations, and Skempton's coefficient, against the closed forms of Shafiro and Kachanov |
 | [Squirt flow in a cracked rock: dispersion and attenuation](@ref app-squirt-dispersion) | the velocities of a cracked rock from sealed to connected cracks, and the attenuation in between, against Guéguen and Sarout |
 | [Cracks of the KTB gneiss read on its velocities](@ref app-ktb-cracks) | three orthogonal sets of cracks read on the stiffness of a gneiss measured at two pressures, after Rasolofosaon et al. |
+| [Anisotropy induced by a stress through the closure of cracks](@ref app-stress-induced-anisotropy) | the coefficients ``a_P`` and ``b_S`` of a rock whose cracks close, and their ratio compared with the rocks of Johnson and Rasolofosaon |
 
 ## Bituminous materials
 
