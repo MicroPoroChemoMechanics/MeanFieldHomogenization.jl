@@ -877,9 +877,11 @@ and [`plane_stress_stiffness`](@ref MeanFieldHomogenization.Viscoelasticity.plan
 
 ## Where to go next
 
-The theory closes with two appendices, starting with
+The theory closes with its appendices, starting with
 [The finite Eshelby cell](@ref th-corrected-cell), the numerical device behind
-the finite-element inclusions. The laminate of
+the finite-element inclusions; the last one,
+[Papkovich–Neuber in aging linear viscoelasticity](@ref th-papkovich-neuber-alv),
+writes the displacement of an aging solid of this page with harmonic potentials. The laminate of
 [Periodic multilayer — the laminate cell](@ref th-laminate) is transposed to
 aging viscoelasticity in its §10, by the substitution of this page. The schemes
 of §5 are compared on one composite

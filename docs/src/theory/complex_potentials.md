@@ -1632,3 +1632,6 @@ The functions and maps used here are recalled in
 [Holomorphic functions and conformal maps](@ref th-holomorphic-functions). The
 theory chapter closes here; [Getting started](@ref getting-started) and the
 [Manual](@ref man-index) put the whole chain to use.
+
+The last appendix leaves the plane: [Papkovich–Neuber in aging linear viscoelasticity](@ref th-papkovich-neuber-alv)
+writes the displacement of a three-dimensional viscoelastic solid with harmonic potentials.

@@ -49,7 +49,7 @@ So they are derived below, from the chart, and every claim is checked by a
 ## 2. The representation, and one set of operators for all three problems
 
 With ``\mu`` the shear modulus and ``\nu`` Poisson's ratio, Papkovich–Neuber
-writes the displacement on four harmonic potentials. Collecting the last three
+writes the displacement on four harmonic potentials. The same representation holds for an aging viscoelastic solid, with Volterra kernels in place of the moduli ([Papkovich–Neuber in aging linear viscoelasticity](@ref th-papkovich-neuber-alv)). Collecting the last three
 into ``\underline\varphi = (\varphi_1,\varphi_2,\varphi_3)`` and writing
 ``\Phi = \varphi_0 + \underline x\cdot\underline\varphi``:
 

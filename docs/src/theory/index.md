@@ -254,6 +254,7 @@ problem itself that must be generalized.
 | [Elliptic integrals](@ref th-elliptic-integrals) | the special functions the closed forms need |
 | [Holomorphic functions and conformal maps](@ref th-holomorphic-functions) | the complex variable of the plane: derivatives with respect to ``z`` and ``\bar z``, harmonic and biharmonic functions, series on the unit circle, conformal maps |
 | [Complex potentials of plane elasticity](@ref th-complex-potentials) | the stress and the displacement of a plane problem written with two holomorphic functions, in an isotropic and in an anisotropic medium, the elliptic hole solved in both, the stress in the matrix around a hole, and the insulating ellipse in an anisotropic conductor |
+| [Papkovich–Neuber in aging linear viscoelasticity](@ref th-papkovich-neuber-alv) | the displacement of an isotropic aging viscoelastic solid written with harmonic potentials and Volterra kernels, and the kernel that replaces ``4(1-\nu)`` |
 
 ## Where the two physics meet
 

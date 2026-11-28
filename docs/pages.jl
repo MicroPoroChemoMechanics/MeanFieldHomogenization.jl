@@ -154,6 +154,7 @@ pages = [
             # a conformal map, and of the elliptic hole in an anisotropic matrix.
             "theory/holomorphic_functions.md",
             "theory/complex_potentials.md",
+            "theory/papkovich_neuber_alv.md",
         ],
     ],
     # Same principle: the inclusion families first, then the cells and
