@@ -7,7 +7,7 @@
 #  the strain of the fractures is the symmetric part of n ⊗ [u], the jump
 #  [u] = Z·(σ·n) proportional to the traction,
 #
-#       Δ𝕊 = sym(n ⊗ Z ⊗ n),   ΔS_ijkl = ¼(n_i Z_jk n_l + n_j Z_ik n_l + n_i Z_jl n_k + n_j Z_il n_k),
+#       Δ𝕊 = n ⊗ˢ Z ⊗ˢ n,   ΔS_ijkl = ¼(n_i Z_jk n_l + n_j Z_ik n_l + n_i Z_jl n_k + n_j Z_il n_k),
 #
 #  with Z symmetric. A family of flat cracks contributes exactly such a change,
 #  whatever the scheme: its share of the macroscopic compliance
@@ -23,7 +23,7 @@
 
 The compliance ``\\boldsymbol{Z}`` of the linear-slip interface of normal `n`
 whose change of compliance is ``\\Delta\\mathbb{S}``,
-``\\Delta\\mathbb{S} = \\operatorname{sym}(\\underline{n}\\otimes\\boldsymbol{Z}\\otimes\\underline{n})``:
+``\\Delta\\mathbb{S} = \\underline{n}\\stackrel{s}{\\otimes}\\boldsymbol{Z}\\stackrel{s}{\\otimes}\\underline{n}``:
 the jump of displacement across the fractures is
 ``\\boldsymbol{Z}\\cdot\\boldsymbol{\\sigma}\\cdot\\underline{n}``. Read with
 ``\\boldsymbol{M} = \\underline{n}\\cdot\\Delta\\mathbb{S}\\cdot\\underline{n}``,

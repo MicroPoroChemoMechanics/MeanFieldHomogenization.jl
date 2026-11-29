@@ -80,7 +80,7 @@ Everything below is executed when this page is built. The shared model lives in
 
 ```@example ionic
 using MeanFieldHomogenization, TensND, Printf, Plots
-gr()
+gr();
 
 const SCRIPTS = joinpath(dirname(dirname(pathof(MeanFieldHomogenization))), "scripts", "common")
 include(joinpath(SCRIPTS, "paste_micromechanics.jl"))

@@ -21,7 +21,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 # Isotropic diffusivities: 2nd-order isotropic tensors.
 D_solid = TensISO{3}(0.1)

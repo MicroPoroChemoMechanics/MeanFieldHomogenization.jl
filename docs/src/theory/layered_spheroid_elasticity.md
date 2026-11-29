@@ -49,7 +49,7 @@ So they are derived below, from the chart, and every claim is checked by a
 ## 2. The representation, and one set of operators for all three problems
 
 With ``\mu`` the shear modulus and ``\nu`` Poisson's ratio, Papkovich–Neuber
-writes the displacement on four harmonic potentials. Collecting the last three
+writes the displacement on four harmonic potentials. The same representation holds for an aging viscoelastic solid, with Volterra kernels in place of the moduli ([Papkovich–Neuber in aging linear viscoelasticity](@ref th-papkovich-neuber-alv)), and the spheroid of this page is solved with aging layers in [The confocal layered spheroid](@ref th-visco-layered-spheroid). Collecting the last three
 into ``\underline\varphi = (\varphi_1,\varphi_2,\varphi_3)`` and writing
 ``\Phi = \varphi_0 + \underline x\cdot\underline\varphi``:
 
@@ -253,7 +253,7 @@ behind it is one. Because ``\varphi_3`` is harmonic,
 \operatorname{tr}\boldsymbol\varepsilon = -\frac{1-2\nu}{\mu}\,\partial_z\varphi_3,
 \\
 \boxed{\;\boldsymbol\sigma = -2\nu\,(\partial_z\varphi_3)\,\boldsymbol 1
- + \operatorname{\mathbf{grad}}\,\underline{\operatorname{grad}}\,\Phi - 4(1-\nu)\,\operatorname{sym}\!\left(\underline e_3\otimes\underline{\operatorname{grad}}\,\varphi_3\right).\;}
+ + \operatorname{\mathbf{grad}}\,\underline{\operatorname{grad}}\,\Phi - 4(1-\nu)\,\underline e_3\stackrel{s}{\otimes}\underline{\operatorname{grad}}\,\varphi_3.\;}
 \end{gathered}
 ```
 
@@ -716,7 +716,7 @@ surface integral on a confocal boundary:
 
 ```math
 \langle\boldsymbol\varepsilon\rangle\,V
-   = \oint_{q=q_N}\operatorname{sym}(\underline u\otimes\underline e_q)\,\mathrm dS,
+   = \oint_{q=q_N}\underline u\stackrel{s}{\otimes}\underline e_q\,\mathrm dS,
 \qquad \mathrm dS = c^2\,\bar q\,w\,\mathrm dp\,\mathrm d\varphi .
 ```
 

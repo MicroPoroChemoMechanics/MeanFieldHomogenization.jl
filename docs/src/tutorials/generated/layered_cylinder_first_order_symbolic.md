@@ -77,7 +77,8 @@ member that a loading acting inside the layer leaves, and `mode_states` the
 eigenvectors of a constant matrix.
 
 ````@example layered_cylinder_first_order_symbolic
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "radial_first_order.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "radial_first_order.jl"));
+nothing #hide
 ````
 
 ```@raw html

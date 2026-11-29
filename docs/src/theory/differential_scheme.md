@@ -324,11 +324,9 @@ curves below start at the origin and end at the same target
 ``(f_1^\infty, f_2^\infty) = (0.25, 0.20)`` — so they describe the *same*
 material, and they will not give the same effective stiffness:
 
-```@setup diffpaths
-# Drawn in a `@setup` block: the trajectories are the point, not the `plot!`
-# calls that draw them.
+```@example diffpaths
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 f1∞, f2∞ = 0.25, 0.20
 τ = range(0, 1; length = 201)
@@ -350,12 +348,9 @@ plot!(p, f1∞ .* τ .^ 2, f2∞ .* (2τ .- τ .^ 2); lw = 2.5, c = :red, ls = :
     label = "Path(τ², 2τ − τ²)")
 
 scatter!(p, [f1∞], [f2∞]; m = :star5, ms = 9, c = :black, label = "target")
-nothing # hide
+p
 ```
 
-```@example diffpaths
-p # hide
-```
 
 They all agree in the dilute limit — near the origin every curve is tangent to
 its own straight line and the first-order term is the same — and they separate

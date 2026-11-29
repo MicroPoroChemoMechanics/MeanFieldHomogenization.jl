@@ -286,7 +286,9 @@ moduli below zero.
 
 ## Where to go next
 
-The next page, [Aging linear Volterra behavior](@ref th-viscoelasticity), treats
+The next page, [The harmonic regime](@ref th-harmonic-regime), reads the
+transform at ``p=\mathrm i\omega``: complex moduli, attenuation and causality.
+[Aging linear Volterra behavior](@ref th-viscoelasticity) then treats
 the materials this approach cannot, those whose kernel depends on the age at
 loading, by discretizing the Volterra operators directly. The rheological models
 whose transforms are used here are listed in

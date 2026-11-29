@@ -21,7 +21,7 @@ using TensND
 using LinearAlgebra
 using Printf
 using Plots
-gr()
+gr();
 
 # ## What is compared
 #

@@ -33,7 +33,7 @@ using ForwardDiff
 using JSON
 using Printf
 using Plots
-gr()
+gr();
 nothing #hide
 ````
 
@@ -302,6 +302,10 @@ print_table("\nlargest compression / p (Table 9)", compression, printed("max_com
 
 The marked cells, with both values:
 
+```@raw html
+<details><summary>The entries that differ from the printed tables</summary>
+```
+
 ````@example elliptic_hole
 function print_differences(name, computed, published)
     for I in CartesianIndices(computed)
@@ -313,6 +317,10 @@ end
 print_differences("tension", tension, printed("max_tension_plywood"))
 print_differences("compression", compression, printed("max_compression_plywood"))
 ````
+
+```@raw html
+</details>
+```
 
 In the isotropic plate, beside the largest values of Muskhelishvili's closed
 form on the same points:

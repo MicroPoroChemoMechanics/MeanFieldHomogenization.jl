@@ -49,13 +49,23 @@ contributions,
   = \mathbb S_0 + \mathbb H_\Sigma .
 ```
 
-For cracks alone this is the non-interaction approximation of
-[kachanov2018](@citet): each crack opens under the remote stress as if it were
-alone, and the openings add up. It is the natural form for cracks, whose
+Each crack opens under the remote stress as if it were alone, and the openings
+add up. It is the natural form for cracks, whose
 compliance contribution ``\mathbb H_c`` stays finite while the stiffness one is
 the limit of a diverging quantity. The package evaluates ``\mathbb H_i`` through
 ``-\,\mathbb S_0:\mathbb N_i:\mathbb S_0`` rather than through its definition,
 so that a void keeps the finite contribution it should.
+
+!!! note "The non-interaction approximation of Kachanov and Sevostianov"
+    [kachanov2018](@citet) call these two estimates the two dual versions of the
+    non-interaction approximation (NIA), §5.3.1: the NIA formulated in
+    compliances (and resistivities), which sums the contributions ``\mathbb H_i``,
+    is [`DiluteDual`](@ref); the NIA formulated in stiffnesses (and
+    conductivities), which sums the ``\mathbb N_i``, is [`Dilute`](@ref). For
+    cracks, the NIA of their works and of Kachanov's is the version in
+    compliances, [`DiluteDual`](@ref). What they call the dilute limit, §5.3.2, is
+    another thing: the linearization of a result of the NIA in the concentration,
+    which they advise against, and not the [`Dilute`](@ref) estimate of this page.
 
 ## 3. The two estimates side by side
 

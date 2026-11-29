@@ -11,6 +11,7 @@ using TensND
 using StaticArrays
 using LinearAlgebra
 using ForwardDiff
+using Random
 
 const MP_CC = MeanFieldHomogenization.MaterialLaws
 const SC_CC = MeanFieldHomogenization.Schemes
@@ -135,6 +136,70 @@ end
     # The strain under a hydrostatic compression, differentiated along σc.
     ε_end(σc) = point_response(_cc_law(; σc), _hydro(40.0))[:ε11][end]
     @test ForwardDiff.derivative(ε_end, 20.0) ≈ (ε_end(20.0 + 1.0e-3) - ε_end(20.0 - 1.0e-3)) / 2.0e-3 rtol = 1.0e-5
+end
+
+# Lebedev's 26-point rule on the sphere, one normal per antipodal pair, with the
+# weights of the pair: exact up to degree 7. The derivative of the compliance
+# with respect to a uniaxial stress averages polynomials of degree 6 over the
+# normals, so that 13 families reproduce the continuous isotropic distribution
+# of the theory page exactly, for a stress along any axis.
+function _lebedev_families()
+    s2, s3 = 1 / sqrt(2), 1 / sqrt(3)
+    axes = [([1.0, 0, 0], 2 / 21), ([0, 1.0, 0], 2 / 21), ([0, 0, 1.0], 2 / 21)]
+    edges = [(s2 * v, 8 / 105) for v in ([1, 1, 0], [1, -1, 0], [1, 0, 1], [1, 0, -1], [0, 1, 1], [0, 1, -1])]
+    corners = [(s3 * v, 9 / 140) for v in ([1, 1, 1], [1, 1, -1], [1, -1, 1], [1, -1, -1])]
+    return vcat(axes, edges, corners)
+end
+
+function _lebedev_rock(E₀, ν₀, ε₀, σc)
+    C₀ = TensISO{3}(E₀ / (1 - 2ν₀), E₀ / (1 + ν₀))
+    rve = RVE()
+    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    for (i, (n, w)) in enumerate(_lebedev_families())
+        crack = PennyCrack(1.0; euler_angles = (acos(n[3]), atan(n[2], n[1])))
+        add_phase!(rve, Symbol(:F, i), crack, Dict(:C => C₀); density = ε₀ * w)
+    end
+    return ClosingCrackPoroelasticity(rve; scheme = DiluteDual(), closure = ExponentialClosure(σc))
+end
+
+# The closed forms of theory/fracture_compliance.md, §4.
+function _closure_coefficients(E₀, ν₀, ε₀, σc, p₀)
+    εo, h = ε₀ * exp(-p₀ / σc), 32 * (1 - ν₀^2) / (3 * (2 - ν₀) * E₀)
+    K = 1 / (3 * (1 - 2ν₀) / E₀ + 3h * εo * (1 / 3 - ν₀ / 6))
+    μ = 1 / (2 * (1 + ν₀) / E₀ + 2h * εo * (1 / 3 - ν₀ / 15))
+    λ, κ = K - 2μ / 3, εo * h / σc
+    Xkkll = 1 / 3 - ν₀ / 6
+    Y3333 = λ^2 * Xkkll + 4λ * μ * (1 / 5 - ν₀ / 10) + 4μ^2 * (1 / 5 - ν₀ / 14)
+    Y1111 = λ^2 * Xkkll + 4λ * μ * (1 / 15 - ν₀ / 30) + 4μ^2 * (1 / 15 - ν₀ / 70)
+    Y1313, Y1212 = 4μ^2 * (1 / 15 - ν₀ / 70), 4μ^2 * (1 / 30 - ν₀ / 210)
+    return (
+        P_parallel = κ * Y3333, P_perpendicular = κ * Y1111, S_parallel = κ * Y1313,
+        S_perpendicular_parallel = κ * Y1313, S_perpendicular_perpendicular = κ * Y1212,
+        a_P = -2κ * μ / 15 * (λ * (2 - ν₀) + μ * (2 - 6ν₀ / 7)) / (λ + 2μ),
+        b_S = -2κ * μ * (1 / 30 - ν₀ / 105),
+    )
+end
+
+@testset "stress-induced anisotropy: closed forms of an isotropic distribution" begin
+    E₀, ν₀, ε₀, σc, p₀ = 60.0e3, 0.25, 0.2, 20.0, 15.0
+    law = _lebedev_rock(E₀, ν₀, ε₀, σc)
+    Σ′ = -p₀ * TensND.tens_Id2(3, Float64)
+    ref = _closure_coefficients(E₀, ν₀, ε₀, σc, p₀)
+    names = keys(ref)
+    r = acoustoelastic_coefficients(law, Σ′)
+    @test all(isapprox(getfield(r, k), getfield(ref, k); rtol = 1.0e-12) for k in names)
+    # Linear in the added stress: a pressure is the sum of three uniaxial stresses.
+    @test r.P_hydrostatic ≈ r.P_parallel + 2 * r.P_perpendicular rtol = 1.0e-12
+    @test r.S_hydrostatic ≈ r.S_parallel + r.S_perpendicular_parallel + r.S_perpendicular_perpendicular rtol = 1.0e-12
+    # Any orthonormal pair of directions, drawn at random.
+    Q = qr(randn(MersenneTwister(7), 3, 3)).Q
+    rq = acoustoelastic_coefficients(law, Σ′; axis = Q[:, 1], across = Q[:, 2])
+    @test all(isapprox(getfield(rq, k), getfield(ref, k); rtol = 1.0e-10) for k in names)
+    # The derivative along the mean closure stress, nested over the inner one.
+    ∂ = ForwardDiff.derivative(s -> acoustoelastic_coefficients(_lebedev_rock(E₀, ν₀, ε₀, s), Σ′).a_P, σc)
+    ∂ref = ForwardDiff.derivative(s -> _closure_coefficients(E₀, ν₀, ε₀, s, p₀).a_P, σc)
+    @test ∂ ≈ ∂ref rtol = 1.0e-10
+    @test_throws ArgumentError acoustoelastic_coefficients(law, Σ′; axis = (0, 0, 1), across = (1, 0, 1))
 end
 
 @testset "refusals" begin

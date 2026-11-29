@@ -39,7 +39,7 @@ using TensND
 using JSON
 using Printf
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 const SCRIPTS = joinpath(pkgdir(MeanFieldHomogenization), "scripts")
 include(joinpath(SCRIPTS, "common", "paste_micromechanics.jl"))

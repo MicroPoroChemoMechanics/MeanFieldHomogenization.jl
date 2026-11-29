@@ -72,7 +72,8 @@ struct Laminated <: HomogenizationScheme end
 Dilute scheme: ``\\mathbb{C}^{\\mathrm{hom}} = \\mathbb{C}_0 + \\sum_i f_i\\,\\mathbb{N}_i``
 where ``\\mathbb{N}_i = (\\mathbb{C}_i - \\mathbb{C}_0):\\mathbb{A}_{\\varepsilon\\varepsilon,i}``
 is the size-independent stiffness contribution
-[eshelby1957, kachanov2018](@cite).
+[eshelby1957, kachanov2018](@cite). It is the non-interaction approximation of
+Kachanov and Sevostianov in its version formulated in stiffnesses.
 """
 struct Dilute{M} <: HomogenizationScheme
     matrix::M
@@ -85,7 +86,9 @@ Dilute(; matrix::Union{Nothing, Symbol} = nothing) = Dilute(matrix)
 
 Dual dilute scheme on the compliance:
 ``\\mathbb{S}^{\\mathrm{hom}} = \\mathbb{S}_0 + \\sum_i f_i\\,\\mathbb{H}_i``,
-returning ``\\mathbb{C}^{\\mathrm{hom}} = (\\mathbb{S}^{\\mathrm{hom}})^{-1}``.
+returning ``\\mathbb{C}^{\\mathrm{hom}} = (\\mathbb{S}^{\\mathrm{hom}})^{-1}``. It is the non-interaction
+approximation (NIA) of Kachanov and Sevostianov in its version formulated in
+compliances, the one their works on cracks call the NIA [kachanov2018](@cite).
 """
 struct DiluteDual{M} <: HomogenizationScheme
     matrix::M

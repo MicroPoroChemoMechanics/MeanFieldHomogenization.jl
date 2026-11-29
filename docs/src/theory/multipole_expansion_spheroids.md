@@ -364,15 +364,22 @@ directly, as in conduction.
 [kushch2013](@citet), Table 7.6, gives ``C^{\mathrm{hom}}_{3333}/\mu_0`` of spheroids of
 semi-axes ``(1, 1, \varepsilon)`` on a lattice of periods proportional to them,
 with ``\nu_0 = \nu_1 = 0.3``. For ``\varepsilon = 0.5``, ``\mu_1/\mu_0 = 10`` and the
-volume fraction 0.1 it is 4.021:
+volume fraction 0.1, the table and the package give:
 
 ```@example mem_sph_el
+using JSON
+kushch = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "kushch2013.json"))
+published = only(r["c_0.1"] for r in kushch["tables"]["stiffness_spheroids"] if r["aspect_ratio"] == 0.5 && r["contrast"] == 10)
 κ(μ) = 2μ * 1.3 / 1.2
 semi = (1.0, 1.0, 0.5)
 cell = ParticleAssembly(; boundary = PeriodicBox(cbrt(4π / 3 / 0.1) .* semi))
 add_matrix!(cell, Dict(:C => iso(κ(1.0), 1.0)))
 add_particle!(cell, :p, (0.0, 0.0, 0.0), Ellipsoid(semi...), Dict(:C => iso(κ(10.0), 10.0)))
-round(stiffness(cell, MultipoleExpansion(; nmax = 6))[3, 3]; digits = 3)
+(computed = round(stiffness(cell, MultipoleExpansion(; nmax = 6))[3, 3]; digits = 3), published)
+```
+
+```@example mem_sph_el
+Main.show_literature("kushch2013") # hide
 ```
 
 The table is recomputed in the application
@@ -513,13 +520,20 @@ with the same background.
 
 The coefficients of the translation along ``\underline{e}_3`` tabulated by
 [kushch2020](@citet) are recovered by the projection to five digits; at
-``|\underline{R}| = 3a_1`` the table gives ``\eta_{(1,1)(1,1)} = 0.917124\times 10^{-2}``:
+``|\underline{R}| = 3a_1``, the table and the projection give ``\eta_{(1,1)(1,1)}``:
 
 ```@example mem_ell
+using JSON
+kushch20 = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "kushch2020.json"))
+published = only(r["eta_1111"] for r in kushch20["tables"]["translation"] if r["alpha_over_a1"] == 3)
 A = MeanFieldHomogenization.Assemblies
 d = A._mem_ellipsoid_data(semi, 2.0, 7, false)
 i₁ = A._mem_index(1, -1)
-round(real(A._mem_eta_near(d, d, [0.0, 0.0, 4.5], 7)[i₁, i₁]); sigdigits = 6)
+(computed = round(real(A._mem_eta_near(d, d, [0.0, 0.0, 4.5], 7)[i₁, i₁]); sigdigits = 6), published)
+```
+
+```@example mem_ell
+Main.show_literature("kushch2020") # hide
 ```
 
 ### 4. Orientation and effective conductivity

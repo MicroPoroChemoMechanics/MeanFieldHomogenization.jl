@@ -902,8 +902,67 @@ function needle_families(; path = "applications/needle_families")
     end
 end
 
+# ── Squirt flow between cracks of two orientations ─────────────────────────────
+
+"One crack: a thin ellipse of semi-axes `(a, b)` at the angle `θ`, filled with `fill`."
+squirt_crack(c::Point, a, b, θ, fill) = ell(c, a, b, θ; fill = fill, stroke = INK, lw = 1.3)
+
+"""
+    squirt_flow(; path = "applications/squirt_flow")
+
+What a wave does to a saturated rock whose cracks have two orientations, at the
+two ends of the frequency range: dry, the cracks close freely; at high
+frequency the fluid has no time to move and each crack keeps its own pressure;
+at low frequency it flows from the crack the wave closes most to the other
+until the pressures are equal.
+"""
+function squirt_flow(; path = "applications/squirt_flow")
+    return sheet(path, 780, 330) do
+        w, h = 230.0, 220.0
+        centers = (Point(135, 175), Point(390, 175), Point(645, 175))
+        high, low = tint(BLUE, 0.15), tint(BLUE, 0.55)          # darker: higher pressure
+        titles = (
+            txt("(a) dry"), txt("(b) high frequency, ") * m("omega tau >> 1"),
+            txt("(c) low frequency, ") * m("omega tau << 1"),
+        )
+        for (k, c) in enumerate(centers)
+            rve_box(c, w, h)
+            label(titles[k], c + Point(-w / 2, -h / 2 - 46); size = 14, halign = :left)
+            # the compression of the wave, along the vertical
+            for s in (-1, 1)
+                arrow_ab(c + Point(0, s * (h / 2 + 30)), c + Point(0, s * (h / 2 - 6)); color = VECTOR, lw = 2.0)
+            end
+            p₁, p₂ = c + Point(-38, 30), c + Point(40, -32)       # the horizontal crack, the inclined one
+            if k == 1
+                squirt_crack(p₁, 58, 2.5, 0.0, PORE)                 # closed by the wave
+                squirt_crack(p₂, 58, 6.0, -0.9, PORE)
+            elseif k == 2
+                squirt_crack(p₁, 58, 7.5, 0.0, high)                 # the fluid resists, at a high pressure
+                squirt_crack(p₂, 58, 7.0, -0.9, low)
+                label(m("p_1"), p₁ + Point(0, 22); size = 15)
+                label(m("p_2"), p₂ + Point(30, 6); size = 15)
+                label(m("p_1 > p_2") * txt(": no flow"), c + Point(0, h / 2 - 22); size = 13, color = MUTED)
+            else
+                tip₁, tip₂ = p₁ + Point(58, 0), p₂ + 58 * Point(-cos(-0.9), -sin(-0.9))
+                @layer (setcolor(low); setline(4.0); line(tip₁, tip₂, :stroke))
+                @layer (setcolor(INK); setline(0.8); line(tip₁, tip₂, :stroke))
+                squirt_crack(p₁, 58, 4.0, 0.0, low)
+                squirt_crack(p₂, 58, 8.0, -0.9, low)
+                # the fluid leaves the crack the wave closes most for the other one
+                d = tip₂ - tip₁
+                u = d / hypot(d.x, d.y)
+                ν = Point(u.y, -u.x)
+                mid = (tip₁ + tip₂) / 2 + 12 * ν
+                arrow_ab(mid - 14 * u, mid + 14 * u; color = CRACK, lw = 2.0, head = 8)
+                label(m("p_1 = p_2"), c + Point(0, h / 2 - 22); size = 13, color = MUTED)
+            end
+        end
+    end
+end
+
 application_figures() = (
     veritz(), ver_multi_mix(), lamellar_scales(), interfoliar_layer(), axi_schematic(),
     cement_paste_scales(), solidifying_sphere(), brinkman_problems(),
     itz_scales(), itz_failure_modes(), itz_regimes(), coated_inclusion_closures(), needle_families(),
+    squirt_flow(),
 )

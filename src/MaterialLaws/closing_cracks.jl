@@ -100,10 +100,14 @@ function ClosingCrackPoroelasticity(
     )
 end
 
-# n ⊗ n in Mandel components, so that n·Σ·n is its dot product with Σ.
+# q ⊗ˢ n in Mandel components: its dot product with Σ is q·Σ·n, and its
+# quadratic form with a stiffness ℂ is q·Γ(n)·q, Γ the acoustic tensor along n.
+_dyad_mandel(q, n) = _mandel(TensND.Tens(Tensors.SymmetricTensor{2, 3}((i, j) -> (q[i] * n[j] + q[j] * n[i]) / 2)))
+
+# n ⊗ n of the normal of a family, so that n·Σ·n is its dot product with Σ.
 function _normal_projector(geometry)
     n = TensND.canonical_components(Cracks.crack_normal(geometry))
-    return _mandel(TensND.Tens(Tensors.SymmetricTensor{2, 3}((i, j) -> n[i] * n[j])))
+    return _dyad_mandel(n, n)
 end
 
 # The poroelastic moduli of the solid at the effective stress Σ′: the open
@@ -123,5 +127,73 @@ function _cc_residual(y, g, prev, Δt, p)
     return (
         Σ′ = y.Σ′ - prev.y.Σ′ - m.C * Δε - Δp * (identity_mandel(eltype(m.B)) - m.B),
         φ = y.φ - prev.y.φ - transpose(m.B) * Δε - m.invM * Δp,
+    )
+end
+
+# ── The anisotropy that a stress induces by closing cracks ─────────────────────
+
+# The laws that `ClosingCrackPoroelasticity` builds, recognized by their residual.
+const ClosingCrackLaw = ResidualLaw{<:Any, typeof(_cc_residual)}
+
+"""
+    acoustoelastic_coefficients(law, Σ′; axis = (0, 0, 1), across = (1, 0, 0))
+
+The first-order effect of a stress on the drained wave moduli of a rock whose
+cracks close, `law` built by [`ClosingCrackPoroelasticity`](@ref), at the
+effective stress `Σ′` (a second-order tensor). A uniaxial **compression**
+``\\sigma`` (positive) is added along `axis`; the moduli ``M = \\rho_0 V^2`` of the
+waves along `axis` and along `across` (orthogonal to it) are differentiated with
+respect to ``\\sigma`` at ``\\sigma = 0``, with the fields and the definitions of
+[`acoustoelastic_coefficients`](@extref TensND TensND.acoustoelastic_coefficients)
+for a solid of third-order elasticity:
+
+- `P_parallel`, `S_parallel`: propagation along `axis`;
+- `P_perpendicular`, `S_perpendicular_parallel`, `S_perpendicular_perpendicular`:
+  propagation along `across`, the shear wave polarized along `axis` or normal
+  to both;
+- `P_hydrostatic`, `S_hydrostatic`: propagation along `axis` under an added
+  pressure;
+- `a_P` and `b_S`, the coefficients of the induced anisotropy at ``90^\\circ`` from the
+  stress, ``(V_{P\\parallel} - V_{P\\perp})/V_{P\\parallel} \\simeq -\\sigma\\,a_P`` and
+  ``(V_{S_1} - V_{S_2})/V_{S_1} \\simeq -\\sigma\\,b_S``.
+
+Each modulus is the quadratic form ``\\underline q\\cdot\\boldsymbol\\Gamma(\\underline n)\\cdot\\underline q``
+of the acoustic tensor of the drained stiffness, with the propagation
+``\\underline n`` and the polarization ``\\underline q``: the waves along `axis`
+and `across` must be pure modes at `Σ′`, as they are when the cell is
+symmetric about the planes normal to these directions (an isotropic
+distribution of cracks under a pressure, or families along the axes). The
+derivatives are taken by automatic differentiation through the closure of every
+family and the homogenization. The law has no third-order elasticity of the
+solid: the coefficients are those of the closure of the cracks alone. The
+theory, and the closed forms of an isotropic distribution of cracks without
+interaction, are in [Cracks seen as fractures](@ref th-fracture-stress-induced).
+"""
+function TensND.acoustoelastic_coefficients(
+        law::ClosingCrackLaw, Σ′::TensND.AbstractTens{2, 3};
+        axis = (0, 0, 1), across = (1, 0, 0)
+    )
+    a, b = normalize(SVector{3}(axis)), normalize(SVector{3}(across))
+    # The directions are data, not variables: a numerical check is enough.
+    abs(transpose(a) * b) ≤ sqrt(eps(float(eltype(a)))) ||
+        throw(ArgumentError("acoustoelastic_coefficients: `across` = $across is not orthogonal to `axis` = $axis"))
+    t = cross(a, b)
+    S₀ = _mandel(Σ′)
+    pairs = ((a, a), (b, a), (b, b), (a, b), (t, b))     # (polarization, propagation)
+    forms = map(((q, n),) -> _dyad_mandel(q, n), pairs)
+    moduli(Σ) = SVector(map(D -> transpose(D) * _cc_moduli(Σ, law.p).C * D, forms))
+    uniaxial(σ) = moduli(S₀ - σ * forms[1])
+    hydrostatic(p) = moduli(S₀ - p * identity_mandel(typeof(p)))
+    σ₀ = zero(eltype(S₀))
+    M = uniaxial(σ₀)
+    dM = ForwardDiff.derivative(uniaxial, σ₀)
+    dMh = ForwardDiff.derivative(hydrostatic, σ₀)
+    # (V₁ - V₂)/V₁ = 1 - √(M₂/M₁), whose derivative is ½ √(M₂/M₁) (M₁'/M₁ - M₂'/M₂).
+    anisotropy(i, j) = -sqrt(M[j] / M[i]) * (dM[i] / M[i] - dM[j] / M[j]) / 2
+    return (
+        P_parallel = dM[1], S_parallel = dM[2], P_perpendicular = dM[3],
+        S_perpendicular_parallel = dM[4], S_perpendicular_perpendicular = dM[5],
+        P_hydrostatic = dMh[1], S_hydrostatic = dMh[2],
+        a_P = anisotropy(1, 3), b_S = anisotropy(4, 5),
     )
 end

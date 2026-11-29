@@ -22,22 +22,27 @@ against the closed forms of Bristow and of Sevostianov and Kachanov, as the
 review of [Sevostianov and Kachanov](@cite sevostianov2009) gives them, then
 uses the ratio on
 two sets of measurements reviewed in the same work: a closed-cell aluminum
-foam and plasma-sprayed zirconia coatings.
+foam and plasma-sprayed zirconia coatings. It ends with annular cracks, whose
+elastic and conductive equivalent radii coincide, and with a polymer filled
+with short glass fibers, whose stiffness is predicted from its conductivity.
 
 ````@example cross_property
 using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
+using ForwardDiff
 using JSON
 using Printf
 using Plots
-gr()
+gr();
 nothing #hide
 ````
 
 ## Two contributions of one inhomogeneity
 
-Without interactions, an inhomogeneity adds its compliance contribution
+In the non-interaction approximation of Kachanov and Sevostianov, formulated in
+compliances and resistivities, which is [`DiluteDual`](@ref) here (see
+[Dilute estimates](@ref th-scheme-dilute-stress)), an inhomogeneity adds its compliance contribution
 ``\mathbb{H}`` to the compliance ``\mathbb{S}_0`` of the matrix and its
 resistivity contribution ``\boldsymbol{R}`` to the resistivity
 ``\boldsymbol{K}_0^{-1}``. For pores of volume fraction ``f`` and for cracks
@@ -110,7 +115,7 @@ end
 ````
 
 The same numbers come out of one cell that carries both properties, `:C`
-and `:K`, homogenized twice by the scheme without interactions
+and `:K`, homogenized twice by [`DiluteDual`](@ref)
 ([`DiluteDual`](@ref)), here at the density ``\rho = 0.1``:
 
 ````@example cross_property
@@ -164,7 +169,7 @@ the review does, and so does the computation above.
 ## Spheres and spheroids
 
 For spherical pores both contributions are isotropic and the connection is
-exact in the approximation without interactions ([sevostianov2009](@citet),
+exact in the non-interaction approximation ([sevostianov2009](@citet),
 Eq. (5.12a)):
 
 ```math
@@ -292,7 +297,7 @@ function foam_cell(p)
     return rve
 end
 estimates(p, scheme) = (young(homogenize(foam_cell(p), scheme, :C)) / E₀, conductivity(homogenize(foam_cell(p), scheme, :K)) / k₀)
-schemes = ("no interaction" => DiluteDual(), "Mori-Tanaka" => MoriTanaka(), "differential" => DifferentialScheme(), "self-consistent" => SelfConsistent())
+schemes = ("DiluteDual (NIA)" => DiluteDual(), "Mori-Tanaka" => MoriTanaka(), "differential" => DifferentialScheme(), "self-consistent" => SelfConsistent())
 println("scheme             E/E₀ at p = 0.3   0.45   0.8      k/k₀ at p = 0.3   0.45   0.8")
 for (name, scheme) in schemes
     values = [estimates(p, scheme) for p in (0.3, 0.45, 0.8)]
@@ -334,9 +339,9 @@ for (name, scheme) in schemes[1:3]
 end
 ````
 
-Without interactions and with Mori and Tanaka's scheme the ratio is that of
+In the non-interaction approximation ([`DiluteDual`](@ref)) and with Mori and Tanaka's scheme the ratio is that of
 the contributions at every porosity: for pores, the Mori-Tanaka estimate is
-the one without interactions with ``f`` replaced by ``f/(1-f)``, in both
+that of the non-interaction approximation with ``f`` replaced by ``f/(1-f)``, in both
 properties alike. The differential scheme raises it with the porosity, to
 2.4 at ``p = 0.8``; the measurements, which follow the constant coefficient
 in the figure of the previous section, do not support that rise. The ratio
@@ -348,7 +353,7 @@ Yttria-stabilized zirconia coatings ([sevostianov2009](@citet), section 7.5;
 [kachanov2018](@citet), section 7.1) hold microcracks of two families,
 roughly parallel to the substrate plane ``(x_1, x_2)`` and normal to it.
 The Young modulus ``E_1`` was measured along the substrate and the thermal
-conductivity ``k_3`` across it. Without interactions, a crack density tensor
+conductivity ``k_3`` across it. In the non-interaction approximation, a crack density tensor
 ``\boldsymbol{\alpha} = \frac1V\sum a^3\,\underline{n}\otimes\underline{n}``
 governs the resistivity, ``(k_0 - k_i)/k_i = \frac83\alpha_{ii}``, and the
 approximate connection ties ``E_1`` to ``k_1``; the ratio
@@ -416,8 +421,153 @@ moduli lie below both predictions for three specimens out of four; the
 approximate relation (7.16), closer to them, owes part of that to the term
 it drops. The moduli are four to eleven times lower than that of dense
 zirconia, and the cracks that produce such drops have densities of order
-one and above, where the approximation without interactions is used well beyond its
+one and above, where the non-interaction approximation is used well beyond its
 range.
+
+## Annular cracks: one equivalent radius for both properties
+
+A circular crack of outer radius ``a`` whose faces are bonded on a central disk
+is an annular crack of radial width ``c``, ``\lambda = c/a`` (``\lambda = 1`` is the
+circular crack). [sevostianovPTRSA2003](@citet) describes it, in each property,
+by the radius ``R_{\mathrm{eq}}`` of the circular crack of the same
+contribution, and finds the elastic and the conductive radii within 3 % of
+each other. In an isotropic matrix they are equal: the normal opening per unit
+traction and the jump of potential per unit flux of a flat crack solve the same
+equation ([theory, §2](@ref th-cross-property)), so that
+``B_{nn}\,\mu_0/(b\,k_0(1-\nu_0)) = 1`` whatever the contour. The package
+computes both, ``B_{nn}`` by Rice's formula with the intensity factors of the
+annulus and ``b`` by its conduction counterpart:
+
+````@example cross_property
+C₀a, K₀a, ν₀a = iso_stiffness_young_poisson(1.0, 0.25), TensISO{3}(1.0), 0.25
+annulus(λ) = λ == 1 ? PennyCrack(1.0) : AnnularCrack(1.0, 1 - λ)          ## outer radius 1, inner 1 - λ
+B_nn(λ) = canonical_components(cod_tensor(annulus(λ), C₀a))[3, 3]
+b_T(λ) = cod_tensor(annulus(λ), K₀a)
+μ₀a = 1 / (2 * (1 + ν₀a))
+λs = [0.1, 0.2, 0.3, 0.5, 0.6, 0.8, 0.9, 0.98, 1.0]
+maximum(abs(B_nn(λ) * μ₀a / (b_T(λ) * (1 - ν₀a))) - 1 for λ in λs)
+````
+
+The two radii are therefore one, ``R_{\mathrm{eq}}/a = (b(\lambda)/b(1))^{1/3}``.
+Table 1 of the article gives the change of resistivity that the author
+computed by finite elements; its normalization volume is not stated, and its
+ratio to the value at ``\lambda = 1`` is what can be compared:
+
+````@example cross_property
+annular = literature("sevostianovPTRSA2003")
+Main.show_literature("sevostianovPTRSA2003") # hide
+rows_a = annular["tables"]["table_1"]
+T₁ = only(r["resistivity_change"] for r in rows_a if r["lambda"] == 1)
+println("  λ     b(λ)/b(1)   Table 1, ratio   R_eff/a")
+for r in rows_a
+    λ = r["lambda"]
+    @printf "%5.2f    %.4f       %.4f        %.4f\n" λ b_T(λ) / b_T(1.0) r["resistivity_change"] / T₁ cbrt(b_T(λ) / b_T(1.0))
+end
+````
+
+Down to ``\lambda = 0.1`` the finite-element ratios lie 2 to 12 % below those
+of the isolated crack of the package; below, the table keeps one or two
+significant digits. The equivalent radius falls fast with the width: a
+ring of half the radius counts as a circular crack of radius ``0.71a``, a ring
+of a tenth as one of ``0.26a``. The article's figures give smaller radii for
+the half ring (about 0.54 and 0.49 for the two properties, read from its
+Figs. 4a and 6b); the elastic radius of the package is the same by its two
+routes, Rice's formula and the mean opening of the annulus at its final
+shape:
+
+````@example cross_property
+cbrt(canonical_components(cod_tensor(annulus(0.5), C₀a; method = :opening))[3, 3] / B_nn(1.0))
+````
+
+## Short glass fibers in a thermoplastic
+
+[sevostianovMSEA2003](@citet) predict the stiffness of a polymer reinforced by
+short fibers from its conductivity: the orientations of the fibers, unknown,
+act on both properties, and the measured conductivity fixes them. The
+composites are poly(phenylene sulfide) (PPS) filled with glass fibers of
+aspect ratio 16, at 30 and 40 % by weight, measured in both properties:
+
+````@example cross_property
+pps = literature("sevostianovMSEA2003")
+Main.show_literature("sevostianovMSEA2003") # hide
+phase(name) = only(p for p in pps["tables"]["phases"] if p["phase"] == name)
+glass, matrix = phase("glass fibers"), phase("PPS matrix")
+volume_fraction(w) = (w / glass["rho_g_per_cm3"]) / (w / glass["rho_g_per_cm3"] + (1 - w) / matrix["rho_g_per_cm3"])
+(volume_fraction(0.3), volume_fraction(0.4))
+````
+
+Before any model, a bound. Along the fibers, the conductivity of the
+composite cannot exceed the parallel (Voigt) average of its phases,
+``k_m + \varphi\,(k_f - k_m)``:
+
+````@example cross_property
+for r in pps["tables"]["conductivities"]
+    φ = volume_fraction(r["weight_fraction"])
+    voigt = matrix["K_mW_per_cm_K"] + φ * (glass["K_mW_per_cm_K"] - matrix["K_mW_per_cm_K"])
+    @printf "%-8s  measured K₃ = %.2f   Voigt bound %.2f\n" r["sample"] r["K3"] voigt
+end
+````
+
+The two samples at 30 % exceed it: with the phase properties of the article's
+Table 1, no arrangement of the fibers gives their axial conductivity. The
+comparison is therefore made at 40 %. The fibers are spread over three
+families along the axes, of weights ``w_i``, in a Mori–Tanaka estimate; the
+two free weights are those that best reproduce the three measured
+conductivities:
+
+````@example cross_property
+iso_E_G(E, G) = iso_stiffness_young_poisson(E, E / (2G) - 1)
+fiber_axis(i) = (Spheroid(16.0; euler_angles = (π / 2, 0.0)), Spheroid(16.0; euler_angles = (π / 2, π / 2)), Spheroid(16.0))[i]
+function fiber_cell(φ, w)
+    rve = RVE()
+    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_E_G(matrix["E_GPa"], matrix["G_GPa"]), :K => TensISO{3}(matrix["K_mW_per_cm_K"])); fraction = :rest)
+    for i in 1:3
+        add_phase!(rve, Symbol(:F, i), fiber_axis(i), Dict(:C => iso_E_G(glass["E_GPa"], glass["G_GPa"]), :K => TensISO{3}(glass["K_mW_per_cm_K"])); fraction = φ * w[i])
+    end
+    return rve
+end
+softmax(u) = (e = exp.((u[1], u[2], zero(u[1]))); e ./ sum(e))           ## positive weights of sum 1
+K_axes(φ, u) = (K = canonical_components(homogenize(fiber_cell(φ, softmax(u)), MoriTanaka(), :K)); [K[1, 1], K[2, 2], K[3, 3]])
+function orientation_from_conductivity(φ, K_measured)
+    u = zeros(2)
+    for _ in 1:60                                                       ## Levenberg–Marquardt
+        r = K_axes(φ, u) - K_measured
+        J = ForwardDiff.jacobian(v -> K_axes(φ, v), u)
+        u -= (transpose(J) * J + 1.0e-3 * I) \ (transpose(J) * r)
+    end
+    return u
+end
+nothing #hide
+````
+
+The stiffness of the cell with those weights, against the measured one and
+the prediction of the article, in GPa and two-index notation:
+
+````@example cross_property
+voigt_pairs = ((1, 1, 1, 1), (2, 2, 2, 2), (3, 3, 3, 3), (2, 3, 2, 3), (1, 3, 1, 3), (1, 2, 1, 2), (1, 1, 2, 2), (1, 1, 3, 3), (2, 2, 3, 3))
+names_C = ("C11", "C22", "C33", "C44", "C55", "C66", "C12", "C13", "C23")
+for (r, s) in zip(pps["tables"]["conductivities"], pps["tables"]["stiffnesses"])
+    r["weight_fraction"] == 0.4 || continue
+    φ = volume_fraction(0.4)
+    u = orientation_from_conductivity(φ, [r["K1"], r["K2"], r["K3"]])
+    C = canonical_components(homogenize(fiber_cell(φ, softmax(u)), MoriTanaka(), :C))
+    @printf "%s: weights (%.2f, %.2f, %.2f), conductivities fitted to %.0f %%\n" r["sample"] softmax(u)... 100 * norm(K_axes(φ, u) - [r["K1"], r["K2"], r["K3"]]) / norm([r["K1"], r["K2"], r["K3"]])
+    println("        measured   package   article")
+    for (name, idx) in zip(names_C, voigt_pairs)
+        @printf "  %s    %6.2f    %6.2f    %6.2f\n" name s[name * "_measured"] C[idx...] s[name * "_predicted"]
+    end
+end
+````
+
+The estimate follows the measured axial stiffness ``C_{33}``, which the
+conductivity along the fibers mostly fixes, within 12 and 2 % (the
+prediction of the article, within 31 and 23 %), and the couplings within
+7 %; the transverse ``C_{11}``, ``C_{22}`` within 2 to 17 %. It is lower than the
+measured shear moduli, by 7 to 33 %. Three families on the axes
+are the crudest distribution that has the three measured conductivities as
+its unknowns: a finer distribution, with the same second moments, changes
+the stiffness through its fourth moments, which the conductivity does not
+see. That is the limit of a cross-property prediction for elongated fibers.
 
 ## Where to go next
 

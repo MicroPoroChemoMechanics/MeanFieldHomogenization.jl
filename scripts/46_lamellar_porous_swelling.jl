@@ -419,7 +419,7 @@ println("  (the error must fall ~linearly with Pi/mu_s — that is the expansion
 # =============================================================================
 
 using Plots
-gr()
+gr();
 
 φgrid = range(0.005, 0.2495; length = 400)
 p1 = plot(

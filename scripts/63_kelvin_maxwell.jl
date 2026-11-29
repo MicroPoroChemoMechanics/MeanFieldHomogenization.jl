@@ -48,7 +48,7 @@ Pkg.activate(joinpath(@__DIR__, "..", "docs"); io = devnull)         #jl
 using MeanFieldHomogenization
 using Printf
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" before Literate runs
+gr();  # headless backend; GKSwstype is set to "100" before Literate runs
 
 # ## §1 One conversion, and what it produces
 #

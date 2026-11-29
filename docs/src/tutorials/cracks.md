@@ -26,7 +26,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 E, ν = 30.0, 0.2
 k_m, μ_m = E / (3 * (1 - 2ν)), E / (2 * (1 + ν))

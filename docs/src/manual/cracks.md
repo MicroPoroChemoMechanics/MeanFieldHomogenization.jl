@@ -14,7 +14,7 @@ whose third vector is the normal.
 ```@example mancracks
 using MeanFieldHomogenization
 using TensND
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 nothing # hide
 ```
 
@@ -59,6 +59,27 @@ K₀ = TensISO{3}(1.0)
 b  = cod_tensor(pc, K₀)                  # scalar
 R  = inverse_property_contribution(pc, K₀)     # R = (3/4) b (ŵ⊗ŵ)
 ΔR = delta_inverse_property(pc, R, 0.05)      # = (4π/3) ε³ᵈ R
+```
+
+## [Crack density tensors](@id man-crack-density-tensors)
+
+Circular cracks in an isotropic matrix contribute through the moments of their
+orientations, ``\boldsymbol\alpha=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i`` and
+``\mathbb\beta=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i\otimes\underline n_i\otimes\underline n_i``
+([Several families](@ref th-cod-density-tensors)). [`crack_density_tensors`](@ref)
+reads them on a list of `(density, crack)` pairs or on the crack phases of a
+cell, [`dilute_crack_compliance`](@ref) gives the compliance they add without
+interaction:
+
+```@example mancracks
+C₀ = TensISO{3}(3 * 30.0, 2 * 18.0)
+cell = RVE()
+add_phase!(cell, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(cell, :vertical, PennyCrack(1.0; euler_angles = (π / 2, 0.0)), Dict(:C => C₀); density = 0.05)
+add_phase!(cell, :inclined, PennyCrack(1.0; euler_angles = (π / 4, π / 2)), Dict(:C => C₀); density = 0.03)
+α, β = crack_density_tensors(cell)
+ΔS = dilute_crack_compliance(α, β, C₀)
+inv(C₀) + ΔS ≈ inv(homogenize(cell, DiluteDual(:M)))        # the stress-driven dilute scheme
 ```
 
 ## Cracks with finite interface stiffness
@@ -174,7 +195,7 @@ circles gives them to [`RiceCrack`](@ref); for any flat front,
 [`rice_cod_tensor`](@ref) takes the front point by point. Worked examples:
 [Cracks from their intensity factors](@ref tut-rice-cracks).
 
-## [Interacting cracks of a plane](@id man-interacting-cracks)
+## [Interacting cracks](@id man-interacting-cracks)
 
 A few cracks of a plane load each other: their intensity factors follow from
 the method of average tractions ([Interacting cracks](@ref th-interacting-cracks)),
@@ -198,6 +219,20 @@ C_ort = from_mandel([10.0 2.0 0.0; 2.0 3.0 0.0; 0.0 0.0 3.0])
 stack = [[0.0, 0.0] => RibbonCrack(0.5; angle = 0.0), [0.0, 0.4] => RibbonCrack(0.5; angle = 0.0)]
 K₀ = sqrt(π * 0.5)
 (isotropic = sif(stack, C₀, Σ)[1].plus / K₀, orthotropic = sif(stack, C_ort, Σ)[1].plus / K₀)
+```
+
+Circular cracks of an isotropic solid are placed in the same way, each a
+[`PennyCrack`](@ref) at a point of the solid, with a stiffness of the solid. The
+factors come along the front, at the `angles` of the frame of each crack, with
+the mean traction ``(p, \tau_1, \tau_2)``. Two coaxial cracks of unit radius whose
+planes are one radius apart shield each other:
+
+```@example cracks_interaction
+C₃ = TensISO{3}(3 * 2.0, 2 * 1.0)
+Σ₃ = Tens([0.0 0.0 0.0; 0.0 0.0 0.0; 0.0 0.0 1.0])
+coaxial = [[0.0, 0.0, 0.0] => PennyCrack(1.0), [0.0, 0.0, 1.0] => PennyCrack(1.0)]
+r = sif(coaxial, C₃, Σ₃; angles = [0.0, π / 2])
+(K_I = r[1].K_I / (2 / sqrt(π)), mean_traction = r[1].traction)
 ```
 
 ## Where to go next

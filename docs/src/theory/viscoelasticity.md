@@ -560,7 +560,7 @@ inverse stands on the right of ``\sum_i f_i\,\mathbb{N}_i``, because it maps the
 average strain to that of the matrix, on which the contributions act. All ten
 schemes are implemented by [`homogenize_alv`](@ref), at orders 4 and 2.
 
-## 6. The n-layer composite sphere
+## 6. Layered inclusions: the n-layer sphere and the confocal spheroid
 
 The ``n``-layer sphere of [herve1993](@citet) (see
 [Layered spheres](@ref th-layered-sphere)) transposes by the same rule. Its elastic
@@ -577,6 +577,22 @@ inverse; the transfer matrices become block matrices of size ``2n\times 2n`` and
 per-layer concentration kernels and the imperfect-interface transfers. The
 composite sphere then enters the schemes exactly as in elasticity — through its
 volume-averaged concentration kernel, having no Hill tensor of its own.
+
+That the elastic modes of a layer still hold when it ages is what
+[Papkovich–Neuber in aging linear viscoelasticity](@ref th-papkovich-neuber-alv)
+proves. Of the four ``Y_2`` modes, the two in ``r`` and ``1/r^4`` are gradients
+of the harmonic functions ``r^2Y_2`` and ``Y_2/r^3`` and carry no modulus; the two
+in ``r^3`` and ``1/r^2`` come from the harmonic vector of the representation and
+carry the kernel through the ratio ``\mu^{-1^{\circ}}\circ k``, always taken with the
+inverse on the left. With the relations of §5 of that appendix, this ratio is
+
+```math
+\mu^{-1^{\circ}}\circ k = \tfrac23\,(H + \nu^R)\circ(H - 2\nu^R)^{-1^{\circ}} ,
+```
+
+a function of the single kernel ``\nu^R``: the rational expressions of the
+elastic modes in ``k/\mu`` therefore carry over to an aging layer with no
+ordering left to choose.
 
 In conduction the temperature of layer ``k`` is
 ``(A_k\,r + B_k/r^2)\cos\theta`` and, with the flux analog
@@ -608,6 +624,90 @@ material averages ``A_k\circ A_\infty^{-1^{\circ}}`` the temperature jumps
 ``r_k^2\,[\![T]\!]_k/R^3``, and its flux the surface current
 ``2k^{\mathrm s}\,T(r_k)\,r_k/R^3`` of the surface-conductive interfaces, the
 outer interface counting unless it is left to the matrix.
+
+### [The confocal layered spheroid](@id th-visco-layered-spheroid)
+
+The elastic confocal spheroid of
+[The elastic confocal spheroid](@ref th-spheroid-elasticity) is solved with
+Papkovich–Neuber potentials, whose aging form is that of
+[Papkovich–Neuber in aging linear viscoelasticity](@ref th-papkovich-neuber-alv).
+Its layers are isotropic, its interfaces perfect, and its axis is
+``\underline{e}_3``.
+
+**How Poisson's ratio enters a mode.** With ``2\mu=1``, the displacement of a
+mode is ``\underline u=-\operatorname{grad}(\varphi+\underline x\cdot\underline\psi)+4(1-\nu)\,\underline\psi``,
+affine in ``\nu``, and its stress
+``\boldsymbol\sigma=\boldsymbol\varepsilon+\frac{\nu}{1-2\nu}\,(\operatorname{tr}\boldsymbol\varepsilon)\,\boldsymbol 1``,
+so that ``(1-2\nu)\,\boldsymbol\sigma`` is a polynomial of degree two in
+``\nu``. The symbolic operators of TensND show it on harmonic potentials, here
+``\varphi=x^2-y^2`` and ``\underline\psi=xyz\,\underline e_3``: the stress is
+in equilibrium for every ``\nu``, and the degrees in ``\nu`` of the
+displacement and of ``(1-2\nu)\,\boldsymbol\sigma`` are one and two.
+
+```@example alv_spheroid_symbolic
+using TensND, SymPyPythonCall, LinearAlgebra
+
+Cart = coorsys_cartesian()
+x, y, z = get_coords(Cart)
+ν = symbols("ν", real = true)
+φ, ψ = x^2 - y^2, Tens([zero(x), zero(x), x * y * z])        # harmonic potentials
+u = -grad(φ + position_vector(Cart) ⋅ ψ, Cart) + 4 * (1 - ν) * ψ
+ε = symgrad(u, Cart)
+σ = ε + ν / (1 - 2ν) * tr(ε) * tens_Id2(3, Sym)
+degree_in_ν(e) = sympy.degree(sympy.expand(e), ν)
+(all(iszero, get_array(tsimplify(divergence(σ, Cart)))), maximum(degree_in_ν, get_array(u)),
+    maximum(degree_in_ν, get_array(tsimplify((1 - 2ν) * σ))))
+```
+
+**The aging form.** In a layer of kernels ``k`` and ``\mu``, the stress is
+``\boldsymbol\sigma=2\mu\circ\boldsymbol\varepsilon+\lambda\circ(\operatorname{tr}\boldsymbol\varepsilon)\,\boldsymbol 1``,
+``\lambda=k-\frac23\mu``. With the Poisson kernel of the appendix,
+``(2\mu)^{-1^{\circ}}=(H+\nu^R)\circ J_E`` and
+``3k=J_E^{-1^{\circ}}\circ(H-2\nu^R)^{-1^{\circ}}``, so that
+``(2\mu)^{-1^{\circ}}\circ k=\frac13\,(H+\nu^R)\circ(H-2\nu^R)^{-1^{\circ}}`` and
+
+```math
+(2\mu)^{-1^{\circ}}\circ\lambda
+=\tfrac13\,\bigl[(H+\nu^R)-(H-2\nu^R)\bigr]\circ(H-2\nu^R)^{-1^{\circ}}
+=\nu^R\circ(H-2\nu^R)^{-1^{\circ}} ,
+```
+
+a function of ``\nu^R`` alone. Writing the displacement of a mode with the
+history ``a`` of its amplitude, the elastic expressions carry over with
+``\nu^R`` in place of ``\nu``:
+
+```math
+\underline u=\mathsf U(\nu^R)\circ a,
+\qquad
+\boldsymbol\sigma\cdot\underline e_q=2\mu\circ(H-2\nu^R)^{-1^{\circ}}\circ\mathsf Q(\nu^R)\circ a ,
+```
+
+``\mathsf U`` affine and ``\mathsf Q`` quadratic, the functions of ``\nu^R``
+commuting with one another inside the layer, and ``2\mu`` standing on the left.
+
+**The matching system.** The elastic solver writes, at each interface, the
+continuity of the displacement and of the traction, projected on Legendre
+polynomials. Its blocks, computed with ``2\mu=1`` at three values of ``\nu``,
+give the coefficients of ``\mathsf U`` and ``\mathsf Q`` exactly. Each
+coefficient then multiplies an ``n\times n`` Volterra matrix of the layer, a
+power of ``\nu^R`` on the displacement rows and the same premultiplied by
+``2\mu\circ(H-2\nu^R)^{-1^{\circ}}`` on the traction rows. The remote field,
+whose elastic amplitudes with ``2\mu_0=1`` are ``R(\nu_0)/(1-2\nu_0)`` with
+``R`` a polynomial, becomes ``(H-2\nu_0^R)^{-1^{\circ}}\circ R(\nu_0^R)``. The
+system is lower triangular in time: it is solved by forward substitution, one
+least-squares solve of the size of the elastic system per instant, with the
+columns of the elastic solver. The mean strain of a layer is a surface moment
+of the displacement, affine in ``\nu``, and is evaluated in the same way; the
+six elementary loadings give the ``6n\times 6n`` concentration kernel of each
+layer and of the whole spheroid, and its stiffness contribution is
+``\sum_kf_k\,(\mathbb C_k-\mathbb C_0)\circ\mathbb A_k``.
+
+**What checks it.** Constant kernels return the elastic spheroid at every
+instant; one aging layer returns the Eshelby route of §2 and §3 for a
+homogeneous spheroid, prolate or oblate, to rounding; a coating equal to the
+matrix leaves its core with the dilute concentration of its own shape; and the
+derivatives by dual numbers agree with those of the Eshelby route. The syntax
+is in [Viscoelastic homogenization](@ref man-viscoelasticity).
 
 ## [7. Symmetry classes and structured storage](@id th-visco-classes)
 
@@ -672,6 +772,31 @@ combines ``J_{\mathrm{long}}`` and ``J_{\mathrm{shear}}`` alone (§3):
 \widetilde{L}_{m} = \eta^{2}\mathcal{S}\,(\alpha + 2\beta) + \mathcal{C}\,(2\alpha + \beta).
 ```
 
+With the factor ``\alpha + 2\beta`` between the two inverses, each kernel is in
+fact a sum of two inverses. Since ``\alpha + 2\beta`` is a combination with
+scalar coefficients of ``\widetilde{L}_{\ell}`` and ``\beta``,
+``\alpha + 2\beta = a_{\ell}\,\widetilde{L}_{\ell} + b_{\ell}\,\beta`` with
+``a_{\ell} = 1/(\mathcal{C} + 2\eta^{2}\mathcal{S})`` and
+``b_{\ell} = 3\eta^{2}\mathcal{S}/(\mathcal{C} + 2\eta^{2}\mathcal{S})``, and likewise for
+``\widetilde{L}_{m}`` and for ``2\alpha + \beta``,
+
+```math
+\begin{aligned}
+\widetilde{B}_{\ell} &= \tfrac{8}{3}\,\bigl(a_{\ell}\,\beta^{-1^{\circ}} + b_{\ell}\,\widetilde{L}_{\ell}^{-1^{\circ}}\bigr),
+&\quad a_{\ell} &= \frac{1}{\mathcal{C} + 2\eta^{2}\mathcal{S}}, \quad b_{\ell} = \frac{3\eta^{2}\mathcal{S}}{\mathcal{C} + 2\eta^{2}\mathcal{S}},\\
+\widetilde{B}_{m} &= \tfrac{8}{3}\,\bigl(a_{m}\,\beta^{-1^{\circ}} + b_{m}\,\widetilde{L}_{m}^{-1^{\circ}}\bigr),
+&\quad a_{m} &= \frac{1}{2\mathcal{C} + \eta^{2}\mathcal{S}}, \quad b_{m} = \frac{3\,\mathcal{C}}{2\mathcal{C} + \eta^{2}\mathcal{S}},\\
+\widetilde{B}_{n} &= \tfrac{8}{3\,\mathcal{E}}\,\bigl(\tfrac12\,\beta^{-1^{\circ}} + \tfrac32\,(2\alpha + \beta)^{-1^{\circ}}\bigr).
+\end{aligned}
+```
+
+The kernels therefore do not depend on the order of the two outer factors,
+``\widetilde{L}_{\ell}^{-1^{\circ}}\circ(\alpha + 2\beta)\circ\beta^{-1^{\circ}} = \beta^{-1^{\circ}}\circ(\alpha + 2\beta)\circ\widetilde{L}_{\ell}^{-1^{\circ}}``;
+what the flat limit of the void ellipsoid prescribes is that ``\alpha + 2\beta``
+stands between them, an order such as
+``(\alpha + 2\beta)\circ\widetilde{L}_{\ell}^{-1^{\circ}}\circ\beta^{-1^{\circ}}`` giving another
+kernel for an aging matrix.
+
 Under a constant (Heaviside) kernel each line is the elastic closed form. The
 compliance ``\widetilde{\mathbb{H}}`` is assembled from the three scalar
 kernels and stored in the class of the crack: transversely isotropic about
@@ -691,7 +816,23 @@ factors,
 ```math
 \widetilde{B}_{\ell} = \pi\,\beta^{-1^{\circ}},
 \qquad
-\widetilde{B}_{m} = \widetilde{B}_{n} = \pi\,(2\alpha + \beta)^{-1^{\circ}}\circ(\alpha + 2\beta)\circ\beta^{-1^{\circ}}.
+\widetilde{B}_{m} = \widetilde{B}_{n} = \pi\,(2\alpha + \beta)^{-1^{\circ}}\circ(\alpha + 2\beta)\circ\beta^{-1^{\circ}}
+  = \pi\,\bigl(\tfrac12\,\beta^{-1^{\circ}} + \tfrac32\,(2\alpha + \beta)^{-1^{\circ}}\bigr).
+```
+
+For an aging matrix, whose kernels ``\alpha`` and ``\beta`` do not commute, the
+kernel that the package computes and the sum of inverses coincide:
+
+```@example alv_crack_inverses
+using MeanFieldHomogenization, TensND
+
+aging = ViscoLaw((t, t′) -> TensISO{3}(3 * (10.0 + 5t′) * (1 + exp(-(t - t′))) / 2,
+    2 * (4.0 + t′) * (1 + exp(-(t - t′) / 2)) / 2))
+times = collect(range(0.0, 2.0; length = 6))
+α, β = iso_params_from_blocks(trapezoidal_matrix(aging, times))   # 3k and 2μ
+J(M) = volterra_inverse(M; block_size = 1)
+B = cod_kernel_alv(RibbonCrack(1.0), aging, times)
+(commute = α * β ≈ β * α, sum_of_inverses = B.B_m ≈ π .* (J(β) ./ 2 .+ 3 .* J(2α .+ β) ./ 2))
 ```
 
 It is the limit ``\eta \to 0`` of the elliptic kernels times ``3\pi/8``: as
@@ -877,9 +1018,11 @@ and [`plane_stress_stiffness`](@ref MeanFieldHomogenization.Viscoelasticity.plan
 
 ## Where to go next
 
-The theory closes with two appendices, starting with
+The theory closes with its appendices, starting with
 [The finite Eshelby cell](@ref th-corrected-cell), the numerical device behind
-the finite-element inclusions. The laminate of
+the finite-element inclusions; the last one,
+[Papkovich–Neuber in aging linear viscoelasticity](@ref th-papkovich-neuber-alv),
+writes the displacement of an aging solid of this page with harmonic potentials. The laminate of
 [Periodic multilayer — the laminate cell](@ref th-laminate) is transposed to
 aging viscoelasticity in its §10, by the substitution of this page. The schemes
 of §5 are compared on one composite

@@ -17,8 +17,8 @@ TensND's; nothing of them is re-implemented here.
 | [`average_density`](@ref) | ``\\bar\\rho = \\sum_i f_i\\,\\rho_i`` over the phases carrying volume |
 | [`fracture_compliance`](@ref) | the compliance of linear slip ``\\boldsymbol{Z}``, ``Z_N``, ``Z_T`` of a crack family, scheme by scheme |
 | [`fractured_stiffness`](@ref) | a background crossed by sets of fractures declared by ``(\\underline{n}, \\boldsymbol{Z})`` |
-| [`linear_slip_change`](@ref) | ``\\Delta\\mathbb{S} = \\operatorname{sym}(\\underline{n}\\otimes\\boldsymbol{Z}\\otimes\\underline{n})`` |
-| [`slip_compliance`](@ref) | ``\\boldsymbol{Z}`` from a change of compliance of the form ``\\operatorname{sym}(\\underline{n}\\otimes\\boldsymbol{Z}\\otimes\\underline{n})`` |
+| [`linear_slip_change`](@ref) | ``\\Delta\\mathbb{S} = \\underline{n}\\stackrel{s}{\\otimes}\\boldsymbol{Z}\\stackrel{s}{\\otimes}\\underline{n}`` |
+| [`slip_compliance`](@ref) | ``\\boldsymbol{Z}`` from a change of compliance of the form ``\\underline{n}\\stackrel{s}{\\otimes}\\boldsymbol{Z}\\stackrel{s}{\\otimes}\\underline{n}`` |
 | [`orthogonal_fracture_compliances`](@ref) | ``Z_N^i``, ``Z_T^i`` of three orthogonal sets read on a change of compliance |
 """
 module Seismic

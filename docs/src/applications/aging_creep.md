@@ -30,7 +30,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 # Matrix
 const E0, ν0, f0 = 1.0, 0.2, 0.6

@@ -59,7 +59,8 @@ using LinearAlgebra
 using QuadGK
 using Printf
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" before Literate runs
+gr();  # headless backend; GKSwstype is set to "100" before Literate runs
+nothing #hide
 ````
 
 ## §1 Two standard-solid phases
@@ -115,7 +116,8 @@ function mu_frequency(ω)
         fraction = F_INCL
     )
     return TensND.get_data(homogenize(rve, MoriTanaka()))[2] / 2
-end
+end;
+nothing #hide
 ````
 
 ## §3 The time approach, and how to read a relaxation function out of it
@@ -176,7 +178,8 @@ function mu_from_time(ω, times, μ_t)
     end
     I, _ = quadgk(t -> interp(t) * exp(-p * t), times[1], times[end]; rtol = 1.0e-11)
     return p * I + μ_t[end] * exp(-p * times[end])
-end
+end;
+nothing #hide
 ````
 
 ## §4 The comparison

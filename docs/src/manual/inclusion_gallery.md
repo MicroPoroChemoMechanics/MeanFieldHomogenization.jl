@@ -15,7 +15,7 @@ frame, the picture moves with it.
 ```@example zoo
 using MeanFieldHomogenization
 using TensND
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 nothing # hide
 ```
 

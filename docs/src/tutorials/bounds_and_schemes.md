@@ -63,7 +63,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 C_m = iso_stiffness(30.0, 10.0)   # matrix
 C_i = iso_stiffness(60.0, 20.0)   # stiffer inclusion

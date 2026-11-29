@@ -43,7 +43,7 @@ using TensND
 using LinearAlgebra
 using Printf
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 # Densities (relative to water) and phase moduli of pichler2011.
 const d_clin, d_hyd, d_san = 3.15, 2.073, 2.648
@@ -89,7 +89,7 @@ function hydrate_foam(wc, α; N = N_BINS, ω = ω_needle)
     rve = RVE()
     ## Zero-volume matrix phase: a self-consistent seed only, since the
     ## inclusion fractions already sum to 1.
-    add_phase!(rve, :CP, Ellipsoid(1.0), Dict(:C => C_hyd); fraction = :rest, symmetrize = :iso)
+    add_phase!(rve, :CP, Ellipsoid(1.0), Dict(:C => C_hyd); fraction = :rest)
     for (i, bin) in enumerate(polar_orientation_bins(N))
         add_phase!(
             rve, Symbol(:HYD, i), Spheroid(ω; euler_angles = (bin.θ, 0.0, 0.0)),
@@ -98,9 +98,9 @@ function hydrate_foam(wc, α; N = N_BINS, ω = ω_needle)
         )
     end
     add_phase!(rve, :W, Ellipsoid(1.0), Dict(:C => C_fluid);
-        fraction = fw * scale, symmetrize = :iso)
+        fraction = fw * scale)
     add_phase!(rve, :AIR, Ellipsoid(1.0), Dict(:C => C_fluid);
-        fraction = fair * scale, symmetrize = :iso)
+        fraction = fair * scale)
     return homogenize(
         rve, SelfConsistent(; abstol = 1.0e-8, maxiters = 1000, damping = 0.5),
         :C; select_best = true,

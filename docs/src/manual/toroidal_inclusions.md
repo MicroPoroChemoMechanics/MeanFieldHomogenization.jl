@@ -15,7 +15,7 @@ series, exact to rounding.
 using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))  # hide
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 nothing # hide
 ```
 
@@ -30,7 +30,7 @@ tilted = InsulatingTorus(1.0, 0.35; euler_angles = (0.0, π / 3, 0.0))
 ```
 
 ```@example mantorus
-plotly_scene(shape_traces(tilted); uid = "man-torus", height = 420, title = "InsulatingTorus(1.0, 0.35), its axis <u><i>n</i></u> tilted by π/3 from <u><i>e</i></u><sub>3</sub>") # hide
+plotly_scene(shape_traces(tilted); uid = "man-torus", height = 420, title = "InsulatingTorus(1.0, 0.35), its axis <u><i>n</i></u> tilted by π/3 from <u><i>e</i></u><sub>3</sub>")
 ```
 
 ## Its concentration tensor

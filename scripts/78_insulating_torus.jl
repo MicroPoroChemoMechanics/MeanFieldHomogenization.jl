@@ -22,9 +22,9 @@ using LinearAlgebra
 using JSON
 using Printf
 using Plots
-gr()
-#md include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl")) # hide
-#md nothing # hide
+gr();
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
+nothing #hide
 
 # ## The pore and its tensor
 #
@@ -34,7 +34,7 @@ gr()
 # a thin ring for ``\lambda \to 0``, a torus whose hole closes for
 # ``\lambda \to 1``.
 
-#md plotly_scene(shape_traces(InsulatingTorus(1.0, 0.5)); uid = "app-torus", height = 400, title = "InsulatingTorus(1.0, 0.5): λ = r/R = 0.5") # hide
+plotly_scene(shape_traces(InsulatingTorus(1.0, 0.5)); uid = "app-torus", height = 400, title = "InsulatingTorus(1.0, 0.5): λ = r/R = 0.5")
 
 # In a matrix of conductivity ``k_0`` under a remote temperature gradient
 # ``\underline{G}``, the mean gradient over the pore, defined from the

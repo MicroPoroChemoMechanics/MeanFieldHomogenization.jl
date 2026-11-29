@@ -15,7 +15,9 @@ and what the approximation drops; the subject is reviewed by
 
 ## 1. Two sums over the same inhomogeneities
 
-Without interactions between inhomogeneities, the compliance and the
+In the non-interaction approximation of these works, formulated in compliances
+and in resistivities, which is the [`DiluteDual`](@ref) estimate of the package
+([Dilute estimates](@ref th-scheme-dilute-stress)), the compliance and the
 resistivity ``\boldsymbol r = \boldsymbol K^{-1}`` of a material are those of the
 matrix plus one contribution per inhomogeneity,
 
@@ -63,6 +65,7 @@ Summed over the cracks, the resistivity depends on the second-rank crack
 density ``\boldsymbol\alpha = \frac1V\sum a^3\,\underline n\otimes\underline n`` only, the
 compliance on ``\boldsymbol\alpha`` and on the fourth-rank
 ``\boldsymbol\beta = \frac1V\sum a^3\,\underline n\otimes\underline n\otimes\underline n\otimes\underline n``.
+Both are those of [Several families: the crack density tensors](@ref th-cod-density-tensors).
 Dropping the ``\boldsymbol\beta`` term, of relative weight ``\nu_0/2`` against the
 ``\boldsymbol\alpha`` term, ``\boldsymbol\alpha = \frac{3k_0}{8}(\boldsymbol r - \boldsymbol r_0)``
 gives the compliance as a function of the resistivity, for any orientation
@@ -82,6 +85,16 @@ the factor ``1 - 0.3\,\nu_0`` (the exact dilute ratio of the changes of ``E`` an
 ``4(1-\nu_0^2)/(2-\nu_0)``). The application
 [Elastic and conductive properties of porous and cracked materials](@ref app-cross-property)
 computes both ratios from the contributions.
+
+The connection does not need the circular shape. For a flat crack of any
+contour in an isotropic matrix, with or without contacts between its faces, the
+normal opening per unit traction and the jump of potential per unit flux solve
+the same equation up to a constant ([Planar cracks of any contour](@ref th-gaussian-cracks), §5),
+so that ``B_{nn}/b = k_0(1-\nu_0)/\mu_0`` [kachanov2023](@cite). The normal part of
+the compliance contribution and the resistivity contribution of such a crack
+are then in a fixed ratio, whatever its contour: a contact that reduces one
+reduces the other by the same factor
+([Cracks with contacts between their faces](@ref app-crack-contacts)).
 
 ## 3. Pores
 

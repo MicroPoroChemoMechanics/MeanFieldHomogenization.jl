@@ -34,7 +34,7 @@ the flatness ``\omega = c/a``; both are read off the stored semi-axes:
 ```@example ellipsoids
 using MeanFieldHomogenization
 using TensND
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 nothing # hide
 ```
 

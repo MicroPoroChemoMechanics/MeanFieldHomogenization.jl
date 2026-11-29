@@ -38,7 +38,7 @@ import Pkg                                                          #jl
 Pkg.activate(joinpath(@__DIR__, "..", "docs"); io = devnull)        #jl
 
 using MeanFieldHomogenization, TensND, LinearAlgebra, JSON, Printf, Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 nothing #hide
 
 # ## 1. The typical concrete
@@ -420,7 +420,7 @@ check("3/(B_vol − B_dev), closed form", 3 / (B_vol - B_dev), val(part2, "sep_u
 # hydrostatic axis, at ``\Sigma_m = T^{\mathrm{ult}}/B_{\mathrm{vol}}``, and its
 # edges point to the three uniaxial compressions, far away:
 
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 nothing #hide
 
 #md # ```@raw html

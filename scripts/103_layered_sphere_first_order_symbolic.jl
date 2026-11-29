@@ -51,7 +51,7 @@ nothing #hide
 # the derivatives of the displacement, gives the first rows, and equilibrium
 # the last ones. `mode_states` gives the eigenvectors of a constant matrix.
 
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "radial_first_order.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "radial_first_order.jl"));
 #md # ```@raw html
 #md # <details class="source-file"><summary>Show the code of <code>scripts/common/radial_first_order.jl</code>, which defines <code>first_order</code> and <code>mode_states</code></summary>
 #md # ```

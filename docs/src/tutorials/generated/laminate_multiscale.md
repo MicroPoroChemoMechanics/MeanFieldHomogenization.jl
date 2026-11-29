@@ -38,7 +38,8 @@ using TensND
 using Printf
 using LinearAlgebra
 
-iso(k, μ) = TensISO{3}(3k, 2μ)
+iso(k, μ) = TensISO{3}(3k, 2μ);
+nothing #hide
 ````
 
 ## The model
@@ -63,7 +64,8 @@ function micro_cell(; φ = 0.2)
     add_phase!(r, :SOLID, Ellipsoid(1.0), Dict(:C => C_solid, :K => K_solid); fraction = :rest)
     add_phase!(r, :pore, Ellipsoid(1.0), Dict(:C => C_pore, :K => K_pore); fraction = φ)
     return r
-end
+end;
+nothing #hide
 ````
 
 ## Explicit chaining
@@ -84,7 +86,8 @@ function explicit_chain(; φ = 0.2, f_lay = 0.4, f_agg = 0.3)
         fraction = f_agg, symmetrize = :iso
     )
     return homogenize(macro_rve, MoriTanaka(), :C)
-end
+end;
+nothing #hide
 ````
 
 ## Declarative chaining

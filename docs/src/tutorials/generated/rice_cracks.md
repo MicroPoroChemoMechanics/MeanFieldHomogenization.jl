@@ -25,11 +25,12 @@ using TensND
 using LinearAlgebra
 using Printf
 using Plots
-gr()
+gr();
 
 # Interactive 3-D helpers; `pkgdir` rather than `@__DIR__` so the include also
 # resolves inside a Documenter `@example` block.
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
+nothing #hide
 ````
 
 The matrix is isotropic, of Young modulus ``E``, Poisson ratio ``\nu`` and
@@ -138,7 +139,8 @@ plot(
 ### Effective properties
 
 Annular cracks of random orientation, density ``\varepsilon = N a^3``, in the
-non-interaction approximation ``\mathbb{S} = \mathbb{S}_0 + \tfrac{4\pi}{3}
+non-interaction approximation of Kachanov (the [`DiluteDual`](@ref) estimate)
+``\mathbb{S} = \mathbb{S}_0 + \tfrac{4\pi}{3}
 \varepsilon\,\langle\mathbb{H}\rangle``: the isotropic part of
 ``\mathbb{H}`` is computed once per geometry.
 

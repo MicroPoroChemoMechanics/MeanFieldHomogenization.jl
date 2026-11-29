@@ -58,6 +58,8 @@ using ..LayeredSpheres: LayeredSphere, layer_radius, layer_modulus,
     interfaces_eltype, layer_count, layer_volume_fraction, outer_radius
 import ..LayeredCylinders
 using ..LayeredCylinders: LayeredCylinder
+import ..LayeredSpheroids
+using ..LayeredSpheroids: LayeredSpheroid
 import ..Schemes
 import ..Laminates
 using ..Schemes: RVE, HomogenizationScheme, Laminated, Voigt, Reuss, Dilute, DiluteDual,
@@ -102,6 +104,7 @@ include("schemes_alv_sc.jl")
 include("schemes_alv_sc_newton.jl")
 include("schemes_alv_extra.jl")
 include("layered_alv.jl")
+include("layered_spheroid_alv.jl")
 include("layered_cylinder_alv.jl")
 include("layered_cylinder_alv_plane.jl")
 include("laminate_alv.jl")

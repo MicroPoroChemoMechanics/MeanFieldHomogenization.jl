@@ -144,6 +144,7 @@ pages = [
         # no such map exists and the Eshelby problem itself is generalized.
         "Extension to viscoelasticity" => [
             "theory/laplace_carson.md",
+            "theory/harmonic_regime.md",
             "theory/viscoelasticity.md",
         ],
         "Appendices" => [
@@ -154,6 +155,7 @@ pages = [
             # a conformal map, and of the elliptic hole in an anisotropic matrix.
             "theory/holomorphic_functions.md",
             "theory/complex_potentials.md",
+            "theory/papkovich_neuber_alv.md",
         ],
     ],
     # Same principle: the inclusion families first, then the cells and
@@ -289,6 +291,7 @@ pages = [
             "tutorials/generated/aging_ages_aspect.md",
             "tutorials/generated/alv_sensitivities.md",
             "tutorials/generated/laminate_alv.md",
+            "tutorials/generated/aging_layered_spheroid.md",
         ],
         "Differentiation and solvers" => [
             "tutorials/sensitivities.md",
@@ -317,10 +320,12 @@ pages = [
         # shape, the interactions between several, the cracks, the coated
         # inclusions. Then transport, then the materials.
         "Inclusions of any shape" => [
-            # The Hill tensor of an ellipsoid in closed form, then the shapes
-            # without one: by finite elements, by the four routes, by a series
-            # (the torus), by a conformal map (prismatic pores).
+            # The Hill tensor of an ellipsoid in closed form and the cavities
+            # it gives, then the shapes without one: by finite elements, by the
+            # four routes, by a series (the torus), by a conformal map
+            # (prismatic pores).
             "applications/generated/hill_transformation.md",
+            "applications/generated/ellipsoidal_cavities.md",
             "applications/concave_pores.md",
             "applications/generated/pore_routes.md",
             "applications/generated/insulating_torus.md",
@@ -377,11 +382,13 @@ pages = [
         ],
         # What a wave sees of a rock whose cracks and pores hold a fluid: the
         # pressure in sealed pores, the dispersion when the fluid flows between
-        # cracks, then the cracks read back on measured velocities.
+        # cracks, then the cracks read back on measured velocities, and the
+        # anisotropy that a stress induces by closing them.
         "Cracked and saturated rocks" => [
             "applications/generated/fluid_filled_pores.md",
             "applications/generated/squirt_dispersion.md",
             "applications/generated/ktb_cracks.md",
+            "applications/generated/stress_induced_anisotropy.md",
         ],
         "Bituminous materials" => [
             "applications/bituminous.md",

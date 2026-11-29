@@ -62,7 +62,8 @@ the derivatives of the displacement, gives the first rows, and equilibrium
 the last ones. `mode_states` gives the eigenvectors of a constant matrix.
 
 ````@example layered_sphere_first_order_symbolic
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "radial_first_order.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "radial_first_order.jl"));
+nothing #hide
 ````
 
 ```@raw html

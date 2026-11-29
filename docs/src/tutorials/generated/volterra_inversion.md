@@ -37,7 +37,8 @@ using MeanFieldHomogenization
 using LinearAlgebra
 using Printf
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" before Literate runs
+gr();  # headless backend; GKSwstype is set to "100" before Literate runs
+nothing #hide
 ````
 
 ## §1 A history between the instants
@@ -147,7 +148,8 @@ const E, η₀, t₀ = 1.0, 2.0, 1.0
 const m = E * t₀ / η₀                    # the exponent of the relaxation function
 
 R_aging(t, t′) = E * ((t₀ + t′) / (t₀ + t))^m
-J_aging(t, t′) = 1 / E + (t₀ / η₀) * log((t₀ + t) / (t₀ + t′))
+J_aging(t, t′) = 1 / E + (t₀ / η₀) * log((t₀ + t) / (t₀ + t′));
+nothing #hide
 ````
 
 A function of ``(t, t')`` becomes an operator on a grid with [`VolterraOperator`](@ref).
@@ -241,7 +243,8 @@ const E∞, E₁, τ = 2.0, 5.0, 1.0
 const τr = τ * (E∞ + E₁) / E∞
 
 R_zener(t, t′) = E∞ + E₁ * exp(-(t - t′) / τ)
-J_zener(t, t′) = 1 / E∞ - (1 / E∞ - 1 / (E∞ + E₁)) * exp(-(t - t′) / τr)
+J_zener(t, t′) = 1 / E∞ - (1 / E∞ - 1 / (E∞ + E₁)) * exp(-(t - t′) / τr);
+nothing #hide
 ````
 
 Creep and relaxation are **Volterra inverses** of one another:

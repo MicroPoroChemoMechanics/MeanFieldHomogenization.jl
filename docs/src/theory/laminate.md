@@ -42,7 +42,7 @@ thickness ``h_i`` and volume fraction ``f_i = h_i/L``.
 
 ```@example laminate
 using MeanFieldHomogenization
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 nothing # hide
 ```
 

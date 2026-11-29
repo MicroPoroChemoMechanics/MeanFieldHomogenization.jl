@@ -820,7 +820,7 @@ For the simple cubic array at ``c = 0.4``, with ``\mu_1/\mu_0 = 1000`` and
 ```@example mem_el
 asm = cubic_lattice(:sc, Dict(:C => C(1.0, 0.3)), Dict(:C => C(1000.0, 0.3)); fraction = 0.4)
 for nmax in (4, 8, 12)
-    M = mandel(homogenize(asm, MultipoleExpansion(; nmax), :C), CanonicalBasis{3, Float64}())
+    local M = mandel(homogenize(asm, MultipoleExpansion(; nmax), :C), CanonicalBasis{3, Float64}())
     println("nmax = ", nmax, ": ", round.((M[1, 3] / 2, M[3, 3] / 2, M[6, 6] / 2); digits = 5))
 end
 ```

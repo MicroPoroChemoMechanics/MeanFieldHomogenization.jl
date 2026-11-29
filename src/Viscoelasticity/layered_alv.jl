@@ -41,6 +41,10 @@ const _ALVReference = Union{ViscoLaw, AbstractMatrix}
 # The layered inclusions of the ALV pipeline: no Hill kernel, their concentration
 # and contribution come from their own recurrences.
 const _LayeredALV = Union{LayeredSphere, LayeredCylinder}
+# The layered inclusions that enter the dilute, Mori–Tanaka and Maxwell schemes
+# through their own concentration and contribution: the spheroid is solved in
+# `layered_spheroid_alv.jl` and takes no other path.
+const _LayeredSchemeALV = Union{_LayeredALV, LayeredSpheroid}
 
 # The 6n × 6n relaxation matrix of a reference: a law is discretized (one in
 # `:creep` mode, a compliance, inverted to its relaxation), a running reference
@@ -61,7 +65,7 @@ The per-layer kernels must be `ViscoLaw`s returning iso 4-tensors
 Heaviside law).
 """
 function _bulk_layer_moduli_alv(
-        sphere::LayeredSphere{T, N},
+        sphere::Union{LayeredSphere{T, N}, LayeredSpheroid{T, N}},
         C0_law::_ALVReference,
         times::AbstractVector{<:Real}
     ) where {T, N}
@@ -79,14 +83,14 @@ function _bulk_layer_moduli_alv(
     for k in 1:N, M in layers[k]
         any(_nonfinite, M) && throw(
             ArgumentError(
-                "layer $k of the LayeredSphere has an infinite modulus (k = ∞ or μ = ∞): " *
+                "layer $k of the $(nameof(typeof(sphere))) has an infinite modulus (k = ∞ or μ = ∞): " *
                     "the ALV recurrences need the Volterra matrices of the moduli, which it " *
-                    "does not have. The elastic LayeredSphere functions treat k = ∞ exactly."
+                    "does not have. The elastic $(nameof(typeof(sphere))) functions treat k = ∞ exactly."
             )
         )
     end
     (any(_nonfinite, M_κ_0) || any(_nonfinite, M_μ_0)) &&
-        throw(ArgumentError("the reference medium of the LayeredSphere has an infinite modulus"))
+        throw(ArgumentError("the reference medium of the $(nameof(typeof(sphere))) has an infinite modulus"))
     return layers, M_κ_0, M_μ_0
 end
 
@@ -426,6 +430,13 @@ end
 #  the (4n × 4n) fundamental matrix so it is block-lower-triangular with
 #  4×4 diagonal blocks, allowing `volterra_inverse(_; block_size = 4)`
 #  to invert it via block forward-substitution.
+#
+#  Why the elastic modes hold for an aging layer: the r and 1/r⁴ modes are
+#  gradients of harmonic functions; the r³ and 1/r² modes come from the
+#  harmonic vector of Papkovich–Neuber and carry the ratio μ^{-1∘}∘k, which
+#  is ⅔ (H + ν^R)∘(H − 2ν^R)^{-1∘}, a function of the single Poisson kernel
+#  ν^R (docs: theory/papkovich_neuber_alv.md, theory/viscoelasticity.md §6).
+#  Hence the inverse of μ stays on the left in `_shear_mode_operators_alv`.
 #
 #  Reference : herve1993 (elastic) ; sanahuja2013 ALV
 #  generalization ; ECHOES manual ch07 §"Layered sphere ALV".

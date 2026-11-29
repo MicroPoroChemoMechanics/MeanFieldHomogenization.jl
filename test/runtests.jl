@@ -193,6 +193,7 @@ end
         include("Cracks/test_cod_ti_aligned.jl")
         include("Cracks/test_cod_symbolic.jl")
         include("Cracks/test_crack_orientation.jl")
+        include("Cracks/test_density_tensors.jl")
         include("Cracks/test_conductive.jl")
         include("Cracks/test_residue_accuracy.jl")
         include("Cracks/test_cod_residue_derivatives.jl")
@@ -203,6 +204,7 @@ end
         include("Cracks/test_annular.jl")
         include("Cracks/test_arc.jl")
         include("Cracks/test_interacting_plane.jl")
+        include("Cracks/test_interacting_penny.jl")
     end
 
     rungroup("Conductivity") && @testset "Conductivity" begin
@@ -534,6 +536,7 @@ end
         include("Viscoelasticity/test_layered_alv.jl")
         include("Viscoelasticity/test_layered_alv_order2.jl")
         include("Viscoelasticity/test_layered_alv_layers.jl")
+        include("Viscoelasticity/test_layered_spheroid_alv.jl")
         include("Viscoelasticity/test_layered_alv_local_fields.jl")
         include("Viscoelasticity/test_layered_cylinder_alv.jl")
         include("Viscoelasticity/test_layered_cylinder_alv_schemes.jl")

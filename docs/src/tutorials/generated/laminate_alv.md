@@ -35,7 +35,8 @@ using Plots
 
 default(; left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)
 
-iso(k, μ) = TensISO{3}(3k, 2μ)
+iso(k, μ) = TensISO{3}(3k, 2μ);
+nothing #hide
 ````
 
 The creeping phase is the COMPLIANT one — a binder between stiff, elastic
@@ -52,7 +53,8 @@ f_binder, f_reinf = 0.4, 0.6
 Diagonal time block of an ALV operator, as a 6×6 Mandel matrix.
 
 ````@example laminate_alv
-blk(M, i) = M[(6 * (i - 1) + 1):(6 * i), (6 * (i - 1) + 1):(6 * i)]
+blk(M, i) = M[(6 * (i - 1) + 1):(6 * i), (6 * (i - 1) + 1):(6 * i)];
+nothing #hide
 ````
 
 ## The elastic limit
@@ -184,6 +186,8 @@ series law requires, and leaves the in-plane response unchanged.
 ## Where to go next
 
 The laminate is the one microstructure whose aging response needs no scheme.
+A layered inclusion needs one, and its own solution:
+[An aging layered spheroid, checked three ways](@ref tut-aging-layered-spheroid).
 The derivatives used throughout these tutorials have their own group, from
 [Derivatives and sensitivities](@ref tut-sensitivities); the Volterra assembly
 is differentiated in

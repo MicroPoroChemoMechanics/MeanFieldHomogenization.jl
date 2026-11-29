@@ -69,6 +69,14 @@ which consumes them.
 | [`MoriTanaka`](@ref) | ``\\mathbb{S}_{\\mathrm s}`` | none (identity) |
 | [`Dilute`](@ref), [`Maxwell`](@ref), [`PonteCastanedaWillis`](@ref) | ``\\mathbb{S}_0`` and the shares of the solid phases | ``\\mathbb{S}^{\\mathrm{hom}}:\\mathbb{C}_0:\\,\\cdot\\,:\\mathbb{C}_0:\\mathbb{R}:\\mathbb{S}_0``, ``\\mathbb{R} = (\\mathbb{I} - \\mathbb{P}_{\\mathrm d}:\\boldsymbol{\\Sigma})^{-1}`` |
 | [`DiluteDual`](@ref) | ``\\mathbb{S}_0`` and the compliance contributions of the solid phases | none (identity) |
+| [`DifferentialScheme`](@ref) | ``\\sum_r f_r\\,\\mathbb{A}_r:\\mathbb{S}^{\\mathrm{hom}}`` over the phases with a volume | the strain of the openings, ``\\mathbb{G}_i:\\mathbb{S}^{\\mathrm{hom}}/\\kappa_i`` |
+
+For the differential scheme, ``\\mathbb{G}_i`` is the strain carried by the
+openings of family ``i`` per unit density, integrated with the medium along the
+path by [`concentration_tensors`](@ref), and ``\\kappa_i`` the factor of
+[`crack_density_factor`](@ref MeanFieldHomogenization.Cracks.crack_density_factor);
+``\\mathbb{A}_r`` are the strain concentration tensors of the phases with a
+volume, the matrix taking the rest.
 
 For Mori-Tanaka the identity ``\\mathbb{S}^{\\mathrm{MT}} = \\mathbb{S}_{\\mathrm s} + \\sum_i
 (4\\pi/3)\\,\\varepsilon_i\\,\\mathbb{H}_i(\\mathbb{C}_{\\mathrm s})`` is exact — a two-line consequence of
@@ -95,7 +103,7 @@ function crack_family_compliances(
             "crack_family_compliances is not implemented for $(typeof(scheme)); " *
                 "supported schemes are SelfConsistent, MoriTanaka (the latter for " *
                 "an RVE whose only volumetric phase is the matrix), Dilute, DiluteDual, " *
-                "Maxwell and PonteCastanedaWillis. The decomposition " *
+                "Maxwell, PonteCastanedaWillis and DifferentialScheme. The decomposition " *
                 "has to be derived from each scheme body separately — see " *
                 "src/Schemes/crack_families.jl."
         )
@@ -217,6 +225,31 @@ function crack_family_compliances(
     return (solid = solid, families = families)
 end
 
+# The differential scheme has no closed form, but its concentration tensors
+# (`concentrations.jl`) carry, for each crack family, the strain of its openings
+# per unit density, 𝔾_c, integrated with the medium along the path. Under a
+# stress Σ the mean strain splits over the phases,
+#
+#     S_hom : Σ = Σ_r f_r 𝔸_r : S_hom : Σ + Σ_c ε_c 𝔾_c : S_hom : Σ ,
+#
+# so the share of family c per unit density factor is 𝔾_c : S_hom / κ_c, and the
+# phases with a volume (the matrix taking the rest) make the solid part. For a
+# matrix holding cracks alone, the solid part is the compliance of the matrix:
+# the openings integrate the increments of S along the path.
+function crack_family_compliances(
+        rve::RVE, scheme::DifferentialScheme, C_hom::TensND.AbstractTens{4}; property::Symbol = :C, kw...
+    )
+    names = _crack_family_names(rve)
+    ct = concentration_tensors(rve, scheme, property; kw...)
+    S_hom = inv(C_hom)
+    families = Dict{Symbol, Any}(
+        name => (ct.strain[name] ⊡ S_hom) / Cracks.crack_density_factor(rve.phases[name].geometry)
+            for name in names
+    )
+    solid = sum(ct.weights[r] * (ct.strain[r] ⊡ S_hom) for r in ct.names if !(r in ct.cracks))
+    return (solid = solid, families = families)
+end
+
 """
     crack_family_residual(rve, scheme, C_hom; property = :C, kw...) -> Real
 
@@ -284,3 +317,9 @@ function _crack_family_H(
     K_int = _crack_interface_K4(rve, name)
     return inverse_property_contribution(geom, P₀; K_interface = K_int, kw...)
 end
+
+# The crack density tensors of the crack phases of a cell, each family with its
+# own normal (an orientation-averaged phase has none, see `_crack_family_names`).
+Cracks.crack_density_tensors(rve::RVE) = Cracks.crack_density_tensors(
+    [(crack_density(rve, name), rve.phases[name].geometry) for name in _crack_family_names(rve)]
+)

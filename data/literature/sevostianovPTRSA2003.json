@@ -1,0 +1,92 @@
+{
+ "schema": "mfh-literature/1",
+ "source": {
+  "key": "sevostianovPTRSA2003",
+  "doi": "10.1098/rsta.2003.1176",
+  "citation": "Sevostianov, Igor (2003). Explicit relations between elastic and conductive properties of materials containing annular cracks. Philosophical Transactions of the Royal Society of London A 361(1806), 987-999.",
+  "location": "Table 1, p. 995"
+ },
+ "transcription": {
+  "from": "the scanned article, read on rendered page images",
+  "checked_against_source": true,
+  "note": "Relative change of the resistivity normal to an annular crack of outer radius a and radial width c, lambda = c/a (inner radius a - c; lambda = 1 is the circular crack of radius a), computed by the author with the finite-element code PDEase in an axisymmetric cell: the quantity (k0 - k3)/(a^3 k0 k3) as printed. The volume it refers to is not stated, so that the values are compared through their ratio to the value at lambda = 1."
+ },
+ "quantities": {},
+ "tables": {
+  "table_1": [
+   {
+    "lambda": 1.0,
+    "resistivity_change": 0.1129
+   },
+   {
+    "lambda": 0.98,
+    "resistivity_change": 0.1078
+   },
+   {
+    "lambda": 0.96,
+    "resistivity_change": 0.1042
+   },
+   {
+    "lambda": 0.94,
+    "resistivity_change": 0.1026
+   },
+   {
+    "lambda": 0.92,
+    "resistivity_change": 0.0996
+   },
+   {
+    "lambda": 0.9,
+    "resistivity_change": 0.0947
+   },
+   {
+    "lambda": 0.8,
+    "resistivity_change": 0.0792
+   },
+   {
+    "lambda": 0.7,
+    "resistivity_change": 0.0641
+   },
+   {
+    "lambda": 0.6,
+    "resistivity_change": 0.0501
+   },
+   {
+    "lambda": 0.5,
+    "resistivity_change": 0.036
+   },
+   {
+    "lambda": 0.4,
+    "resistivity_change": 0.0242
+   },
+   {
+    "lambda": 0.3,
+    "resistivity_change": 0.0142
+   },
+   {
+    "lambda": 0.2,
+    "resistivity_change": 0.0066
+   },
+   {
+    "lambda": 0.1,
+    "resistivity_change": 0.0018
+   },
+   {
+    "lambda": 0.08,
+    "resistivity_change": 0.0012
+   },
+   {
+    "lambda": 0.06,
+    "resistivity_change": 0.0007
+   },
+   {
+    "lambda": 0.04,
+    "resistivity_change": 0.0003
+   },
+   {
+    "lambda": 0.02,
+    "resistivity_change": 0.0001
+   }
+  ]
+ },
+ "notes": []
+}

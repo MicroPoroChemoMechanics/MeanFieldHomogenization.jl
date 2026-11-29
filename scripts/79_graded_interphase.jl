@@ -20,7 +20,7 @@ using TensND
 using LinearAlgebra
 using Printf
 using Plots
-gr()
+gr();
 nothing #hide
 
 # ## The zone

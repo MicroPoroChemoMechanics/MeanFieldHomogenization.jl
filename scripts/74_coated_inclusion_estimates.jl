@@ -28,7 +28,7 @@ using LinearAlgebra
 using StaticArrays
 using Printf
 using Plots
-gr()
+gr();
 nothing #hide
 
 # ## The composite inclusion and its mean strains
@@ -95,7 +95,11 @@ nothing #hide
 # and the medium is the matrix itself, the polarization of the shell being
 # zero; with the effective medium around the shell, as in a self-consistent
 # scheme, the term left out is the one that carries the interaction between
-# the inclusion and its matrix [aboutajeddineMM2005](@cite).
+# the inclusion and its matrix [aboutajeddineMM2005](@cite), and the reason why
+# the model then gives the self-consistent estimate instead of the three-phase
+# one [huMM2000](@cite). With a shell of matrix in the matrix, the model is a
+# reading of the Ponte Castañeda–Willis estimate (§8 of
+# [its theory](@ref th-scheme-pcw)).
 #
 # **The revisited formulation.** The same equation is written for
 # ``\Omega_{J+1}`` and for ``\Omega_J`` with the coating ``J+1`` as the medium
@@ -213,7 +217,7 @@ function mean_strains(closure::Closure, shapes, C, C₀)
     b = reduce(vcat, [factor * Matrix(1.0I, n, n) for (_, factor) in rows])
     X = A \ b
     return [X[(n * (K - 1) + 1):(n * K), :] for K in 1:N], φ
-end
+end;
 
 # For a sphere in one spherical coating the article gives the result in
 # closed form: with ``f`` the fraction of the core in the inclusion,

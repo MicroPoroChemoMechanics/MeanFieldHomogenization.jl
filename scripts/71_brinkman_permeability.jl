@@ -46,7 +46,7 @@ using ForwardDiff
 using LinearAlgebra
 using Printf
 using Plots
-gr()
+gr();
 nothing #hide
 
 # Three helpers: `iso(x)` is the isotropic tensor ``x\boldsymbol{1}``, `val(t)` reads

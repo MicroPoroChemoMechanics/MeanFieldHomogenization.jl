@@ -12,7 +12,8 @@ where exactly the others are: two collinear cracks amplify each other at their
 inner tips, two stacked cracks shield each other. This page solves the problem
 of ``N`` straight cracks of a plane by the method of average tractions of
 [kachanov1987](@citet), for an isotropic plane and, following
-[mauge1994](@citet), for an anisotropic one.
+[mauge1994](@citet), for an anisotropic one, then that of circular cracks of an
+isotropic solid (§5).
 
 ## 1. The problem of the tractions
 
@@ -150,14 +151,105 @@ imaginary on the cracks, real on the ligaments, periodic, and tends to ``p`` as
 \qquad K_{\mathrm I}^0 = p\sqrt{\pi l} .
 ```
 
-## 5. In the package
+## [5. Circular cracks of a solid](@id th-interacting-penny)
+
+The method carries over to circular cracks of an isotropic solid
+[kachanovIJF1989](@cite). Crack ``k``, of center ``\underline c_k``, radius
+``a_k`` and frame ``(\underline e_1^k, \underline e_2^k, \underline n_k)``,
+carries on its faces a traction with a normal part ``p`` and a shear part
+``\tau = \tau_1 + \mathrm i\,\tau_2`` in its frame. Each crack sends the field of
+its mean traction only, and the means solve the system of §2 with blocks
+``\boldsymbol\Lambda_{kj}`` of size ``3\times3``: the mean over the disk ``k`` of
+the traction ``(p, \tau_1, \tau_2)`` that crack ``j`` creates under each unit
+load.
+
+**The field of a loaded circular crack.** In the frame of the crack, with the
+point at ``(\rho, \varphi, z)``, ``z \ge 0``, the two lengths
+
+```math
+\ell_{1,2} = \tfrac12\Bigl(\sqrt{(a+\rho)^2 + z^2} \mp \sqrt{(a-\rho)^2 + z^2}\Bigr),
+\qquad \ell_1 \le a \le \ell_2 ,
+```
+
+are the radii of the confocal oblate coordinates of the point. The stresses
+are written with ``\sigma_1 = \sigma_{xx} + \sigma_{yy}``,
+``\sigma_2 = \sigma_{xx} - \sigma_{yy} + 2\mathrm i\,\sigma_{xy}``, ``\sigma_z = \sigma_{zz}``
+and ``\tau_z = \sigma_{xz} + \mathrm i\,\sigma_{yz}``. Under a uniform normal
+traction ``p`` of the faces, with
+``\psi = a\sqrt{\ell_2^2 - a^2}/(\ell_2^2 - \ell_1^2) - \arcsin(a/\ell_2)`` and
+``P = \ell_1^4 + a^2(2a^2 + 2z^2 - 3\rho^2)``,
+
+```math
+\sigma_z = \frac{2p}{\pi}\Bigl[\psi - \frac{a z^2 P}{(\ell_2^2-\ell_1^2)^3\sqrt{\ell_2^2-a^2}}\Bigr],
+\qquad
+\sigma_1 = \frac{2p}{\pi}\Bigl[(1+2\nu)\,\psi + \frac{a z^2 P}{(\ell_2^2-\ell_1^2)^3\sqrt{\ell_2^2-a^2}}\Bigr],
+```
+
+and ``\sigma_2``, ``\tau_z`` and the four stresses of a uniform shear traction
+``\tau`` are the elementary solutions of Fabrikant as Appendix A1 of
+[kachanovIJF1989](@citet) gives them. On the crack (``z = 0``, ``\rho < a``),
+``\ell_2 = a`` makes ``\psi = -\pi/2``: ``\sigma_z = -p`` and
+``\sigma_{xx} + \sigma_{yy} = -(1+2\nu)p``; in the plane off the crack,
+``\sigma_z`` is the classical
+``(2p/\pi)\bigl[(\rho^2/a^2 - 1)^{-1/2} - \arcsin(a/\rho)\bigr]``. Below the
+plane, ``z < 0``, the field follows by symmetry: the faces open symmetrically
+under ``p`` (``\sigma_{xz}``, ``\sigma_{yz}`` odd in ``z``, the other stresses even),
+antisymmetrically under ``\tau`` (the opposite parities). The package checks
+these fields against the equations they must solve, at points above and below
+the plane: equilibrium ``\operatorname{div}\boldsymbol\sigma = \underline 0``,
+the compatibility of Beltrami and Michell,
+``\Delta\sigma_{ij} + \partial_i\partial_j\operatorname{tr}\boldsymbol\sigma/(1+\nu) = 0``
+(both by automatic differentiation, to the rounding of the arithmetic), and the
+tractions ``-p`` and ``-\tau`` on the faces.
+
+**The factors from a traction.** A circular crack whose faces carry a traction
+``p(\underline x)``, ``\tau(\underline x)``, not uniform, has at the point of
+angle ``\varphi`` of its front
+
+```math
+K_{\mathrm I} = \frac{1}{\pi^{3/2}\sqrt a}\iint_{\text{disk}}
+  \frac{\sqrt{a^2-\rho_0^2}}{\lambda^2}\,p\,\mathrm dS ,
+\qquad
+K_{\mathrm{II}} + \mathrm i\,K_{\mathrm{III}} = \frac{1}{\pi^{3/2}\sqrt a}\iint_{\text{disk}}
+  \sqrt{a^2-\rho_0^2}\,\Bigl[\frac{\mathrm e^{-\mathrm i\varphi}\,\tau}{\lambda^2}
+  + \frac{\nu}{2-\nu}\,\frac{\mathrm e^{\mathrm i\varphi}(3a - \omega)\,\bar\tau}{a\,(a-\omega)^2}\Bigr]\mathrm dS ,
+```
+
+``\lambda`` the distance from the front point ``\underline E`` to the point
+``(\rho_0, \varphi_0)`` of the disk and ``\omega = \rho_0\,\mathrm e^{\mathrm i(\varphi-\varphi_0)}``
+(eqs. 2.5 and 2.6 of the article, after Fabrikant, here in the usual
+normalization ``K = \lim\sqrt{2\pi s}\,\sigma``, ``\sqrt{2\pi}`` times theirs).
+Both kernels are singular at ``\underline E``. In polar coordinates
+``(\lambda, \xi)`` about ``\underline E``, ``\xi`` the angle from the inward
+radius, the disk is ``|\xi| < \pi/2``, ``0 < \lambda < 2a\cos\xi``,
+``a^2 - \rho_0^2 = \lambda(2a\cos\xi - \lambda)`` and ``\mathrm dS = \lambda\,\mathrm d\lambda\,\mathrm d\xi``,
+so that the weight of mode I is ``\sqrt{(2a\cos\xi - \lambda)/\lambda}\,\mathrm d\lambda\,\mathrm d\xi``.
+The change ``\lambda = 2a\cos\xi\,\sin^2(t/2)``, ``0 < t < \pi``, turns it into
+
+```math
+\sqrt{\frac{2a\cos\xi - \lambda}{\lambda}}\,\mathrm d\lambda = a\cos\xi\,(1 + \cos t)\,\mathrm dt ,
+```
+
+regular. In the second kernel, ``a - \omega = \lambda\,\mathrm e^{-\mathrm i\xi}`` (the
+point is ``\underline E`` minus ``\lambda`` along the direction at ``\xi`` from the
+inward radius), so that ``\lambda^2/(a-\omega)^2 = \mathrm e^{2\mathrm i\xi}`` and
+``3a - \omega = 2a + \lambda\,\mathrm e^{-\mathrm i\xi}``: the bracket times
+``\lambda^2`` is bounded, and both integrals are regular in ``(\xi, t)``. A uniform
+traction gives back the factors of an isolated crack,
+``K_{\mathrm I} = 2p\sqrt{a/\pi}``,
+``K_{\mathrm{II}} = 4\tau\sqrt{a/\pi}\cos\varphi/(2-\nu)`` and
+``K_{\mathrm{III}} = -4(1-\nu)\tau\sqrt{a/\pi}\sin\varphi/(2-\nu)`` for a shear
+along ``\underline e_1``.
+
+## 6. In the package
 
 [`sif`](@ref) on a list of `center => crack` pairs, each crack a
-[`RibbonCrack`](@ref), returns the factors at the two tips and the mean tractions
-of each crack; the stiffness of the plane selects the field of §3. The syntax
-is in [Cracks](@ref man-cracks), and the application
+[`RibbonCrack`](@ref) of a plane or a circular [`PennyCrack`](@ref) of a solid,
+returns the factors of each crack (at its two tips, or along its front) and
+its mean traction; the stiffness selects the field of §3 or §5. The syntax is
+in [Cracks](@ref man-cracks), and the application
 [Interacting cracks](@ref app-interacting-cracks) compares the method with the
-exact solutions Kachanov quotes.
+exact solutions Kachanov quotes and with the values of Kachanov and Laures.
 
 ## Where to go next
 

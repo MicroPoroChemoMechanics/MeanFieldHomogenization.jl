@@ -26,11 +26,9 @@ Those columns are the shapes below — meridian sections, drawn to scale from th
 semi-axes each closed form is written in. Every one of them is a limit of the
 same triaxial ellipsoid, reached by sending an aspect ratio to `1`, `0` or `∞`:
 
-```@setup hillshapes
-# Drawn in a `@setup` block: this page is about the closed forms, and forty
-# lines of plotting boilerplate in front of a thumbnail strip would bury them.
+```@example hillshapes
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();  # headless backend; GKSwstype is set to "100" in make.jl
 
 θ = range(0, 2π; length = 240)
 const LIM = 1.45      # half-width of every panel, so the shapes compare directly
@@ -73,9 +71,6 @@ shape_strip = plot(panels...; layout = (2, 3), size = (900, 460),
     right_margin = 0Plots.mm, top_margin = 3Plots.mm)
 ```
 
-```@example hillshapes
-shape_strip # hide
-```
 
 Two of the six are limits rather than bounded bodies: the cylinder leaves the
 panel because it is unbounded along its axis, and the penny crack is *flat*
@@ -836,7 +831,7 @@ semi-axes ``1``, ``0.6`` and ``0.3``.
 
 ```@example hillresder
 using MeanFieldHomogenization, TensND, ForwardDiff, LinearAlgebra, Plots
-gr()  # hide
+gr();
 
 # Cubic matrix, isotropic at p = 0, entered as a general tensor.
 function cubic_matrix(p; k = 30.0, μ = 18.0)
@@ -899,7 +894,7 @@ nothing # hide
 ```
 
 ```@example hillresder
-root_figure # hide
+root_figure
 ```
 
 As ``p \to 0`` the three roots close in on one another and their rate of change grows
@@ -1013,7 +1008,7 @@ nothing # hide
 ```
 
 ```@example hillresder
-pole_figure # hide
+pole_figure
 ```
 
 **The error bound.** Each order has its running error bound, held against the

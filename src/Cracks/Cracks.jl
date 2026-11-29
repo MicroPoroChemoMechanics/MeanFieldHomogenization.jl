@@ -41,6 +41,7 @@ include("green_nestedquadgk.jl")
 include("green_decuhr.jl")
 include("cod_numerical.jl")
 include("compliance.jl")
+include("density_tensors.jl")   # moments of the orientations of crack families
 include("conductive.jl")
 include("sif.jl")
 include("rice.jl")
@@ -51,6 +52,7 @@ include("saturn.jl")
 include("api.jl")
 include("plane.jl")           # the crack of a two-dimensional cell
 include("interacting_plane.jl") # interacting cracks of a plane, by average tractions
+include("interacting_penny.jl") # interacting circular cracks of a solid, by average tractions
 
 # ── Geometry ─────────────────────────────────────────────────────────────────
 export CrackShape, Penny, EllipticShape, Ribbon
@@ -63,6 +65,7 @@ export crack_basis, aspect_ratio, semi_major, semi_minor, crack_normal
 export cod_tensor, B_tensor
 export cod_from_compliance, compliance_from_cod
 export crack_density_factor
+export crack_density_tensors, dilute_crack_compliance
 # Internal perf seam consumed by `Schemes` (not re-exported by MeanFieldHomogenization).
 export inverse_and_property_contribution
 # (`inverse_property_contribution`, `delta_inverse_property`,

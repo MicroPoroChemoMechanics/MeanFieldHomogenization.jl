@@ -33,7 +33,7 @@ using MeanFieldHomogenization
 using TensND
 using Printf
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" before Literate runs
+gr();  # headless backend; GKSwstype is set to "100" before Literate runs
 
 # ## §1 The classical chains
 #

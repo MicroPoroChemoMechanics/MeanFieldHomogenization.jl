@@ -64,7 +64,7 @@ nothing #hide
 # member that a loading acting inside the layer leaves, and `mode_states` the
 # eigenvectors of a constant matrix.
 
-include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "radial_first_order.jl"))
+include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "radial_first_order.jl"));
 #md # ```@raw html
 #md # <details class="source-file"><summary>Show the code of <code>scripts/common/radial_first_order.jl</code>, which defines <code>first_order</code>, <code>first_order_forcing</code> and <code>mode_states</code></summary>
 #md # ```

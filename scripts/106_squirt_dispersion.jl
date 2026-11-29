@@ -16,6 +16,17 @@
 # [Guéguen and Sarout](@cite gueguen2011), against their closed forms, then the
 # velocity and the attenuation at every frequency in between, which the
 # exchange law of [Jakobsen and Chapman](@cite jakobsen2009) gives.
+#
+# ![Two cracks of different orientations under the compression of a wave: dry, they close freely; at high frequency each keeps its own pressure; at low frequency the fluid flows from the crack the wave closes most to the other until the pressures are equal](../../assets/applications/squirt_flow.svg)
+#
+# The figure shows the mechanism on two cracks. A wave whose period is short
+# against the time ``\tau`` the fluid needs to move between them,
+# ``\omega\tau \gg 1``, finds each crack sealed: the crack it closes most
+# resists at a higher pressure, and the rock is stiff. When the period is long,
+# ``\omega\tau \ll 1``, the fluid leaves that crack for the others until the
+# pressure is uniform, and the rock is softer. In between, the flow lags the
+# wave and dissipates part of its energy: the waves are dispersed and
+# attenuated.
 
 import Pkg                                                          #jl
 Pkg.activate(joinpath(@__DIR__, "..", "docs"); io = devnull)                 #jl
@@ -26,7 +37,7 @@ using LinearAlgebra
 using JSON
 using Printf
 using Plots
-gr()
+gr();
 nothing #hide
 
 # ## The rock and its cracks
@@ -50,10 +61,10 @@ nothing #hide
 # ``\xi`` (half-opening over radius). ``N`` cracks in the volume ``V`` have
 # the crack density ``\varepsilon = N a^3/V`` (``\rho`` in the article) and
 # occupy the volume fraction ``\varphi = \tfrac{4\pi}{3}\,\varepsilon\,\xi``.
-# The article treats them in the non-interacting approximation in compliance:
-# each crack adds to the compliance of the solid what it would add alone in
-# the solid under the remote stress. This is the stress-driven dilute scheme,
-# [`DiluteDual`](@ref).
+# The article treats them in the non-interaction approximation formulated in
+# compliances: each crack adds to the compliance of the solid what it would add
+# alone in the solid under the remote stress. This is the dual dilute estimate,
+# [`DiluteDual`](@ref) ([Dilute estimates](@ref th-scheme-dilute-stress)).
 #
 # The pressure of a fluid sealed in cracks of one normal is one number. Cracks
 # of different normals carry different pressures, and the flow between them is
@@ -293,7 +304,9 @@ plot(by_density..., by_aspect; layout = (1, 3), size = (900, 300), left_margin =
 # ```
 #
 # with ``M = \mu`` for the S waves and ``M = k + 4\mu/3`` for the P waves of
-# the isotropic rock. At ``\varepsilon = 0.3`` and ``\xi = 10^{-3}``:
+# the isotropic rock. These definitions, the energy behind ``Q^{-1}`` and the
+# link between dispersion and attenuation are derived in
+# [The harmonic regime](@ref th-harmonic-regime). At ``\varepsilon = 0.3`` and ``\xi = 10^{-3}``:
 
 ωτs = 10 .^ range(-4, 2; length = 121)
 ρ_random = average_density(first(random))
