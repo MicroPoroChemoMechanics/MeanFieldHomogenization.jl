@@ -26,11 +26,13 @@ Radial profile of the harmonic ``2k`` of the traction due to a planar Gaussian o
 shape parameter `H`, at the squared distance `ρ²` (in grid steps) from its node:
 
 ```math
-Z_k(\\rho) = \\frac{1}{2\\pi^{3/2}H^{3/2}}\\int_0^{2\\pi}\\cos 2k\\varphi\\,
+\\begin{aligned}
+Z_k(\\rho) &= \\frac{1}{2\\pi^{3/2}H^{3/2}}\\int_0^{2\\pi}\\cos 2k\\varphi\\,
     \\Bigl(1 - \\frac{2\\rho^2\\cos^2\\varphi}{H}\\Bigr)\\,
-    \\mathrm{e}^{-\\rho^2\\cos^2\\varphi/H}\\,\\mathrm{d}\\varphi
-  = \\frac{(-1)^k\\,\\mathrm{e}^{-z/2}}{\\sqrt{\\pi}\\,H^{3/2}}
-    \\Bigl[(1-z)\\,I_k + \\tfrac{z}{2}\\,(I_{k-1} + I_{k+1})\\Bigr],
+    \\mathrm{e}^{-\\rho^2\\cos^2\\varphi/H}\\,\\mathrm{d}\\varphi\\\\
+  &= \\frac{(-1)^k\\,\\mathrm{e}^{-z/2}}{\\sqrt{\\pi}\\,H^{3/2}}
+\\Bigl[(1-z)\\,I_k + \\tfrac{z}{2}\\,(I_{k-1} + I_{k+1})\\Bigr],
+\\end{aligned}
 ```
 
 with ``z = \\rho^2/H`` and the modified Bessel functions taken at ``z/2``.

@@ -177,7 +177,10 @@ export function mathjaxPlugin(options: MathJaxOptions = {}) {
       const env: any = args[1]
       currentPage = (env && env.relativePath) || ''
       resetMathJax()
-      return orig.apply(this, args)
+      // A browser may break a line between an inline formula, an atomic inline
+      // box, and the punctuation that follows it, which then starts the next
+      // line. A word joiner (U+2060) forbids that break and is invisible.
+      return orig.apply(this, args).replace(/(<\/mjx-container>)(?=[,;.:!?)\]])/g, '$1&#x2060;')
     }
   }
 

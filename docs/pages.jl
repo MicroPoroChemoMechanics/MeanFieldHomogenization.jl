@@ -144,7 +144,6 @@ pages = [
         # no such map exists and the Eshelby problem itself is generalized.
         "Extension to viscoelasticity" => [
             "theory/laplace_carson.md",
-            "theory/harmonic_regime.md",
             "theory/viscoelasticity.md",
         ],
         "Appendices" => [
@@ -155,6 +154,13 @@ pages = [
             # a conformal map, and of the elliptic hole in an anisotropic matrix.
             "theory/holomorphic_functions.md",
             "theory/complex_potentials.md",
+            # Another use of the Cauchy integrals: causality ties the real and
+            # imaginary parts of a complex compliance (Laplace-Carson, section 6).
+            "theory/kramers_kronig.md",
+            # The vocabulary of vibrations (gain, phase, loss factor, resonance,
+            # attenuation) on a mass and a spring, used by the complex modulus
+            # of the Laplace-Carson page and by the applications to waves.
+            "theory/harmonic_oscillator.md",
             "theory/papkovich_neuber_alv.md",
         ],
     ],

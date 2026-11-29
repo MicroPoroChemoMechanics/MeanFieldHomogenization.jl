@@ -106,11 +106,12 @@ With ``f = \underline x\cdot\underline\psi + \varphi`` and
 equivalent forms,
 
 ```math
-\underline u = -\underline{\operatorname{grad}}(\varphi + \underline x\cdot\underline\psi)
-  + 2\,(\lambda+\mu)^{-1^{\circ}}\circ(\lambda+2\mu)\circ\underline\psi ,
-\qquad
-\underline u = -\underline{\operatorname{grad}}\,\varphi - \underline x\cdot\underline{\operatorname{grad}}\,\underline\psi
-  + (\lambda+\mu)^{-1^{\circ}}\circ(\lambda+3\mu)\circ\underline\psi ,
+\begin{aligned}
+\underline u &= -\underline{\operatorname{grad}}(\varphi + \underline x\cdot\underline\psi)
+  + 2\,(\lambda+\mu)^{-1^{\circ}}\circ(\lambda+2\mu)\circ\underline\psi ,\\
+\underline u &= -\underline{\operatorname{grad}}\,\varphi - \underline x\cdot\underline{\operatorname{grad}}\,\underline\psi
++ (\lambda+\mu)^{-1^{\circ}}\circ(\lambda+3\mu)\circ\underline\psi ,
+\end{aligned}
 ```
 
 with ``\Delta\varphi = 0`` and ``\Delta\underline\psi = \underline 0``; the second follows from the
@@ -165,20 +166,25 @@ series in its Volterra powers). Factoring
 ``J_E^{-1^{\circ}}\circ(H-2\nu^R)^{-1^{\circ}}\circ(H+\nu^R)^{-1^{\circ}}`` on the left,
 
 ```math
-3k + \mu = J_E^{-1^{\circ}}\circ(H-2\nu^R)^{-1^{\circ}}\circ(H+\nu^R)^{-1^{\circ}}\circ\tfrac32\,H ,
-\qquad
-3k + 4\mu = J_E^{-1^{\circ}}\circ(H-2\nu^R)^{-1^{\circ}}\circ(H+\nu^R)^{-1^{\circ}}\circ 3\,(H - \nu^R) ,
+\begin{aligned}
+3k + \mu &= J_E^{-1^{\circ}}\circ(H-2\nu^R)^{-1^{\circ}}\circ(H+\nu^R)^{-1^{\circ}}\circ\tfrac32\,H ,\\
+3k + 4\mu &= J_E^{-1^{\circ}}\circ(H-2\nu^R)^{-1^{\circ}}\circ(H+\nu^R)^{-1^{\circ}}\circ 3\,(H - \nu^R) ,
+\end{aligned}
 ```
 
 and the common left factor cancels in ``(3k+\mu)^{-1^{\circ}}\circ(3k+4\mu)``:
 
 ```math
+\begin{gathered}
 \boxed{
-\underline u = -\underline{\operatorname{grad}}(\varphi + \underline x\cdot\underline\psi) + 4\,(H - \nu^R)\circ\underline\psi
-\quad\text{or}\quad
-\underline u = -\underline{\operatorname{grad}}\,\varphi - \underline x\cdot\underline{\operatorname{grad}}\,\underline\psi + (3H - 4\nu^R)\circ\underline\psi ,
-}
-\qquad \Delta\varphi = 0,\quad \Delta\underline\psi = \underline 0 .
+\begin{aligned}
+\underline u &= -\underline{\operatorname{grad}}(\varphi + \underline x\cdot\underline\psi) + 4\,(H - \nu^R)\circ\underline\psi
+\quad\text{or}\\
+\underline u &= -\underline{\operatorname{grad}}\,\varphi - \underline x\cdot\underline{\operatorname{grad}}\,\underline\psi + (3H - 4\nu^R)\circ\underline\psi ,
+\end{aligned}
+}\\
+\Delta\varphi = 0,\quad \Delta\underline\psi = \underline 0 .
+\end{gathered}
 ```
 
 ## 6. The elastic case

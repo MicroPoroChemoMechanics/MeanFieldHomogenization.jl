@@ -1,6 +1,8 @@
 # =============================================================================
 #  theory.jl — sketches that accompany a derivation rather than a morphology.
-#  Docs: theory/ (residues and their derivative).
+#  Docs: theory/ (residues and their derivative; the contours, circles and
+#  cuts of holomorphic_functions.md; the contours of kramers_kronig.md; the
+#  oscillator of harmonic_oscillator.md).
 # =============================================================================
 
 "A pole of order 1 (a disk) or of order 2 (a disk in a ring), at `p`."
@@ -631,7 +633,7 @@ function theory_crack_closure(; path = "theory/crack_closure", panel::Bool = tru
     return sheet(path, 720, 330; panel = panel) do
         rve_box(Point(360, 175), 660, 270)
         # state 2: opening √(δ - x) behind its tip, over the old crack and Γ
-        lip(sg) = [Point(x, y0 - sg * 2.0 * sqrt(max(x0 + δ - x, 0.0)) ) for x in range(60, x0 + δ; length = 200)]
+        lip(sg) = [Point(x, y0 - sg * 2.0 * sqrt(max(x0 + δ - x, 0.0))) for x in range(60, x0 + δ; length = 200)]
         upper, lower = lip(1), lip(-1)
         @layer (setcolor(PORE); poly(vcat(upper, reverse(lower)), :fill; close = true))
         @layer (setcolor(CRACK); setline(1.4); setdash([5, 3]); poly(upper, :stroke); poly(lower, :stroke))
@@ -738,6 +740,289 @@ function theory_plemelj_arc(; path = "theory/plemelj_arc", panel::Bool = true)
     end
 end
 
+# ── Contours of the plane: helpers for the figures of holomorphic_functions.md ──
+
+"The point of plane angle `θ` (counterclockwise, as the plane is read) on the circle of center `c` and radius `r`."
+on_circle(c::Point, r, θ) = c + r * Point(cos(θ), -sin(θ))
+
+"Points of the arc of center `c` and radius `r`, run from the plane angle `θ₁` to `θ₂`."
+arc_points(c::Point, r, θ₁, θ₂; n = 120) = [on_circle(c, r, θ) for θ in range(θ₁, θ₂; length = n)]
+
+"A filled arrow head at `p`, pointing along the direction `d` of the sheet."
+function arrow_head(p::Point, d::Point; color = VECTOR, len = 12.0, half = 5.5)
+    u = d / hypot(d.x, d.y)
+    n = Point(-u.y, u.x)
+    @layer (setcolor(color); poly([p + len / 2 * u, p - len / 2 * u + half * n, p - len / 2 * u - half * n], :fill; close = true))
+    return nothing
+end
+
+"An arrow head on the path `pts`, at the fraction `s` of its points, pointing along the path."
+function head_on(pts, s; kw...)
+    i = clamp(round(Int, s * (length(pts) - 1)) + 1, 2, length(pts) - 1)
+    return arrow_head(pts[i], pts[i + 1] - pts[i - 1]; kw...)
+end
+
+"A path stroked as a contour: in `color`, at the width of the contours of this family."
+stroke_path(pts; color = VECTOR, lw = 2.0, close = false) = @layer (setcolor(color); setline(lw); poly(pts, :stroke; close = close))
+
+"""
+    theory_cauchy_formula()
+
+The region between a contour ``L`` and a small circle ``C_ε`` around ``z``:
+its boundary is ``L`` run counterclockwise and ``C_ε`` run clockwise, the
+region on the left of the direction of travel (left). A cut from ``C_ε`` to
+``L`` makes it simply connected; its two sides are run in opposite directions
+(right).
+"""
+function theory_cauchy_formula(; path = "theory/cauchy_formula", panel::Bool = true)
+    r, ε = 105.0, 26.0
+    θs = range(0, 2π; length = 361)
+    return sheet(path, 720, 330; panel = panel) do
+        # left: L counterclockwise, C_ε clockwise
+        c = Point(180, 175)
+        outer = [blob(c, r, θ) for θ in θs]
+        @layer (setcolor(MATRIX); poly(outer, :fill; close = true))
+        disk(c, ε; fill = PANEL, stroke = nothing)
+        stroke_path(outer; close = true)
+        head_on(outer, 0.25)
+        head_on(outer, 0.75)
+        inner = arc_points(c, ε, 2π, 0.0; n = 181)                  # clockwise
+        stroke_path(inner)
+        head_on(inner, 0.25; len = 10.0, half = 4.5)
+        head_on(inner, 0.75; len = 10.0, half = 4.5)
+        disk(c, 3.5; fill = INK, stroke = nothing)
+        label(m("z"), c + Point(0, 10); size = 15, valign = :top)
+        label(m("C_epsilon"), on_circle(c, ε, π / 4) + Point(8, -8); size = 15, color = VECTOR, halign = :left, valign = :bottom)
+        label(m("L"), blob(c, r, π / 4) + Point(14, -12); size = 18, color = VECTOR)
+        label(m("S^+"), c + Point(-60, 55); size = 17)
+        label(txt("the region on the left of the direction of travel"), Point(180, 18); size = 13, color = MUTED)
+        @layer (setcolor(PANEL_EDGE); setline(1.2); line(Point(360, 40), Point(360, 300), :stroke))
+        # right: the keyhole, L and C_ε joined by a cut along the ray θ = 0
+        c = Point(540, 175)
+        h = 5.0                                                     # half-width of the cut
+        α = h / (1.12 * r)
+        β = asin(h / ε)
+        out = [blob(c, r, θ) for θ in range(α, 2π - α; length = 361)]
+        inn = arc_points(c, ε, -β, -2π + β; n = 181)               # clockwise
+        @layer (setcolor(MATRIX); poly([out; inn], :fill; close = true))
+        stroke_path(out)
+        stroke_path(inn)
+        lower = [out[end], inn[1]]                                  # run inwards
+        upper = [inn[end], out[1]]                                  # run outwards
+        stroke_path(lower)
+        stroke_path(upper)
+        head_on(out, 0.25)
+        head_on(out, 0.75)
+        head_on(inn, 0.5; len = 10.0, half = 4.5)
+        arrow_head(midpoint(lower[1], lower[2]), lower[2] - lower[1]; len = 9.0, half = 4.0)
+        arrow_head(midpoint(upper[1], upper[2]), upper[2] - upper[1]; len = 9.0, half = 4.0)
+        disk(c, 3.5; fill = INK, stroke = nothing)
+        label(m("z"), c + Point(0, -9); size = 15, valign = :bottom)
+        label(m("C_epsilon"), on_circle(c, ε, 3π / 4) + Point(-6, -6); size = 15, color = VECTOR, halign = :right, valign = :bottom)
+        label(m("L"), blob(c, r, π / 4) + Point(14, -12); size = 18, color = VECTOR)
+        label(txt("cut"), midpoint(lower[2], lower[1]) + Point(0, 12); size = 12, color = MUTED, valign = :top, bg = MATRIX)
+        label(txt("the two sides of the cut cancel"), Point(540, 18); size = 13, color = MUTED)
+    end
+end
+
+"""
+    theory_cauchy_integral_sides()
+
+The two cases of the Cauchy integral of a closed contour ``L``: ``z`` in
+``S^+`` (left); ``z`` in ``S^-``, in the region between ``L`` and a circle
+``Γ_R`` that encloses both, ``R → ∞`` (right).
+"""
+function theory_cauchy_integral_sides(; path = "theory/cauchy_integral_sides", panel::Bool = true)
+    r = 72.0
+    θs = range(0, 2π; length = 361)
+    return sheet(path, 720, 330; panel = panel) do
+        # left: z inside
+        c = Point(180, 180)
+        pts = [blob(c, r, θ) for θ in θs]
+        @layer (setcolor(MATRIX); poly(pts, :fill; close = true))
+        stroke_path(pts; close = true)
+        head_on(pts, 0.25)
+        label(m("L"), blob(c, r, π / 4) + Point(12, -10); size = 18, color = VECTOR)
+        label(m("S^+"), c + Point(-34, 30); size = 17)
+        label(m("S^-"), Point(300, 80); size = 17)
+        disk(c + Point(14, -6), 3.5; fill = INK, stroke = nothing)
+        label(m("z in S^+"), c + Point(14, 4); size = 15, valign = :top)
+        label(m("f") * txt(" holomorphic in ") * m("S^+"), Point(180, 22); size = 14)
+        @layer (setcolor(PANEL_EDGE); setline(1.2); line(Point(360, 40), Point(360, 310), :stroke))
+        # right: z outside, between L and Γ_R
+        c, R = Point(540, 180), 128.0
+        big = arc_points(c, R, 0.0, 2π; n = 361)
+        pts = [blob(c, r, θ) for θ in θs]
+        @layer (setcolor(MATRIX); poly(big, :fill; close = true))
+        @layer (setcolor(PANEL); poly(pts, :fill; close = true))
+        stroke_path(big; close = true)
+        stroke_path(pts; close = true)
+        head_on(big, 0.25)
+        head_on(pts, 0.25)
+        label(m("L"), blob(c, r, π / 4) + Point(12, -10); size = 18, color = VECTOR)
+        label(m("Gamma_R"), on_circle(c, R, π / 4) + Point(10, -8); size = 17, color = VECTOR, halign = :left, valign = :bottom)
+        label(m("S^+"), c; size = 17)
+        zo = c + Point(-20, 96)
+        disk(zo, 3.5; fill = INK, stroke = nothing)
+        label(m("z in S^-"), zo + Point(10, 0); size = 15, halign = :left, bg = MATRIX)
+        p = on_circle(c, R, -π / 5)
+        arrow_ab(p, p + 34 * Point(cos(π / 5), sin(π / 5)); color = MUTED, lw = 1.4, head = 7)
+        label(m("R -> infinity"), p + Point(30, 34); size = 14, color = MUTED, halign = :left, valign = :top)
+        label(m("f") * txt(" holomorphic in ") * m("S^-") * txt(", infinity included"), Point(540, 22); size = 14)
+    end
+end
+
+"""
+    theory_real_axis_contours()
+
+The real axis as contour (left): the segment ``[-R, R]`` closed in ``S^-`` by
+the half-circle ``C_R``, the boundary of the half-disk run counterclockwise
+around ``z``. On the axis (right): the path indented above ``t_0`` by the
+half-circle ``C_ε``, which gives the limit from ``S^-``.
+"""
+function theory_real_axis_contours(; path = "theory/real_axis_contours", panel::Bool = true)
+    return sheet(path, 720, 300; panel = panel) do
+        # left: closing in the lower half-plane
+        o, R, y₀ = Point(180, 100), 110.0, 100.0
+        @layer (setcolor(GUIDE); setline(1.2); line(Point(22, y₀), Point(345, y₀), :stroke))
+        arrow_head(Point(343, y₀), Point(1, 0); color = GUIDE, len = 10.0, half = 4.5)
+        half = arc_points(o, R, π, 2π; n = 181)                    # C_R, from -R to R
+        @layer (setcolor(MATRIX); poly(half, :fill; close = true))
+        segment = [o + Point(R, 0), o + Point(-R, 0)]                # from R to -R
+        stroke_path(half)
+        stroke_path(segment)
+        head_on(half, 0.5)
+        arrow_head(o + Point(-R / 2, 0), Point(-1, 0))
+        arrow_head(o + Point(R / 2, 0), Point(-1, 0))
+        foreach(x -> @layer((setcolor(INK); setline(1.4); line(o + Point(x, -5), o + Point(x, 5), :stroke))), (-R, R))
+        label(m("-R"), o + Point(-R, -9); size = 14, valign = :bottom)
+        label(m("R"), o + Point(R, -9); size = 14, valign = :bottom)
+        label(m("RR"), Point(340, y₀ - 10); size = 13, color = MUTED, halign = :right, valign = :bottom)
+        label(m("C_R"), on_circle(o, R, -π / 4) + Point(10, 8); size = 16, color = VECTOR, halign = :left, valign = :top)
+        label(m("S^+"), Point(60, 50); size = 17)
+        label(m("S^-"), Point(45, 160); size = 17)
+        z = o + Point(25, 50)
+        disk(z, 3.5; fill = INK, stroke = nothing)
+        label(m("z"), z + Point(8, 0); size = 15, halign = :left)
+        @layer (setcolor(PANEL_EDGE); setline(1.2); line(Point(360, 20), Point(360, 280), :stroke))
+        # right: the indentation above t₀
+        t₀, ε, y₀ = Point(545, 150), 34.0, 150.0
+        @layer (setcolor(GUIDE); setline(1.2); line(Point(385, y₀), Point(705, y₀), :stroke))
+        left = [Point(390, y₀), t₀ + Point(-ε, 0)]
+        bump = arc_points(t₀, ε, π, 0.0; n = 91)
+        right = [t₀ + Point(ε, 0), Point(700, y₀)]
+        foreach(stroke_path, (left, bump, right))
+        arrow_head(midpoint(left[1], left[2]), Point(1, 0))
+        arrow_head(midpoint(right[1], right[2]), Point(1, 0))
+        head_on(bump, 0.5; len = 10.0, half = 4.5)
+        disk(t₀, 4.0; fill = CRACK, stroke = nothing)
+        label(m("t_0"), t₀ + Point(0, -10); size = 15, color = CRACK, valign = :bottom)
+        foreach(x -> @layer((setcolor(INK); setline(1.4); line(t₀ + Point(x, -4), t₀ + Point(x, 4), :stroke))), (-ε, ε))
+        label(m("t_0 - epsilon"), t₀ + Point(-ε - 4, 8); size = 13, halign = :right, valign = :top)
+        label(m("t_0 + epsilon"), t₀ + Point(ε + 4, 8); size = 13, halign = :left, valign = :top)
+        label(m("C_epsilon"), on_circle(t₀, ε, π / 4) + Point(6, -6); size = 15, color = VECTOR, halign = :left, valign = :bottom)
+        z = t₀ + Point(0, 95)
+        arrow_ab(z, t₀ + Point(0, 12); color = VECTOR, lw = 1.6)
+        disk(z, 3.5; fill = INK, stroke = nothing)
+        label(m("z -> t_0^-"), z + Point(10, 0); size = 15, color = VECTOR, halign = :left)
+        label(m("S^+"), Point(410, 60); size = 17)
+        label(m("S^-"), Point(410, 240); size = 17)
+    end
+end
+
+"""
+    theory_unit_circle()
+
+The unit circle ``γ``, run counterclockwise, between the disk ``S^+`` and the
+outside ``S^-``: a point ``σ = e^{iθ}`` approached from inside and from
+outside, and a point ``ζ`` with its image ``1/\\bar ζ`` in the circle.
+"""
+function theory_unit_circle(; path = "theory/unit_circle", panel::Bool = true)
+    c, r = Point(250, 175), 110.0
+    θ, ψ = 40 * π / 180, 205 * π / 180
+    return sheet(path, 560, 350; panel = panel) do
+        @layer (setcolor(MATRIX); circle(c, r, :fill))
+        @layer (
+            setcolor(GUIDE); setline(1.0);
+            line(c + Point(-r - 40, 0), c + Point(r + 40, 0), :stroke); line(c + Point(0, -r - 40), c + Point(0, r + 40), :stroke)
+        )
+        γ = arc_points(c, r, 0.0, 2π; n = 361)
+        stroke_path(γ; close = true)
+        head_on(γ, 0.87)
+        label(m("gamma"), on_circle(c, r, 0.65π) + Point(-10, -10); size = 17, color = VECTOR, halign = :right)
+        # σ and the angle θ
+        σ = on_circle(c, r, θ)
+        @layer (setcolor(MUTED); setline(1.0); setdash([4, 3]); line(c, σ, :stroke))
+        @layer (setcolor(MUTED); setline(1.0); poly(arc_points(c, 30.0, 0.0, θ; n = 40), :stroke))
+        label(m("theta"), on_circle(c, 42.0, θ / 2); size = 14, color = MUTED)
+        # the limits from inside and from outside, along the normal at σ
+        u = Point(cos(θ), -sin(θ))
+        arrow_ab(σ - 62 * u, σ - 8 * u; color = VECTOR, lw = 1.6)
+        arrow_ab(σ + 62 * u, σ + 8 * u; color = VECTOR, lw = 1.6)
+        disk(σ, 4.0; fill = CRACK, stroke = nothing)
+        label(m("sigma = upright(e)^(upright(i) theta)"), σ + Point(14, 4); size = 15, color = CRACK, halign = :left, valign = :top)
+        n = Point(sin(θ), cos(θ))                                  # a quarter turn clockwise from u, on the sheet
+        label(m("F^+(sigma)"), σ - 40 * u - 10 * n; size = 14, color = VECTOR, halign = :right, valign = :bottom, bg = MATRIX)
+        label(m("F^-(sigma)"), σ + 62 * u + Point(6, -4); size = 14, color = VECTOR, halign = :left, valign = :bottom)
+        # a point and its image in the circle, on the ray ψ
+        ρ = 1.55
+        ζ, ζ★ = on_circle(c, ρ * r, ψ), on_circle(c, r / ρ, ψ)
+        @layer (setcolor(MUTED); setline(1.0); setdash([4, 3]); line(c, ζ, :stroke))
+        foreach(p -> disk(p, 3.5; fill = INK, stroke = nothing), (ζ, ζ★))
+        label(m("zeta"), ζ + Point(0, 10); size = 15, valign = :top)
+        label(m("1 slash overline(zeta)"), ζ★ + Point(2, 10); size = 15, valign = :top, bg = MATRIX)
+        disk(c, 2.5; fill = INK, stroke = nothing)
+        label(m("0"), c + Point(-6, 6); size = 13, color = MUTED, halign = :right, valign = :top)
+        label(m("S^+"), c + Point(30, 62); size = 17)
+        label(m("S^-"), Point(70, 60); size = 17)
+    end
+end
+
+"""
+    theory_logarithm()
+
+The logarithm around the origin (left): one counterclockwise turn adds
+``2πi`` to ``\\log z``, and a cut along the negative real axis makes it
+single-valued, its argument jumping from ``π`` to ``-π`` across the cut. Around
+a hole (right), a primitive of ``f'`` is single-valued if and only if the
+circulation of ``f'`` vanishes.
+"""
+function theory_logarithm(; path = "theory/logarithm", panel::Bool = true)
+    return sheet(path, 720, 320; panel = panel) do
+        # left: the z plane
+        o, r = Point(205, 165), 72.0
+        @layer (
+            setcolor(GUIDE); setline(1.0);
+            line(o + Point(0, 0), o + Point(140, 0), :stroke); line(o + Point(0, -130), o + Point(0, 130), :stroke)
+        )
+        @layer (setcolor(CRACK); setline(2.4); setdash([7, 4]); line(o, Point(30, o.y), :stroke))
+        label(txt("cut"), Point(24, o.y - 6); size = 12, color = CRACK, halign = :left, valign = :bottom)
+        label(m("arg z -> pi"), Point(92, o.y - 18); size = 14, color = MUTED, valign = :bottom)
+        label(m("arg z -> -pi"), Point(92, o.y + 10); size = 14, color = MUTED, valign = :top)
+        θ₀ = 30 * π / 180
+        turn = arc_points(o, r, θ₀ + 0.06, θ₀ + 2π - 0.06; n = 361)
+        stroke_path(turn)
+        head_on(turn, 0.25)
+        head_on(turn, 0.7)
+        z₀ = on_circle(o, r, θ₀)
+        disk(o, 3.0; fill = INK, stroke = nothing)
+        label(m("0"), o + Point(6, 6); size = 13, color = MUTED, halign = :left, valign = :top)
+        disk(z₀, 4.0; fill = INK, stroke = nothing)
+        label(m("z_0"), z₀ + Point(10, -2); size = 15, halign = :left, valign = :bottom)
+        label(m("log z_0 -> log z_0 + 2 pi upright(i)"), Point(205, 22); size = 14)
+        label(m("z"), o + Point(150, -115); size = 15, color = MUTED)
+        @layer (setcolor(PANEL_EDGE); setline(1.2); line(Point(380, 40), Point(380, 290), :stroke))
+        # right: the ζ plane outside a hole
+        c = Point(550, 160)
+        @layer (setcolor(MATRIX); box(c, 300, 230, 10, :fill))
+        disk(c, 42.0; fill = PORE, stroke = INK, lw = 2.0)
+        label(txt("hole"), c; size = 12, color = MUTED)
+        contour_circle(c, 82.0)
+        label(m("integral.cont f' thin upright(d) zeta = 2 pi upright(i) thin d_(-1)"), Point(550, 296); size = 14)
+        label(m("zeta"), c + Point(130, -95); size = 15, color = MUTED)
+    end
+end
+
 """
     theory_harmonic_cycle()
 
@@ -761,9 +1046,11 @@ function theory_harmonic_cycle(; path = "theory/harmonic_cycle", panel::Bool = t
         label(m("sigma(t)"), Point(x(π - δ), o.y + A * gain / 1.4 + 20); size = 15, color = CRACK)
         # the lead of the stress: from its crest to that of the strain
         y = o.y - A - 6
-        @layer (setcolor(MUTED); setline(1.0); setdash([3, 2]);
+        @layer (
+            setcolor(MUTED); setline(1.0); setdash([3, 2]);
             line(Point(x(2π - δ), o.y - A * gain / 1.4), Point(x(2π - δ), y - 14), :stroke);
-            line(Point(x(2π), o.y - A), Point(x(2π), y - 14), :stroke))
+            line(Point(x(2π), o.y - A), Point(x(2π), y - 14), :stroke)
+        )
         arrow_ab(Point(x(2π), y - 10), Point(x(2π - δ), y - 10); color = MUTED, lw = 1.2, head = 6)
         label(m("delta \\/ omega"), Point(x(2π - δ / 2), y - 26); size = 14, color = MUTED)
         label(m("t"), o + Point(L + 16, 4); size = 15, halign = :left)
@@ -779,9 +1066,176 @@ function theory_harmonic_cycle(; path = "theory/harmonic_cycle", panel::Bool = t
     end
 end
 
+"""
+    theory_oscillator()
+
+The damped oscillator: a mass ``m`` tied to a wall by a spring ``k`` and a
+dashpot ``c`` in parallel, driven by a force ``f(t)``; its displacement ``x(t)``
+is counted from the position where the spring is unloaded. The spring and the
+dashpot are those of the rheological figures.
+"""
+function theory_oscillator(; path = "theory/oscillator", panel::Bool = true)
+    return sheet(path, 560, 220; panel = panel) do
+        xw, x1, x2, y0 = 60.0, 76.0, 300.0, 110.0
+        # the wall, hatched on its outer side
+        @layer begin
+            setcolor(INK); setline(2.2); line(Point(xw, 40), Point(xw, 180), :stroke)
+            setline(1.0)
+            for y in 46:14:176
+                line(Point(xw, y), Point(xw - 12, y + 10), :stroke)
+            end
+        end
+        wire(Point(xw, y0), Point(x1, y0))
+        ys = (y0 - 34, y0 + 34)
+        parallel_frame(x1, x2, ys; y = y0, lead = 0)
+        spring(x1, x2, ys[1]; label = "k")
+        dashpot(x1, x2, ys[2]; label = "c", label_above = false)
+        # the mass
+        wire(Point(x2, y0), Point(x2 + 20, y0))
+        mw, mh = 80.0, 70.0
+        xm = x2 + 20
+        @layer (setcolor(tint(SLATE, 0.8)); rect(xm, y0 - mh / 2, mw, mh, :fill))
+        @layer (setcolor(INK); setline(1.8); rect(xm, y0 - mh / 2, mw, mh, :stroke))
+        label(m("m"), Point(xm + mw / 2, y0); size = 18)
+        # the force
+        arrow_ab(Point(xm + mw, y0), Point(xm + mw + 60, y0); color = VECTOR, lw = 2.2, head = 10)
+        label(m("f(t)"), Point(xm + mw + 66, y0); size = 16, color = VECTOR, halign = :left)
+        # the displacement from the unloaded position (dashed)
+        xe = xm - 34
+        @layer (setcolor(GUIDE); setline(1.2); setdash([4, 3]); line(Point(xe, y0 - mh / 2 - 26), Point(xe, y0 + mh / 2 + 10), :stroke))
+        @layer (setcolor(MUTED); setline(1.0); line(Point(xm, y0 - mh / 2 - 4), Point(xm, y0 - mh / 2 - 26), :stroke))
+        arrow_ab(Point(xe, y0 - mh / 2 - 18), Point(xm, y0 - mh / 2 - 18); color = INK, lw = 1.4, head = 7)
+        label(m("x(t)"), Point((xe + xm) / 2, y0 - mh / 2 - 26); size = 15, valign = :bottom)
+    end
+end
+
+# ── Contours of the ω plane: the figures of kramers_kronig.md ──
+
+"The real axis of a panel, from `x₁` to `x₂` at height `y`, with its arrow and the label ``ω``."
+function omega_axis(x₁, x₂, y)
+    @layer (setcolor(GUIDE); setline(1.2); line(Point(x₁, y), Point(x₂, y), :stroke))
+    arrow_head(Point(x₂ - 2, y), Point(1, 0); color = GUIDE, len = 10.0, half = 4.5)
+    label(m("RR"), Point(x₂ - 4, y - 10); size = 13, color = MUTED, halign = :right, valign = :bottom)
+    return nothing
+end
+
+"A pole: a cross in `color` at `p`."
+function pole_cross(p::Point; color = CRACK, a = 6.0)
+    @layer (setcolor(color); setline(2.4); line(p + Point(-a, -a), p + Point(a, a), :stroke); line(p + Point(-a, a), p + Point(a, -a), :stroke))
+    return nothing
+end
+
+"""
+    theory_kk_causality()
+
+The inverse transform of the compliance of a Kelvin-Zener solid. For ``t < 0``
+the factor ``e^{iωt}`` decays below the axis, where ``J^*(iω)`` is holomorphic:
+the contour is closed there, encloses nothing, and ``G(t) = 0`` (left). For
+``t > 0`` it decays above, the contour encloses the pole ``i/τ_1`` and its
+residue gives ``G(t)`` (right).
+"""
+function theory_kk_causality(; path = "theory/kk_causality", panel::Bool = true)
+    return sheet(path, 720, 300; panel = panel) do
+        for (x0, below) in ((0.0, true), (360.0, false))
+            o, R = Point(x0 + 180, below ? 95 : 205), 115.0
+            omega_axis(x0 + 30, x0 + 340, o.y)
+            arc = below ? arc_points(o, R, 2π, π; n = 181) : arc_points(o, R, 0.0, π; n = 181)
+            seg = [o + Point(-R, 0), o + Point(R, 0)]
+            @layer (setcolor(MATRIX); poly([seg; arc], :fill; close = true))
+            stroke_path(seg)
+            stroke_path(arc)
+            arrow_head(o + Point(-R / 2, 0), Point(1, 0))
+            arrow_head(o + Point(R / 2, 0), Point(1, 0))
+            head_on(arc, 0.5)
+            pole = o + Point(0, below ? -48 : -60)
+            pole_cross(pole)
+            label(m("upright(i) \\/ tau_1"), pole + Point(10, 0); size = 14, color = CRACK, halign = :left)
+            label(m("C_R"), on_circle(o, R, below ? -π / 4 : π / 4) + Point(10, below ? 6 : -6); size = 15, color = VECTOR, halign = :left, valign = below ? :top : :bottom)
+            label(m("-R"), o + Point(-R, below ? -8 : 8); size = 13, valign = below ? :bottom : :top)
+            label(m("R"), o + Point(R, below ? -8 : 8); size = 13, valign = below ? :bottom : :top)
+            label(
+                below ? m("t < 0 :") * txt(" closed below, nothing inside, ") * m("G(t) = 0") :
+                    m("t > 0 :") * txt(" closed above, the pole gives ") * m("G(t)"),
+                Point(x0 + 180, below ? 280 : 22); size = 13, color = MUTED
+            )
+        end
+        @layer (setcolor(PANEL_EDGE); setline(1.2); line(Point(360, 20), Point(360, 280), :stroke))
+    end
+end
+
+"""
+    theory_kk_indented()
+
+The contour of the relations of Kramers and Kronig: the real axis, indented
+below ``ω`` (and below ``0`` when the compliance has a pole there) by small
+half-circles, closed by ``C_R`` in the lower half-plane, where
+``\tilde G(ξ)/(ξ-ω)`` is holomorphic.
+"""
+function theory_kk_indented(; path = "theory/kk_indented", panel::Bool = true)
+    return sheet(path, 720, 280; panel = panel) do
+        o, R, ε = Point(360, 70), 190.0, 20.0
+        omega_axis(130, 600, o.y)
+        z0, w = o, o + Point(100, 0)
+        segs = [[o + Point(-R, 0), z0 + Point(-ε, 0)], [z0 + Point(ε, 0), w + Point(-ε, 0)], [w + Point(ε, 0), o + Point(R, 0)]]
+        dip0 = arc_points(z0, ε, π, 2π; n = 61)
+        dipw = arc_points(w, ε, π, 2π; n = 61)
+        big = arc_points(o, R, 2π, π; n = 241)
+        # the half-disk without the two small half-disks
+        @layer (setcolor(MATRIX); poly([segs[1]; dip0; segs[2]; dipw; segs[3]; big[2:(end - 1)]], :fill; close = true))
+        foreach(stroke_path, (segs..., dip0, dipw))
+        stroke_path(big)
+        foreach(sg -> arrow_head(midpoint(sg[1], sg[2]), Point(1, 0)), segs)
+        head_on(dip0, 0.5; len = 9.0, half = 4.0)
+        head_on(dipw, 0.5; len = 9.0, half = 4.0)
+        head_on(big, 0.25)
+        pole_cross(z0; a = 5.0)
+        label(m("0"), z0 + Point(0, -10); size = 14, color = CRACK, valign = :bottom)
+        disk(w, 4.0; fill = CRACK, stroke = nothing)
+        label(m("omega"), w + Point(0, -10); size = 15, color = CRACK, valign = :bottom)
+        label(m("C_epsilon"), on_circle(w, ε, -π / 4) + Point(6, 6); size = 14, color = VECTOR, halign = :left, valign = :top)
+        label(m("C_R"), on_circle(o, R, -π / 4) + Point(8, 4); size = 15, color = VECTOR, halign = :left, valign = :top)
+        label(m("-R"), o + Point(-R, -8); size = 13, valign = :bottom)
+        label(m("R"), o + Point(R, -8); size = 13, valign = :bottom)
+        label(m("tilde(G)(xi) \\/ (xi - omega)") * txt(" holomorphic inside"), o + Point(-30, 100); size = 14)
+    end
+end
+
+"""
+    theory_kk_power_cut()
+
+The function ``(iz)^{n-1}``, ``0 < n < 1``: its cut, where ``iz`` is real and
+negative, is the upper imaginary half-axis; it is holomorphic in the lower
+half-plane, where the contour is closed, and integrable at ``0``.
+"""
+function theory_kk_power_cut(; path = "theory/kk_power_cut", panel::Bool = true)
+    return sheet(path, 560, 300; panel = panel) do
+        o, R, ε = Point(280, 110), 170.0, 18.0
+        omega_axis(70, 500, o.y)
+        @layer (setcolor(GUIDE); setline(1.0); line(Point(o.x, o.y + R), Point(o.x, o.y), :stroke))
+        segs = [[o + Point(-R, 0), o + Point(-ε, 0)], [o + Point(ε, 0), o + Point(R, 0)]]
+        dip = arc_points(o, ε, π, 2π; n = 61)
+        big = arc_points(o, R, 2π, π; n = 241)
+        @layer (setcolor(MATRIX); poly([segs[1]; dip; segs[2]; big[2:(end - 1)]], :fill; close = true))
+        foreach(stroke_path, (segs..., dip))
+        stroke_path(big)
+        head_on(big, 0.25)
+        foreach(sg -> arrow_head(midpoint(sg[1], sg[2]), Point(1, 0)), segs)
+        head_on(dip, 0.5; len = 9.0, half = 4.0)
+        @layer (setcolor(CRACK); setline(2.6); setdash([7, 4]); line(o, Point(o.x, 20), :stroke))
+        label(txt("cut: ") * m("upright(i) z <= 0"), Point(o.x + 10, 34); size = 13, color = CRACK, halign = :left)
+        disk(o, 3.5; fill = CRACK, stroke = nothing)
+        label(m("0"), o + Point(-8, -8); size = 13, color = CRACK, halign = :right, valign = :bottom)
+        label(m("(upright(i) z)^(n-1)") * txt(" holomorphic"), o + Point(-20, 80); size = 14)
+        label(m("C_R"), on_circle(o, R, -π / 4) + Point(8, 4); size = 15, color = VECTOR, halign = :left, valign = :top)
+    end
+end
+
 theory_figures() = (
     theory_residue_poles(), theory_gaussian_crack(), theory_conformal_map(), theory_plane_problem(),
     theory_parameter_classes(), theory_radial_problem(),
     theory_holomorphic_map(), theory_affine_ellipses(), theory_contour_stress(), theory_crack_closure(),
     theory_cauchy_residues(), theory_plemelj_arc(), theory_harmonic_cycle(),
+    theory_cauchy_formula(), theory_cauchy_integral_sides(), theory_real_axis_contours(),
+    theory_unit_circle(), theory_logarithm(), theory_oscillator(),
+    theory_kk_causality(), theory_kk_indented(), theory_kk_power_cut(),
 )

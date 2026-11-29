@@ -474,10 +474,11 @@ and the derivative of an inverse,
 ``(\boldsymbol{K}^{-1})'=-\boldsymbol{K}^{-1}\cdot\boldsymbol{K}'\cdot\boldsymbol{K}^{-1}``,
 
 ```math
-K'_{ij}=(\eta_a\,\xi_b+\xi_a\,\eta_b)\,C_{aijb},
-\qquad
-h'_{ijkl}=-\bigl(\boldsymbol{K}^{-1}\cdot\boldsymbol{K}'\cdot\boldsymbol{K}^{-1}\bigr)_{ij}\,\xi_k\,\xi_l
-+K^{-1}_{ij}\,(\eta_k\,\xi_l+\xi_k\,\eta_l) ,
+\begin{aligned}
+K'_{ij}&=(\eta_a\,\xi_b+\xi_a\,\eta_b)\,C_{aijb},\\
+h'_{ijkl}&=-\bigl(\boldsymbol{K}^{-1}\cdot\boldsymbol{K}'\cdot\boldsymbol{K}^{-1}\bigr)_{ij}\,\xi_k\,\xi_l\\
+&\quad+K^{-1}_{ij}\,(\eta_k\,\xi_l+\xi_k\,\eta_l) ,
+\end{aligned}
 ```
 
 in closed form: nothing is differentiated numerically.

@@ -234,10 +234,11 @@ end
 # left out above:
 #
 # ```math
-# \mathbb S^{\mathrm{model}} = \mathbb C(400\ \mathrm{MPa})^{-1}
-#   + \sum_{i=1}^{3}\underline e_i\stackrel{s}{\otimes}\boldsymbol Z_i\stackrel{s}{\otimes}\underline e_i,
-# \qquad
-# \boldsymbol Z_i = Z_N^i\,\underline e_i\otimes\underline e_i + Z_T^i\,(\boldsymbol 1 - \underline e_i\otimes\underline e_i) .
+# \begin{aligned}
+# \mathbb S^{\mathrm{model}} &= \mathbb C(400\ \mathrm{MPa})^{-1}
+#   + \sum_{i=1}^{3}\underline e_i\stackrel{s}{\otimes}\boldsymbol Z_i\stackrel{s}{\otimes}\underline e_i,\\
+# \boldsymbol Z_i &= Z_N^i\,\underline e_i\otimes\underline e_i + Z_T^i\,(\boldsymbol 1 - \underline e_i\otimes\underline e_i) .
+# \end{aligned}
 # ```
 #
 # [`fractured_stiffness`](@ref) builds it from pairs `normal => (Z_N, Z_T)`.

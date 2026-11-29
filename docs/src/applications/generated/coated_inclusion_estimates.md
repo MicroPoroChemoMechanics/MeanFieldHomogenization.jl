@@ -71,11 +71,12 @@ for the mean strain of an inner ellipsoid ``\Omega_J``. With
 polarization and ``\boldsymbol{\Gamma}_0`` the Green operator of the medium,
 
 ```math
+\begin{aligned}
 \bar{\boldsymbol{\varepsilon}}^{\Omega_J}
-= \boldsymbol{\varepsilon}^0 - \mathbb{P}_0(\Omega_J):\bar{\boldsymbol{\tau}}^{\Omega_J}
-- \sum_{K>J}\int_{V_K}\mathbb{P}_0^{\mathrm{ext}}(\Omega_J;\underline{x}'):\boldsymbol{\tau}(\underline{x}')\,\frac{\mathrm{d}V'}{|\Omega_J|},
-\qquad
-\mathbb{P}_0^{\mathrm{ext}}(\Omega_J;\underline{x}')=\int_{\Omega_J}\boldsymbol{\Gamma}_0(\underline{x}-\underline{x}')\,\mathrm{d}V ,
+&= \boldsymbol{\varepsilon}^0 - \mathbb{P}_0(\Omega_J):\bar{\boldsymbol{\tau}}^{\Omega_J}\\
+&\quad - \sum_{K>J}\int_{V_K}\mathbb{P}_0^{\mathrm{ext}}(\Omega_J;\underline{x}'):\boldsymbol{\tau}(\underline{x}')\,\frac{\mathrm{d}V'}{|\Omega_J|},\\
+\mathbb{P}_0^{\mathrm{ext}}(\Omega_J;\underline{x}') &=\int_{\Omega_J}\boldsymbol{\Gamma}_0(\underline{x}-\underline{x}')\,\mathrm{d}V ,
+\end{aligned}
 ```
 
 which is exact. The last term is the effect of the layers ``V_K`` outside
@@ -92,10 +93,12 @@ and, for ``J<N``, with ``\omega_J`` the volume of ``\Omega_J`` divided by that
 of ``\Omega_N``,
 
 ```math
+\begin{aligned}
 \frac{1}{\omega_J}\sum_{K\le J}\varphi_K\,\bar{\boldsymbol{\varepsilon}}^K
-= \boldsymbol{\varepsilon}^0
-- \frac{1}{\omega_J}\,\mathbb{P}_0(\Omega_J):\sum_{K\le J}\varphi_K\,(\mathbb{C}_K-\mathbb{C}_0):\bar{\boldsymbol{\varepsilon}}^K
-- \sum_{K>J}\bigl(\mathbb{P}_0(\Omega_K)-\mathbb{P}_0(\Omega_{K-1})\bigr):(\mathbb{C}_K-\mathbb{C}_0):\bar{\boldsymbol{\varepsilon}}^K .
+&= \boldsymbol{\varepsilon}^0\\
+&\quad - \frac{1}{\omega_J}\,\mathbb{P}_0(\Omega_J):\sum_{K\le J}\varphi_K\,(\mathbb{C}_K-\mathbb{C}_0):\bar{\boldsymbol{\varepsilon}}^K\\
+&\quad - \sum_{K>J}\bigl(\mathbb{P}_0(\Omega_K)-\mathbb{P}_0(\Omega_{K-1})\bigr):(\mathbb{C}_K-\mathbb{C}_0):\bar{\boldsymbol{\varepsilon}}^K .
+\end{aligned}
 ```
 
 The relation is exact when the polarization of each coating is uniform, as its
@@ -122,11 +125,12 @@ zero, and the terms of the layers beyond it,
 are left out. What remains is, for ``J<N``,
 
 ```math
-\frac{1}{\omega_{J+1}}\sum_{K\le J+1}\varphi_K\,\bar{\boldsymbol{\varepsilon}}^K
-- \frac{1}{\omega_J}\sum_{K\le J}\varphi_K\,\bar{\boldsymbol{\varepsilon}}^K
-= \frac{\varphi_{J+1}}{\omega_J\,\omega_{J+1}}\;\mathbb{T}_{J+1}:\sum_{K\le J}\varphi_K\,(\mathbb{C}_K-\mathbb{C}_{J+1}):\bar{\boldsymbol{\varepsilon}}^K ,
-\qquad
-\mathbb{T}_{J+1} = \mathbb{P}_{J+1}(\Omega_{J+1}) - \frac{\omega_{J+1}}{\varphi_{J+1}}\bigl(\mathbb{P}_{J+1}(\Omega_{J+1})-\mathbb{P}_{J+1}(\Omega_J)\bigr) ,
+\begin{aligned}
+&\frac{1}{\omega_{J+1}}\sum_{K\le J+1}\varphi_K\,\bar{\boldsymbol{\varepsilon}}^K
+- \frac{1}{\omega_J}\sum_{K\le J}\varphi_K\,\bar{\boldsymbol{\varepsilon}}^K\\
+&\qquad= \frac{\varphi_{J+1}}{\omega_J\,\omega_{J+1}}\;\mathbb{T}_{J+1}:\sum_{K\le J}\varphi_K\,(\mathbb{C}_K-\mathbb{C}_{J+1}):\bar{\boldsymbol{\varepsilon}}^K ,\\
+&\mathbb{T}_{J+1} = \mathbb{P}_{J+1}(\Omega_{J+1}) - \frac{\omega_{J+1}}{\varphi_{J+1}}\bigl(\mathbb{P}_{J+1}(\Omega_{J+1})-\mathbb{P}_{J+1}(\Omega_J)\bigr) ,
+\end{aligned}
 ```
 
 where ``\mathbb{P}_{J+1}`` is the Hill tensor in the medium
@@ -145,10 +149,11 @@ coating. Replacing the strain of the inner side by its mean and averaging
 the operator over the coating gives (their equations (30), (35) and (45))
 
 ```math
+\begin{aligned}
 \bar{\boldsymbol{\varepsilon}}^{J+1}
-= \frac{1}{\omega_J}\sum_{K\le J}\varphi_K\,\bigl[\mathbb{I}-\mathbb{T}'_{J+1}:(\mathbb{C}_{J+1}-\mathbb{C}_K)\bigr]:\bar{\boldsymbol{\varepsilon}}^K ,
-\qquad
-\mathbb{T}'_{J+1} = \mathbb{P}_{J+1}(\Omega_J) - \frac{\omega_J}{\varphi_{J+1}}\bigl(\mathbb{P}_{J+1}(\Omega_{J+1})-\mathbb{P}_{J+1}(\Omega_J)\bigr) .
+&= \frac{1}{\omega_J}\sum_{K\le J}\varphi_K\,\bigl[\mathbb{I}-\mathbb{T}'_{J+1}:(\mathbb{C}_{J+1}-\mathbb{C}_K)\bigr]:\bar{\boldsymbol{\varepsilon}}^K ,\\
+\mathbb{T}'_{J+1} &= \mathbb{P}_{J+1}(\Omega_J) - \frac{\omega_J}{\varphi_{J+1}}\bigl(\mathbb{P}_{J+1}(\Omega_{J+1})-\mathbb{P}_{J+1}(\Omega_J)\bigr) .
+\end{aligned}
 ```
 
 Since ``\omega_{J+1}\,\bar{\boldsymbol{\varepsilon}}^{\Omega_{J+1}}=\omega_J\,\bar{\boldsymbol{\varepsilon}}^{\Omega_J}+\varphi_{J+1}\,\bar{\boldsymbol{\varepsilon}}^{J+1}``,

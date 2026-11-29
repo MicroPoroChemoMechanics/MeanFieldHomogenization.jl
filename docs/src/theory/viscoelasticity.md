@@ -782,10 +782,10 @@ scalar coefficients of ``\widetilde{L}_{\ell}`` and ``\beta``,
 
 ```math
 \begin{aligned}
-\widetilde{B}_{\ell} &= \tfrac{8}{3}\,\bigl(a_{\ell}\,\beta^{-1^{\circ}} + b_{\ell}\,\widetilde{L}_{\ell}^{-1^{\circ}}\bigr),
-&\quad a_{\ell} &= \frac{1}{\mathcal{C} + 2\eta^{2}\mathcal{S}}, \quad b_{\ell} = \frac{3\eta^{2}\mathcal{S}}{\mathcal{C} + 2\eta^{2}\mathcal{S}},\\
-\widetilde{B}_{m} &= \tfrac{8}{3}\,\bigl(a_{m}\,\beta^{-1^{\circ}} + b_{m}\,\widetilde{L}_{m}^{-1^{\circ}}\bigr),
-&\quad a_{m} &= \frac{1}{2\mathcal{C} + \eta^{2}\mathcal{S}}, \quad b_{m} = \frac{3\,\mathcal{C}}{2\mathcal{C} + \eta^{2}\mathcal{S}},\\
+\widetilde{B}_{\ell} &= \tfrac{8}{3}\,\bigl(a_{\ell}\,\beta^{-1^{\circ}} + b_{\ell}\,\widetilde{L}_{\ell}^{-1^{\circ}}\bigr),\\
+a_{\ell} &= \frac{1}{\mathcal{C} + 2\eta^{2}\mathcal{S}}, \quad b_{\ell} = \frac{3\eta^{2}\mathcal{S}}{\mathcal{C} + 2\eta^{2}\mathcal{S}},\\
+\widetilde{B}_{m} &= \tfrac{8}{3}\,\bigl(a_{m}\,\beta^{-1^{\circ}} + b_{m}\,\widetilde{L}_{m}^{-1^{\circ}}\bigr),\\
+a_{m} &= \frac{1}{2\mathcal{C} + \eta^{2}\mathcal{S}}, \quad b_{m} = \frac{3\,\mathcal{C}}{2\mathcal{C} + \eta^{2}\mathcal{S}},\\
 \widetilde{B}_{n} &= \tfrac{8}{3\,\mathcal{E}}\,\bigl(\tfrac12\,\beta^{-1^{\circ}} + \tfrac32\,(2\alpha + \beta)^{-1^{\circ}}\bigr).
 \end{aligned}
 ```
@@ -814,10 +814,11 @@ with ``1-\nu = (\alpha+2\beta)/(2\alpha+\beta)`` and in the same order of the
 factors,
 
 ```math
-\widetilde{B}_{\ell} = \pi\,\beta^{-1^{\circ}},
-\qquad
-\widetilde{B}_{m} = \widetilde{B}_{n} = \pi\,(2\alpha + \beta)^{-1^{\circ}}\circ(\alpha + 2\beta)\circ\beta^{-1^{\circ}}
-  = \pi\,\bigl(\tfrac12\,\beta^{-1^{\circ}} + \tfrac32\,(2\alpha + \beta)^{-1^{\circ}}\bigr).
+\begin{aligned}
+\widetilde{B}_{\ell} &= \pi\,\beta^{-1^{\circ}},\\
+\widetilde{B}_{m} = \widetilde{B}_{n} &= \pi\,(2\alpha + \beta)^{-1^{\circ}}\circ(\alpha + 2\beta)\circ\beta^{-1^{\circ}}\\
+&= \pi\,\bigl(\tfrac12\,\beta^{-1^{\circ}} + \tfrac32\,(2\alpha + \beta)^{-1^{\circ}}\bigr).
+\end{aligned}
 ```
 
 For an aging matrix, whose kernels ``\alpha`` and ``\beta`` do not commute, the

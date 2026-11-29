@@ -105,10 +105,12 @@ plane; [`compliance_contribution`](@ref) gives ``\mathbb{H}``. For the
 circle, Eq. (27) of the article reads
 
 ```math
-H_{1111} = \frac{1 + L\sqrt{E_1}}{E_1},\quad
-H_{2222} = \frac{1 + L\sqrt{E_2}}{E_2},\quad
-H_{1122} = -\frac{1}{\sqrt{E_1E_2}},\quad
-H_{1212} = \frac{L}{4}\Bigl(\frac{1}{\sqrt{E_1}} + \frac{1}{\sqrt{E_2}} + L\Bigr) .
+\begin{aligned}
+H_{1111} &= \frac{1 + L\sqrt{E_1}}{E_1},\\
+H_{2222} &= \frac{1 + L\sqrt{E_2}}{E_2},\\
+H_{1122} &= -\frac{1}{\sqrt{E_1E_2}},\\
+H_{1212} &= \frac{L}{4}\Bigl(\frac{1}{\sqrt{E_1}} + \frac{1}{\sqrt{E_2}} + L\Bigr) .
+\end{aligned}
 ```
 
 ````@example elliptical_holes_anisotropic

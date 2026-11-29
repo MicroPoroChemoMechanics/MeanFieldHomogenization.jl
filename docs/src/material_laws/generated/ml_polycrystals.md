@@ -103,10 +103,11 @@ Eshelby problem, in this softer matrix, tempers the interaction by the plastic
 accommodation factor ``\alpha``:
 
 ```math
-\boldsymbol{\sigma}_g = \boldsymbol{\Sigma} + 2\alpha\mu\,(1 - \beta)\,\big(\boldsymbol{E}^p - \boldsymbol{\varepsilon}^p_g\big),
-\qquad
-\alpha = \frac{1 + 6\mu h\,(1 + \nu)/(7 - 5\nu)}
-  {1 + 2\mu h\,(13 - 5\nu)/(15(1 - \nu)) + 8\mu^2h^2(1 + \nu)/(15(1 - \nu))},
+\begin{aligned}
+\boldsymbol{\sigma}_g &= \boldsymbol{\Sigma} + 2\alpha\mu\,(1 - \beta)\,\big(\boldsymbol{E}^p - \boldsymbol{\varepsilon}^p_g\big),\\
+\alpha &= \frac{1 + 6\mu h\,(1 + \nu)/(7 - 5\nu)}
+{1 + 2\mu h\,(13 - 5\nu)/(15(1 - \nu)) + 8\mu^2h^2(1 + \nu)/(15(1 - \nu))},
+\end{aligned}
 ```
 
 equation (3.15) of the paper: ``\alpha = 1`` at the onset of plastic flow, where

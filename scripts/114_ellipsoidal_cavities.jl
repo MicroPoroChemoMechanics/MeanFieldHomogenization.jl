@@ -131,9 +131,10 @@ hline!([(5 - 4ν₀) / 3]; ls = :dash, color = :black, label = "needle, eq. (5.1
 # and eqs. (7.16)–(7.17), for cracks normal to ``\underline e_3``,
 #
 # ```math
-# \frac{E_0}{E_3} = 1 + \frac{p}{1-p}\,\frac{3(1-\nu_0)(9+5\nu_0)}{2(7-5\nu_0)} + \frac{\rho}{1-p}\,\frac{16}{3}(1-\nu_0^2),
-# \qquad
-# \frac{G_0}{G_{13}} = 1 + \frac{p}{1-p}\,\frac{15(1-\nu_0)}{7-5\nu_0} + \frac{\rho}{1-p}\,\frac{8(1-\nu_0)}{3(1-\nu_0/2)} .
+# \begin{aligned}
+# \frac{E_0}{E_3} &= 1 + \frac{p}{1-p}\,\frac{3(1-\nu_0)(9+5\nu_0)}{2(7-5\nu_0)} + \frac{\rho}{1-p}\,\frac{16}{3}(1-\nu_0^2),\\
+# \frac{G_0}{G_{13}} &= 1 + \frac{p}{1-p}\,\frac{15(1-\nu_0)}{7-5\nu_0} + \frac{\rho}{1-p}\,\frac{8(1-\nu_0)}{3(1-\nu_0/2)} .
+# \end{aligned}
 # ```
 #
 # The coefficient of the pores in ``G_{13}`` is the one that the potential

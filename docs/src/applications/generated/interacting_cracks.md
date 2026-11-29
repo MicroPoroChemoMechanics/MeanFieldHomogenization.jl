@@ -178,9 +178,11 @@ Its mean over the crack at the distance ``|j|h`` is the transmission factor of
 the article (p. 27),
 
 ```math
-\Lambda^{(j)} = |j|\zeta\Bigl(\sqrt{1 + \tfrac{1}{|j|\zeta}} - \sqrt{1 - \tfrac{1}{|j|\zeta}}\Bigr) - 1
-  = \frac{2u^2}{s^2\,(1 + \sqrt{1 + u})(1 + \sqrt{1 - u})},
-\quad u = \frac{1}{|j|\zeta},\ s = \sqrt{1 + u} + \sqrt{1 - u},
+\begin{aligned}
+\Lambda^{(j)} &= |j|\zeta\Bigl(\sqrt{1 + \tfrac{1}{|j|\zeta}} - \sqrt{1 - \tfrac{1}{|j|\zeta}}\Bigr) - 1\\
+  &= \frac{2u^2}{s^2\,(1 + \sqrt{1 + u})(1 + \sqrt{1 - u})},\\
+u &= \frac{1}{|j|\zeta},\ s = \sqrt{1 + u} + \sqrt{1 - u},
+\end{aligned}
 ```
 
 the second form, obtained by rationalizing twice, being free of the
@@ -206,9 +208,10 @@ The factor at a tip follows from eq. (14) of the article, applied to the
 traction ``p + \sum_{j \neq 0}\sigma_{22}^{(j)}`` along the crack:
 
 ```math
-\frac{K_{\mathrm I}}{K_{\mathrm I}^0} = 1 + \frac{\langle p\rangle}{p}\sum_{j \ge 1}\kappa_j,
-\qquad
-\kappa_j = \frac{1}{\pi}\int_0^\pi\Bigl[\tau(jh + l\cos\theta) + \tau(jh - l\cos\theta)\Bigr](1 - \cos\theta)\,\mathrm d\theta ,
+\begin{aligned}
+\frac{K_{\mathrm I}}{K_{\mathrm I}^0} &= 1 + \frac{\langle p\rangle}{p}\sum_{j \ge 1}\kappa_j,\\
+\kappa_j &= \frac{1}{\pi}\int_0^\pi\Bigl[\tau(jh + l\cos\theta) + \tau(jh - l\cos\theta)\Bigr](1 - \cos\theta)\,\mathrm d\theta ,
+\end{aligned}
 ```
 
 ``\tau(d) = d/\sqrt{d^2 - l^2} - 1 = l^2/\bigl(\sqrt{d^2 - l^2}\,(d + \sqrt{d^2 - l^2})\bigr)``

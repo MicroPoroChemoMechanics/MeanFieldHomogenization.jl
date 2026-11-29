@@ -137,11 +137,11 @@ constant, and ``g`` differs from ``(1+2\mu/k)\,\varphi`` by a rigid motion,
 left out. With Kolosov's constant ``\kappa``,
 
 ```math
-2\mu\,(u_x+\mathrm{i}\,u_y)=\kappa\,\varphi(z)-z\,\overline{\varphi'(z)}-\overline{\psi(z)},
-\qquad
-\kappa=\frac{k+2\mu}{k},
-\qquad
-\frac{\kappa+1}{\mu}=2\,\Bigl(\frac{1}{\mu}+\frac{1}{k}\Bigr)
+\begin{aligned}
+2\mu\,(u_x+\mathrm{i}\,u_y)&=\kappa\,\varphi(z)-z\,\overline{\varphi'(z)}-\overline{\psi(z)},\\
+\kappa&=\frac{k+2\mu}{k},\\
+\frac{\kappa+1}{\mu}&=2\,\Bigl(\frac{1}{\mu}+\frac{1}{k}\Bigr)
+\end{aligned}
 ```
 
 (equation (32.1)). In plane strain ``k=\lambda+\mu`` and ``\kappa=3-4\nu``; in
@@ -200,11 +200,12 @@ On the arc, ``n=-\mathrm{i}\,\mathrm{d}z/\mathrm{d}s``, so that
 ``\bar n=\mathrm{i}\,\mathrm{d}\bar z/\mathrm{d}s``, and
 
 ```math
-T=-2\mathrm{i}\,\Bigl[\frac{\partial^2F}{\partial z\,\partial\bar z}\,\frac{\mathrm{d}z}{\mathrm{d}s}
-+\frac{\partial^2F}{\partial\bar z^2}\,\frac{\mathrm{d}\bar z}{\mathrm{d}s}\Bigr]
-=-2\mathrm{i}\,\frac{\mathrm{d}}{\mathrm{d}s}\Bigl(\frac{\partial F}{\partial\bar z}\Bigr),
-\qquad
-\varphi(z)+z\,\overline{\varphi'(z)}+\overline{\psi(z)}=\mathrm{i}\int^{s}T\,\mathrm{d}s+\text{const},
+\begin{aligned}
+T&=-2\mathrm{i}\,\Bigl[\frac{\partial^2F}{\partial z\,\partial\bar z}\,\frac{\mathrm{d}z}{\mathrm{d}s}
++\frac{\partial^2F}{\partial\bar z^2}\,\frac{\mathrm{d}\bar z}{\mathrm{d}s}\Bigr]\\
+&=-2\mathrm{i}\,\frac{\mathrm{d}}{\mathrm{d}s}\Bigl(\frac{\partial F}{\partial\bar z}\Bigr),\\
+\varphi(z)+z\,\overline{\varphi'(z)}+\overline{\psi(z)}&=\mathrm{i}\int^{s}T\,\mathrm{d}s+\text{const},
+\end{aligned}
 ```
 
 the equation above integrated along the arc (Muskhelishvili's equation (32.6)).
@@ -236,9 +237,10 @@ components in that frame and the normal multiplied by
 ```
 
 ```math
-\sigma_{rr}-\mathrm{i}\,\sigma_{r\theta}=\varphi'+\overline{\varphi'}-\mathrm{e}^{2\mathrm{i}\theta}\,\bigl(\bar z\,\varphi''+\psi'\bigr),
-\qquad
-\sigma_{\theta\theta}+\mathrm{i}\,\sigma_{r\theta}=\varphi'+\overline{\varphi'}+\mathrm{e}^{2\mathrm{i}\theta}\,\bigl(\bar z\,\varphi''+\psi'\bigr) .
+\begin{aligned}
+\sigma_{rr}-\mathrm{i}\,\sigma_{r\theta}&=\varphi'+\overline{\varphi'}-\mathrm{e}^{2\mathrm{i}\theta}\,\bigl(\bar z\,\varphi''+\psi'\bigr),\\
+\sigma_{\theta\theta}+\mathrm{i}\,\sigma_{r\theta}&=\varphi'+\overline{\varphi'}+\mathrm{e}^{2\mathrm{i}\theta}\,\bigl(\bar z\,\varphi''+\psi'\bigr) .
+\end{aligned}
 ```
 
 In the frame ``(\underline{e}_{\mathrm{I}},\underline{e}_{\mathrm{II}})`` of the
@@ -247,9 +249,10 @@ vanishes and ``\sigma_{\mathrm{II}}-\sigma_{\mathrm{I}}=2\,\mathrm{e}^{2\mathrm{
 is real: the principal stresses and their directions are
 
 ```math
-\sigma_{\mathrm{I},\mathrm{II}}=2\operatorname{Re}\varphi'(z)\pm\bigl\lvert\bar z\,\varphi''(z)+\psi'(z)\bigr\rvert,
-\qquad
-\mathrm{e}^{2\mathrm{i}\alpha}\,\bigl(\bar z\,\varphi''(z)+\psi'(z)\bigr)=-\bigl\lvert\bar z\,\varphi''(z)+\psi'(z)\bigr\rvert .
+\begin{aligned}
+\sigma_{\mathrm{I},\mathrm{II}}&=2\operatorname{Re}\varphi'(z)\pm\bigl\lvert\bar z\,\varphi''(z)+\psi'(z)\bigr\rvert,\\
+\mathrm{e}^{2\mathrm{i}\alpha}\,\bigl(\bar z\,\varphi''(z)+\psi'(z)\bigr)&=-\bigl\lvert\bar z\,\varphi''(z)+\psi'(z)\bigr\rvert .
+\end{aligned}
 ```
 
 ## 3. What the potentials leave free, and their behavior at infinity
@@ -298,13 +301,12 @@ applied to the hole, which is the case of a free hole. With the force
 ``\boldsymbol{\Sigma}``. The potentials of a free hole are then
 
 ```math
-\varphi(z)=\Gamma\,z+\varphi_0(z),
-\qquad
-\psi(z)=\Gamma'\,z+\psi_0(z),
-\qquad
-\Gamma=\frac{\Sigma_{xx}+\Sigma_{yy}}{4},
-\qquad
-\Gamma'=\frac{\Sigma_{yy}-\Sigma_{xx}}{2}+\mathrm{i}\,\Sigma_{xy},
+\begin{aligned}
+\varphi(z)&=\Gamma\,z+\varphi_0(z),\\
+\psi(z)&=\Gamma'\,z+\psi_0(z),\\
+\Gamma&=\frac{\Sigma_{xx}+\Sigma_{yy}}{4},\\
+\Gamma'&=\frac{\Sigma_{yy}-\Sigma_{xx}}{2}+\mathrm{i}\,\Sigma_{xy},
+\end{aligned}
 ```
 
 with ``\varphi_0``, ``\psi_0`` holomorphic outside the hole and bounded at
@@ -349,10 +351,11 @@ after). The frame ``(\underline{e}_\rho,\underline{e}_\theta)`` of the map has
 ``\bar z=\overline{\omega(\zeta)}``:
 
 ```math
-\sigma_{\rho\rho}+\sigma_{\theta\theta}=4\operatorname{Re}\frac{\Phi'(\zeta)}{\omega'(\zeta)},
-\qquad
-\sigma_{\theta\theta}-\sigma_{\rho\rho}+2\mathrm{i}\,\sigma_{\rho\theta}
-=\frac{2\zeta^2}{\rho^2\,\overline{\omega'(\zeta)}}\,\Bigl[\overline{\omega(\zeta)}\,\frac{\Phi''(\zeta)\,\omega'(\zeta)-\Phi'(\zeta)\,\omega''(\zeta)}{\omega'(\zeta)^2}+\Psi'(\zeta)\Bigr] .
+\begin{aligned}
+&\sigma_{\rho\rho}+\sigma_{\theta\theta}=4\operatorname{Re}\frac{\Phi'(\zeta)}{\omega'(\zeta)},\\
+&\sigma_{\theta\theta}-\sigma_{\rho\rho}+2\mathrm{i}\,\sigma_{\rho\theta}\\
+&\quad=\frac{2\zeta^2}{\rho^2\,\overline{\omega'(\zeta)}}\,\Bigl[\overline{\omega(\zeta)}\,\frac{\Phi''(\zeta)\,\omega'(\zeta)-\Phi'(\zeta)\,\omega''(\zeta)}{\omega'(\zeta)^2}+\Psi'(\zeta)\Bigr] .
+\end{aligned}
 ```
 
 [Muskhelishvili](@cite muskhelishvili1977) writes the same formulas with the
@@ -426,9 +429,10 @@ section 2, ``\varphi+z\,\overline{\varphi'}+\overline{\psi}=f``, written with
 (equation (82.2))
 
 ```math
-\Phi(\sigma)+\frac{\sigma^2+m}{\sigma\,(1-\bar m\,\sigma^2)}\,\overline{\Phi'(\sigma)}+\overline{\Psi(\sigma)}=f(\sigma),
-\qquad
-\overline{\Phi(\sigma)}+\frac{\sigma\,(1+\bar m\,\sigma^2)}{\sigma^2-m}\,\Phi'(\sigma)+\Psi(\sigma)=\overline{f(\sigma)} .
+\begin{aligned}
+\Phi(\sigma)+\frac{\sigma^2+m}{\sigma\,(1-\bar m\,\sigma^2)}\,\overline{\Phi'(\sigma)}+\overline{\Psi(\sigma)}&=f(\sigma),\\
+\overline{\Phi(\sigma)}+\frac{\sigma\,(1+\bar m\,\sigma^2)}{\sigma^2-m}\,\Phi'(\sigma)+\Psi(\sigma)&=\overline{f(\sigma)} .
+\end{aligned}
 ```
 
 Substituting ``\Phi`` and ``\Psi``, the terms in ``\Gamma`` and ``\Gamma'``
@@ -504,8 +508,10 @@ middle one, holomorphic outside except at infinity where its principal part is
 Collecting the terms,
 
 ```math
-\Psi(\zeta)=\Gamma'\,\zeta-\frac{\Gamma}{\zeta}+\bar m\,\Gamma\,\zeta-\frac{\zeta\,(1+\bar m\,\zeta^2)}{\zeta^2-m}\,\Bigl(\Gamma-\frac{a_1}{\zeta^2}\Bigr)
-=\Gamma'\,\zeta-\frac{\Gamma}{\zeta}-\frac{\bigl(\Gamma\,(1+\lvert m\rvert^2)-\bar m\,a_1\bigr)\,\zeta^2-a_1}{\zeta\,(\zeta^2-m)} ,
+\begin{aligned}
+\Psi(\zeta)&=\Gamma'\,\zeta-\frac{\Gamma}{\zeta}+\bar m\,\Gamma\,\zeta-\frac{\zeta\,(1+\bar m\,\zeta^2)}{\zeta^2-m}\,\Bigl(\Gamma-\frac{a_1}{\zeta^2}\Bigr)\\
+&=\Gamma'\,\zeta-\frac{\Gamma}{\zeta}-\frac{\bigl(\Gamma\,(1+\lvert m\rvert^2)-\bar m\,a_1\bigr)\,\zeta^2-a_1}{\zeta\,(\zeta^2-m)} ,
+\end{aligned}
 ```
 
 the second form after reduction to a common denominator. The same result
@@ -565,20 +571,21 @@ the tension ``p`` along ``\underline{e}_x``, ``\Gamma=p/4`` and
 ``\Gamma'=-p/2``, at ``z=r\,\mathrm{e}^{\mathrm{i}\theta}``:
 
 ```math
-\sigma_{rr}+\sigma_{\theta\theta}=p-\frac{2p\cos2\theta}{r^2},
-\qquad
+\begin{aligned}
+\sigma_{rr}+\sigma_{\theta\theta}&=p-\frac{2p\cos2\theta}{r^2},\\
 \sigma_{\theta\theta}-\sigma_{rr}+2\mathrm{i}\,\sigma_{r\theta}
-=-p\,\mathrm{e}^{2\mathrm{i}\theta}+\frac{p}{r^2}-p\,\mathrm{e}^{-2\mathrm{i}\theta}\Bigl(\frac{3}{r^4}-\frac{2}{r^2}\Bigr),
+&=-p\,\mathrm{e}^{2\mathrm{i}\theta}+\frac{p}{r^2}-p\,\mathrm{e}^{-2\mathrm{i}\theta}\Bigl(\frac{3}{r^4}-\frac{2}{r^2}\Bigr),
+\end{aligned}
 ```
 
 that is the solution of Kirsch,
 
 ```math
-\sigma_{rr}=\frac p2\Bigl(1-\frac1{r^2}\Bigr)+\frac p2\Bigl(1-\frac4{r^2}+\frac3{r^4}\Bigr)\cos2\theta,
-\qquad
-\sigma_{\theta\theta}=\frac p2\Bigl(1+\frac1{r^2}\Bigr)-\frac p2\Bigl(1+\frac3{r^4}\Bigr)\cos2\theta,
-\qquad
-\sigma_{r\theta}=-\frac p2\Bigl(1+\frac2{r^2}-\frac3{r^4}\Bigr)\sin2\theta .
+\begin{aligned}
+\sigma_{rr}&=\frac p2\Bigl(1-\frac1{r^2}\Bigr)+\frac p2\Bigl(1-\frac4{r^2}+\frac3{r^4}\Bigr)\cos2\theta,\\
+\sigma_{\theta\theta}&=\frac p2\Bigl(1+\frac1{r^2}\Bigr)-\frac p2\Bigl(1+\frac3{r^4}\Bigr)\cos2\theta,\\
+\sigma_{r\theta}&=-\frac p2\Bigl(1+\frac2{r^2}-\frac3{r^4}\Bigr)\sin2\theta .
+\end{aligned}
 ```
 
 On the contour ``\sigma_{rr}=\sigma_{r\theta}=0`` and
@@ -659,19 +666,20 @@ The two integrals are residues at ``\sigma=0``, with
 With ``\lvert\Omega\rvert=\pi(1-\lvert m\rvert^2)`` and ``a_1``,
 
 ```math
-\varepsilon^{c}_{xx}+\varepsilon^{c}_{yy}=\frac{\kappa+1}{\mu\,(1-\lvert m\rvert^2)}\,\Bigl(\Gamma\,(1+\lvert m\rvert^2)+\operatorname{Re}(m\,\Gamma')\Bigr),
-\qquad
-\varepsilon^{c}_{xx}-\varepsilon^{c}_{yy}+2\mathrm{i}\,\varepsilon^{c}_{xy}=-\frac{\kappa+1}{\mu\,(1-\lvert m\rvert^2)}\,\bigl(\overline{\Gamma'}+2m\,\Gamma\bigr) .
+\begin{aligned}
+\varepsilon^{c}_{xx}+\varepsilon^{c}_{yy}&=\frac{\kappa+1}{\mu\,(1-\lvert m\rvert^2)}\,\Bigl(\Gamma\,(1+\lvert m\rvert^2)+\operatorname{Re}(m\,\Gamma')\Bigr),\\
+\varepsilon^{c}_{xx}-\varepsilon^{c}_{yy}+2\mathrm{i}\,\varepsilon^{c}_{xy}&=-\frac{\kappa+1}{\mu\,(1-\lvert m\rvert^2)}\,\bigl(\overline{\Gamma'}+2m\,\Gamma\bigr) .
+\end{aligned}
 ```
 
 For a real ``m``, with ``a=1+m``, ``b=1-m`` and ``1-m^2=ab``, these are
 
 ```math
-\varepsilon^{c}_{xx}=\frac{\kappa+1}{8\mu}\Bigl[\Bigl(1+\frac{2b}{a}\Bigr)\Sigma_{xx}-\Sigma_{yy}\Bigr],
-\qquad
-\varepsilon^{c}_{yy}=\frac{\kappa+1}{8\mu}\Bigl[\Bigl(1+\frac{2a}{b}\Bigr)\Sigma_{yy}-\Sigma_{xx}\Bigr],
-\qquad
-\varepsilon^{c}_{xy}=\frac{\kappa+1}{8\mu}\,\frac{(a+b)^2}{ab}\,\Sigma_{xy} .
+\begin{aligned}
+\varepsilon^{c}_{xx}&=\frac{\kappa+1}{8\mu}\Bigl[\Bigl(1+\frac{2b}{a}\Bigr)\Sigma_{xx}-\Sigma_{yy}\Bigr],\\
+\varepsilon^{c}_{yy}&=\frac{\kappa+1}{8\mu}\Bigl[\Bigl(1+\frac{2a}{b}\Bigr)\Sigma_{yy}-\Sigma_{xx}\Bigr],\\
+\varepsilon^{c}_{xy}&=\frac{\kappa+1}{8\mu}\,\frac{(a+b)^2}{ab}\,\Sigma_{xy} .
+\end{aligned}
 ```
 
 The mean strain of the hole per unit remote stress is its compliance
@@ -699,11 +707,11 @@ The compliance of an anisotropic medium of the plane is written in the
 engineering form
 
 ```math
-\varepsilon_{xx}=a_{11}\sigma_{xx}+a_{12}\sigma_{yy}+a_{16}\sigma_{xy},
-\qquad
-\varepsilon_{yy}=a_{12}\sigma_{xx}+a_{22}\sigma_{yy}+a_{26}\sigma_{xy},
-\qquad
-2\varepsilon_{xy}=a_{16}\sigma_{xx}+a_{26}\sigma_{yy}+a_{66}\sigma_{xy} .
+\begin{aligned}
+\varepsilon_{xx}&=a_{11}\sigma_{xx}+a_{12}\sigma_{yy}+a_{16}\sigma_{xy},\\
+\varepsilon_{yy}&=a_{12}\sigma_{xx}+a_{22}\sigma_{yy}+a_{26}\sigma_{xy},\\
+2\varepsilon_{xy}&=a_{16}\sigma_{xx}+a_{26}\sigma_{yy}+a_{66}\sigma_{xy} .
+\end{aligned}
 ```
 
 The Kelvin–Mandel matrix ``\boldsymbol{M}`` of the compliance, on
@@ -711,7 +719,10 @@ The Kelvin–Mandel matrix ``\boldsymbol{M}`` of the compliance, on
 to ``(\sigma_{xx},\sigma_{yy},\sqrt2\,\sigma_{xy})``, so that
 
 ```math
-a_{11}=M_{11},\quad a_{22}=M_{22},\quad a_{12}=M_{12},\quad a_{66}=2M_{33},\quad a_{16}=\sqrt2\,M_{13},\quad a_{26}=\sqrt2\,M_{23} .
+\begin{aligned}
+a_{11}&=M_{11},& a_{22}&=M_{22},& a_{12}&=M_{12},\\
+a_{66}&=2M_{33},& a_{16}&=\sqrt2\,M_{13},& a_{26}&=\sqrt2\,M_{23} .
+\end{aligned}
 ```
 
 These are the compliances of the tensor of the plane, whether it comes from
@@ -818,11 +829,11 @@ stresses are (equations (26.7) to (26.9))
 ```
 
 ```math
-\sigma_{xx}=2\operatorname{Re}\bigl[\mu_1^2\Phi_1'+\mu_2^2\Phi_2'\bigr],
-\qquad
-\sigma_{yy}=2\operatorname{Re}\bigl[\Phi_1'+\Phi_2'\bigr],
-\qquad
-\sigma_{xy}=-2\operatorname{Re}\bigl[\mu_1\Phi_1'+\mu_2\Phi_2'\bigr] .
+\begin{aligned}
+\sigma_{xx}&=2\operatorname{Re}\bigl[\mu_1^2\Phi_1'+\mu_2^2\Phi_2'\bigr],\\
+\sigma_{yy}&=2\operatorname{Re}\bigl[\Phi_1'+\Phi_2'\bigr],\\
+\sigma_{xy}&=-2\operatorname{Re}\bigl[\mu_1\Phi_1'+\mu_2\Phi_2'\bigr] .
+\end{aligned}
 ```
 
 **Displacement.** By the law,
@@ -834,13 +845,12 @@ and ``\partial_y\Phi_k(z_k)=\mu_k\Phi_k'``: ``u_y=2\operatorname{Re}\sum_kq_k\Ph
 with
 
 ```math
-u_x=2\operatorname{Re}\bigl[p_1\Phi_1+p_2\Phi_2\bigr],
-\qquad
-u_y=2\operatorname{Re}\bigl[q_1\Phi_1+q_2\Phi_2\bigr],
-\qquad
-p_k=a_{11}\mu_k^2+a_{12}-a_{16}\mu_k,
-\qquad
-q_k=a_{12}\mu_k+\frac{a_{22}}{\mu_k}-a_{26}
+\begin{aligned}
+u_x&=2\operatorname{Re}\bigl[p_1\Phi_1+p_2\Phi_2\bigr],\\
+u_y&=2\operatorname{Re}\bigl[q_1\Phi_1+q_2\Phi_2\bigr],\\
+p_k&=a_{11}\mu_k^2+a_{12}-a_{16}\mu_k,\\
+q_k&=a_{12}\mu_k+\frac{a_{22}}{\mu_k}-a_{26}
+\end{aligned}
 ```
 
 (equations (26.10) and (26.11)), ``\mu_k`` being nonzero. The two
@@ -995,9 +1005,10 @@ the hole is, on the contour, ``u_x=2\operatorname{Re}(U\bar\sigma)`` and
 ``V=q_1B_1+q_2B_2``. Substituting ``B_1``, ``B_2``,
 
 ```math
-(\mu_1-\mu_2)\,U=c_2\,(p_1-p_2)+c_1\,(\mu_1p_2-\mu_2p_1),
-\qquad
-(\mu_1-\mu_2)\,V=c_2\,(q_1-q_2)+c_1\,(\mu_1q_2-\mu_2q_1),
+\begin{aligned}
+(\mu_1-\mu_2)\,U&=c_2\,(p_1-p_2)+c_1\,(\mu_1p_2-\mu_2p_1),\\
+(\mu_1-\mu_2)\,V&=c_2\,(q_1-q_2)+c_1\,(\mu_1q_2-\mu_2q_1),
+\end{aligned}
 ```
 
 and the four differences are divisible by ``\mu_1-\mu_2`` (section 8, checked
@@ -1070,11 +1081,11 @@ numerators of the stress formulas of section 8 combine through
 ``B_1(x'+\mu_2y')+B_2(x'+\mu_1y')=c_1(x'+s\,y')-c_2y'``. With
 
 ```math
-N_0=c_2y'-c_1(x'+s\,y'),
-\qquad
-N_1=-c_2x'-c_1p\,y',
-\qquad
-N_2=-c_2(s\,x'+p\,y')+c_1p\,x',
+\begin{aligned}
+N_0&=c_2y'-c_1(x'+s\,y'),\\
+N_1&=-c_2x'-c_1p\,y',\\
+N_2&=-c_2(s\,x'+p\,y')+c_1p\,x',
+\end{aligned}
 ```
 
 the stress on the contour is
@@ -1206,9 +1217,10 @@ themselves when the matrix has a symmetry.
   two denominators,
 
   ```math
-  s=\frac{s'\,(\cos^2\gamma-\sin^2\gamma)+2\cos\gamma\sin\gamma\,(1-p')}{d},
-  \qquad
-  p=\frac{p'\cos^2\gamma+s'\cos\gamma\sin\gamma+\sin^2\gamma}{d} .
+  \begin{aligned}
+  s&=\frac{s'\,(\cos^2\gamma-\sin^2\gamma)+2\cos\gamma\sin\gamma\,(1-p')}{d},\\
+  p&=\frac{p'\cos^2\gamma+s'\cos\gamma\sin\gamma+\sin^2\gamma}{d} .
+  \end{aligned}
   ```
 
   These closed forms accept symbols.
@@ -1305,11 +1317,11 @@ matrix, the derivatives of ``\Phi`` and of ``\omega`` are two polynomials of
 degree ``N+1``,
 
 ```math
-\Phi'(\zeta)=A(t)=\Gamma-\sum_{k=1}^{N}k\,a_k\,t^{k+1},
-\qquad
-\omega'(\zeta)=D(t)=1-\sum_{k=1}^{N}k\,m_k\,t^{k+1},
-\qquad
-D(0)=1 .
+\begin{aligned}
+\Phi'(\zeta)&=A(t)=\Gamma-\sum_{k=1}^{N}k\,a_k\,t^{k+1},\\
+\omega'(\zeta)&=D(t)=1-\sum_{k=1}^{N}k\,m_k\,t^{k+1},\\
+D(0)&=1 .
+\end{aligned}
 ```
 
 **The second potential.** On the circle
@@ -1394,11 +1406,11 @@ the primes on ``A``, ``D`` and ``Q`` denoting derivatives with respect to
 ``t``,
 
 ```math
-\varphi'(z)=\frac{A}{D},
-\qquad
-\varphi''(z)=-t^2\,\frac{A'D-A\,D'}{D^3},
-\qquad
-\psi'(z)=\frac{1}{D}\,\Bigl[\Gamma'+t^2\,\Bigl(\Gamma+\frac{Q'D-Q\,D'}{D^2}\Bigr)\Bigr],
+\begin{aligned}
+\varphi'(z)&=\frac{A}{D},\\
+\varphi''(z)&=-t^2\,\frac{A'D-A\,D'}{D^3},\\
+\psi'(z)&=\frac{1}{D}\,\Bigl[\Gamma'+t^2\,\Bigl(\Gamma+\frac{Q'D-Q\,D'}{D^2}\Bigr)\Bigr],
+\end{aligned}
 ```
 
 and section 2 gives
@@ -1542,15 +1554,10 @@ that division by an algebra on the two values.
 represented by its mean and its divided difference,
 
 ```math
-f_{+}=\frac{f_1+f_2}{2},
-\qquad
-f_{-}=f[\mu_1,\mu_2],
-\qquad
-f_{1,2}=f_{+}\pm\delta\,f_{-},
-\qquad
-\delta=\frac{\mu_1-\mu_2}{2},
-\qquad
-\delta^2=\frac{s^2-4p}{4} .
+\begin{aligned}
+f_{+}&=\frac{f_1+f_2}{2},& f_{-}&=f[\mu_1,\mu_2],& f_{1,2}&=f_{+}\pm\delta\,f_{-},\\
+\delta&=\frac{\mu_1-\mu_2}{2},& \delta^2&=\frac{s^2-4p}{4} .
+\end{aligned}
 ```
 
 The product of two quantities has the values
@@ -1581,13 +1588,14 @@ case.
 A quantity of the form ``u+v\,\mu`` has the pair ``(u+v\,s/2,\;v)``:
 
 ```math
-\mu\to\Bigl(\frac s2,\,1\Bigr),
-\quad
-z\to\Bigl(x+\frac{s\,y}{2},\,y\Bigr),
-\quad
-\alpha\to\Bigl(\frac{\overline{\xi}+s\,\overline{\eta}/2}{2},\,\frac{\overline{\eta}}{2}\Bigr),
-\quad
-\beta\to\Bigl(\frac{\xi+s\,\eta/2}{2},\,\frac{\eta}{2}\Bigr),
+\begin{aligned}
+\mu&\to\Bigl(\frac s2,\,1\Bigr),
+&
+z&\to\Bigl(x+\frac{s\,y}{2},\,y\Bigr),\\
+\alpha&\to\Bigl(\frac{\overline{\xi}+s\,\overline{\eta}/2}{2},\,\frac{\overline{\eta}}{2}\Bigr),
+&
+\beta&\to\Bigl(\frac{\xi+s\,\eta/2}{2},\,\frac{\eta}{2}\Bigr),
+\end{aligned}
 ```
 
 and the inverse of the pair of ``\mu`` gives
@@ -1850,5 +1858,10 @@ The functions and maps used here are recalled in
 theory chapter closes here; [Getting started](@ref getting-started) and the
 [Manual](@ref man-index) put the whole chain to use.
 
-The last appendix leaves the plane: [Papkovich–Neuber in aging linear viscoelasticity](@ref th-papkovich-neuber-alv)
+The next appendices use the same tools in the frequency domain:
+[Causality and the relations of Kramers and Kronig](@ref th-kramers-kronig)
+ties the storage and the loss of a viscoelastic material by Cauchy integrals on
+the real axis, and [The harmonic oscillator](@ref th-harmonic-oscillator) gives
+these quantities their meaning for a system that vibrates. The last appendix,
+[Papkovich–Neuber in aging linear viscoelasticity](@ref th-papkovich-neuber-alv),
 writes the displacement of a three-dimensional viscoelastic solid with harmonic potentials.

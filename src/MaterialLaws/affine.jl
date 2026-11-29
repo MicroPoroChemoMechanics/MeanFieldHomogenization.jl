@@ -80,11 +80,13 @@ average strains those of the comparison composite, estimates the effective
 potential,
 
 ```math
-\\tilde{w}(\\boldsymbol{E}) = \\sum_r f_r\\,\\Big[w_r(\\bar{\\boldsymbol{\\varepsilon}}_r)
+\\begin{aligned}
+\\tilde{w}(\\boldsymbol{E}) &= \\sum_r f_r\\,\\Big[w_r(\\bar{\\boldsymbol{\\varepsilon}}_r)
   - \\boldsymbol{\\sigma}_r(\\bar{\\boldsymbol{\\varepsilon}}_r):\\bar{\\boldsymbol{\\varepsilon}}_r
-  + \\tfrac{1}{2}\\,\\bar{\\boldsymbol{\\varepsilon}}_r:\\mathbb{L}_r:\\bar{\\boldsymbol{\\varepsilon}}_r\\Big]
-  + \\tfrac{1}{2}\\,\\boldsymbol{E}:\\tilde{\\mathbb{L}}:\\boldsymbol{E} + \\tilde{\\boldsymbol{\\tau}}:\\boldsymbol{E}
-  + \\tfrac{1}{2}\\,(\\boldsymbol{\\tau}_1 - \\boldsymbol{\\tau}_2):(\\mathbb{L}_1 - \\mathbb{L}_2)^{-1}:(\\tilde{\\boldsymbol{\\tau}} - \\langle\\boldsymbol{\\tau}\\rangle),
+  + \\tfrac{1}{2}\\,\\bar{\\boldsymbol{\\varepsilon}}_r:\\mathbb{L}_r:\\bar{\\boldsymbol{\\varepsilon}}_r\\Big]\\\\
+&\\quad + \\tfrac{1}{2}\\,\\boldsymbol{E}:\\tilde{\\mathbb{L}}:\\boldsymbol{E} + \\tilde{\\boldsymbol{\\tau}}:\\boldsymbol{E}\\\\
+&\\quad + \\tfrac{1}{2}\\,(\\boldsymbol{\\tau}_1 - \\boldsymbol{\\tau}_2):(\\mathbb{L}_1 - \\mathbb{L}_2)^{-1}:(\\tilde{\\boldsymbol{\\tau}} - \\langle\\boldsymbol{\\tau}\\rangle),
+\\end{aligned}
 ```
 
 the energy of the comparison composite, and the stress is its derivative

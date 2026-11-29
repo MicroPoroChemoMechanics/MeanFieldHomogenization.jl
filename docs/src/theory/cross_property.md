@@ -53,10 +53,12 @@ matrix of Young modulus ``E_0``, Poisson ratio ``\nu_0`` and conductivity ``k_0`
 contributes, per unit volume ``V``,
 
 ```math
-\boldsymbol R = \frac{8}{3k_0}\frac{a^3}{V}\,\underline n\otimes\underline n ,
-\qquad
-H_{ijkl} = h\,\frac{a^3}{V}\Big[\tfrac14\big(\delta_{ik} n_j n_l + \delta_{il} n_j n_k
-  + \delta_{jk} n_i n_l + \delta_{jl} n_i n_k\big) - \frac{\nu_0}{2}\,n_i n_j n_k n_l\Big],
+\begin{aligned}
+\boldsymbol R &= \frac{8}{3k_0}\frac{a^3}{V}\,\underline n\otimes\underline n ,\\
+H_{ijkl} &= h\,\frac{a^3}{V}\Big[\tfrac14\big(\delta_{ik} n_j n_l + \delta_{il} n_j n_k
++ \delta_{jk} n_i n_l + \delta_{jl} n_i n_k\big)\\
+&\qquad - \frac{\nu_0}{2}\,n_i n_j n_k n_l\Big],
+\end{aligned}
 ```
 
 with ``h = 32(1 - \nu_0^2)/(3(2 - \nu_0)E_0)`` (the package computes both; their

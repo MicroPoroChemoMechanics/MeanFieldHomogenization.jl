@@ -102,9 +102,11 @@ intensity factors depend on ``\boldsymbol{\Sigma}\cdot\underline{n}`` only:
 Then
 
 ```math
-(\mathcal{K}:\boldsymbol{\Sigma})\cdot\boldsymbol{B}^{\mathcal{R}}\cdot(\mathcal{K}:\boldsymbol{\Sigma})
-= (\boldsymbol{\Sigma}\cdot\underline{n})\cdot\boldsymbol{M}^{\!T}\cdot\boldsymbol{B}^{\mathcal{R}}\cdot\boldsymbol{M}\cdot(\boldsymbol{\Sigma}\cdot\underline{n})
-= \boldsymbol{\Sigma}:\bigl(\underline{n}\stackrel{s}{\otimes}(\boldsymbol{M}^{\!T}\cdot\boldsymbol{B}^{\mathcal{R}}\cdot\boldsymbol{M})\stackrel{s}{\otimes}\underline{n}\bigr):\boldsymbol{\Sigma},
+\begin{aligned}
+&(\mathcal{K}:\boldsymbol{\Sigma})\cdot\boldsymbol{B}^{\mathcal{R}}\cdot(\mathcal{K}:\boldsymbol{\Sigma})\\
+&\quad= (\boldsymbol{\Sigma}\cdot\underline{n})\cdot\boldsymbol{M}^{\!T}\cdot\boldsymbol{B}^{\mathcal{R}}\cdot\boldsymbol{M}\cdot(\boldsymbol{\Sigma}\cdot\underline{n})\\
+&\quad= \boldsymbol{\Sigma}:\bigl(\underline{n}\stackrel{s}{\otimes}(\boldsymbol{M}^{\!T}\cdot\boldsymbol{B}^{\mathcal{R}}\cdot\boldsymbol{M})\stackrel{s}{\otimes}\underline{n}\bigr):\boldsymbol{\Sigma},
+\end{aligned}
 ```
 
 and (3) takes the form ``\mathbb{H} = k\,\underline{n}\stackrel{s}{\otimes}\boldsymbol{B}\stackrel{s}{\otimes}\underline{n}``
@@ -129,12 +131,13 @@ matrix of Young modulus ``E`` and Poisson ratio ``\nu``
 [kassir1966](@cite),
 
 ```math
-\boldsymbol{M} = 2\sqrt{\frac{\rho}{\pi}}\left(\underline{n}\otimes\underline{n}
+\begin{aligned}
+\boldsymbol{M} &= 2\sqrt{\frac{\rho}{\pi}}\left(\underline{n}\otimes\underline{n}
 + \frac{2}{2-\nu}\,\underline{e}_r\otimes\underline{e}_r
-+ \frac{2(1-\nu)}{2-\nu}\,\underline{e}_\theta\otimes\underline{e}_\theta\right),
-\qquad
-\boldsymbol{B}^{\mathcal{R}} = \frac{\pi}{E^{*}}\bigl(\underline{n}\otimes\underline{n}
++ \frac{2(1-\nu)}{2-\nu}\,\underline{e}_\theta\otimes\underline{e}_\theta\right),\\
+\boldsymbol{B}^{\mathcal{R}} &= \frac{\pi}{E^{*}}\bigl(\underline{n}\otimes\underline{n}
 + \underline{e}_r\otimes\underline{e}_r\bigr) + \frac{\pi}{2\mu}\,\underline{e}_\theta\otimes\underline{e}_\theta ,
+\end{aligned}
 ```
 
 with ``E^{*} = E/(1-\nu^2)`` and ``\mu = E/(2(1+\nu))``. Along the circle
@@ -171,10 +174,11 @@ word, with the resistivity ``\boldsymbol{R}`` in place of ``\mathbb{S}`` and
 ``K_T = \underline{k}\cdot\boldsymbol{\sigma}^{\infty}``:
 
 ```math
-\boldsymbol{R} = \frac{2}{\pi f \ell^{d}}\int\!\!\int b^{\mathcal{R}}\,\underline{k}\otimes\underline{k}\;v_\nu\,\mathrm{d}l\,\mathrm{d}\lambda ,
-\qquad
-b = \frac{2}{\pi f k \ell^{d}}\int\!\!\int b^{\mathcal{R}}\,m^{2}\;v_\nu\,\mathrm{d}l\,\mathrm{d}\lambda
-\quad\text{(flat crack, } K_T = m\,\underline{n}\cdot\boldsymbol{\sigma}^{\infty}\text{)} .
+\begin{aligned}
+\boldsymbol{R} &= \frac{2}{\pi f \ell^{d}}\int\!\!\int b^{\mathcal{R}}\,\underline{k}\otimes\underline{k}\;v_\nu\,\mathrm{d}l\,\mathrm{d}\lambda ,\\
+b &= \frac{2}{\pi f k \ell^{d}}\int\!\!\int b^{\mathcal{R}}\,m^{2}\;v_\nu\,\mathrm{d}l\,\mathrm{d}\lambda\\
+&\qquad\text{(flat crack, } K_T = m\,\underline{n}\cdot\boldsymbol{\sigma}^{\infty}\text{)} .
+\end{aligned}
 ```
 
 ### [A flat crack has the same factor in both problems](@id th-rice-mode-I-conduction)
@@ -254,11 +258,13 @@ and ``1/|\underline{\xi}|`` the transform of ``1/(2\pi r)``, the equation of the
 crack becomes, for every such ``\underline{b}'_t``,
 
 ```math
-\frac{\mu}{4\pi}\int_{\mathcal{C}}\!\int_{\mathcal{C}}
+\begin{aligned}
+&\frac{\mu}{4\pi}\int_{\mathcal{C}}\!\int_{\mathcal{C}}
 \frac{\frac{1}{1-\nu}\operatorname{div}_S\underline{b}'_t(\underline{x})\,\operatorname{div}_S\underline{b}_t(\underline{y})
 + \operatorname{curl}_S\underline{b}'_t(\underline{x})\,\operatorname{curl}_S\underline{b}_t(\underline{y})}
-{|\underline{x}-\underline{y}|}\,\mathrm{d}S_x\,\mathrm{d}S_y
-= \int_{\mathcal{C}}\underline{b}'_t\cdot\boldsymbol{\Sigma}\cdot\underline{n}\,\mathrm{d}S ,
+{|\underline{x}-\underline{y}|}\,\mathrm{d}S_x\,\mathrm{d}S_y\\
+&\qquad= \int_{\mathcal{C}}\underline{b}'_t\cdot\boldsymbol{\Sigma}\cdot\underline{n}\,\mathrm{d}S ,
+\end{aligned}
 ```
 
 ``\operatorname{curl}_S\underline{b} = \underline{n}\cdot\underline{\operatorname{curl}}\,\underline{b}``
@@ -278,17 +284,20 @@ of ``\operatorname{div}_S\underline{b}_t = D(r)\cos\theta`` and
 leave the kernel
 
 ```math
-Q_1(r,s) = \int_0^{2\pi}\frac{\cos\varphi\,\mathrm{d}\varphi}{\sqrt{r^{2}+s^{2}-2rs\cos\varphi}}
-= \frac{4\bigl[(2-k^{2})K(k) - 2E(k)\bigr]}{k^{2}(r+s)},
-\qquad k^{2} = \frac{4rs}{(r+s)^{2}},
+\begin{aligned}
+Q_1(r,s) &= \int_0^{2\pi}\frac{\cos\varphi\,\mathrm{d}\varphi}{\sqrt{r^{2}+s^{2}-2rs\cos\varphi}}\\
+&= \frac{4\bigl[(2-k^{2})K(k) - 2E(k)\bigr]}{k^{2}(r+s)},\\
+k^{2} &= \frac{4rs}{(r+s)^{2}},
+\end{aligned}
 ```
 
 ``K`` and ``E`` the complete elliptic integrals, and the two equations
 
 ```math
-\frac{E^{*}}{4}\int\!\!\int w'_{\mathrm{t}}(r)\,w'(s)\,r\,s\,Q_1\,\mathrm{d}r\,\mathrm{d}s = 2\pi\,\sigma_{nn}\int w_{\mathrm{t}}\,r\,\mathrm{d}r ,
-\qquad
-\frac{\mu}{4}\int\!\!\int\Bigl(\frac{D_{\mathrm{t}}D}{1-\nu} + C_{\mathrm{t}}C\Bigr)r\,s\,Q_1\,\mathrm{d}r\,\mathrm{d}s = \pi\,\tau\int(p_{\mathrm{t}}+q_{\mathrm{t}})\,r\,\mathrm{d}r ,
+\begin{aligned}
+\frac{E^{*}}{4}\int\!\!\int w'_{\mathrm{t}}(r)\,w'(s)\,r\,s\,Q_1\,\mathrm{d}r\,\mathrm{d}s &= 2\pi\,\sigma_{nn}\int w_{\mathrm{t}}\,r\,\mathrm{d}r ,\\
+\frac{\mu}{4}\int\!\!\int\Bigl(\frac{D_{\mathrm{t}}D}{1-\nu} + C_{\mathrm{t}}C\Bigr)r\,s\,Q_1\,\mathrm{d}r\,\mathrm{d}s &= \pi\,\tau\int(p_{\mathrm{t}}+q_{\mathrm{t}})\,r\,\mathrm{d}r ,
+\end{aligned}
 ```
 
 the subscript ``\mathrm{t}`` marking the test functions. Along the
@@ -308,8 +317,12 @@ outer front, at distance ``d``, a jump reads
 intensity factor ``N`` and, through ``\underline{K} = \pi(\boldsymbol{B}^{\mathcal{R}})^{-1}\cdot\underline{N}``,
 
 ```math
-K_I = E^{*}N_n,\qquad K_{II} = E^{*}N_\nu,\qquad K_{III} = 2\mu\,N_\tau ,
-\qquad N = \frac{\sqrt{\pi h}}{4}\sum_{n<N}c_n\,(\pm1)^{n}(n+1)
+\begin{aligned}
+K_I &= E^{*}N_n,\\
+K_{II} &= E^{*}N_\nu,\\
+K_{III} &= 2\mu\,N_\tau ,\\
+N &= \frac{\sqrt{\pi h}}{4}\sum_{n<N}c_n\,(\pm1)^{n}(n+1)
+\end{aligned}
 ```
 
 (``+`` at the outer front, ``-`` at the inner one). The error decreases as
@@ -357,10 +370,10 @@ At the tip ``\theta = \alpha`` the in-plane factors are
 
 ```math
 \begin{aligned}
-K_I &= \sqrt{\pi R\sin\alpha}\left[\Bigl(\tfrac{\Sigma_{mm}+\Sigma_{nn}}{2} - \tfrac{\Sigma_{nn}-\Sigma_{mm}}{2}\sin^{2}\tfrac{\alpha}{2}\cos^{2}\tfrac{\alpha}{2}\Bigr)\frac{\cos\frac{\alpha}{2}}{1+\sin^{2}\frac{\alpha}{2}}
-+ \tfrac{\Sigma_{nn}-\Sigma_{mm}}{2}\cos\tfrac{3\alpha}{2} - \Sigma_{mn}\Bigl(\sin\tfrac{3\alpha}{2}+\sin^{3}\tfrac{\alpha}{2}\Bigr)\right],\\
-K_{II} &= \sqrt{\pi R\sin\alpha}\left[\Bigl(\tfrac{\Sigma_{mm}+\Sigma_{nn}}{2} - \tfrac{\Sigma_{nn}-\Sigma_{mm}}{2}\sin^{2}\tfrac{\alpha}{2}\cos^{2}\tfrac{\alpha}{2}\Bigr)\frac{\sin\frac{\alpha}{2}}{1+\sin^{2}\frac{\alpha}{2}}
-+ \tfrac{\Sigma_{nn}-\Sigma_{mm}}{2}\sin\tfrac{3\alpha}{2} + \Sigma_{mn}\Bigl(\cos\tfrac{3\alpha}{2}+\cos\tfrac{\alpha}{2}\sin^{2}\tfrac{\alpha}{2}\Bigr)\right],
+K_I &= \sqrt{\pi R\sin\alpha}\biggl[\Bigl(\tfrac{\Sigma_{mm}+\Sigma_{nn}}{2} - \tfrac{\Sigma_{nn}-\Sigma_{mm}}{2}\sin^{2}\tfrac{\alpha}{2}\cos^{2}\tfrac{\alpha}{2}\Bigr)\frac{\cos\frac{\alpha}{2}}{1+\sin^{2}\frac{\alpha}{2}}\\
+&\qquad+ \tfrac{\Sigma_{nn}-\Sigma_{mm}}{2}\cos\tfrac{3\alpha}{2} - \Sigma_{mn}\Bigl(\sin\tfrac{3\alpha}{2}+\sin^{3}\tfrac{\alpha}{2}\Bigr)\biggr],\\
+K_{II} &= \sqrt{\pi R\sin\alpha}\biggl[\Bigl(\tfrac{\Sigma_{mm}+\Sigma_{nn}}{2} - \tfrac{\Sigma_{nn}-\Sigma_{mm}}{2}\sin^{2}\tfrac{\alpha}{2}\cos^{2}\tfrac{\alpha}{2}\Bigr)\frac{\sin\frac{\alpha}{2}}{1+\sin^{2}\frac{\alpha}{2}}\\
+&\qquad+ \tfrac{\Sigma_{nn}-\Sigma_{mm}}{2}\sin\tfrac{3\alpha}{2} + \Sigma_{mn}\Bigl(\cos\tfrac{3\alpha}{2}+\cos\tfrac{\alpha}{2}\sin^{2}\tfrac{\alpha}{2}\Bigr)\biggr],
 \end{aligned}
 ```
 
@@ -374,11 +387,11 @@ with ``\gamma = \cos\alpha`` and ``P = \pi R^{2}(1-\gamma)/E^{*}``:
 
 ```math
 \begin{aligned}
-V\Delta S_{mmmm} &= P\Bigl(\tfrac14 - \gamma - \tfrac{\gamma^{2}}{4} + \tfrac{2}{3-\gamma}\Bigr), &
+V\Delta S_{mmmm} &= P\Bigl(\tfrac14 - \gamma - \tfrac{\gamma^{2}}{4} + \tfrac{2}{3-\gamma}\Bigr),\\
 V\Delta S_{nnnn} &= P\Bigl(-\tfrac{15}{4} - \gamma - \tfrac{\gamma^{2}}{4} + \tfrac{18}{3-\gamma}\Bigr),\\
-V\Delta S_{mmnn} &= P\Bigl(\tfrac74 + \gamma + \tfrac{\gamma^{2}}{4} - \tfrac{6}{3-\gamma}\Bigr), &
+V\Delta S_{mmnn} &= P\Bigl(\tfrac74 + \gamma + \tfrac{\gamma^{2}}{4} - \tfrac{6}{3-\gamma}\Bigr),\\
 V\Delta S_{mnmn} &= P\,\tfrac{5-\gamma^{2}}{4},\\
-V\Delta S_{\ell m\ell m} &= \frac{\pi R^{2}(1-\gamma)^{2}}{8\mu}, &
+V\Delta S_{\ell m\ell m} &= \frac{\pi R^{2}(1-\gamma)^{2}}{8\mu},\\
 V\Delta S_{\ell n\ell n} &= \frac{\pi R^{2}(1-\gamma)(3+\gamma)}{8\mu},
 \end{aligned}
 ```

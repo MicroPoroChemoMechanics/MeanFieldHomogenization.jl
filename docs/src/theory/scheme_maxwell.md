@@ -189,9 +189,10 @@ estimates, and its structure with the latter. The second form of the [Mori–Tan
 Maxwell estimate differ by a single term,
 
 ```math
-\mathbb C^{\mathrm{MT}} = \mathbb C_0 + \mathbb N_\Sigma:\Big(\mathbb I - \sum_j f_j\,\mathbb P_j:\mathbb N_j\Big)^{-1} ,
-\qquad
-\mathbb C^{\mathrm{MX}} = \mathbb C_0 + \mathbb N_\Sigma:\Big(\mathbb I - \mathbb P_\Omega:\sum_j f_j\,\mathbb N_j\Big)^{-1} ,
+\begin{aligned}
+\mathbb C^{\mathrm{MT}} &= \mathbb C_0 + \mathbb N_\Sigma:\Big(\mathbb I - \sum_j f_j\,\mathbb P_j:\mathbb N_j\Big)^{-1} ,\\
+\mathbb C^{\mathrm{MX}} &= \mathbb C_0 + \mathbb N_\Sigma:\Big(\mathbb I - \mathbb P_\Omega:\sum_j f_j\,\mathbb N_j\Big)^{-1} ,
+\end{aligned}
 ```
 
 and they coincide when every inclusion phase has the Hill tensor of ``\Omega``,

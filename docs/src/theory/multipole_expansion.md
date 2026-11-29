@@ -477,10 +477,12 @@ decaying ones, and up to the factorial of the normalization
 | third | ``r^{\bar n+1}\,(\beta_{\bar n}\,\underline{S}^{(1)}_{nm} + \gamma_{\bar n}\,\underline{S}^{(3)}_{nm})`` | ``r^{\bar n}\,(\beta'_{\bar n}\,\underline{S}^{(1)}_{nm} + \gamma'_{\bar n}\,\underline{S}^{(3)}_{nm})`` |
 
 ```math
-\beta_{\bar n} = \frac{\bar n+5-4\nu}{(\bar n+1)(2\bar n+3)} , \quad
-\gamma_{\bar n} = \frac{\bar n-2+4\nu}{2\bar n+3} , \quad
-\beta'_{\bar n} = (\bar n+1)\,\beta_{\bar n} - \frac{2(1-\nu)}{\bar n+1} , \quad
-\gamma'_{\bar n} = (\bar n+1)\,\gamma_{\bar n} - 2\nu .
+\begin{aligned}
+\beta_{\bar n} &= \frac{\bar n+5-4\nu}{(\bar n+1)(2\bar n+3)} ,&
+\gamma_{\bar n} &= \frac{\bar n-2+4\nu}{2\bar n+3} ,\\
+\beta'_{\bar n} &= (\bar n+1)\,\beta_{\bar n} - \frac{2(1-\nu)}{\bar n+1} ,&
+\gamma'_{\bar n} &= (\bar n+1)\,\gamma_{\bar n} - 2\nu .
+\end{aligned}
 ```
 
 The state of a harmonic at a radius is the vector of its six components,
@@ -544,8 +546,8 @@ lower families [kushch2013](@cite):
 
 ```math
 \begin{aligned}
-\alpha^{(1)(1)}_{n'n\,m'm} &= \alpha^{(2)(2)}_{n'n\,m'm} = \alpha^{(3)(3)}_{n'n\,m'm} = Y_{n'+n}^{m'-m} , \qquad
-\alpha^{(2)(1)}_{n'n\,m'm} = -\alpha^{(3)(2)}_{n'n\,m'm} = \mathrm{i}\,\Big(\frac{m}{n} + \frac{m'}{n'}\Big)\,Y_{n'+n-1}^{m'-m} ,\\
+\alpha^{(1)(1)}_{n'n\,m'm} &= \alpha^{(2)(2)}_{n'n\,m'm} = \alpha^{(3)(3)}_{n'n\,m'm} = Y_{n'+n}^{m'-m} ,\\
+\alpha^{(2)(1)}_{n'n\,m'm} &= -\alpha^{(3)(2)}_{n'n\,m'm} = \mathrm{i}\,\Big(\frac{m}{n} + \frac{m'}{n'}\Big)\,Y_{n'+n-1}^{m'-m} ,\\
 \alpha^{(3)(1)}_{n'n\,m'm} &= \Big[1 + \frac{m\,m'}{n\,n'} - \frac{n'^2-m'^2}{n'(2n'-1)} - \frac{n^2-m^2}{n(2n-1)}\Big]\,Y_{n'+n-2}^{m'-m} ,
 \end{aligned}
 ```
@@ -585,15 +587,19 @@ with ``\eta^{(i)(j)}_{n'n\,m'm} = \alpha^{(i)(j)}_{n'n\,m'm}`` for the first two
 solutions (``i = 1, 2``) and
 
 ```math
-\eta^{(3)(3)}_{n'n\,m'm} = \alpha^{(3)(3)}_{n'n\,m'm} , \qquad
-\eta^{(3)(2)}_{n'n\,m'm} = 4(1-\nu_0)\,\alpha^{(3)(2)}_{n'n\,m'm} , \qquad
-\eta^{(3)(1)}_{n'n\,m'm} = \big(4(1-\nu_0) - n\big)\,\alpha^{(3)(1)}_{n'n\,m'm} - H_{n'n\,m'm} ,
+\begin{aligned}
+\eta^{(3)(3)}_{n'n\,m'm} &= \alpha^{(3)(3)}_{n'n\,m'm} ,\\
+\eta^{(3)(2)}_{n'n\,m'm} &= 4(1-\nu_0)\,\alpha^{(3)(2)}_{n'n\,m'm} ,\\
+\eta^{(3)(1)}_{n'n\,m'm} &= \big(4(1-\nu_0) - n\big)\,\alpha^{(3)(1)}_{n'n\,m'm} - H_{n'n\,m'm} ,
+\end{aligned}
 ```
 
 ```math
-H_{n'n\,m'm} = \frac{(R_1 + \mathrm{i}R_2)\,(n'+m'-1)(n'+m')\,Y_{n'-1+n}^{m'-1-m}
-  - (R_1 - \mathrm{i}R_2)\,(n'-m'-1)(n'-m')\,Y_{n'-1+n}^{m'+1-m}
-  + 2R_3\,(n'-m')(n'+m')\,Y_{n'-1+n}^{m'-m}}{2\,n'\,(2n'-1)} .
+H_{n'n\,m'm} = \frac{\begin{aligned}
+&(R_1 + \mathrm{i}R_2)\,(n'+m'-1)(n'+m')\,Y_{n'-1+n}^{m'-1-m}\\
+&\quad - (R_1 - \mathrm{i}R_2)\,(n'-m'-1)(n'-m')\,Y_{n'-1+n}^{m'+1-m}\\
+&\quad + 2R_3\,(n'-m')(n'+m')\,Y_{n'-1+n}^{m'-m}
+\end{aligned}}{2\,n'\,(2n'-1)} .
 ```
 
 At ``n = 0`` the only regular solution is ``\underline{u}^{(3)}_{00}``. Every
@@ -641,10 +647,12 @@ translation that sends nothing back. It has the degrees 0 and 2 only
 ```
 
 ```math
-e^{(3)}_{00} = \frac{\operatorname{tr}\boldsymbol{E}}{4\nu_0 - 2} , \quad
-e^{(1)}_{20} = \frac{2E_{33} - E_{11} - E_{22}}{3} , \quad
-e^{(1)}_{21} = E_{13} - \mathrm{i}E_{23} , \quad
-e^{(1)}_{22} = E_{11} - E_{22} - 2\mathrm{i}E_{12} ,
+\begin{aligned}
+e^{(3)}_{00} &= \frac{\operatorname{tr}\boldsymbol{E}}{4\nu_0 - 2} ,&
+e^{(1)}_{20} &= \frac{2E_{33} - E_{11} - E_{22}}{3} ,\\
+e^{(1)}_{21} &= E_{13} - \mathrm{i}E_{23} ,&
+e^{(1)}_{22} &= E_{11} - E_{22} - 2\mathrm{i}E_{12} ,
+\end{aligned}
 ```
 
 with ``e^{(1)}_{2,-m} = (-1)^m\,\overline{e^{(1)}_{2m}}``. There are
@@ -664,9 +672,9 @@ dilatation and the five solutions of the third family at the degree 2
 
 ```math
 \begin{aligned}
-\operatorname{tr}\langle\boldsymbol{\tau}\rangle &= \frac{24\pi\mu_0(1-\nu_0)}{(1-2\nu_0)\,V}\sum_I b^{(1)}_{I,00} , &
+\operatorname{tr}\langle\boldsymbol{\tau}\rangle &= \frac{24\pi\mu_0(1-\nu_0)}{(1-2\nu_0)\,V}\sum_I b^{(1)}_{I,00} ,\\
 2\langle\tau_{33}\rangle - \langle\tau_{11}\rangle - \langle\tau_{22}\rangle &= -\frac{32\pi\mu_0(1-\nu_0)}{V}\sum_I b^{(3)}_{I,20} ,\\
-\langle\tau_{13}\rangle - \mathrm{i}\langle\tau_{23}\rangle &= -\frac{16\pi\mu_0(1-\nu_0)}{V}\sum_I b^{(3)}_{I,21} , &
+\langle\tau_{13}\rangle - \mathrm{i}\langle\tau_{23}\rangle &= -\frac{16\pi\mu_0(1-\nu_0)}{V}\sum_I b^{(3)}_{I,21} ,\\
 \langle\tau_{11}\rangle - \langle\tau_{22}\rangle - 2\mathrm{i}\langle\tau_{12}\rangle &= -\frac{64\pi\mu_0(1-\nu_0)}{V}\sum_I b^{(3)}_{I,22} .
 \end{aligned}
 ```
@@ -772,8 +780,8 @@ identities
 
 ```math
 \begin{aligned}
-\frac{x_1 + \mathrm{i}x_2}{2}\,Y_N^M &= \frac{r^2\,Y_{N+1}^{M+1} - (N-M)(N-M-1)\,Y_{N-1}^{M+1}}{2(2N+1)} , \qquad
-\frac{x_1 - \mathrm{i}x_2}{2}\,Y_N^M = \frac{-r^2\,Y_{N+1}^{M-1} + (N+M)(N+M-1)\,Y_{N-1}^{M-1}}{2(2N+1)} ,\\
+\frac{x_1 + \mathrm{i}x_2}{2}\,Y_N^M &= \frac{r^2\,Y_{N+1}^{M+1} - (N-M)(N-M-1)\,Y_{N-1}^{M+1}}{2(2N+1)} ,\\
+\frac{x_1 - \mathrm{i}x_2}{2}\,Y_N^M &= \frac{-r^2\,Y_{N+1}^{M-1} + (N+M)(N+M-1)\,Y_{N-1}^{M-1}}{2(2N+1)} ,\\
 x_3\,Y_N^M &= \frac{r^2\,Y_{N+1}^M + (N-M)(N+M)\,Y_{N-1}^M}{2N+1} ,
 \end{aligned}
 ```
@@ -791,10 +799,10 @@ only at the lowest degrees. The sphere ``I`` thus receives, from every sphere
 
 ```math
 \begin{aligned}
-&\frac{4\pi}{3V}\,b^{(1)}_{J,00}\,\boldsymbol{1}
-  &&\text{(a uniform dilatation, from the center of dilatation)},\\
-&\frac{8\pi\,(5\nu_0 - 4)}{45\,V}\,(2-m)!\,(2+m)!\;b^{(3)}_{J,2m}\,\underline{u}^{(1)}_{2m}
-  &&\text{(a uniform deviatoric strain, from the five dipoles of degree 2)},
+&\frac{4\pi}{3V}\,b^{(1)}_{J,00}\,\boldsymbol{1}\\
+&\qquad\text{(a uniform dilatation, from the center of dilatation)},\\
+&\frac{8\pi\,(5\nu_0 - 4)}{45\,V}\,(2-m)!\,(2+m)!\;b^{(3)}_{J,2m}\,\underline{u}^{(1)}_{2m}\\
+&\qquad\text{(a uniform deviatoric strain, from the five dipoles of degree 2)},
 \end{aligned}
 ```
 

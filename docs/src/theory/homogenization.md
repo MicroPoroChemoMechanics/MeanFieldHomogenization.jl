@@ -66,12 +66,12 @@ unless stated otherwise. For an ellipsoidal phase ``i`` of Hill tensor
 ``\mathbb P_i``,
 
 ```math
+\begin{aligned}
 \mathbb N_i = (\mathbb C_i - \mathbb C_0):\mathbb A_i^{\mathrm{dil}}
-  = \big[(\mathbb C_i - \mathbb C_0)^{-1} + \mathbb P_i\big]^{-1} ,
-\qquad
-\mathbb A_i^{\mathrm{dil}} = \mathbb I - \mathbb P_i:\mathbb N_i ,
-\qquad
-\mathbb H_i = -\,\mathbb S_0:\mathbb N_i:\mathbb S_0 .
+  &= \big[(\mathbb C_i - \mathbb C_0)^{-1} + \mathbb P_i\big]^{-1} ,\\
+\mathbb A_i^{\mathrm{dil}} &= \mathbb I - \mathbb P_i:\mathbb N_i ,\\
+\mathbb H_i &= -\,\mathbb S_0:\mathbb N_i:\mathbb S_0 .
+\end{aligned}
 ```
 
 The middle identity follows from
@@ -150,12 +150,12 @@ phase ``r`` to the estimate maps the macroscopic strain onto the mean
 polarization of the phase,
 
 ```math
+\begin{aligned}
 \langle\boldsymbol\sigma - \mathbb C_{\mathrm{ref}}:\boldsymbol\varepsilon\rangle_r
-  = \mathbb N_r^{\mathrm{est}}:\boldsymbol E ,
-\qquad
-\mathbb N_r^{\mathrm{est}} = \mathbb A_{\sigma\varepsilon,r} - \mathbb C_{\mathrm{ref}}:\mathbb A_r ,
-\qquad
-\mathbb C^{\mathrm{hom}} = \mathbb C_{\mathrm{ref}} + \sum_r w_r\,\mathbb N_r^{\mathrm{est}} ,
+  &= \mathbb N_r^{\mathrm{est}}:\boldsymbol E ,\\
+\mathbb N_r^{\mathrm{est}} &= \mathbb A_{\sigma\varepsilon,r} - \mathbb C_{\mathrm{ref}}:\mathbb A_r ,\\
+\mathbb C^{\mathrm{hom}} &= \mathbb C_{\mathrm{ref}} + \sum_r w_r\,\mathbb N_r^{\mathrm{est}} ,
+\end{aligned}
 ```
 
 the last identity following from the two averages, and its compliance

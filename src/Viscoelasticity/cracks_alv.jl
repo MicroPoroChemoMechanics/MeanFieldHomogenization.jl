@@ -43,11 +43,11 @@ along the semi-axis ``a``, ``m`` along ``b``, ``n`` the normal (``n`` =
 `length(times)` instants). For a penny ``\\widetilde{B}_\\ell = \\widetilde{B}_m``.
 
 ```math
-\\widetilde{B}_{\\ell} = \\tfrac83\\,\\bigl((\\alpha + 2\\beta)\\,\\mathcal{C} + \\eta^2\\mathcal{S}\\,(2\\alpha + \\beta)\\bigr)^{-1^{\\circ}}\\circ(\\alpha + 2\\beta)\\circ\\beta^{-1^{\\circ}},
-\\qquad
-\\widetilde{B}_{m} = \\tfrac83\\,\\bigl((\\alpha + 2\\beta)\\,\\eta^2\\mathcal{S} + \\mathcal{C}\\,(2\\alpha + \\beta)\\bigr)^{-1^{\\circ}}\\circ(\\alpha + 2\\beta)\\circ\\beta^{-1^{\\circ}},
-\\qquad
-\\widetilde{B}_{n} = \\tfrac{8}{3\\,\\mathcal{E}}\\,(2\\alpha + \\beta)^{-1^{\\circ}}\\circ(\\alpha + 2\\beta)\\circ\\beta^{-1^{\\circ}},
+\\begin{aligned}
+\\widetilde{B}_{\\ell} &= \\tfrac83\\,\\bigl((\\alpha + 2\\beta)\\,\\mathcal{C} + \\eta^2\\mathcal{S}\\,(2\\alpha + \\beta)\\bigr)^{-1^{\\circ}}\\circ(\\alpha + 2\\beta)\\circ\\beta^{-1^{\\circ}},\\\\
+\\widetilde{B}_{m} &= \\tfrac83\\,\\bigl((\\alpha + 2\\beta)\\,\\eta^2\\mathcal{S} + \\mathcal{C}\\,(2\\alpha + \\beta)\\bigr)^{-1^{\\circ}}\\circ(\\alpha + 2\\beta)\\circ\\beta^{-1^{\\circ}},\\\\
+\\widetilde{B}_{n} &= \\tfrac{8}{3\\,\\mathcal{E}}\\,(2\\alpha + \\beta)^{-1^{\\circ}}\\circ(\\alpha + 2\\beta)\\circ\\beta^{-1^{\\circ}},
+\\end{aligned}
 ```
 
 with ``\\alpha = 3k``, ``\\beta = 2\\mu`` the isotropic blocks of the matrix, and

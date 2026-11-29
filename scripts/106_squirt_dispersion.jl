@@ -291,9 +291,10 @@ plot(by_density..., by_aspect; layout = (1, 3), size = (900, 300), left_margin =
 #
 # The article stops at the two limits. The exchange law of
 # [Jakobsen and Chapman](@cite jakobsen2009) gives the stiffness at every
-# frequency: complex, its imaginary part being the energy the flow dissipates.
-# For a time dependence ``e^{\mathrm{i}\omega t}``, a modulus
-# ``M(\omega) = M' + \mathrm{i}M''`` gives a plane wave of wavenumber
+# frequency: complex, its imaginary part being the energy the flow dissipates,
+# as for the complex modulus of
+# [The Laplace-Carson approach](@ref th-lc-complex-modulus). A plane wave in a
+# medium of modulus ``M(\omega) = M' + \mathrm{i}M''`` has the wavenumber
 # ``\omega\sqrt{\rho/M}``, hence the phase velocity and the inverse quality
 # factor
 #
@@ -304,9 +305,10 @@ plot(by_density..., by_aspect; layout = (1, 3), size = (900, 300), left_margin =
 # ```
 #
 # with ``M = \mu`` for the S waves and ``M = k + 4\mu/3`` for the P waves of
-# the isotropic rock. These definitions, the energy behind ``Q^{-1}`` and the
-# link between dispersion and attenuation are derived in
-# [The harmonic regime](@ref th-harmonic-regime). At ``\varepsilon = 0.3`` and ``\xi = 10^{-3}``:
+# the isotropic rock. Both, the energy per cycle behind ``Q^{-1}`` and the
+# link between dispersion and attenuation are derived in the appendix
+# [The harmonic oscillator](@ref th-harmonic-oscillator), section 6. At
+# ``\varepsilon = 0.3`` and ``\xi = 10^{-3}``:
 
 ωτs = 10 .^ range(-4, 2; length = 121)
 ρ_random = average_density(first(random))

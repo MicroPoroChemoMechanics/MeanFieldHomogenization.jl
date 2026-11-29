@@ -73,11 +73,11 @@ tutorial writes with the derivatives of ``k^{\mathrm{hom}}`` and
 isotropic composite it reads
 
 ```math
-2A\,\Sigma_m^2 + B\,\Sigma_d^2 = (1-\varphi)\,\sigma_o^2,
-\qquad
-A = \frac{1}{(k^{\mathrm{hom}})^2}\frac{\partial k^{\mathrm{hom}}}{\partial\mu_s}\,\mu_s^2,
-\qquad
-B = \frac{1}{(\mu^{\mathrm{hom}})^2}\frac{\partial \mu^{\mathrm{hom}}}{\partial\mu_s}\,\mu_s^2,
+\begin{aligned}
+2A\,\Sigma_m^2 + B\,\Sigma_d^2 &= (1-\varphi)\,\sigma_o^2,\\
+A &= \frac{1}{(k^{\mathrm{hom}})^2}\frac{\partial k^{\mathrm{hom}}}{\partial\mu_s}\,\mu_s^2,\\
+B &= \frac{1}{(\mu^{\mathrm{hom}})^2}\frac{\partial \mu^{\mathrm{hom}}}{\partial\mu_s}\,\mu_s^2,
+\end{aligned}
 ```
 
 with ``\Sigma_m`` the mean stress, ``\Sigma_d`` the norm of the macroscopic stress

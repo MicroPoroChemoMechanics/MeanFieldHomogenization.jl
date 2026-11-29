@@ -243,8 +243,7 @@ problem itself that must be generalized.
 
 | Page | What it adds |
 | :--- | :----------- |
-| [The Laplace-Carson approach](@ref th-laplace-carson) | the correspondence principle: a non-aging problem solved as an elastic one, transform by transform |
-| [The harmonic regime](@ref th-harmonic-regime) | complex modulus, gain and phase, energy per cycle and quality factor, attenuation of a plane wave, a single relaxation, resonance, and causality: the relations of Kramers and Kronig |
+| [The Laplace-Carson approach](@ref th-laplace-carson) | the correspondence principle: a non-aging problem solved as an elastic one, transform by transform; the complex modulus under harmonic loading and the relations of Kramers and Kronig that causality imposes on it |
 | [Aging linear Volterra behavior](@ref th-viscoelasticity) | moduli and conductivities become Volterra operators; the algebra of the chain is unchanged, the order of its factors is not free, and every scheme is restated in that algebra |
 
 ## Appendices
@@ -255,6 +254,8 @@ problem itself that must be generalized.
 | [Elliptic integrals](@ref th-elliptic-integrals) | the special functions the closed forms need |
 | [Holomorphic functions and conformal maps](@ref th-holomorphic-functions) | the complex variable of the plane: derivatives with respect to ``z`` and ``\bar z``, harmonic and biharmonic functions, the theorems of Cauchy and of the residues, Cauchy integrals and the formulas of Plemelj, series and integrals on the unit circle, conformal maps |
 | [Complex potentials of plane elasticity](@ref th-complex-potentials) | the stress and the displacement of a plane problem written with two holomorphic functions, in Cartesian, polar and principal components, in an isotropic and in an anisotropic medium, the circular and the elliptic holes solved by Cauchy integrals, the elliptic hole in an anisotropic medium, the stress in the matrix around a hole, and the insulating ellipse in an anisotropic conductor |
+| [Causality and the relations of Kramers and Kronig](@ref th-kramers-kronig) | why a causal compliance is holomorphic in the lower half-plane, the Hilbert pair of its storage and loss on the whole axis and on the half-axis, a pole at the origin for a fluid, and a power law in closed form |
+| [The harmonic oscillator](@ref th-harmonic-oscillator) | a mass on a spring, without then with damping, viscous then hysteretic: free and forced motion, gain, phase and the Bode diagram, resonance, energy per cycle, loss factor and quality factor, then the attenuation and dispersion of a wave in a viscoelastic bar |
 | [Papkovich–Neuber in aging linear viscoelasticity](@ref th-papkovich-neuber-alv) | the displacement of an isotropic aging viscoelastic solid written with harmonic potentials and Volterra kernels, and the kernel that replaces ``4(1-\nu)`` |
 
 ## Where the two physics meet

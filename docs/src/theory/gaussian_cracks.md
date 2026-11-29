@@ -85,12 +85,13 @@ obeys (1) with a scalar kernel. With the conductivity ``\boldsymbol{K}_0`` and
 Then
 
 ```math
+\begin{aligned}
 \underline{n}\cdot\hat{\boldsymbol{Q}}\cdot\underline{n}
-= k_{nn} - \frac{(v+\zeta k_{nn})^{2}}{k_{nn}\zeta^{2}+2v\zeta+q}
-= \frac{k_{nn}\,q - v^{2}}{k_{nn}\zeta^{2}+2v\zeta+q},
-\qquad
+&= k_{nn} - \frac{(v+\zeta k_{nn})^{2}}{k_{nn}\zeta^{2}+2v\zeta+q}\\
+&= \frac{k_{nn}\,q - v^{2}}{k_{nn}\zeta^{2}+2v\zeta+q},\\
 \int_{-\infty}^{+\infty}\frac{\mathrm{d}\zeta}{k_{nn}\zeta^{2}+2v\zeta+q}
-= \frac{\pi}{\sqrt{k_{nn}\,q-v^{2}}},
+&= \frac{\pi}{\sqrt{k_{nn}\,q-v^{2}}},
+\end{aligned}
 ```
 
 and the reduced kernel, ``1/(2\pi)`` times the integral over ``\zeta``, is
@@ -112,12 +113,12 @@ The opening is expanded on the Gaussians of the nodes
 ([Approximation by Gaussians](@ref th-gaussian-approximation)):
 
 ```math
-[\![\underline{u}]\!](\underline{x}) = \sum_m \underline{u}_m\,
-  \varphi(\underline{x}-\underline{x}_m),
-\qquad
-\varphi(\underline{x}) = \frac{1}{\pi H}\exp\!\left(-\frac{|\underline{x}|^{2}}{H h^{2}}\right),
-\qquad
-\hat{\varphi}(\underline{\xi}) = h^{2}\exp\!\left(-\frac{H h^{2}\xi^{2}}{4}\right).
+\begin{aligned}
+[\![\underline{u}]\!](\underline{x}) &= \sum_m \underline{u}_m\,
+  \varphi(\underline{x}-\underline{x}_m),\\
+\varphi(\underline{x}) &= \frac{1}{\pi H}\exp\!\left(-\frac{|\underline{x}|^{2}}{H h^{2}}\right),\\
+\hat{\varphi}(\underline{\xi}) &= h^{2}\exp\!\left(-\frac{H h^{2}\xi^{2}}{4}\right).
+\end{aligned}
 ```
 
 By (1), the traction at ``\underline{x}`` due to the Gaussian of a node is
@@ -146,10 +147,12 @@ With ``\underline{x} = \rho\,h\,\underline{e}(\vartheta)``, so that
 ``t = \rho h\cos(\theta-\vartheta)``, a single angular integral remains:
 
 ```math
-\boldsymbol{A}(\underline{x}) = \frac{1}{h}\;\frac{1}{2\pi^{3/2}H^{3/2}}
+\begin{aligned}
+\boldsymbol{A}(\underline{x}) &= \frac{1}{h}\;\frac{1}{2\pi^{3/2}H^{3/2}}
 \int_0^{2\pi}\boldsymbol{T}(\theta)\,
-\Bigl(1-\frac{2\rho^{2}\cos^{2}(\theta-\vartheta)}{H}\Bigr)\,
-\exp\!\Bigl(-\frac{\rho^{2}\cos^{2}(\theta-\vartheta)}{H}\Bigr)\,\mathrm{d}\theta.
+\Bigl(1-\frac{2\rho^{2}\cos^{2}(\theta-\vartheta)}{H}\Bigr)\,\\
+&\qquad\exp\!\Bigl(-\frac{\rho^{2}\cos^{2}(\theta-\vartheta)}{H}\Bigr)\,\mathrm{d}\theta.
+\end{aligned}
 \tag{4}
 ```
 
@@ -293,15 +296,15 @@ crack is by its radius, with a reference length ``\ell`` (by default the radius
 ``\sqrt{S/\pi}`` of the disk of the same area ``S``):
 
 ```math
+\begin{aligned}
 \pi\,\ell^{3}\,\boldsymbol{B}\cdot\boldsymbol{\Sigma}\cdot\underline{n}
-= \int_{\mathcal{S}}[\![\underline{u}]\!]\,\mathrm{d}S
-\simeq h^{2}\sum_m\underline{u}_m,
-\qquad
-\mathbb{H} = \frac{3}{4}\,\underline{n}\stackrel{s}{\otimes}\boldsymbol{B}
-  \stackrel{s}{\otimes}\underline{n},
-\qquad
-\Delta\mathbb{S} = \frac{4\pi}{3}\,\varepsilon\,\mathbb{H},
+&= \int_{\mathcal{S}}[\![\underline{u}]\!]\,\mathrm{d}S
+\simeq h^{2}\sum_m\underline{u}_m,\\
+\mathbb{H} &= \frac{3}{4}\,\underline{n}\stackrel{s}{\otimes}\boldsymbol{B}
+  \stackrel{s}{\otimes}\underline{n},\\
+\Delta\mathbb{S} &= \frac{4\pi}{3}\,\varepsilon\,\mathbb{H},
 \quad \varepsilon = N\ell^{3},
+\end{aligned}
 ```
 
 so that a disk of radius ``\ell`` has the ``\boldsymbol{B}`` of the

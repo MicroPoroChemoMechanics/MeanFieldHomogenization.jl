@@ -78,12 +78,12 @@ the terms of [the overview](@ref th-estimate-concentration) the remote field is
 the mean strain of the matrix,
 
 ```math
-\mathbb E = \Big(f_0\,\mathbb I + \sum_j f_j\,\mathbb A_j^{\mathrm{dil}}
-  + \sum_c \kappa_c\,\varepsilon_c\,\mathbb H_c:\mathbb C_0\Big)^{-1} ,
-\qquad
-\mathbb A_i^{\mathrm{MT}} = \mathbb A_i^{\mathrm{dil}}:\mathbb E ,
-\qquad
-\mathbb A_c^{\mathrm{MT}} = \kappa_c\,\mathbb H_c:\mathbb C_0:\mathbb E ,
+\begin{aligned}
+\mathbb E &= \Big(f_0\,\mathbb I + \sum_j f_j\,\mathbb A_j^{\mathrm{dil}}
+  + \sum_c \kappa_c\,\varepsilon_c\,\mathbb H_c:\mathbb C_0\Big)^{-1} ,\\
+\mathbb A_i^{\mathrm{MT}} &= \mathbb A_i^{\mathrm{dil}}:\mathbb E ,\\
+\mathbb A_c^{\mathrm{MT}} &= \kappa_c\,\mathbb H_c:\mathbb C_0:\mathbb E ,
+\end{aligned}
 ```
 
 the crack families included. The matrix taking the rest of the strain average,

@@ -114,9 +114,10 @@ the fluid content. Its internal variables are the effective stress
 rates by the backward Euler scheme, with the moduli at the end of the step:
 
 ```math
-\boldsymbol{\Sigma}' - \boldsymbol{\Sigma}'_n = \mathbb{C}^{\mathrm{hom}}(\boldsymbol{\Sigma}'):\Delta\boldsymbol{E} + \Delta p\,\big(\boldsymbol{1} - \boldsymbol{B}(\boldsymbol{\Sigma}')\big),
-\qquad
-\varphi - \varphi_n = \boldsymbol{B}(\boldsymbol{\Sigma}'):\Delta\boldsymbol{E} + \frac{\Delta p}{M(\boldsymbol{\Sigma}')}.
+\begin{aligned}
+\boldsymbol{\Sigma}' - \boldsymbol{\Sigma}'_n &= \mathbb{C}^{\mathrm{hom}}(\boldsymbol{\Sigma}'):\Delta\boldsymbol{E} + \Delta p\,\big(\boldsymbol{1} - \boldsymbol{B}(\boldsymbol{\Sigma}')\big),\\
+\varphi - \varphi_n &= \boldsymbol{B}(\boldsymbol{\Sigma}'):\Delta\boldsymbol{E} + \frac{\Delta p}{M(\boldsymbol{\Sigma}')}.
+\end{aligned}
 ```
 
 The stress is ``\boldsymbol{\Sigma} = \boldsymbol{\Sigma}' - p\,\boldsymbol{1}``. The

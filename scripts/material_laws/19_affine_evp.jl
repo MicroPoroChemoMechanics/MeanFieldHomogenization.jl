@@ -30,9 +30,10 @@
 # and accumulated strain of the phase,
 #
 # ```math
-# \dot{\boldsymbol{\varepsilon}}^{in}(t) \approx \dot{\boldsymbol{\varepsilon}}^{in}_\tau + \mathbb{m}:(\boldsymbol{\sigma}(t) - \boldsymbol{\sigma}_\tau) + \boldsymbol{n}\,(p(t) - p_\tau),
-# \qquad
-# \dot p(t) \approx \dot p_\tau + \boldsymbol{l}:(\boldsymbol{\sigma}(t) - \boldsymbol{\sigma}_\tau) + q\,(p(t) - p_\tau),
+# \begin{aligned}
+# \dot{\boldsymbol{\varepsilon}}^{in}(t) &\approx \dot{\boldsymbol{\varepsilon}}^{in}_\tau + \mathbb{m}:(\boldsymbol{\sigma}(t) - \boldsymbol{\sigma}_\tau) + \boldsymbol{n}\,(p(t) - p_\tau),\\
+# \dot p(t) &\approx \dot p_\tau + \boldsymbol{l}:(\boldsymbol{\sigma}(t) - \boldsymbol{\sigma}_\tau) + q\,(p(t) - p_\tau),
+# \end{aligned}
 # ```
 #
 # ``\mathbb{m}``, ``\boldsymbol{n}``, ``\boldsymbol{l}``, ``q`` the derivatives of the rates
@@ -56,9 +57,11 @@
 # ``I_{in}(s) = \int_0^\tau \dot{\boldsymbol{\varepsilon}}^{in}(t)\,e^{-st}\,\mathrm{d}t``:
 #
 # ```math
-# \boldsymbol{J}(s) = I_{in}(s) - \mathbb{m}:I_{\sigma}(s) + \boldsymbol{n}\,\frac{\boldsymbol{l}:I_{\sigma}(s)}{q - s}
-#   + \big(\dot{\boldsymbol{\varepsilon}}^{in}_\tau - \mathbb{m}:\boldsymbol{\sigma}_\tau\big)\frac{e^{-s\tau}}{s}
-#   + \boldsymbol{n}\,\big(\dot p_\tau - \boldsymbol{l}:\boldsymbol{\sigma}_\tau\big)\frac{e^{-s\tau}}{s\,(s - q)} .
+# \begin{aligned}
+# \boldsymbol{J}(s) &= I_{in}(s) - \mathbb{m}:I_{\sigma}(s) + \boldsymbol{n}\,\frac{\boldsymbol{l}:I_{\sigma}(s)}{q - s}\\
+#   &\quad + \big(\dot{\boldsymbol{\varepsilon}}^{in}_\tau - \mathbb{m}:\boldsymbol{\sigma}_\tau\big)\frac{e^{-s\tau}}{s}\\
+# &\quad + \boldsymbol{n}\,\big(\dot p_\tau - \boldsymbol{l}:\boldsymbol{\sigma}_\tau\big)\frac{e^{-s\tau}}{s\,(s - q)} .
+# \end{aligned}
 # ```
 #
 # This is ``1/s`` times equation (48) of the paper, which transforms the rate of
@@ -88,11 +91,11 @@
 # With ``f_0\boldsymbol{\varepsilon}_0 + f_1\boldsymbol{\varepsilon}_1 = \boldsymbol{E}``,
 #
 # ```math
-# \bar{\boldsymbol{\varepsilon}}^{*}_1 = \mathbb{A}^{*}:\boldsymbol{E}^{*} + \boldsymbol{a}^{*},
-# \qquad
-# \mathbb{A}^{*} = \mathbb{B}:(f_1\mathbb{B} + f_0\mathbb{I})^{-1},
-# \qquad
-# \boldsymbol{a}^{*} = f_0\,\mathbb{A}^{*}:\mathbb{P}:(\mathbb{C}^{*}_1:\boldsymbol{J}_1 - \mathbb{C}^{*}_0:\boldsymbol{J}_0),
+# \begin{aligned}
+# \bar{\boldsymbol{\varepsilon}}^{*}_1 &= \mathbb{A}^{*}:\boldsymbol{E}^{*} + \boldsymbol{a}^{*},\\
+# \mathbb{A}^{*} &= \mathbb{B}:(f_1\mathbb{B} + f_0\mathbb{I})^{-1},\\
+# \boldsymbol{a}^{*} &= f_0\,\mathbb{A}^{*}:\mathbb{P}:(\mathbb{C}^{*}_1:\boldsymbol{J}_1 - \mathbb{C}^{*}_0:\boldsymbol{J}_0),
+# \end{aligned}
 # ```
 #
 # the same concentration as the paper's equations (17)–(19), written without

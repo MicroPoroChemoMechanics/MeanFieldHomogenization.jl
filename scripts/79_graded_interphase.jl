@@ -107,9 +107,10 @@ contribution(0.5, 60)
 # article:
 #
 # ```math
-# u = A_1\,r\sum_{j\ge0} C_{jb}\,s^{jb} + A_2\,r\sum_{j\ge0} C_{jb+3}\,s^{jb+3},
-# \qquad
-# C_{n+b} = -\frac{\Delta M\,(n^2 + (b-3)\,n - b) - 2b\,\Delta\lambda}{(n+b)(n+b-3)\,M_m}\;C_n ,
+# \begin{aligned}
+# u &= A_1\,r\sum_{j\ge0} C_{jb}\,s^{jb} + A_2\,r\sum_{j\ge0} C_{jb+3}\,s^{jb+3},\\
+# C_{n+b} &= -\frac{\Delta M\,(n^2 + (b-3)\,n - b) - 2b\,\Delta\lambda}{(n+b)(n+b-3)\,M_m}\;C_n ,
+# \end{aligned}
 # ```
 #
 # with ``C_0 = C_3 = 1``. Inside the particle ``u = B\,r``. The continuity of
@@ -117,11 +118,12 @@ contribution(0.5, 60)
 # amplitudes,
 #
 # ```math
-# f = -\frac{A_2}{A_1}
-#   = \frac{3\,(K_i - K_{if})\,S_1 + M_{if}\,S_1'}{3\,(K_i - K_{if})\,S_2 + M_{if}\,S_2'},
-# \qquad
-# S_1 = \sum_j C_{jb},\quad S_1' = \sum_j jb\;C_{jb},\quad
-# S_2 = \sum_j C_{jb+3},\quad S_2' = \sum_j (jb+3)\;C_{jb+3} ,
+# \begin{aligned}
+# f &= -\frac{A_2}{A_1}
+#   = \frac{3\,(K_i - K_{if})\,S_1 + M_{if}\,S_1'}{3\,(K_i - K_{if})\,S_2 + M_{if}\,S_2'},\\
+# S_1 &= \sum_j C_{jb},\quad S_1' = \sum_j jb\;C_{jb},\\
+# S_2 &= \sum_j C_{jb+3},\quad S_2' = \sum_j (jb+3)\;C_{jb+3} ,
+# \end{aligned}
 # ```
 #
 # so that, far from the particle, ``u \simeq A_1\,(r - f\,a^3/r^2)``. Without a
