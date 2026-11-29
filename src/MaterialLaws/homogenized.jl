@@ -85,9 +85,10 @@ its secant moduli at its effective strain ``\\bar\\varepsilon_i``, the linear
 composite they form is homogenized into ``\\mathbb{C}^{\\mathrm{hom}}``, and
 
 ```math
-\\boldsymbol{\\Sigma} = \\mathbb{C}^{\\mathrm{hom}}(\\bar\\varepsilon_1, \\ldots, \\bar\\varepsilon_n) : \\boldsymbol{E},
-\\qquad
-\\bar\\varepsilon_i = \\text{the effective strain of phase } i \\text{ in that composite},
+\\begin{aligned}
+\\boldsymbol{\\Sigma} &= \\mathbb{C}^{\\mathrm{hom}}(\\bar\\varepsilon_1, \\ldots, \\bar\\varepsilon_n) : \\boldsymbol{E},\\\\
+\\bar\\varepsilon_i &= \\text{the effective strain of phase } i \\text{ in that composite},
+\\end{aligned}
 ```
 
 a fixed point in the effective strains. The result is a

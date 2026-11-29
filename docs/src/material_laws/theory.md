@@ -44,11 +44,11 @@ and the residual collects the discrete normality rule and the consistency
 condition (see [`J2Plasticity`](@ref)):
 
 ```math
-\boldsymbol{\varepsilon}^p - \boldsymbol{\varepsilon}^p_n - (p - p_n)\,\frac32\,\frac{\operatorname{dev}\boldsymbol{\xi}}{\sigma_{eq}(\boldsymbol{\xi})} = \boldsymbol{0},
-\qquad
-\sigma_{eq}(\boldsymbol{\xi}) - R(p) = 0,
-\qquad
-\boldsymbol{\xi} = \mathbb{C}:(\boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}^p) - \boldsymbol{X}.
+\begin{aligned}
+\boldsymbol{\varepsilon}^p - \boldsymbol{\varepsilon}^p_n - (p - p_n)\,\frac32\,\frac{\operatorname{dev}\boldsymbol{\xi}}{\sigma_{eq}(\boldsymbol{\xi})} &= \boldsymbol{0},\\
+\sigma_{eq}(\boldsymbol{\xi}) - R(p) &= 0,\\
+\boldsymbol{\xi} &= \mathbb{C}:(\boldsymbol{\varepsilon} - \boldsymbol{\varepsilon}^p) - \boldsymbol{X}.
+\end{aligned}
 ```
 
 This is the standard form of the implicit integration of inelastic laws

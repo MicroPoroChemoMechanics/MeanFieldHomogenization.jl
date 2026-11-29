@@ -132,7 +132,9 @@ end
 # fluid.](../../assets/rheology/huet_sayegh_2s2p1d.svg)
 #
 # The natural way to look at either is not `R(t)` but the **complex modulus**
-# `E*(ω)`, which is what a dynamic test measures. Two conventional plots:
+# `E*(ω)`, which is what a dynamic test measures
+# ([The Laplace-Carson approach](@ref th-lc-complex-modulus) defines it and
+# its loss factor). Two conventional plots:
 # the *Cole-Cole* diagram, plotting the loss modulus against the storage
 # modulus, and the *Black* diagram, plotting the norm of `E*` against its phase
 # angle. Both collapse the frequency axis, which is why they are used to check

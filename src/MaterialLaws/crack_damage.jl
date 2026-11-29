@@ -61,11 +61,11 @@ every crack phase of `rve`.
 At the strain ``\\boldsymbol{\\varepsilon}`` and the densities ``d_i``,
 
 ```math
-\\boldsymbol{\\sigma} = \\mathbb{C}^{\\mathrm{hom}}(d_1, \\ldots, d_n):\\boldsymbol{\\varepsilon},
-\\qquad
-Y_i = -\\frac{\\partial}{\\partial d_i}\\Big(\\frac12\\,\\boldsymbol{\\varepsilon}:\\mathbb{C}^{\\mathrm{hom}}:\\boldsymbol{\\varepsilon}\\Big),
-\\qquad
-\\dot d_i \\ge 0,\\quad Y_i \\le R_i(d_i),\\quad \\dot d_i\\,\\big(Y_i - R_i(d_i)\\big) = 0 .
+\\begin{aligned}
+\\boldsymbol{\\sigma} &= \\mathbb{C}^{\\mathrm{hom}}(d_1, \\ldots, d_n):\\boldsymbol{\\varepsilon},\\\\
+Y_i &= -\\frac{\\partial}{\\partial d_i}\\Big(\\frac12\\,\\boldsymbol{\\varepsilon}:\\mathbb{C}^{\\mathrm{hom}}:\\boldsymbol{\\varepsilon}\\Big),\\\\
+&\\dot d_i \\ge 0,\\quad Y_i \\le R_i(d_i),\\quad \\dot d_i\\,\\big(Y_i - R_i(d_i)\\big) = 0 .
+\\end{aligned}
 ```
 
 This is the rate-independent law, `τ = nothing`. It suits a resistance that

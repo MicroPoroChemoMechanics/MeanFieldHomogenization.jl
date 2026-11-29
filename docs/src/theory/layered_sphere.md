@@ -183,13 +183,15 @@ Its trace is ``-1`` and its determinant ``-2``: its eigenvalues are ``1`` and
 crossed by
 
 ```math
-\xi^{\boldsymbol{M}} =
+\begin{aligned}
+\xi^{\boldsymbol{M}} &=
 \begin{pmatrix}
 (1-\omega)\,\xi + \omega\,\xi^{-2} & \dfrac{(1-\omega)\,(\xi - \xi^{-2})}{4\mu} \\[3mm]
 4\mu\,\omega\,(\xi - \xi^{-2}) & \omega\,\xi + (1-\omega)\,\xi^{-2}
-\end{pmatrix}
-= \boldsymbol{D}(r_{\mathrm{out}})\,\boldsymbol{T}\,\boldsymbol{D}(r_{\mathrm{in}})^{-1} ,
-\qquad \boldsymbol{D}(r) = \begin{pmatrix} 1 & 0 \\ 0 & r \end{pmatrix} ,
+\end{pmatrix}\\
+&= \boldsymbol{D}(r_{\mathrm{out}})\,\boldsymbol{T}\,\boldsymbol{D}(r_{\mathrm{in}})^{-1} ,\\
+\boldsymbol{D}(r) &= \begin{pmatrix} 1 & 0 \\ 0 & r \end{pmatrix} ,
+\end{aligned}
 ```
 
 the transfer matrix above, on the state whose traction is multiplied by ``r``.
@@ -538,14 +540,14 @@ by its surface conductance ``k^{\mathrm s}``.
 
 ```math
 \begin{aligned}
-\text{Perfect:} &\quad \boldsymbol{J} = \boldsymbol{1},\\
-\text{Spring:} &\quad \boldsymbol{J} = \begin{pmatrix}1 & s_n \\ 0 & 1\end{pmatrix}
-\quad\text{(the spherical part uses } s_n\text{ only)},\\
-\text{Membrane:} &\quad \boldsymbol{J} = \begin{pmatrix}1 & 0 \\ 4\kappa^{\mathrm s}/r^{2} & 1\end{pmatrix}
-\quad\text{(the spherical part uses } \kappa^{\mathrm s}\text{ only)},\\
-\text{Kapitza:} &\quad \boldsymbol{J} = \begin{pmatrix}1 & -\rho \\ 0 & 1\end{pmatrix},\\
-\text{Surface-conductive:} &\quad \boldsymbol{J} = \begin{pmatrix}1 & 0 \\ -\ell(\ell{+}1)k^{\mathrm s}/r^{2} & 1\end{pmatrix}
-\quad\text{(harmonic degree } \ell\text{; } \ell = 1 \text{ for a uniform gradient)}.
+&\text{Perfect:} \quad \boldsymbol{J} = \boldsymbol{1},\\
+&\text{Spring:} \quad \boldsymbol{J} = \begin{pmatrix}1 & s_n \\ 0 & 1\end{pmatrix}\\
+&\qquad\text{(the spherical part uses } s_n\text{ only)},\\
+&\text{Membrane:} \quad \boldsymbol{J} = \begin{pmatrix}1 & 0 \\ 4\kappa^{\mathrm s}/r^{2} & 1\end{pmatrix}\\
+&\qquad\text{(the spherical part uses } \kappa^{\mathrm s}\text{ only)},\\
+&\text{Kapitza:} \quad \boldsymbol{J} = \begin{pmatrix}1 & -\rho \\ 0 & 1\end{pmatrix},\\
+&\text{Surface-conductive:} \quad \boldsymbol{J} = \begin{pmatrix}1 & 0 \\ -\ell(\ell{+}1)k^{\mathrm s}/r^{2} & 1\end{pmatrix}\\
+&\qquad\text{(harmonic degree } \ell\text{; } \ell = 1 \text{ for a uniform gradient)}.
 \end{aligned}
 ```
 

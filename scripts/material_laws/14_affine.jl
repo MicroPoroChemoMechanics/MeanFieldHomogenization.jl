@@ -45,12 +45,12 @@
 # without them. Written for the strain,
 #
 # ```math
+# \begin{aligned}
 # f_1\,\big(\bar{\boldsymbol{\varepsilon}}_1 - \mathbb{A}_1:\boldsymbol{E}\big)
-# = (\mathbb{L}_1 - \mathbb{L}_2)^{-1}:\big(\tilde{\boldsymbol{\tau}} - \langle\boldsymbol{\tau}\rangle\big),
-# \qquad
-# \tilde{\boldsymbol{\tau}} = \sum_r f_r\,\mathbb{A}_r^{T}:\boldsymbol{\tau}_r,
-# \qquad
-# \langle\boldsymbol{\tau}\rangle = \sum_r f_r\,\boldsymbol{\tau}_r ,
+# &= (\mathbb{L}_1 - \mathbb{L}_2)^{-1}:\big(\tilde{\boldsymbol{\tau}} - \langle\boldsymbol{\tau}\rangle\big),\\
+# \tilde{\boldsymbol{\tau}} &= \sum_r f_r\,\mathbb{A}_r^{T}:\boldsymbol{\tau}_r,\\
+# \langle\boldsymbol{\tau}\rangle &= \sum_r f_r\,\boldsymbol{\tau}_r ,
+# \end{aligned}
 # ```
 #
 # and the mixture rule ``f_1\bar{\boldsymbol{\varepsilon}}_1 + f_2\bar{\boldsymbol{\varepsilon}}_2 = \boldsymbol{E}``
@@ -98,11 +98,13 @@
 # composite, constants included,
 #
 # ```math
-# \tilde{w}(\boldsymbol{E}) = \sum_r f_r\,\Big[w_r(\bar{\boldsymbol{\varepsilon}}_r)
+# \begin{aligned}
+# \tilde{w}(\boldsymbol{E}) &= \sum_r f_r\,\Big[w_r(\bar{\boldsymbol{\varepsilon}}_r)
 #   - \boldsymbol{\sigma}_r(\bar{\boldsymbol{\varepsilon}}_r):\bar{\boldsymbol{\varepsilon}}_r
-#   + \tfrac{1}{2}\,\bar{\boldsymbol{\varepsilon}}_r:\mathbb{L}_r:\bar{\boldsymbol{\varepsilon}}_r\Big]
-#   + \tfrac{1}{2}\,\boldsymbol{E}:\tilde{\mathbb{L}}:\boldsymbol{E} + \tilde{\boldsymbol{\tau}}:\boldsymbol{E}
-#   + \tfrac{1}{2}\,(\boldsymbol{\tau}_1 - \boldsymbol{\tau}_2):(\mathbb{L}_1 - \mathbb{L}_2)^{-1}:(\tilde{\boldsymbol{\tau}} - \langle\boldsymbol{\tau}\rangle),
+#   + \tfrac{1}{2}\,\bar{\boldsymbol{\varepsilon}}_r:\mathbb{L}_r:\bar{\boldsymbol{\varepsilon}}_r\Big]\\
+# &\quad + \tfrac{1}{2}\,\boldsymbol{E}:\tilde{\mathbb{L}}:\boldsymbol{E} + \tilde{\boldsymbol{\tau}}:\boldsymbol{E}\\
+# &\quad + \tfrac{1}{2}\,(\boldsymbol{\tau}_1 - \boldsymbol{\tau}_2):(\mathbb{L}_1 - \mathbb{L}_2)^{-1}:(\tilde{\boldsymbol{\tau}} - \langle\boldsymbol{\tau}\rangle),
+# \end{aligned}
 # ```
 #
 # ``\tilde{\mathbb{L}} = \sum_r f_r\,\mathbb{L}_r\mathbb{A}_r`` the effective stiffness of

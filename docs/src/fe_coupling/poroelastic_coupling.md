@@ -70,14 +70,14 @@ dualized by a test pair ``(\delta\underline{u}, \delta p)``:
 
 ```math
 \begin{aligned}
-\int_\Omega \boldsymbol{\Sigma}_{n+1} : \operatorname{\mathbf{grad}}^{\mathrm{s}}\,\delta\underline{u}
+&\int_\Omega \boldsymbol{\Sigma}_{n+1} : \operatorname{\mathbf{grad}}^{\mathrm{s}}\,\delta\underline{u}
    \,\mathrm{d}\Omega
-&= \int_{\Gamma_T} \underline{T}^{\mathrm{g}}\cdot\delta\underline{u}\,\mathrm{d}S ,
+= \int_{\Gamma_T} \underline{T}^{\mathrm{g}}\cdot\delta\underline{u}\,\mathrm{d}S ,
 \\[2pt]
-\int_\Omega (\varphi_{n+1} - \varphi_n)\,\delta p \,\mathrm{d}\Omega
- + \Delta t \int_\Omega \underline{\operatorname{grad}}\,\delta p \cdot
-   \left(\frac{\boldsymbol{K}}{\mu}\cdot\underline{\operatorname{grad}}\,p_{n+1}\right)\mathrm{d}\Omega
-&= -\,\Delta t \int_{\Gamma_Q} q^{\mathrm{g}}\,\delta p \,\mathrm{d}S .
+&\int_\Omega (\varphi_{n+1} - \varphi_n)\,\delta p \,\mathrm{d}\Omega\\
+&\quad + \Delta t \int_\Omega \underline{\operatorname{grad}}\,\delta p \cdot
+   \left(\frac{\boldsymbol{K}}{\mu}\cdot\underline{\operatorname{grad}}\,p_{n+1}\right)\mathrm{d}\Omega\\
+&\quad= -\,\Delta t \int_{\Gamma_Q} q^{\mathrm{g}}\,\delta p \,\mathrm{d}S .
 \end{aligned}
 ```
 

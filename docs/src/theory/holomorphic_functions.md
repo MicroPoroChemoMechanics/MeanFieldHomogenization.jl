@@ -217,6 +217,11 @@ and the left-hand side does not depend on ``\varepsilon``:
 f(z)=\frac{1}{2\pi\mathrm{i}}\oint_L\frac{f(t)}{t-z}\,\mathrm{d}t\qquad(z\in S^+) .
 ```
 
+![Left: the region between L, run counterclockwise, and the small circle C_ε around z, run clockwise, the region on the left of both. Right: a cut joins C_ε to L, and its two sides are run in opposite directions](../assets/theory/cauchy_formula.svg)
+
+A cut from ``C_\varepsilon`` to ``L`` (right) makes the region simply
+connected; its two sides, run in opposite directions, cancel.
+
 **The residue theorem.** Let now ``f`` be holomorphic in ``S^+`` except at the
 points ``z_1,\dots,z_n``, where it has poles. Near ``z_k``, ``f`` is the sum of
 a function holomorphic at ``z_k`` and of its principal part,
@@ -291,6 +296,8 @@ returns ``f`` depends on the side, and the four cases are the tools of every
 hole problem (Muskhelishvili's section 70, equations (70.1), (70.2), (70.1′)
 and (70.2′)).
 
+![The two cases of the Cauchy integral: z in S⁺ inside the contour L; z in S⁻, between L and a circle Γ_R that encloses both, R tending to infinity](../assets/theory/cauchy_integral_sides.svg)
+
 **A function holomorphic inside.** If ``f`` is holomorphic in ``S^+`` and
 continuous up to ``L``, Cauchy's formula and Cauchy's theorem give
 
@@ -362,9 +369,11 @@ Writing
 ``f(t)=f(t_0)+(f(t)-f(t_0))``,
 
 ```math
+\begin{aligned}
 \frac{1}{2\pi\mathrm{i}}\int_{L\setminus t_1t_2}\frac{f(t)}{t-t_0}\,\mathrm{d}t
-=\frac{1}{2\pi\mathrm{i}}\int_{L\setminus t_1t_2}\frac{f(t)-f(t_0)}{t-t_0}\,\mathrm{d}t
-+\frac{f(t_0)}{2\pi\mathrm{i}}\Bigl[\ln\frac{b-t_0}{t_2-t_0}+\ln\frac{t_1-t_0}{a-t_0}\Bigr] .
+&=\frac{1}{2\pi\mathrm{i}}\int_{L\setminus t_1t_2}\frac{f(t)-f(t_0)}{t-t_0}\,\mathrm{d}t\\
+&\quad+\frac{f(t_0)}{2\pi\mathrm{i}}\Bigl[\ln\frac{b-t_0}{t_2-t_0}+\ln\frac{t_1-t_0}{a-t_0}\Bigr] .
+\end{aligned}
 ```
 
 The first integrand is bounded when ``f`` is differentiable (Muskhelishvili
@@ -401,11 +410,11 @@ angle under which the arc ``t_1t_2`` is seen from ``z``: it tends to
 value, in which the same terms gave ``\mathrm{i}\pi`` once,
 
 ```math
-F^{\pm}(t_0)=\pm\frac12\,f(t_0)+\mathrm{PV}\,\frac{1}{2\pi\mathrm{i}}\int_L\frac{f(t)}{t-t_0}\,\mathrm{d}t,
-\qquad
-F^+(t_0)-F^-(t_0)=f(t_0),
-\qquad
-\frac{F^+(t_0)+F^-(t_0)}{2}=\mathrm{PV}\,\frac{1}{2\pi\mathrm{i}}\int_L\frac{f(t)}{t-t_0}\,\mathrm{d}t
+\begin{aligned}
+F^{\pm}(t_0)&=\pm\frac12\,f(t_0)+\mathrm{PV}\,\frac{1}{2\pi\mathrm{i}}\int_L\frac{f(t)}{t-t_0}\,\mathrm{d}t,\\
+F^+(t_0)-F^-(t_0)&=f(t_0),\\
+\frac{F^+(t_0)+F^-(t_0)}{2}&=\mathrm{PV}\,\frac{1}{2\pi\mathrm{i}}\int_L\frac{f(t)}{t-t_0}\,\mathrm{d}t
+\end{aligned}
 ```
 
 (equations (68.2) to (68.5)). The Cauchy integral jumps by the density across
@@ -437,7 +446,11 @@ holomorphic in ``S^-``, zero in ``S^+`` and jumps by ``-f``, so that
 transform holomorphic in a half-plane, and the contour becomes the real axis
 ([Muskhelishvili](@cite muskhelishvili1977), sections 71 and 72). Run from
 ``-\infty`` to ``+\infty``, the axis leaves the upper half-plane ``S^+`` on its
-left and the lower one ``S^-`` on its right. Let ``f`` be holomorphic in
+left and the lower one ``S^-`` on its right.
+
+![Left: the segment from −R to R closed in S⁻ by the half-circle C_R, the boundary of the half-disk run counterclockwise around z. Right: the real axis indented above t₀ by the half-circle C_ε, as z tends to t₀ from S⁻](../assets/theory/real_axis_contours.svg)
+
+Let ``f`` be holomorphic in
 ``S^-``, continuous up to the axis, and tend to zero at infinity. For ``z`` in
 ``S^-``, close the segment ``[-R,R]`` by the half-circle ``C_R`` of radius
 ``R`` in ``S^-``; the boundary of the half-disc, run counterclockwise, is the
@@ -451,18 +464,21 @@ which tends to zero, so that
 \begin{cases} 0, & z\in S^+,\\ -f(z), & z\in S^- ,\end{cases}
 ```
 
-the first case by Cauchy's theorem. The formulas of Plemelj hold on the axis
+the first case by Cauchy's theorem. The limit from ``S^-`` of a Cauchy
+integral on the axis is its integral along the axis indented above ``t_0`` by
+the half-circle ``C_\varepsilon`` (figure, right), which contributes the
+half-residue ``-f(t_0)/2``. The formulas of Plemelj hold on the axis
 as on an arc: the Cauchy integral ``F`` is zero on the side ``+`` and equal to
 ``-f`` on the side ``-``, so that ``F^+-F^-=f`` holds, while
 ``F^++F^-=-f(t_0)`` equals the principal value
 ``\frac{1}{\mathrm{i}\pi}\,\mathrm{PV}\!\int\frac{f(t)}{t-t_0}\,\mathrm{d}t``. Hence
 
 ```math
-f(t_0)=\frac{\mathrm{i}}{\pi}\,\mathrm{PV}\!\int_{-\infty}^{+\infty}\frac{f(t)}{t-t_0}\,\mathrm{d}t ,
-\qquad
-\operatorname{Re}f(t_0)=-\frac1\pi\,\mathrm{PV}\!\int_{-\infty}^{+\infty}\frac{\operatorname{Im}f(t)}{t-t_0}\,\mathrm{d}t,
-\qquad
-\operatorname{Im}f(t_0)=\frac1\pi\,\mathrm{PV}\!\int_{-\infty}^{+\infty}\frac{\operatorname{Re}f(t)}{t-t_0}\,\mathrm{d}t :
+\begin{aligned}
+f(t_0)&=\frac{\mathrm{i}}{\pi}\,\mathrm{PV}\!\int_{-\infty}^{+\infty}\frac{f(t)}{t-t_0}\,\mathrm{d}t ,\\
+\operatorname{Re}f(t_0)&=-\frac1\pi\,\mathrm{PV}\!\int_{-\infty}^{+\infty}\frac{\operatorname{Im}f(t)}{t-t_0}\,\mathrm{d}t,\\
+\operatorname{Im}f(t_0)&=\frac1\pi\,\mathrm{PV}\!\int_{-\infty}^{+\infty}\frac{\operatorname{Re}f(t)}{t-t_0}\,\mathrm{d}t :
+\end{aligned}
 ```
 
 the real and imaginary parts of ``f`` on the axis determine each other, a pair
@@ -532,6 +548,8 @@ the circle ``1/\bar\sigma=\sigma``, so that ``F_\ast(\sigma)=\overline{F(\sigma)
 the reflection of a function takes on the circle the conjugate of its values
 (equation (76.10)).
 
+![The unit circle γ run counterclockwise between the disk S⁺ and the outside S⁻; the point σ = e^{iθ} approached from inside, F⁺(σ), and from outside, F⁻(σ); a point ζ and its image 1/ζ̄ in the circle](../assets/theory/unit_circle.svg)
+
 **Boundary values on the circle.** The conditions of section 5, applied to the
 conjugate of ``f``, read (equations (76.12) and (76.13)):
 
@@ -558,11 +576,12 @@ holomorphic outside with ``F^-=f``. Conjugating the integral at
 ``\mathrm{d}\bar\sigma=-\mathrm{d}\sigma/\sigma^2``,
 
 ```math
-F(\zeta)=-\frac{1}{2\pi\mathrm{i}}\oint_\gamma\frac{f(\sigma)\,\mathrm{d}\bar\sigma}{\bar\sigma-1/\zeta}
-=-\frac{\zeta}{2\pi\mathrm{i}}\oint_\gamma\frac{f(\sigma)}{\sigma\,(\sigma-\zeta)}\,\mathrm{d}\sigma
-=-\frac{1}{2\pi\mathrm{i}}\oint_\gamma\frac{f(\sigma)}{\sigma-\zeta}\,\mathrm{d}\sigma+F(\infty),
-\qquad
-F(\infty)=\frac{1}{2\pi\mathrm{i}}\oint_\gamma\frac{f(\sigma)}{\sigma}\,\mathrm{d}\sigma ,
+\begin{aligned}
+F(\zeta)&=-\frac{1}{2\pi\mathrm{i}}\oint_\gamma\frac{f(\sigma)\,\mathrm{d}\bar\sigma}{\bar\sigma-1/\zeta}
+=-\frac{\zeta}{2\pi\mathrm{i}}\oint_\gamma\frac{f(\sigma)}{\sigma\,(\sigma-\zeta)}\,\mathrm{d}\sigma\\
+&=-\frac{1}{2\pi\mathrm{i}}\oint_\gamma\frac{f(\sigma)}{\sigma-\zeta}\,\mathrm{d}\sigma+F(\infty),\\
+F(\infty)&=\frac{1}{2\pi\mathrm{i}}\oint_\gamma\frac{f(\sigma)}{\sigma}\,\mathrm{d}\sigma ,
+\end{aligned}
 ```
 
 by ``\frac{\zeta}{\sigma(\sigma-\zeta)}=\frac{1}{\sigma-\zeta}-\frac{1}{\sigma}``:
@@ -631,6 +650,8 @@ hole have such a term, proportional to the resultant of the forces applied to
 the hole, and it vanishes for a free hole
 ([Complex potentials of plane elasticity](@ref th-complex-potentials),
 section 3).
+
+![Left: one counterclockwise turn around the origin adds 2πi to log z; a cut along the negative real axis, across which arg z jumps from π to −π, makes it single-valued. Right: around a hole, the integral of f′ on a closed contour is 2πi d₋₁](../assets/theory/logarithm.svg)
 
 ## 8. Conformal maps
 
@@ -739,4 +760,7 @@ an anisotropic matrix. [Holes given by a conformal map](@ref th-conformal-mappin
 applies it to a map of any number of terms, and
 [Conformal holes](@ref man-conformal-holes) gives the syntax; the cells of the
 plane in which these holes are placed are described in
-[Problems of the plane](@ref th-plane-problems).
+[Problems of the plane](@ref th-plane-problems). The Cauchy integrals on the
+real axis of section 5 serve again in
+[Causality and the relations of Kramers and Kronig](@ref th-kramers-kronig),
+where the variable is a frequency.

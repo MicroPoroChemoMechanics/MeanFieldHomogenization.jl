@@ -182,12 +182,12 @@ have the density ``\varepsilon_0`` evenly spread over the unit sphere of normals
 is that of [the density tensors](@ref th-cod-density-tensors),
 
 ```math
-\mathbb S = \mathbb S_0 + h\Bigl[\tfrac12\bigl(\boldsymbol 1\stackrel{s}{\boxtimes}\boldsymbol\alpha
-  + \boldsymbol\alpha\stackrel{s}{\boxtimes}\boldsymbol 1\bigr) - \frac{\nu_0}{2}\,\mathbb\beta\Bigr],
-\qquad
-\boldsymbol\alpha = \varepsilon_0\bigl\langle f(\sigma_n)\,\underline n\otimes\underline n\bigr\rangle ,
-\quad
-\mathbb\beta = \varepsilon_0\bigl\langle f(\sigma_n)\,\underline n\otimes\underline n\otimes\underline n\otimes\underline n\bigr\rangle ,
+\begin{aligned}
+\mathbb S &= \mathbb S_0 + h\Bigl[\tfrac12\bigl(\boldsymbol 1\stackrel{s}{\boxtimes}\boldsymbol\alpha
+  + \boldsymbol\alpha\stackrel{s}{\boxtimes}\boldsymbol 1\bigr) - \frac{\nu_0}{2}\,\mathbb\beta\Bigr],\\
+\boldsymbol\alpha &= \varepsilon_0\bigl\langle f(\sigma_n)\,\underline n\otimes\underline n\bigr\rangle ,\\
+\mathbb\beta &= \varepsilon_0\bigl\langle f(\sigma_n)\,\underline n\otimes\underline n\otimes\underline n\otimes\underline n\bigr\rangle ,
+\end{aligned}
 ```
 
 ``\langle\cdot\rangle`` the average over the unit sphere and
@@ -265,11 +265,12 @@ derivatives are ``\kappa\,Y_{3333}``, ``\kappa\,Y_{1111}``, ``\kappa\,Y_{1313}``
 ``(V_{S_1} - V_{S_2})/V_{S_1} \simeq -\sigma\,b_S`` are
 
 ```math
-a_P = -\kappa\,\frac{Y_{3333} - Y_{1111}}{2(\lambda + 2\mu)}
-    = -\frac{2\kappa\mu}{15}\,\frac{\lambda(2 - \nu_0) + \mu\,(2 - 6\nu_0/7)}{\lambda + 2\mu},
-\qquad
-b_S = -\kappa\,\frac{Y_{1313} - Y_{1212}}{2\mu}
-    = -2\kappa\mu\Bigl(\frac{1}{30} - \frac{\nu_0}{105}\Bigr).
+\begin{aligned}
+a_P &= -\kappa\,\frac{Y_{3333} - Y_{1111}}{2(\lambda + 2\mu)}
+    = -\frac{2\kappa\mu}{15}\,\frac{\lambda(2 - \nu_0) + \mu\,(2 - 6\nu_0/7)}{\lambda + 2\mu},\\
+b_S &= -\kappa\,\frac{Y_{1313} - Y_{1212}}{2\mu}
+= -2\kappa\mu\Bigl(\frac{1}{30} - \frac{\nu_0}{105}\Bigr).
+\end{aligned}
 ```
 
 Both are negative, as those of the rocks measured by

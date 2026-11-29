@@ -104,10 +104,10 @@ the first being the potential of a Gaussian charge, the second the solution of
 
 ```math
 \begin{aligned}
-\text{conduction, } \boldsymbol{K}_0 = k_0\boldsymbol{1}:\quad
-\boldsymbol{G}^0_h &= -\frac{1}{k_0}\,\operatorname{grad}\operatorname{grad}\Phi_0 ,\\
-\text{elasticity, } (\mu,\nu):\quad
-\mathbb{G}^0_h &= -\frac{1}{\mu}\left[
+&\text{conduction, } \boldsymbol{K}_0 = k_0\boldsymbol{1}:\\
+&\quad\boldsymbol{G}^0_h = -\frac{1}{k_0}\,\operatorname{grad}\operatorname{grad}\Phi_0 ,\\
+&\text{elasticity, } (\mu,\nu):\\
+&\quad\mathbb{G}^0_h = -\frac{1}{\mu}\left[
   \boldsymbol{1}\stackrel{s}{\boxtimes}\operatorname{grad}\operatorname{grad}\Phi_0
   - \frac{1}{2(1-\nu)}\,\operatorname{grad}^{4}\Phi_2\right],
 \end{aligned}

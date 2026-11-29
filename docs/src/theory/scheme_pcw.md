@@ -83,10 +83,12 @@ the product of their averages (Hill's lemma), and the minimum is
 and the effective energy is bounded below by the Hashin–Shtrikman functional
 
 ```math
-\mathcal H(\boldsymbol\tau) = \tfrac12\,\boldsymbol E:\mathbb C_0:\boldsymbol E
-  + \bar{\boldsymbol\tau}:\boldsymbol E
-  - \tfrac12\,\big\langle\boldsymbol\tau:(\mathbb C - \mathbb C_0)^{-1}:\boldsymbol\tau\big\rangle
-  - \tfrac12\,\big\langle(\boldsymbol\tau - \bar{\boldsymbol\tau}):\mathbb G^0\ast(\boldsymbol\tau - \bar{\boldsymbol\tau})\big\rangle ,
+\begin{aligned}
+\mathcal H(\boldsymbol\tau) &= \tfrac12\,\boldsymbol E:\mathbb C_0:\boldsymbol E
+  + \bar{\boldsymbol\tau}:\boldsymbol E\\
+&\quad - \tfrac12\,\big\langle\boldsymbol\tau:(\mathbb C - \mathbb C_0)^{-1}:\boldsymbol\tau\big\rangle\\
+&\quad - \tfrac12\,\big\langle(\boldsymbol\tau - \bar{\boldsymbol\tau}):\mathbb G^0\ast(\boldsymbol\tau - \bar{\boldsymbol\tau})\big\rangle ,
+\end{aligned}
 ```
 
 whatever ``\boldsymbol\tau``. Its stationarity with respect to
@@ -128,12 +130,13 @@ with ``\chi_i`` the characteristic function of phase ``i``. The functional then
 becomes a quadratic function of the ``n`` tensors ``\boldsymbol\tau_i``,
 
 ```math
-\mathcal H = \tfrac12\,\boldsymbol E:\mathbb C_0:\boldsymbol E
-  + \sum_i f_i\,\boldsymbol\tau_i:\boldsymbol E
-  - \tfrac12\sum_i f_i\,\boldsymbol\tau_i:(\mathbb C_i - \mathbb C_0)^{-1}:\boldsymbol\tau_i
-  - \tfrac12\sum_{i,j} \boldsymbol\tau_i:\mathbb Y^{ij}:\boldsymbol\tau_j ,
-\qquad
-\mathbb Y^{ij} = \big\langle\chi_i\,\mathbb G^0\ast(\chi_j - f_j)\big\rangle ,
+\begin{aligned}
+\mathcal H &= \tfrac12\,\boldsymbol E:\mathbb C_0:\boldsymbol E
+  + \sum_i f_i\,\boldsymbol\tau_i:\boldsymbol E\\
+&\quad - \tfrac12\sum_i f_i\,\boldsymbol\tau_i:(\mathbb C_i - \mathbb C_0)^{-1}:\boldsymbol\tau_i
+  - \tfrac12\sum_{i,j} \boldsymbol\tau_i:\mathbb Y^{ij}:\boldsymbol\tau_j ,\\
+\mathbb Y^{ij} &= \big\langle\chi_i\,\mathbb G^0\ast(\chi_j - f_j)\big\rangle ,
+\end{aligned}
 ```
 
 in which the microstructure enters only through the tensors ``\mathbb Y^{ij}``.
@@ -344,9 +347,10 @@ phase has its own ``\mathbb E_i``, given by the block system and without a
 closed form in general. With one ellipsoid they are all equal:
 
 ```math
-\mathbb A_i^{\mathrm{PCW}} = \mathbb A_i^{\mathrm{dil}}:(\mathbb I - \mathbb P_d:\mathbb N_\Sigma)^{-1} ,
-\qquad
-\mathbb A_0^{\mathrm{PCW}} = \Big[\mathbb I + \frac{1}{f_0}\sum_i f_i\,(\mathbb P_i - \mathbb P_d):\mathbb N_i\Big]:(\mathbb I - \mathbb P_d:\mathbb N_\Sigma)^{-1} .
+\begin{aligned}
+\mathbb A_i^{\mathrm{PCW}} &= \mathbb A_i^{\mathrm{dil}}:(\mathbb I - \mathbb P_d:\mathbb N_\Sigma)^{-1} ,\\
+\mathbb A_0^{\mathrm{PCW}} &= \Big[\mathbb I + \frac{1}{f_0}\sum_i f_i\,(\mathbb P_i - \mathbb P_d):\mathbb N_i\Big]:(\mathbb I - \mathbb P_d:\mathbb N_\Sigma)^{-1} .
+\end{aligned}
 ```
 
 The field that loads the inclusions is the mean strain of the matrix when the
@@ -413,11 +417,12 @@ over the shell is the difference of the integrals over ``\omega_i`` and over
 ``\Omega_i``. Hence, exactly,
 
 ```math
-\langle\boldsymbol\varepsilon\rangle_{\Omega_i} = \boldsymbol E^\infty
-  - \mathbb P_i:\bar{\boldsymbol\tau}_i - (\mathbb P_d^i - \mathbb P_i):\bar{\boldsymbol\tau}_i^a - \boldsymbol R_i ,
-\qquad
-\boldsymbol R_i = \frac{1}{|\Omega_i|}\int_{\Omega_i}\int_{\Omega_i^a}
-  \mathbb G^0(\underline x - \underline x'):\big(\boldsymbol\tau(\underline x') - \bar{\boldsymbol\tau}_i^a\big)\,\mathrm dV'\,\mathrm dV .
+\begin{aligned}
+\langle\boldsymbol\varepsilon\rangle_{\Omega_i} &= \boldsymbol E^\infty
+  - \mathbb P_i:\bar{\boldsymbol\tau}_i - (\mathbb P_d^i - \mathbb P_i):\bar{\boldsymbol\tau}_i^a - \boldsymbol R_i ,\\
+\boldsymbol R_i &= \frac{1}{|\Omega_i|}\int_{\Omega_i}\int_{\Omega_i^a}
+\mathbb G^0(\underline x - \underline x'):\big(\boldsymbol\tau(\underline x') - \bar{\boldsymbol\tau}_i^a\big)\,\mathrm dV'\,\mathrm dV .
+\end{aligned}
 ```
 
 [horiMM1993](@citet) leave out ``\boldsymbol R_i``. With
@@ -445,9 +450,10 @@ and the mean over the whole volume, with ``(f_i + \varphi_i)\,\alpha_i = f_i``,
 Eliminating ``\boldsymbol E^\infty``,
 
 ```math
-\langle\boldsymbol\varepsilon\rangle_{\Omega_i} = \mathbb A_i^{\mathrm{dil}}:\Big(\mathbb I - \sum_j f_j\,\mathbb P_d^j:\mathbb N_j\Big)^{-1}:\boldsymbol E ,
-\qquad
-\mathbb C^{\mathrm{hom}} = \mathbb C_0 + \sum_i f_i\,\mathbb N_i:\Big(\mathbb I - \sum_j f_j\,\mathbb P_d^j:\mathbb N_j\Big)^{-1} .
+\begin{aligned}
+\langle\boldsymbol\varepsilon\rangle_{\Omega_i} &= \mathbb A_i^{\mathrm{dil}}:\Big(\mathbb I - \sum_j f_j\,\mathbb P_d^j:\mathbb N_j\Big)^{-1}:\boldsymbol E ,\\
+\mathbb C^{\mathrm{hom}} &= \mathbb C_0 + \sum_i f_i\,\mathbb N_i:\Big(\mathbb I - \sum_j f_j\,\mathbb P_d^j:\mathbb N_j\Big)^{-1} .
+\end{aligned}
 ```
 
 The shells have dropped out: the double inclusion enters through the shape and

@@ -63,11 +63,14 @@ problems share one implementation.** Each ``\varphi_i`` being harmonic,
 and
 
 ```math
+\begin{gathered}
 \operatorname{tr}\boldsymbol\varepsilon
    = -\frac{1-2\nu}{\mu}\operatorname{div}\,\underline\varphi,
-\qquad
-\boxed{\;\boldsymbol\sigma = -2\nu\,(\operatorname{div}\,\underline\varphi)\,\boldsymbol 1
- + \operatorname{\mathbf{grad}}\,\underline{\operatorname{grad}}\,\Phi - 4(1-\nu)\,\operatorname{sym}(\operatorname{\mathbf{grad}}\,\underline\varphi).\;}
+\\
+\boxed{\;\begin{aligned}\boldsymbol\sigma &= -2\nu\,(\operatorname{div}\,\underline\varphi)\,\boldsymbol 1
++ \operatorname{\mathbf{grad}}\,\underline{\operatorname{grad}}\,\Phi\\
+&\quad - 4(1-\nu)\,\operatorname{sym}(\operatorname{\mathbf{grad}}\,\underline\varphi).\end{aligned}\;}
+\end{gathered}
 ```
 
 Nothing in either statement refers to a particular case. Checked for four
@@ -553,12 +556,14 @@ left out of it; with the right ``\varphi_0`` added, it moves nothing at all.
 Papkovich–Neuber is redundant in a precise way: for **any** harmonic ``\zeta``,
 
 ```math
-\underline\varphi = \underline{\operatorname{grad}}\,\zeta,\qquad
-\varphi_0 = 4(1-\nu)\,\zeta - \underline x\cdot\underline{\operatorname{grad}}\,\zeta
-\quad\Longrightarrow\quad
-\Phi = \varphi_0 + \underline x\cdot\underline\varphi = 4(1-\nu)\,\zeta,
-\qquad
+\begin{aligned}
+\underline\varphi &= \underline{\operatorname{grad}}\,\zeta,\\
+\varphi_0 &= 4(1-\nu)\,\zeta - \underline x\cdot\underline{\operatorname{grad}}\,\zeta\\
+&\quad\Longrightarrow\quad
+\Phi = \varphi_0 + \underline x\cdot\underline\varphi = 4(1-\nu)\,\zeta,\\
+&\qquad\qquad
 2\mu\,\underline u = \underline{\operatorname{grad}}\,\Phi - 4(1-\nu)\,\underline\varphi = \underline 0 .
+\end{aligned}
 ```
 
 The four potentials are harmonic, as they must be: ``\underline{\operatorname{grad}}\,\zeta`` is, and

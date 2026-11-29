@@ -223,7 +223,160 @@ aesthetic: `Inf` inside a vector that is then sorted, exponentiated and
 differentiated produces `NaN` partials under `ForwardDiff`, whereas `0` behaves
 like any other number.
 
-## 5. Inversion: the hard direction
+## [5. Harmonic loading: the complex modulus](@id th-lc-complex-modulus)
+
+A non-aging material is loaded by a strain that oscillates from ``t=0`` on, and
+its stress is followed in time; the derivation is that of
+[salencon2009](@citet), chapter I, section 8, written here with the notation of
+this page. In one dimension the relaxation function ``R(t)``, zero for ``t<0``,
+gives
+
+```math
+\sigma(t) = \int_{[0,t]} \varepsilon(t-u)\,\mathrm{d}R(u),
+```
+
+the measure ``\mathrm{d}R`` carrying the jump ``R(0)`` at ``u=0``. For
+``\varepsilon(t) = \varepsilon_0\cos(\omega t)\,H(t) = \varepsilon_0\operatorname{Re}\bigl(\mathrm{e}^{\mathrm{i}\omega t}\bigr)H(t)``
+and ``t\ge0``,
+
+```math
+\begin{aligned}
+\sigma(t) &= \varepsilon_0\operatorname{Re}\Bigl(\mathrm{e}^{\mathrm{i}\omega t}\int_{[0,t]}\mathrm{e}^{-\mathrm{i}\omega u}\,\mathrm{d}R(u)\Bigr)\\
+&= \varepsilon_0\operatorname{Re}\bigl(\mathrm{e}^{\mathrm{i}\omega t}R^{*}(\mathrm{i}\omega)\bigr)
+ - \varepsilon_0\operatorname{Re}\Bigl(\mathrm{e}^{\mathrm{i}\omega t}\int_{t}^{\infty}\mathrm{e}^{-\mathrm{i}\omega u}\,\mathrm{d}R(u)\Bigr),
+\end{aligned}
+```
+
+since ``\int_{[0,\infty)}\mathrm{e}^{-pu}\,\mathrm{d}R(u) = p\int_0^\infty R(u)\,\mathrm{e}^{-pu}\,\mathrm{d}u = R^{*}(p)``
+by parts. ``R`` being monotonic, the last integral is bounded by
+``|R(\infty) - R(t)|`` and vanishes as ``t\to\infty``: the response tends to the
+**asymptotic harmonic regime**
+
+```math
+\begin{aligned}
+\sigma(t) &= \varepsilon_0\operatorname{Re}\bigl(M^{*}(\omega)\,\mathrm{e}^{\mathrm{i}\omega t}\bigr)
+= \varepsilon_0\,|M^{*}|\cos(\omega t+\delta),\\
+M^{*}(\omega) &= R^{*}(\mathrm{i}\omega) = M' + \mathrm{i}M'' = |M^{*}|\,\mathrm{e}^{\mathrm{i}\delta}.
+\end{aligned}
+```
+
+The **complex modulus** ``M^{*}`` is the Laplace-Carson transform at ``p=\mathrm{i}\omega``;
+``M'`` is the storage modulus, ``M''`` the loss modulus, ``\delta`` the loss angle.
+The stress leads the strain by ``\delta``, and in the plane ``(\varepsilon,\sigma)``
+the response closes on an ellipse.
+
+![Left: a harmonic strain and the stress it produces, which leads by the loss angle delta and has |M*| times its amplitude; right: the same cycle in the plane (epsilon, sigma), an ellipse whose area is the energy dissipated per cycle](../assets/theory/harmonic_cycle.svg)
+
+**Signs.** For a relaxation function that decreases and is convex, as every
+Maxwell chain, ``-R'`` is positive and decreasing. Grouping the half-periods,
+
+```math
+\begin{aligned}
+M'' &= \int_0^\infty\bigl(-R'(u)\bigr)\sin(\omega u)\,\mathrm{d}u\\
+&= \sum_{k\ge0}\int_{2k\pi/\omega}^{(2k+1)\pi/\omega}
+\Bigl(-R'(u) + R'\bigl(u+\tfrac{\pi}{\omega}\bigr)\Bigr)\sin(\omega u)\,\mathrm{d}u \ge 0 ,
+\end{aligned}
+```
+
+and, splitting at ``u=\pi/(2\omega)`` where ``\cos(\omega u)`` first changes sign,
+
+```math
+\begin{aligned}
+M' &= R(0) + \int_0^{\pi/2\omega} R'(u)\cos(\omega u)\,\mathrm{d}u
+ + \int_{\pi/2\omega}^\infty\bigl(-R'(u)\bigr)\bigl(-\cos(\omega u)\bigr)\,\mathrm{d}u\\
+&\ge R\Bigl(\frac{\pi}{2\omega}\Bigr) \ge R(\infty),
+\end{aligned}
+```
+
+the last integral being non-negative by the same grouping. Hence
+``0\le\delta<\pi/2``. The two limits are those of the transform:
+``M^{*}\to R(\infty)`` as ``\omega\to0`` and ``M^{*}\to R(0)`` as ``\omega\to\infty``,
+where ``\delta\to0``.
+
+**Energy per cycle.** With ``\sigma = \varepsilon_0(M'\cos\omega t - M''\sin\omega t)``
+and ``\mathrm{d}\varepsilon = -\varepsilon_0\,\omega\sin(\omega t)\,\mathrm{d}t``, the work
+supplied over a period, which is dissipated since the state comes back, is
+
+```math
+\Delta W = \oint\sigma\,\mathrm{d}\varepsilon = \pi\,\varepsilon_0^2\,M'' ,
+```
+
+the area of the ellipse. The energy stored in the storage part, at its largest,
+is ``W = \tfrac12\varepsilon_0^2M'``, and their ratio is the loss factor:
+
+```math
+\frac{\Delta W}{2\pi\,W} = \frac{M''}{M'} = \tan\delta .
+```
+
+When the stress is imposed instead of the strain, the same steps with the
+creep function give the complex compliance ``J^{*}(\mathrm{i}\omega) = 1/M^{*}(\omega)``,
+by the product rule of [section 3](@ref th-laplace-carson). The meaning of
+these quantities for a system that vibrates, gain, phase, resonance and
+attenuation, is set out in the appendix
+[The harmonic oscillator](@ref th-harmonic-oscillator).
+
+**The standard linear solid.** The relaxation ``R(t) = E_\infty + E_1\,\mathrm{e}^{-t/\tau}``
+([`zener_maxwell`](@ref)) gives
+``M^{*} = E_\infty + E_1\,\mathrm{i}\omega\tau/(1+\mathrm{i}\omega\tau)``, hence
+
+```math
+\tan\delta = \frac{E_1\,\omega\tau}{E_\infty + (E_\infty + E_1)\,\omega^2\tau^2},
+```
+
+largest at ``\omega\tau = \sqrt{E_\infty/(E_\infty+E_1)}``, where it equals
+``E_1/\bigl(2\sqrt{E_\infty(E_\infty+E_1)}\bigr)``. The stress computed by the
+convolution, transient included, meets the asymptotic regime after a few
+relaxation times:
+
+```@example lc_harmonic
+using MeanFieldHomogenization, QuadGK, Plots
+E∞, E₁, τ, ω = 1.0, 3.0, 1.0, 2.0
+model = zener_maxwell(E∞, E₁, τ)
+R(t) = E∞ + E₁ * exp(-t / τ)
+# σ(t) = R(0) ε(t) + ∫₀ᵗ R′(u) ε(t − u) du for ε(t) = cos ωt
+σ(t) = R(0.0) * cos(ω * t) - E₁ / τ * quadgk(u -> exp(-u / τ) * cos(ω * (t - u)), 0, t)[1]
+M = complex_modulus(model, ω)
+ts = range(0, 8; length = 400)
+p1 = plot(ts, σ.(ts); lw = 2, label = "convolution", xlabel = "t / τ", ylabel = "σ / ε₀")
+plot!(p1, ts, real.(M .* exp.(im * ω .* ts)); ls = :dash, lw = 2, label = "Re(M* e^(iωt))")
+late = range(6, 6 + 2π / ω; length = 200)
+p2 = plot(cos.(ω .* late), σ.(late); lw = 2, label = "", xlabel = "ε / ε₀", ylabel = "σ / ε₀", aspect_ratio = :equal)
+plot(p1, p2; layout = (1, 2), size = (820, 330), left_margin = 4Plots.mm, bottom_margin = 4Plots.mm)
+```
+
+and the area of the loop is ``\pi M''``:
+
+```@example lc_harmonic
+loop = quadgk(t -> σ(t) * (-ω * sin(ω * t)), 6, 6 + 2π / ω)[1]
+(loop_area = loop, π_M″ = π * imag(M), tan_δ = imag(M) / real(M))
+```
+
+## [6. Causality: the relations of Kramers and Kronig](@id th-lc-kramers-kronig)
+
+A response cannot precede its cause. For the complex compliance
+``J^{*}(\mathrm{i}\omega) = A(\omega) + \mathrm{i}B(\omega)``, ``A`` even and ``B`` odd in ``\omega``,
+this has a precise consequence: seen as a function of a complex ``\omega``, it is
+holomorphic in the lower half-plane, and its real and imaginary parts on the
+real axis then determine each other [booij1982](@cite):
+
+```math
+\begin{aligned}
+B(\omega) &= \frac{2\omega}{\pi}\int_0^{\infty}\frac{A(x)-A(\omega)}{x^2-\omega^2}\,\mathrm{d}x,\\
+A(\omega) - A(\infty) &= -\frac{2}{\pi}\int_0^{\infty}\frac{xB(x)-\omega B(\omega)}{x^2-\omega^2}\,\mathrm{d}x ,
+\end{aligned}
+```
+
+``A(\infty) = J(0)`` being the instantaneous compliance; a material that flows
+adds the term ``-1/(\eta\omega)`` to the first. A material that dissipates
+(``B\ne0``) therefore has a storage that depends on the frequency: dissipation
+and dispersion go together, and a measured or fitted storage fixes the loss. The
+proofs, which rest on the theorems of Cauchy, the case of a pole at the origin,
+a power law and numerical checks are given in the appendix
+[Causality and the relations of Kramers and Kronig](@ref th-kramers-kronig).
+Every model of [The rheological model library](@ref man-rheological-models)
+satisfies them, its poles lying in the upper half-plane.
+
+## 7. Inversion: the hard direction
 
 Going *to* the transform domain is a quadrature. Coming back is not: the
 transform smooths, so inverting it amplifies whatever is left of the
@@ -273,11 +426,12 @@ fit: on a fractional Zener model the constrained fit is three times more
 accurate on the master curve than the unconstrained one, which puts half its
 moduli below zero.
 
-## 6. Where each piece lives
+## 8. Where each piece lives
 
 | | |
 |:---|:---|
 | the transform of a model | [`carson_relaxation`](@ref), [`carson_creep`](@ref) — [catalog](@ref man-rheological-models) |
+| the complex modulus | [`complex_modulus`](@ref), [`storage_modulus`](@ref), [`loss_modulus`](@ref), [`loss_factor`](@ref) |
 | back to the time domain | [`inverse_carson`](@ref) — [manual](@ref man-laplace-inversion) |
 | the exact chain conversion | [`maxwell_to_kelvin`](@ref), [`kelvin_to_maxwell`](@ref) |
 | fitting a chain to a transform | [`prony_fit_relaxation`](@ref), [`prony_fit_creep`](@ref) |
@@ -286,9 +440,13 @@ moduli below zero.
 
 ## Where to go next
 
-The next page, [The harmonic regime](@ref th-harmonic-regime), reads the
-transform at ``p=\mathrm i\omega``: complex moduli, attenuation and causality.
-[Aging linear Volterra behavior](@ref th-viscoelasticity) then treats
+What a complex modulus means for a structure that vibrates, its gain, its
+phase, its resonance and the attenuation of a wave, is the subject of the
+appendix [The harmonic oscillator](@ref th-harmonic-oscillator), and the
+proofs of section 6 that of
+[Causality and the relations of Kramers and Kronig](@ref th-kramers-kronig).
+The next page,
+[Aging linear Volterra behavior](@ref th-viscoelasticity), treats
 the materials this approach cannot, those whose kernel depends on the age at
 loading, by discretizing the Volterra operators directly. The rheological models
 whose transforms are used here are listed in

@@ -417,11 +417,12 @@ and the strain average fixes the mean strain ``\bar{\boldsymbol\varepsilon}`` of
 part of the current medium that remains,
 
 ```math
+\begin{aligned}
 (1 - \mathrm d\varphi)\,\bar{\boldsymbol\varepsilon}
-  = \big(\mathbb I - \mathrm d\tau\,\mathbb X\big):\boldsymbol E ,
-\qquad
-\mathbb X = \sum_j \dot\varphi_j\,\mathbb A_j^{\mathrm{dil}}(\mathbb C^{\mathrm{hom}})
-  + \sum_c \dot\varphi_c^\varepsilon\,\kappa_c\,\mathbb H_c(\mathbb C^{\mathrm{hom}}):\mathbb C^{\mathrm{hom}} .
+  &= \big(\mathbb I - \mathrm d\tau\,\mathbb X\big):\boldsymbol E ,\\
+\mathbb X &= \sum_j \dot\varphi_j\,\mathbb A_j^{\mathrm{dil}}(\mathbb C^{\mathrm{hom}})\\
+&\quad + \sum_c \dot\varphi_c^\varepsilon\,\kappa_c\,\mathbb H_c(\mathbb C^{\mathrm{hom}}):\mathbb C^{\mathrm{hom}} .
+\end{aligned}
 ```
 
 The remaining medium being homogeneous at the scale of the new inclusions, each

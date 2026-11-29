@@ -7,8 +7,8 @@
     binder, and [Numerical Laplace inversion](@ref man-laplace-inversion) for
     the return to the time domain of the last section.
 
-The **complex modulus** ``E^*(\omega)`` of a bituminous mixture through three
-nested scales, following [someCBM2022](@citet). The bitumen is viscoelastic
+The [complex modulus](@ref th-lc-complex-modulus) ``E^*(\omega)`` of a
+bituminous mixture through three nested scales, following [someCBM2022](@citet). The bitumen is viscoelastic
 (2S2P1D); the mineral phases are elastic. Every scheme being `ComplexF64`-safe,
 the correspondence principle amounts to running the homogenization with
 complex-valued stiffnesses.

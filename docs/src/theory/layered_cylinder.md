@@ -52,8 +52,11 @@ A stiffness that is transversely isotropic about ``\underline{e}_3`` has five
 constants, written here with Hill's moduli [hill1964](@cite):
 
 ```math
-k = \tfrac12(C_{1111} + C_{1122}),\quad l = C_{1133},\quad
-m = \tfrac12(C_{1111} - C_{1122}),\quad n = C_{3333},\quad p = C_{2323},
+\begin{aligned}
+k &= \tfrac12(C_{1111} + C_{1122}),& l &= C_{1133},\\
+m &= \tfrac12(C_{1111} - C_{1122}),& n &= C_{3333},\\
+p &= C_{2323},
+\end{aligned}
 ```
 
 ``k`` being the plane-strain bulk modulus, ``m`` and ``p`` the transverse and
@@ -110,10 +113,10 @@ For the transverse shear, with ``\chi = m/k`` and the amplitudes
 
 ```math
 \begin{aligned}
-U &= a\,r + (\chi - 1)\,b\,r^3 + \frac{c}{r^3} + (1 + \chi)\,\frac{d}{r},
-&\sigma_{rr} &= m\,\Big(2a - \frac{6c}{r^4} - \frac{4d}{r^2}\Big),\\
-V &= -a\,r + (\chi + 2)\,b\,r^3 + \frac{c}{r^3} - \chi\,\frac{d}{r},
-&\sigma_{r\theta} &= m\,\Big(-2a + 6b\,r^2 - \frac{6c}{r^4} - \frac{2d}{r^2}\Big).
+U &= a\,r + (\chi - 1)\,b\,r^3 + \frac{c}{r^3} + (1 + \chi)\,\frac{d}{r},\\
+\sigma_{rr} &= m\,\Big(2a - \frac{6c}{r^4} - \frac{4d}{r^2}\Big),\\
+V &= -a\,r + (\chi + 2)\,b\,r^3 + \frac{c}{r^3} - \chi\,\frac{d}{r},\\
+\sigma_{r\theta} &= m\,\Big(-2a + 6b\,r^2 - \frac{6c}{r^4} - \frac{2d}{r^2}\Big).
 \end{aligned}
 ```
 
@@ -545,10 +548,10 @@ only: with ``D = \tfrac12(E_{rr} - E_{\theta\theta})``,
 
 ```math
 \begin{aligned}
-\varepsilon_{rr} &= \Big(A_e - \frac{B_e}{r^2}\Big)e + \Big(A_\varepsilon - \frac{B_\varepsilon}{r^2}\Big)\varepsilon + U'\,D,
-& \varepsilon_{r\theta} &= \tfrac12\Big(\frac{2U}{r} - V' + \frac{V}{r}\Big)E_{r\theta},\\
-\varepsilon_{\theta\theta} &= \Big(A_e + \frac{B_e}{r^2}\Big)e + \Big(A_\varepsilon + \frac{B_\varepsilon}{r^2}\Big)\varepsilon + \frac{U + 2V}{r}\,D,
-& \varepsilon_{rz} &= \varphi'\,E_{rz},\quad \varepsilon_{\theta z} = \frac{\varphi}{r}\,E_{\theta z},
+\varepsilon_{rr} &= \Big(A_e - \frac{B_e}{r^2}\Big)e + \Big(A_\varepsilon - \frac{B_\varepsilon}{r^2}\Big)\varepsilon + U'\,D,\\
+\varepsilon_{r\theta} &= \tfrac12\Big(\frac{2U}{r} - V' + \frac{V}{r}\Big)E_{r\theta},\\
+\varepsilon_{\theta\theta} &= \Big(A_e + \frac{B_e}{r^2}\Big)e + \Big(A_\varepsilon + \frac{B_\varepsilon}{r^2}\Big)\varepsilon + \frac{U + 2V}{r}\,D,\\
+\varepsilon_{rz} &= \varphi'\,E_{rz},\quad \varepsilon_{\theta z} = \frac{\varphi}{r}\,E_{\theta z},
 \end{aligned}
 ```
 

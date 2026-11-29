@@ -180,9 +180,10 @@ traction ``p`` of the faces, with
 ``P = \ell_1^4 + a^2(2a^2 + 2z^2 - 3\rho^2)``,
 
 ```math
-\sigma_z = \frac{2p}{\pi}\Bigl[\psi - \frac{a z^2 P}{(\ell_2^2-\ell_1^2)^3\sqrt{\ell_2^2-a^2}}\Bigr],
-\qquad
-\sigma_1 = \frac{2p}{\pi}\Bigl[(1+2\nu)\,\psi + \frac{a z^2 P}{(\ell_2^2-\ell_1^2)^3\sqrt{\ell_2^2-a^2}}\Bigr],
+\begin{aligned}
+\sigma_z &= \frac{2p}{\pi}\Bigl[\psi - \frac{a z^2 P}{(\ell_2^2-\ell_1^2)^3\sqrt{\ell_2^2-a^2}}\Bigr],\\
+\sigma_1 &= \frac{2p}{\pi}\Bigl[(1+2\nu)\,\psi + \frac{a z^2 P}{(\ell_2^2-\ell_1^2)^3\sqrt{\ell_2^2-a^2}}\Bigr],
+\end{aligned}
 ```
 
 and ``\sigma_2``, ``\tau_z`` and the four stresses of a uniform shear traction
@@ -207,12 +208,13 @@ tractions ``-p`` and ``-\tau`` on the faces.
 angle ``\varphi`` of its front
 
 ```math
-K_{\mathrm I} = \frac{1}{\pi^{3/2}\sqrt a}\iint_{\text{disk}}
-  \frac{\sqrt{a^2-\rho_0^2}}{\lambda^2}\,p\,\mathrm dS ,
-\qquad
-K_{\mathrm{II}} + \mathrm i\,K_{\mathrm{III}} = \frac{1}{\pi^{3/2}\sqrt a}\iint_{\text{disk}}
-  \sqrt{a^2-\rho_0^2}\,\Bigl[\frac{\mathrm e^{-\mathrm i\varphi}\,\tau}{\lambda^2}
-  + \frac{\nu}{2-\nu}\,\frac{\mathrm e^{\mathrm i\varphi}(3a - \omega)\,\bar\tau}{a\,(a-\omega)^2}\Bigr]\mathrm dS ,
+\begin{aligned}
+K_{\mathrm I} &= \frac{1}{\pi^{3/2}\sqrt a}\iint_{\text{disk}}
+  \frac{\sqrt{a^2-\rho_0^2}}{\lambda^2}\,p\,\mathrm dS ,\\
+K_{\mathrm{II}} + \mathrm i\,K_{\mathrm{III}} &= \frac{1}{\pi^{3/2}\sqrt a}\iint_{\text{disk}}
+  \sqrt{a^2-\rho_0^2}\,\Bigl[\frac{\mathrm e^{-\mathrm i\varphi}\,\tau}{\lambda^2}\\
+&\qquad+ \frac{\nu}{2-\nu}\,\frac{\mathrm e^{\mathrm i\varphi}(3a - \omega)\,\bar\tau}{a\,(a-\omega)^2}\Bigr]\mathrm dS ,
+\end{aligned}
 ```
 
 ``\lambda`` the distance from the front point ``\underline E`` to the point

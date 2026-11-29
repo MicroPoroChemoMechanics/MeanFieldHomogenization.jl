@@ -54,10 +54,11 @@ where ``\underline{g}^\star`` is a constant vector and the integral converges,
 over an ellipsoid ``\Omega`` is
 
 ```math
-\bar{\underline{g}}^{\Omega}=\underline{g}^\star-\frac{1}{|\Omega|}\int\boldsymbol{P}_\kappa(\Omega;\underline{x}')\cdot\underline{\tau}_c(\underline{x}')\,\mathrm{d}V',
-\qquad
-\boldsymbol{P}_\kappa(\Omega;\underline{x}')=\int_{\Omega}\boldsymbol{\Gamma}_\kappa(\underline{x}-\underline{x}')\,\mathrm{d}V
-=-\frac{1}{4\pi\kappa}\,\underline{\operatorname{grad}}\,\underline{\operatorname{grad}}\,U_\Omega(\underline{x}') ,
+\begin{aligned}
+\bar{\underline{g}}^{\Omega}&=\underline{g}^\star-\frac{1}{|\Omega|}\int\boldsymbol{P}_\kappa(\Omega;\underline{x}')\cdot\underline{\tau}_c(\underline{x}')\,\mathrm{d}V',\\
+\boldsymbol{P}_\kappa(\Omega;\underline{x}')&=\int_{\Omega}\boldsymbol{\Gamma}_\kappa(\underline{x}-\underline{x}')\,\mathrm{d}V\\
+&=-\frac{1}{4\pi\kappa}\,\underline{\operatorname{grad}}\,\underline{\operatorname{grad}}\,U_\Omega(\underline{x}') ,
+\end{aligned}
 ```
 
 ``U_\Omega`` being the Newtonian potential of the homogeneous ellipsoid,
@@ -106,10 +107,11 @@ over ``V_{J+1}``), the terms in ``\underline{\tau}^0`` are
 and there remains
 
 ```math
+\begin{aligned}
 \bar{\underline{g}}^{\Omega_{J+1}}-\bar{\underline{g}}^{\Omega_{J}}
-=\Bigl(\frac{\boldsymbol{P}_{J+1}(\Omega_J)}{|\Omega_J|}-\frac{\boldsymbol{P}_{J+1}(\Omega_{J+1})}{|\Omega_{J+1}|}\Bigr)\cdot\int_{\Omega_J}\underline{\tau}\,\mathrm{d}V,
-\qquad
-\int_{\Omega_J}\underline{\tau}\,\mathrm{d}V=|\Omega_N|\sum_{K\le J}\varphi_K\,(k_K-k_{J+1})\,\bar{\underline{g}}^K ,
+&=\Bigl(\frac{\boldsymbol{P}_{J+1}(\Omega_J)}{|\Omega_J|}-\frac{\boldsymbol{P}_{J+1}(\Omega_{J+1})}{|\Omega_{J+1}|}\Bigr)\cdot\int_{\Omega_J}\underline{\tau}\,\mathrm{d}V,\\
+\int_{\Omega_J}\underline{\tau}\,\mathrm{d}V&=|\Omega_N|\sum_{K\le J}\varphi_K\,(k_K-k_{J+1})\,\bar{\underline{g}}^K ,
+\end{aligned}
 ```
 
 where ``\boldsymbol{P}_{J+1}`` is the Hill tensor in the medium of
@@ -119,9 +121,10 @@ it gives the mean gradient of the coating from those of the layers it
 surrounds: for ``J<N``,
 
 ```math
-\bar{\underline{g}}^{J+1}=\frac{1}{\omega_J}\sum_{K\le J}\varphi_K\,\bigl[\boldsymbol{1}-(k_{J+1}-k_K)\,\boldsymbol{T}_{J+1}\bigr]\cdot\bar{\underline{g}}^K,
-\qquad
-\boldsymbol{T}_{J+1}=\boldsymbol{P}_{J+1}(\Omega_{J+1})-\frac{\omega_{J+1}}{\varphi_{J+1}}\bigl(\boldsymbol{P}_{J+1}(\Omega_{J+1})-\boldsymbol{P}_{J+1}(\Omega_J)\bigr) .
+\begin{aligned}
+\bar{\underline{g}}^{J+1}&=\frac{1}{\omega_J}\sum_{K\le J}\varphi_K\,\bigl[\boldsymbol{1}-(k_{J+1}-k_K)\,\boldsymbol{T}_{J+1}\bigr]\cdot\bar{\underline{g}}^K,\\
+\boldsymbol{T}_{J+1}&=\boldsymbol{P}_{J+1}(\Omega_{J+1})-\frac{\omega_{J+1}}{\varphi_{J+1}}\bigl(\boldsymbol{P}_{J+1}(\Omega_{J+1})-\boldsymbol{P}_{J+1}(\Omega_J)\bigr) .
+\end{aligned}
 ```
 
 No assumption has been made on the gradient of the layers, which is not

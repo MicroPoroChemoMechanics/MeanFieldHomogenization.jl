@@ -139,11 +139,12 @@ variables are the densities. Over a step from ``d_{i,n}`` it solves, for every
 family, one of the two following equations:
 
 ```math
-\min\Big(d_i - d_{i,n},\ 1 - \frac{Y_i}{R_i(d_i)}\Big) = 0
-\quad\text{(rate independent)},
-\qquad
-d_i - d_{i,n} - \frac{\Delta t}{\tau}\,\Big\langle \frac{Y_i}{R_i(d_i)} - 1\Big\rangle = 0
+\begin{aligned}
+\min\Big(d_i - d_{i,n},\ 1 - \frac{Y_i}{R_i(d_i)}\Big) &= 0
+\quad\text{(rate independent)},\\
+d_i - d_{i,n} - \frac{\Delta t}{\tau}\,\Big\langle \frac{Y_i}{R_i(d_i)} - 1\Big\rangle &= 0
 \quad\text{(viscous)}.
+\end{aligned}
 ```
 
 The first is the complementarity of the growth and of the criterion: its root

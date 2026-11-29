@@ -86,8 +86,10 @@ The fluid in the cracks changes the stiffness the wave sees: sealed at high
 frequency, connected at low frequency, exchanging in between
 ([`pore_pressure_tensor`](@ref), [`poroelastic_parameters`](@ref) with `k_f`,
 [`squirt_flow`](@ref) in [Poromechanics](@ref manual-poromechanics)). A complex
-stiffness gives complex velocities, whose real part of the slowness is the
-phase velocity and whose imaginary part is the attenuation.
+stiffness gives a complex slowness, whose real part is the inverse of the
+phase velocity and whose imaginary part, times the frequency, is the
+attenuation (appendix [The harmonic oscillator](@ref th-harmonic-oscillator),
+section 6).
 
 ## A stress that closes cracks
 

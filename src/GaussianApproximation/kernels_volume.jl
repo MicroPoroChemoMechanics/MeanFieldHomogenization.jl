@@ -58,11 +58,13 @@ Fourth gradient of the smoothed biharmonic potential ``\\Phi_2`` at the distance
 ``\\mathbb{I} = \\boldsymbol{1}\\stackrel{s}{\\boxtimes}\\boldsymbol{1}``,
 
 ```math
-\\operatorname{grad}^4\\Phi_2 = A\\,(\\boldsymbol{1}\\otimes\\boldsymbol{1} + 2\\,\\mathbb{I})
- + B\\,\\bigl(\\boldsymbol{1}\\otimes\\boldsymbol{N} + \\boldsymbol{N}\\otimes\\boldsymbol{1}
+\\begin{aligned}
+\\operatorname{grad}^4\\Phi_2 &= A\\,(\\boldsymbol{1}\\otimes\\boldsymbol{1} + 2\\,\\mathbb{I})\\\\
+&\\quad + B\\,\\bigl(\\boldsymbol{1}\\otimes\\boldsymbol{N} + \\boldsymbol{N}\\otimes\\boldsymbol{1}
  + 2\\,(\\boldsymbol{1}\\stackrel{s}{\\boxtimes}\\boldsymbol{N}
- + \\boldsymbol{N}\\stackrel{s}{\\boxtimes}\\boldsymbol{1})\\bigr)
- + C\\,\\boldsymbol{N}\\otimes\\boldsymbol{N} .
+ + \\boldsymbol{N}\\stackrel{s}{\\boxtimes}\\boldsymbol{1})\\bigr)\\\\
+&\\quad + C\\,\\boldsymbol{N}\\otimes\\boldsymbol{N} .
+\\end{aligned}
 ```
 
 At the node, ``A = -1/(15(\\pi H)^{3/2})`` and ``B = C = 0``.

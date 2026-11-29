@@ -218,19 +218,21 @@ so that the mean strain of the hole follows from two integrals over the
 circle, computed by residues with ``\mathrm{d}\bar\sigma=-\mathrm{d}\sigma/\sigma^2``:
 
 ```math
-\oint u\,\bar n\,\mathrm{d}s=\frac{\kappa+1}{2\mu}\,\mathrm{i}\oint\Phi(\sigma)\,\overline{\omega'(\sigma)}\,\mathrm{d}\bar\sigma
-=\frac{(\kappa+1)\,\pi}{\mu}\,\Bigl(\Gamma-\sum_{k=1}^{N}k\,\overline{m_k}\,a_k\Bigr),
-\qquad
-\oint u\,n\,\mathrm{d}s=-\frac{\kappa+1}{2\mu}\,\mathrm{i}\oint\Phi(\sigma)\,\omega'(\sigma)\,\mathrm{d}\sigma
-=\frac{(\kappa+1)\,\pi}{\mu}\,\bigl(a_1-\Gamma\,m_1\bigr) .
+\begin{aligned}
+\oint u\,\bar n\,\mathrm{d}s&=\frac{\kappa+1}{2\mu}\,\mathrm{i}\oint\Phi(\sigma)\,\overline{\omega'(\sigma)}\,\mathrm{d}\bar\sigma\\
+&=\frac{(\kappa+1)\,\pi}{\mu}\,\Bigl(\Gamma-\sum_{k=1}^{N}k\,\overline{m_k}\,a_k\Bigr),\\
+\oint u\,n\,\mathrm{d}s&=-\frac{\kappa+1}{2\mu}\,\mathrm{i}\oint\Phi(\sigma)\,\omega'(\sigma)\,\mathrm{d}\sigma\\
+&=\frac{(\kappa+1)\,\pi}{\mu}\,\bigl(a_1-\Gamma\,m_1\bigr) .
+\end{aligned}
 ```
 
 Divided by the area of the hole, with ``A=1-\sum_kk\,|m_k|^2``,
 
 ```math
-\varepsilon^{c}_{22}+\varepsilon^{c}_{33}=\frac{\kappa+1}{\mu\,A}\operatorname{Re}\Bigl(\Gamma-\sum_kk\,\overline{m_k}\,a_k\Bigr),
-\qquad
-\varepsilon^{c}_{22}-\varepsilon^{c}_{33}+2\mathrm{i}\,\varepsilon^{c}_{23}=\frac{\kappa+1}{\mu\,A}\,\bigl(a_1-\Gamma\,m_1\bigr) .
+\begin{aligned}
+\varepsilon^{c}_{22}+\varepsilon^{c}_{33}&=\frac{\kappa+1}{\mu\,A}\operatorname{Re}\Bigl(\Gamma-\sum_kk\,\overline{m_k}\,a_k\Bigr),\\
+\varepsilon^{c}_{22}-\varepsilon^{c}_{33}+2\mathrm{i}\,\varepsilon^{c}_{23}&=\frac{\kappa+1}{\mu\,A}\,\bigl(a_1-\Gamma\,m_1\bigr) .
+\end{aligned}
 ```
 
 The elastic constants enter through the factor
@@ -424,9 +426,11 @@ characteristic equation of the compliances
 At the point ``\omega(\sigma)`` of the contour,
 
 ```math
-z_k=\frac{1-\mathrm{i}\mu_k}{2}\,\omega(\sigma)+\frac{1+\mathrm{i}\mu_k}{2}\,\overline{\omega(\sigma)}
-=\frac{1-\mathrm{i}\mu_k}{2}\Bigl(\sigma+\sum_{j=1}^{N}m_j\,\sigma^{-j}\Bigr)
-+\frac{1+\mathrm{i}\mu_k}{2}\Bigl(\sigma^{-1}+\sum_{j=1}^{N}\overline{m_j}\,\sigma^{j}\Bigr) .
+\begin{aligned}
+z_k&=\frac{1-\mathrm{i}\mu_k}{2}\,\omega(\sigma)+\frac{1+\mathrm{i}\mu_k}{2}\,\overline{\omega(\sigma)}\\
+&=\frac{1-\mathrm{i}\mu_k}{2}\Bigl(\sigma+\sum_{j=1}^{N}m_j\,\sigma^{-j}\Bigr)\\
+&\quad+\frac{1+\mathrm{i}\mu_k}{2}\Bigl(\sigma^{-1}+\sum_{j=1}^{N}\overline{m_j}\,\sigma^{j}\Bigr) .
+\end{aligned}
 ```
 
 For the ellipse, ``N=1``, the right-hand side is ``A_k\,\sigma+B_k/\sigma``:

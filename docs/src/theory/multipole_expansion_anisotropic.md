@@ -85,9 +85,11 @@ On the surface ``\underline{x}\cdot\mathbf{B}\,\underline{x} = 1`` of the partic
 ``\mathbf{B}\,\underline{x}``, and the continuity of temperature and of normal flux read
 
 ```math
-\sum_k a_k f_k + \sum_k b_k F_k = \sum_j d_j\,y_j(\boldsymbol{\Lambda}^{-1}\underline{x}) , \qquad
+\begin{aligned}
+\sum_k a_k f_k + \sum_k b_k F_k &= \sum_j d_j\,y_j(\boldsymbol{\Lambda}^{-1}\underline{x}) ,\\
 k_0\,(\mathbf{B}\underline{x})\cdot\underline{\operatorname{grad}}\Big(\sum_k a_k f_k + \sum_k b_k F_k\Big)
-  = \sum_j d_j\,(\mathbf{B}\underline{x})\cdot\boldsymbol{\Lambda}\,\underline{\operatorname{grad}}_u y_j .
+&= \sum_j d_j\,(\mathbf{B}\underline{x})\cdot\boldsymbol{\Lambda}\,\underline{\operatorname{grad}}_u y_j .
+\end{aligned}
 ```
 
 Both are projected on the surface harmonics of the particle with the

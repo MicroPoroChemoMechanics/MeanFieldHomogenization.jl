@@ -74,8 +74,10 @@ y_n^m = \sum_{k} K^{(2)}_{nk}(c)\;\hat{y}_k^m , \qquad
 the sums running over the degrees ``k`` of the parity of ``n``, with
 
 ```math
-K^{(2)}_{nk}(c) = \Big(\frac{c}{2}\Big)^n \frac{\sqrt{\pi}\,(k + \tfrac12)}{\Gamma\big(\tfrac{n-k}{2}+1\big)\,\Gamma\big(\tfrac{n+k}{2}+\tfrac32\big)} , \qquad
-K^{(3)}_{nk}(c) = \Big(\frac{c}{2}\Big)^{k+1} \frac{\sqrt{\pi}}{\Gamma\big(\tfrac{k-n}{2}+1\big)\,\Gamma\big(\tfrac{k+n}{2}+\tfrac32\big)} .
+\begin{aligned}
+K^{(2)}_{nk}(c) &= \Big(\frac{c}{2}\Big)^n \frac{\sqrt{\pi}\,(k + \tfrac12)}{\Gamma\big(\tfrac{n-k}{2}+1\big)\,\Gamma\big(\tfrac{n+k}{2}+\tfrac32\big)} ,\\
+K^{(3)}_{nk}(c) &= \Big(\frac{c}{2}\Big)^{k+1} \frac{\sqrt{\pi}}{\Gamma\big(\tfrac{k-n}{2}+1\big)\,\Gamma\big(\tfrac{k+n}{2}+\tfrac32\big)} .
+\end{aligned}
 ```
 
 The first relation is a finite identity between polynomials; the second
@@ -103,11 +105,13 @@ gives a diagonal ``\mathbf{Z}^m``. A Kapitza or a surface-conductive interface o
 interface, which at the order ``m`` read, with ``P_i = P_i^m``,
 
 ```math
-\int_{-1}^{1}\frac{P_i\,P_j}{\sqrt{q_0^2-x^2}}\,\mathrm{d}x
-\quad\text{(Kapitza)} , \qquad
-\int_{-1}^{1}\frac{(1-x^2)\,P_i'\,P_j'}{\sqrt{q_0^2-x^2}}\,\mathrm{d}x
- + \frac{m^2}{q_0^2-1}\int_{-1}^{1}\frac{\sqrt{q_0^2-x^2}\,P_i\,P_j}{1-x^2}\,\mathrm{d}x
-\quad\text{(surface conduction)} .
+\begin{aligned}
+&\int_{-1}^{1}\frac{P_i\,P_j}{\sqrt{q_0^2-x^2}}\,\mathrm{d}x
+\quad\text{(Kapitza)} ,\\
+&\int_{-1}^{1}\frac{(1-x^2)\,P_i'\,P_j'}{\sqrt{q_0^2-x^2}}\,\mathrm{d}x
+ + \frac{m^2}{q_0^2-1}\int_{-1}^{1}\frac{\sqrt{q_0^2-x^2}\,P_i\,P_j}{1-x^2}\,\mathrm{d}x\\
+&\qquad\text{(surface conduction)} .
+\end{aligned}
 ```
 
 The second follows from the weak form of the surface conduction: on
@@ -147,9 +151,11 @@ particle ``I``, are a regular field about ``I``:
 particles,
 
 ```math
-\eta_{tksl} = (-1)^{s+k+l}\,\pi\,\big(k+\tfrac12\big)\Big(\frac{c_J}{2}\Big)^{t+1}\Big(\frac{c_I}{2}\Big)^{k}
-\sum_{r \ge 0} Y_{t+k+2r}^{s-l}(\underline{R})
-\sum_{j=0}^{r}\frac{(c_J/2)^{2(r-j)}\,(c_I/2)^{2j}}{(r-j)!\,\Gamma\big(t+r-j+\tfrac32\big)\,j!\,\Gamma\big(k+j+\tfrac32\big)} .
+\begin{aligned}
+\eta_{tksl} &= (-1)^{s+k+l}\,\pi\,\big(k+\tfrac12\big)\Big(\frac{c_J}{2}\Big)^{t+1}\Big(\frac{c_I}{2}\Big)^{k}
+\sum_{r \ge 0} Y_{t+k+2r}^{s-l}(\underline{R})\\
+&\qquad\sum_{j=0}^{r}\frac{(c_J/2)^{2(r-j)}\,(c_I/2)^{2j}}{(r-j)!\,\Gamma\big(t+r-j+\tfrac32\big)\,j!\,\Gamma\big(k+j+\tfrac32\big)} .
+\end{aligned}
 ```
 
 The series in ``r`` behaves as ``\big((|c_I|+|c_J|)/|\underline{R}|\big)^{2r}``: it
@@ -428,9 +434,11 @@ square roots take the signs of the octant of the point.
 The interior and exterior ellipsoidal harmonics are
 
 ```math
-\mathbb{E}_n^m = E_n^m(\rho)\,E_n^m(\mu)\,E_n^m(\nu) , \qquad
-\mathbb{F}_n^m = F_n^m(\rho)\,E_n^m(\mu)\,E_n^m(\nu) , \qquad
-F(\rho) = (2n+1)\,E(\rho)\int_\rho^\infty \frac{\mathrm{d}t}{E(t)^2\sqrt{t^2-h_3^2}\sqrt{t^2-h_2^2}} ,
+\begin{aligned}
+\mathbb{E}_n^m &= E_n^m(\rho)\,E_n^m(\mu)\,E_n^m(\nu) ,\\
+\mathbb{F}_n^m &= F_n^m(\rho)\,E_n^m(\mu)\,E_n^m(\nu) ,\\
+F(\rho) &= (2n+1)\,E(\rho)\int_\rho^\infty \frac{\mathrm{d}t}{E(t)^2\sqrt{t^2-h_3^2}\sqrt{t^2-h_2^2}} ,
+\end{aligned}
 ```
 
 the first a polynomial of degree ``n``, the second decaying as ``\rho^{-n-1}``. The
@@ -632,9 +640,11 @@ each solution is a Papkovich–Neuber field of ``\underline{i}_j Y_k^l`` or of
 vector harmonics are decaying spherical solutions:
 
 ```math
-\underline{Y}^{(1)}_{k-1,m} \mapsto \big(4(1-\nu_0) + k\big)\,\underline{U}^{(1)}_{k-1,m} , \qquad
-\underline{Y}^{(2)}_{k,m} \mapsto 4(1-\nu_0)\,\underline{U}^{(2)}_{k,m} , \qquad
-\underline{Y}^{(3)}_{k+1,m} \mapsto \underline{U}^{(3)}_{k+1,m} ,
+\begin{aligned}
+\underline{Y}^{(1)}_{k-1,m} &\mapsto \big(4(1-\nu_0) + k\big)\,\underline{U}^{(1)}_{k-1,m} ,\\
+\underline{Y}^{(2)}_{k,m} &\mapsto 4(1-\nu_0)\,\underline{U}^{(2)}_{k,m} ,\\
+\underline{Y}^{(3)}_{k+1,m} &\mapsto \underline{U}^{(3)}_{k+1,m} ,
+\end{aligned}
 ```
 
 and ``\underline{\operatorname{grad}}\,Y_k^l = \underline{U}^{(1)}_{k,l}``. The response then enters

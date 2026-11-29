@@ -68,11 +68,12 @@ The same stress reads as a linear law with strain-rate dependent coefficients,
 eqs. (20)–(22):
 
 ```math
-\boldsymbol{\sigma} = 3k\,\mathbb{J}:\boldsymbol{d} + 2\mu\,\mathbb{K}:\boldsymbol{d} + \sigma^p\,\boldsymbol{1},
-\qquad
-k = \frac{f_a'(Y)}{Y},\quad
-\mu = -\frac{t\,f_a'(Y)}{2\,d_d},\quad
-\sigma^p = h + k\Big(\frac{t}{T}\,Y - d_v\Big),
+\begin{aligned}
+\boldsymbol{\sigma} &= 3k\,\mathbb{J}:\boldsymbol{d} + 2\mu\,\mathbb{K}:\boldsymbol{d} + \sigma^p\,\boldsymbol{1},\\
+k &= \frac{f_a'(Y)}{Y},\quad
+\mu = -\frac{t\,f_a'(Y)}{2\,d_d},\\
+\sigma^p &= h + k\Big(\frac{t}{T}\,Y - d_v\Big),
+\end{aligned}
 ```
 
 with positive moduli, since ``Y < 0`` and ``f_a' < 0``. One checks that

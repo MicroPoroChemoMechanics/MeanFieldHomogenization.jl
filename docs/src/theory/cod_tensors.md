@@ -804,12 +804,13 @@ with ``\mathrm{d}S' = ab\,\mathrm{d}S_{y'}``, its transform is that of the
 hemispherical cap,
 
 ```math
-\int_{\|\underline{y}'\|\le 1}
-  e^{-i\,\underline{Z}\cdot\underline{y}'}\,\sqrt{1-\|\underline{y}'\|^{2}}\;\mathrm{d}S_{y'}
-= \int_0^1\!\!\int_0^{2\pi} e^{-i\|\underline{Z}\| r\cos\theta}\sqrt{1-r^2}\,r\,\mathrm{d}\theta\,\mathrm{d}r
-= 2\pi\,\frac{j_1(\|\underline{Z}\|)}{\|\underline{Z}\|},
-\qquad
-j_1(s) = \frac{\sin s - s\cos s}{s^{2}},
+\begin{aligned}
+&\int_{\|\underline{y}'\|\le 1}
+  e^{-i\,\underline{Z}\cdot\underline{y}'}\,\sqrt{1-\|\underline{y}'\|^{2}}\;\mathrm{d}S_{y'}\\
+&\quad= \int_0^1\!\!\int_0^{2\pi} e^{-i\|\underline{Z}\| r\cos\theta}\sqrt{1-r^2}\,r\,\mathrm{d}\theta\,\mathrm{d}r\\
+&\quad= 2\pi\,\frac{j_1(\|\underline{Z}\|)}{\|\underline{Z}\|},\\
+&j_1(s) = \frac{\sin s - s\cos s}{s^{2}},
+\end{aligned}
 ```
 
 with ``\underline{Z} = \boldsymbol{S}\cdot\underline{\xi}^{\star}``. The integral of the
@@ -833,12 +834,13 @@ the directions ``\varphi`` and ``\varphi+\pi`` pair into an integral over the wh
 line, and
 
 ```math
+\begin{aligned}
 \boldsymbol{\Lambda}(\underline{x})
-= \frac12\int_0^{2\pi}\hat{\boldsymbol{Q}}^{\star}_{nn}(\boldsymbol{S}^{\dagger}\cdot\underline{\kappa}^{\star})\,
-  g(\underline{\kappa}^{\star}\cdot\underline{y})\,\mathrm{d}\varphi ,
-\qquad
-g(s) = \frac{1}{2\pi}\int_{-\infty}^{+\infty}\rho\,j_1(\rho)\,e^{i\rho s}\,\mathrm{d}\rho
-= \frac12\bigl[\mathbb{1}_{|s|<1} - \delta(s-1) - \delta(s+1)\bigr] ,
+&= \frac12\int_0^{2\pi}\hat{\boldsymbol{Q}}^{\star}_{nn}(\boldsymbol{S}^{\dagger}\cdot\underline{\kappa}^{\star})\,
+  g(\underline{\kappa}^{\star}\cdot\underline{y})\,\mathrm{d}\varphi ,\\
+g(s) &= \frac{1}{2\pi}\int_{-\infty}^{+\infty}\rho\,j_1(\rho)\,e^{i\rho s}\,\mathrm{d}\rho\\
+&= \frac12\bigl[\mathbb{1}_{|s|<1} - \delta(s-1) - \delta(s+1)\bigr] ,
+\end{aligned}
 ```
 
 the last equality being checked on the direct transform:
@@ -1428,9 +1430,12 @@ is linear in ``\underline n\otimes\underline n`` and in
 ``\underline n\otimes\underline n\otimes\underline n\otimes\underline n``:
 
 ```math
-\frac{4\pi}{3}\,\mathbb H = h\Bigl[\tfrac12\bigl(\boldsymbol 1\stackrel{s}{\boxtimes}\underline n\otimes\underline n
-  + \underline n\otimes\underline n\stackrel{s}{\boxtimes}\boldsymbol 1\bigr)-\frac{\nu_0}{2}\,\underline n\otimes\underline n\otimes\underline n\otimes\underline n\Bigr],
-\qquad h=\frac{32\,(1-\nu_0^2)}{3\,(2-\nu_0)\,E_0},
+\begin{aligned}
+\frac{4\pi}{3}\,\mathbb H &= h\Bigl[\tfrac12\bigl(\boldsymbol 1\stackrel{s}{\boxtimes}\underline n\otimes\underline n
+  + \underline n\otimes\underline n\stackrel{s}{\boxtimes}\boldsymbol 1\bigr)\\
+&\qquad-\frac{\nu_0}{2}\,\underline n\otimes\underline n\otimes\underline n\otimes\underline n\Bigr],\\
+h &=\frac{32\,(1-\nu_0^2)}{3\,(2-\nu_0)\,E_0},
+\end{aligned}
 ```
 
 with ``(\boldsymbol a\stackrel{s}{\boxtimes}\boldsymbol b)_{ijkl}=(a_{ik}b_{jl}+a_{il}b_{jk})/2``. Summed
@@ -1440,11 +1445,11 @@ orientations enter through two moments only, the crack density tensors of
 [kachanov1993](@citet),
 
 ```math
-\boldsymbol\alpha=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i,
-\qquad
-\mathbb\beta=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i\otimes\underline n_i\otimes\underline n_i,
-\qquad
-\Delta\mathbb S=h\Bigl[\tfrac12\bigl(\boldsymbol 1\stackrel{s}{\boxtimes}\boldsymbol\alpha+\boldsymbol\alpha\stackrel{s}{\boxtimes}\boldsymbol 1\bigr)-\frac{\nu_0}{2}\,\mathbb\beta\Bigr] .
+\begin{aligned}
+\boldsymbol\alpha &=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i,\\
+\mathbb\beta &=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i\otimes\underline n_i\otimes\underline n_i,\\
+\Delta\mathbb S &=h\Bigl[\tfrac12\bigl(\boldsymbol 1\stackrel{s}{\boxtimes}\boldsymbol\alpha+\boldsymbol\alpha\stackrel{s}{\boxtimes}\boldsymbol 1\bigr)-\frac{\nu_0}{2}\,\mathbb\beta\Bigr] .
+\end{aligned}
 ```
 
 They describe any distribution of orientations, discrete or continuous. For
@@ -1503,13 +1508,14 @@ complementary strain energy ``W^\ast`` minus the work ``\Phi^\ast`` of the given
 displacements:
 
 ```math
-\mathcal{P}(\underline{u}) = W(\underline{u}) - \Phi(\underline{u})
-= \frac12\int_\Omega\boldsymbol{\varepsilon}:\mathbb{C}:\boldsymbol{\varepsilon}\,\mathrm{d}V
-  - \int_{S_T}\underline{T}^d\cdot\underline{u}\,\mathrm{d}S ,
-\qquad
-\mathcal{P}^\ast(\boldsymbol{\sigma}) = W^\ast(\boldsymbol{\sigma}) - \Phi^\ast(\boldsymbol{\sigma})
-= \frac12\int_\Omega\boldsymbol{\sigma}:\mathbb{S}:\boldsymbol{\sigma}\,\mathrm{d}V
+\begin{aligned}
+\mathcal{P}(\underline{u}) &= W(\underline{u}) - \Phi(\underline{u})\\
+&= \frac12\int_\Omega\boldsymbol{\varepsilon}:\mathbb{C}:\boldsymbol{\varepsilon}\,\mathrm{d}V
+  - \int_{S_T}\underline{T}^d\cdot\underline{u}\,\mathrm{d}S ,\\
+\mathcal{P}^\ast(\boldsymbol{\sigma}) &= W^\ast(\boldsymbol{\sigma}) - \Phi^\ast(\boldsymbol{\sigma})\\
+&= \frac12\int_\Omega\boldsymbol{\sigma}:\mathbb{S}:\boldsymbol{\sigma}\,\mathrm{d}V
   - \int_{S_u}\underline{T}\cdot\underline{u}^d\,\mathrm{d}S .
+\end{aligned}
 ```
 
 At the solution, by Clapeyron's theorem

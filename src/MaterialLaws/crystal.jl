@@ -75,9 +75,11 @@ whose vectors are its cube axes. On each system ``s`` of normal
 ```
 
 ```math
-\\boldsymbol{\\varepsilon}^p = \\sum_s \\gamma_s\\,\\boldsymbol{P}_s,\\qquad
-r_s = \\tau_0 + Q \\sum_j h_{sj}\\left(1 - e^{-b\\,v_j}\\right),\\qquad
-h_{sj} = \\text{latent} + (1 - \\text{latent})\\,\\delta_{sj},
+\\begin{aligned}
+\\boldsymbol{\\varepsilon}^p &= \\sum_s \\gamma_s\\,\\boldsymbol{P}_s,\\\\
+r_s &= \\tau_0 + Q \\sum_j h_{sj}\\left(1 - e^{-b\\,v_j}\\right),\\\\
+h_{sj} &= \\text{latent} + (1 - \\text{latent})\\,\\delta_{sj},
+\\end{aligned}
 ```
 
 ``\\langle x \\rangle = \\max(x, 0)``. A system slips only beyond its critical
