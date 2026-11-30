@@ -431,6 +431,10 @@ uniform stress; the anisotropic one, stiff along the directions where the
 aggregate flows least, keeps the grains closer to the average and gives a
 stiffer estimate.
 
+## Where to go next
+
+Next in this chapter: [The incremental tangent approach](@ref ml-theory-incremental-tangent) — phases with a history linearized by their tangents at each step, isotropic projection; a particle-reinforced alloy.
+
 ---
 
 *This page was generated using [Literate.jl](https://github.com/fredrikekre/Literate.jl).*

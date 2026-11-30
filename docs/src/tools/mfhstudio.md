@@ -15,6 +15,10 @@ everything it does not recognize.
 The script stays the deliverable. The studio is a way of writing one, not a
 format to be locked into.
 
+!!! note "Code shown, not run"
+    The blocks of this page start a local server and open a browser; the
+    documentation build shows them without running them.
+
 ## Starting the studio
 
 The studio comes with the package. In a Julia session:
@@ -122,7 +126,7 @@ interface can express:
 | `02_cracked_solid.jl` | cracks entering with a *density*, and orientation averaging |
 | `03_coated_inclusion.jl` | one inclusion with concentric shells |
 | `04_conductivity_fibers.jl` | the same schemes answering a **conduction** problem |
-| `05_two_scales.jl` | the multiscale seam, and a sweep reaching through it |
+| `05_two_scales.jl` | the multiscale mechanism, and a sweep reaching through it |
 | `06_laminate_basics.jl` | the exact laminate; Backus, and both bounds saturating |
 | `07_laminate_interfaces.jl` | an imperfect interface and the size effect it brings |
 | `08_laminate_multiscale.jl` | a layer that is itself a homogenized cell |
@@ -137,8 +141,7 @@ library belongs to the package.
 
 They are the studio's own output, written by the same code generation as your
 scripts from the model each one embeds, which is why they reopen with every
-form filled in; the tests check that they still match what the studio writes
-today. The hand-written demos in `scripts/` do not reopen that way: they build
+form filled in; the tests check that they still match what the studio writes. The hand-written demos in `scripts/` do not reopen that way: they build
 their cells at top level, the way one writes Julia directly, and the studio
 *preserves* those verbatim rather than offering them for editing. Read
 `scripts/` for the physics; open the library to change the parameters.
@@ -267,7 +270,7 @@ unbounded in its own plane — faces you.
 !!! note "A cell, not an inclusion"
     A laminate cannot be put inside a matrix. Embedding one would need its Hill
     tensor, which is a different and open problem. It sits beside an RVE in the
-    scale graph, and the two connect through the ordinary seam.
+    scale graph, and the two connect through the ordinary mechanism.
 
 Layers are given **either** by volume fraction (summing to 1) **or** by absolute
 thickness, never a mix — MeanFieldHomogenization refuses that, and so does the
@@ -336,7 +339,7 @@ The answer is a table in the output panel rather than a figure: a gradient is
 not a curve.
 
 A sensitivity crosses scales like everything else — the `nested` lens composes
-through the seam, and the whole chain is differentiated in one pass.
+through the mechanism, and the whole chain is differentiated in one pass.
 
 ## Multiscale
 
@@ -352,7 +355,7 @@ reads that key (see [Multiscale models](@ref man-multiscale)).
 
 The **Scales** panel draws that graph. Each box is a scale; the blue dot on its
 right is its effective property; the dashed slots are the property keys of its
-phases. Dragging the dot onto a slot creates the seam — the connector appears
+phases. Dragging the dot onto a slot creates the mechanism — the connector appears
 and the Julia updates immediately. Clicking a connector detaches it.
 
 The screenshot reproduces the foam/paste model of the multiscale manual: a
@@ -363,7 +366,7 @@ clinker inclusions. The generated script emits `build_foam()` **before**
 A scale cannot feed itself: a connection that would close a cycle is refused
 when it is made, not when the script runs.
 
-The sweep can cross scales too. The `nested` lens reaches through a seam into
+The sweep can cross scales too. The `nested` lens reaches through a mechanism into
 the inner cell, so sweeping the foam's porosity from the outer model is one
 lens rather than a hand-written closure:
 
@@ -586,7 +589,7 @@ The companions of the library continue with
 [Finite-element coupling](@ref fe-coupling), where a homogenized microstructure
 becomes the material law of a structural computation.
 
-- [Multiscale models](@ref man-multiscale) — what the seam means and what it
+- [Multiscale models](@ref man-multiscale) — what the mechanism means and what it
   costs
 - [Laminates](@ref man-laminates) — the theory behind the stack, and everything
   the interface does not expose

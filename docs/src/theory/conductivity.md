@@ -72,13 +72,13 @@ full in [Concentration and contribution tensors](@ref th-concentration) §4: eac
 
 ## 4. What transposes untouched, and what does not
 
-**The schemes transpose entirely.** Dilute, Mori-Tanaka, self-consistent,
+**The schemes transpose entirely.** Dilute, Mori–Tanaka, self-consistent,
 differential, the bounds, the N-body models: all of them are written on
 concentration and contribution tensors, never on the order of the constitutive
 tensor. Dispatching on a 2-tensor is enough — see
 [Homogenization schemes](@ref th-homogenization).
 
-**Two things genuinely differ, and both are in the order-2 problem's favor.**
+**Two things differ, and both are in the order-2 problem's favor.**
 
 The acoustic tensor of the order-4 problem is a sextic polynomial in the wave
 direction, which is why an arbitrarily anisotropic ``\mathbb{P}`` needs the

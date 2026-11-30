@@ -58,7 +58,7 @@ under the same function names.
 
 Callbacks are keyword arguments named after the generic they implement.
 
-```julia
+```@example custom
 using MeanFieldHomogenization, TensND
 
 # A morphology whose Hill tensor you happen to know (here: delegate to a
@@ -78,8 +78,11 @@ homogenize(rve, MoriTanaka(), :C)
 The same object works in conduction — feed the RVE a `:K` property and the
 callback receives a 2nd-order tensor:
 
-```julia
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
+```@example custom
+rve_K = RVE()
+add_phase!(rve_K, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
+add_phase!(rve_K, :I, blob, Dict(:K => TensISO{3}(10.0)); fraction = 0.25)
+homogenize(rve_K, MoriTanaka(), :K)
 ```
 
 !!! note "Callbacks must accept kw..."
@@ -89,10 +92,10 @@ add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(2.0)); fraction = :res
 ### Flat objects and densities
 
 A zero-volume object is measured by a density, not a volume fraction. Set
-`density_factor` (the prefactor of the amount × contribution seam) and supply
+`density_factor` (the prefactor of the amount × contribution mechanism) and supply
 the **two-argument** contributions:
 
-```julia
+```@example custom
 crack = EllipticCrack(1.0, 0.25)
 
 flat = CustomInclusion((1.0, 0.25, 0.0);
@@ -101,7 +104,8 @@ flat = CustomInclusion((1.0, 0.25, 0.0);
     inverse_property_contribution = (P₀; kw...) -> inverse_property_contribution(crack, P₀; kw...),
     property_contribution  = (P₀; kw...) -> property_contribution(crack, P₀; kw...))
 
-add_phase!(rve, :cracks, flat, Dict(:C => C_matrix); density = 0.08)
+add_phase!(rve, :cracks, flat, Dict(:C => iso_stiffness(30.0, 10.0)); density = 0.08)
+homogenize(rve, MoriTanaka(), :C)
 ```
 
 ### Internally heterogeneous inclusions
@@ -146,7 +150,7 @@ blob = CustomInclusion(; hill_tensor = (P₀; kw...) -> my_solver(P₀))
 
 ## Durable approach — subtyping
 
-```julia
+```@example custom
 struct MyBlob{T, B <: TensND.AbstractBasis} <: MeanFieldHomogenization.AbstractCustomInclusion{T}
     radius::T
     eccentricity::T
@@ -163,14 +167,19 @@ MeanFieldHomogenization.shape_tensor(b::MyBlob)      = MeanFieldHomogenization.s
 
 MeanFieldHomogenization.Elasticity.hill_tensor(b::MyBlob, P₀::TensND.AbstractTens; kw...) =
     hill_tensor(_equivalent(b), P₀; kw...)
+
+mine = RVE()
+add_phase!(mine, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
+add_phase!(mine, :I, MyBlob(1.0, 0.3, CanonicalBasis{3, Float64}()), Dict(:C => iso_stiffness(60.0, 20.0)); fraction = 0.2)
+homogenize(mine, Dilute(), :C)
 ```
 
 Subtyping gives access to sensitivities: because `radius` and `eccentricity` are
 plain `<:Number` fields, `derivative`, `gradient` and `jacobian` reach them
 with no extra code.
 
-```julia
-derivative(rve, Dilute(), geometry(:I, :eccentricity);
+```@example custom
+derivative(mine, Dilute(), geometry(:I, :eccentricity);
            indexer = C -> canonical_components(C)[1, 1, 1, 1])
 ```
 
@@ -205,7 +214,7 @@ MeanFieldHomogenization.Cracks.cod_tensor(c::MyCrack, K₀::TensND.AbstractTens{
 
 ## Check before you wire
 
-```julia
+```@example custom
 check_inclusion_interface(blob)                           # elasticity, fraction
 check_inclusion_interface(flat; amount = :density)        # elasticity, density
 check_inclusion_interface(blob; physics = :conduction)    # transport
@@ -273,9 +282,9 @@ the flag asks whether a single ``\mathbb C_1`` describes the interior, and
 
 ## Where to go next
 
-[Brinkman inclusions](@ref man-brinkman), on the next page, enter through this
-interface with a size in place of a Hill tensor. The three pages after it apply
-the interface to shapes with no closed form:
+[Brinkman inclusions](@ref man-brinkman), with conduction, enter through this
+interface with a size in place of a Hill tensor. Three pages apply the
+interface to shapes with no closed form:
 [Heterogeneities of any shape](@ref man-gaussian-inclusions) solves the integral
 equation of the shape on a grid of Gaussians,
 [Finite-element inclusions](@ref man-fe-inclusions) obtains the response from a
@@ -291,3 +300,5 @@ enters one morphology through each level and compares the three answers.
   — the docstrings
 - `scripts/27_user_inclusion_sensitivity.jl` — sensitivities through a
   user-defined type
+
+Next in this chapter: [Cracks](@ref man-cracks) — the crack opening displacement tensor, the compliance contribution and the crack density.

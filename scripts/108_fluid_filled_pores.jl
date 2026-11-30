@@ -218,11 +218,13 @@ amplification
 # fluid in a solid of Poisson ratio zero. In that case eq. (14) gives 3 for
 # the sphere (``\delta = -2/3``), ``5/2`` for the needle (``\delta = -3/5``),
 # and ``1/(1 - 3\pi\zeta/4) \simeq 1 + 2.36\,\zeta`` for a narrow crack: the
-# values quoted by the article. Computed:
+# values quoted by the article, printed beside the computed ones:
 
 needle_value = skempton(Spheroid(1.0e4), κ_rigid; ν = 0.0)
 crack_slope = (skempton(Spheroid(1.0e-4), κ_rigid; ν = 0.0) - 1) / 1.0e-4
-(sphere = skempton(sphere, κ_rigid; ν = 0.0), needle = needle_value, crack_slope = crack_slope, three_π_over_4 = 3π / 4)
+(computed = (sphere = skempton(sphere, κ_rigid; ν = 0.0), needle = needle_value, crack_slope = crack_slope),
+    published = (sphere = quantity("amplification_sphere"), needle = quantity("amplification_needle"),
+        crack_slope = quantity("amplification_crack_slope")))
 
 # The same coefficient for the granite and its water, for a sphere and for
 # the flattest pore of the figure:
@@ -294,7 +296,7 @@ println("               k (MPa)     μ (MPa)")
 # Sealed, the cracks keep their water, which stiffens them; connected, the
 # water of a compressed crack escapes to the spheres and to the cracks that the
 # load opens. The pressures of the sealed families under a confining
-# pressure, by Mori-Tanaka, show the imbalance that drives the flow: the
+# pressure, by Mori–Tanaka, show the imbalance that drives the flow: the
 # compliant cracks squeeze their water to about the confining pressure (a
 # little more, the solid around them carrying more than the remote stress),
 # the stiff spheres shield theirs.

@@ -26,7 +26,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 E, ν = 30.0, 0.2
 k_m, μ_m = E / (3 * (1 - 2ν)), E / (2 * (1 + ν))
@@ -78,16 +78,19 @@ scheme machinery then computes the appropriate contribution internally
 for whichever scheme is requested:
 
 ```@example tutcracks
-function build(ρ)
+function build(ε)
     r = RVE(; distribution_shape = Ellipsoid(1.0))
     add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => C0); fraction = :rest)
-    add_phase!(r, :CRACK, PennyCrack(1.0), Dict(:C => C0); density = ρ, symmetrize = IsoSymmetrize())
+    add_phase!(r, :CRACK, PennyCrack(1.0), Dict(:C => C0); density = ε, symmetrize = IsoSymmetrize())
     return r
 end
 crack_density(build(0.05), :CRACK)
 ```
 
-`symmetrize = IsoSymmetrize()` declares a **uniform spatial
+`distribution_shape = Ellipsoid(1.0)` gives the cell the spherical
+distribution of the inclusions that the Ponte Castañeda–Willis and Maxwell
+schemes need ([Distribution shape](@ref man-distribution-shape)); the other
+schemes ignore it. `symmetrize = IsoSymmetrize()` declares a **uniform spatial
 distribution of crack orientations** (see the
 [porous benchmark tutorial](@ref tut-porous-benchmark) for the same
 keyword on ordinary inclusions), so the macroscopic effect of an
@@ -104,7 +107,7 @@ finite interface stiffness (spring-like faces).
 ## Effective modulus vs. crack density
 
 ```@example tutcracks
-ρs = collect(range(0.0, 0.3; length = 20))
+εs = collect(range(0.0, 0.3; length = 20))
 schemes = [
     (MoriTanaka(), "MoriTanaka", :black),
     (AsymmetricSelfConsistent(; select_best = true), "AsymmetricSelfConsistent", :purple),
@@ -113,12 +116,12 @@ schemes = [
 ]
 
 plt = plot(;
-    xlabel = "crack density ρ", ylabel = "k_eff",
+    xlabel = "crack density ε", ylabel = "effective bulk modulus k",
     legend = :bottomleft, framestyle = :box, size = (760, 480),
 )
 for (sch, label, color) in schemes
-    ks = [k_mu(best_fit_iso(homogenize(build(ρ), sch, :C)))[1] for ρ in ρs]
-    plot!(plt, ρs, ks; label = label, color = color, lw = 2)
+    ks = [k_mu(best_fit_iso(homogenize(build(ε), sch, :C)))[1] for ε in εs]
+    plot!(plt, εs, ks; label = label, color = color, lw = 2)
 end
 plt
 ```

@@ -69,7 +69,7 @@ algebra that makes the answer a *tensor*. Everything outside the dashed box is
 exact and enforced — the standardization, the inverse component transform, and
 a decode that puts the components into a structured TensND type in the
 inclusion's own frame, with the dependence on the reference moduli applied
-analytically. The network is only asked for what is genuinely unknown: how the
+analytically. The network is only asked for what is unknown: how the
 dimensionless components vary with the *shape*.
 
 ```mermaid
@@ -212,7 +212,7 @@ check_inclusion_interface(nn_spheroid(0.4))
 
 ## §3 What is exact regardless of the fit
 
-A surrogate should only ever learn what is genuinely unknown. Three properties
+A surrogate should only ever learn what is unknown. Three properties
 of the Hill tensor are exact, and all three are enforced by construction rather
 than fitted — so they hold to machine precision no matter how badly the network
 is trained.
@@ -360,7 +360,7 @@ two teacher evaluations at two Poisson ratios by solving the 2×2 system
 componentwise.
 
 The consequence is visible in the table below: the generic model, which fits
-``\nu_0``, degrades towards the incompressible end where ``d`` varies fastest, whereas
+``\nu_0``, degrades toward the incompressible end where ``d`` varies fastest, whereas
 the affine model is *flat* in ``\nu_0`` — it never saw a Poisson ratio at all.
 
 ````@example neural_inclusion
@@ -410,7 +410,7 @@ plt
 
 Level A means there is nothing left to implement: the surrogate is a drop-in
 `Ellipsoid`, in elasticity and in transport. The inclusion is tilted, so the
-effective tensor is genuinely anisotropic and a dropped rotation cannot hide
+effective tensor is anisotropic and a dropped rotation cannot hide
 behind an isotropic answer.
 
 One caveat, and it is the shipped models' only real restriction: they are trained for

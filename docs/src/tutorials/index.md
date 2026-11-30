@@ -9,11 +9,17 @@ assumption about how the phases interact.
 The groups follow the chapters of [Theory](@ref th-index), in the same order,
 so that a tutorial sits where its theory is: the problems of a single
 heterogeneity first, then the schemes that turn them into effective
-properties, then the extensions to conductivity and viscoelasticity. Two
-groups have no theory chapter of their own, differentiation and symbolic
-computation. Simplest first within each group. Pages under `generated/` are
+properties, then the extensions to conductivity and viscoelasticity. One
+group has no theory chapter of its own, symbolic computation. Simplest first
+within each group. Pages under `generated/` are
 produced from the runnable demos in `scripts/` by
 [Literate.jl](https://github.com/fredrikekre/Literate.jl).
+
+!!! tip "Where each subject lives"
+    Theory, Manual and Tutorials have the same sections, in the same order:
+    the derivation of a notion in Theory, its syntax in the Manual, a worked
+    calculation in the Tutorials. [One table](@ref man-subject-table) gives
+    the three pages of each subject.
 
 ## First steps
 
@@ -34,7 +40,7 @@ average acts on it, and inclusions that go beyond the ellipsoid. Theory:
 | [Hill polarization tensors in practice](@ref tut-hill-tensors) | `hill_tensor` on four geometries; residues vs cubature on an anisotropic matrix; the Eshelby tensor against its closed form; `P` → a dilute estimate |
 | [Hill tensors by reduction to a sphere](@ref tut-hill-reduction) | every Hill tensor is that of a sphere in a transformed medium: the same tensor computed both ways, on a spheroid in a transversely isotropic matrix, a triaxial ellipsoid in a triclinic one and an elliptically orthotropic matrix |
 | [Symmetrization](@ref tut-symmetrization) | exact rotation-group average vs best-fit projection |
-| [The custom-inclusion interface](@ref tut-custom-inclusion-contract) | plugging an arbitrary morphology into every scheme — the three entry levels, the density seam, free orientation averaging |
+| [The custom-inclusion interface](@ref tut-custom-inclusion-contract) | plugging an arbitrary morphology into every scheme — the three entry levels, the density mechanism, free orientation averaging |
 | [An inclusion whose response is a neural network](@ref tut-neural-inclusion) | both phases — how a surrogate is **trained** (schematics of the network and of the fitting loop, the recorded learning curve) and how a trained one is **used**: what stays exact whatever the fit, accuracy against the closed form, every scheme, and the derivative with respect to the *morphology* |
 | [Replacing a finite-element solve by a surrogate](@ref tut-neural-excentered-sphere) | the case the machinery exists for: the eccentric-core sphere, whose concentration tensors have no closed form. Level B with the 6-component transversely isotropic pair, the contrast ratios that replace level A's homogeneity, the accuracy against the finite elements, the speed-up, and a derivative with respect to the **eccentricity** |
 
@@ -75,21 +81,13 @@ their volume-averaged concentration tensors instead. Theory:
 | [Imperfect interfaces: what they do to the local fields](@ref tut-layered-spheroid-interfaces) | pointwise temperature and flux, streamlines, conductance sweep, 3-D view |
 | [Highly conducting interfaces](@ref tut-layered-spheroid-hc) | equivalent conductivity of an HC-coated particle vs aspect ratio |
 | [A layered spheroid, meshed](@ref tut-axi-layered-spheroid) | the same body by Fourier axisymmetric finite elements: calibrated against the two closed forms, taken to nests neither covers, then replaced by a surrogate trained on the cell so the morphology becomes differentiable |
-| [Nanocomposites: the equivalent particle](@ref tut-nano-spheroids) | a Gurtin-Murdoch interface condensed into a particle stiffness, its three limiting shapes reproduced exactly, and the size effect it produces through an ordinary Mori-Tanaka estimate — no new scheme needed |
+| [Nanocomposites: the equivalent particle](@ref tut-nano-spheroids) | a Gurtin-Murdoch interface condensed into a particle stiffness, its three limiting shapes reproduced exactly, and the size effect it produces through an ordinary Mori–Tanaka estimate — no new scheme needed |
 
 ## Homogenization schemes
 
 The schemes that turn those solutions into effective properties: the mean-field
-estimates, the exact laminate, and the two **N-body** schemes, which resolve the
-interactions inclusion by inclusion and so need a `ParticleAssembly`, a cell
-that carries positions, rather than an `RVE`. The cluster model on cubic arrays
-and the equivalent inclusion method against a published table are under
-**Applications**: each exists to reproduce one paper's numbers rather than to
-teach the library. Theory: [Homogenization schemes](@ref th-homogenization);
-for the N-body schemes, [interaction tensors](@ref th-interaction),
-[the cluster model](@ref th-cluster) and
-[the equivalent inclusion method](@ref th-eim), with the API on the
-[particle-assembly manual page](@ref man-assemblies).
+estimates and the exact laminate. Theory:
+[Homogenization schemes](@ref th-homogenization).
 
 | Page | What it shows |
 | :--- | :--- |
@@ -98,7 +96,28 @@ for the N-body schemes, [interaction tensors](@ref th-interaction),
 | [Periodic multilayer: the exact laminate solution](@ref tut-laminate) | a cell with no matrix and no Eshelby problem: the exact effective tensor, per-layer concentration, the bounds it saturates |
 | [Imperfect interfaces in a laminate, and the size effect](@ref tut-laminate-interfaces) | the four interface models on a planar interface, and the interface *density* that makes the period matter |
 | [Multiscale chaining: explicit and declarative, side by side](@ref tut-laminate-multiscale) | the two ways of chaining scales, the same answer, and the `ForwardDiff` pass that goes through both |
-| [Chaining scales through an N-body scheme](@ref tut-multiscale-assemblies) | the declarative multiscale seam with an assembly on either side, and why chaining two N-body estimates needs the *anisotropic* Green operator: a cluster estimate on a cubic array is cubic, not isotropic. Three scales end to end, plus a sensitivity across them |
+
+## Interactions between inclusions
+
+The **N-body** schemes resolve the interactions inclusion by inclusion and so
+need a `ParticleAssembly`, a cell that carries positions, rather than an `RVE`.
+The cluster model on cubic arrays and the equivalent inclusion method against a
+published table are under **Applications**: each exists to reproduce one
+paper's numbers rather than to teach the library. Theory:
+[interaction tensors](@ref th-interaction), [the cluster model](@ref th-cluster)
+and [the equivalent inclusion method](@ref th-eim); API on the
+[particle-assembly manual page](@ref man-assemblies).
+
+| Page | What it shows |
+| :--- | :--- |
+| [Chaining scales through an N-body scheme](@ref tut-multiscale-assemblies) | the declarative multiscale mechanism with an assembly on either side, and why chaining two N-body estimates needs the *anisotropic* Green operator: a cluster estimate on a cubic array is cubic, not isotropic. Three scales end to end, plus a sensitivity across them |
+
+## Beyond the effective stiffness
+
+Theory: [Levin's theorem](@ref th-levin).
+
+| Page | What it shows |
+| :--- | :--- |
 | [Thermal expansion and Biot tensor](@ref tut-levin) | Levin's theorem on the concentration tensors of a scheme: the thermal expansion of a two-phase composite under five schemes, anisotropic with aligned platelets, the Biot tensor of a solid with pores and pressurized cracks, and both in closed form |
 
 ## Extension to conductivity
@@ -117,7 +136,7 @@ for the N-body schemes, [interaction tensors](@ref th-interaction),
 | [Choosing a numerical Laplace inversion](@ref tut-laplace-inversion) | four algorithms measured against four exact pairs; why branch cuts are not the problem and oscillation is; the Gaver-Stehfest optimum and why more terms is worse; `ForwardDiff` straight through |
 | [Frequency or time?](@ref tut-freq-vs-time) | the complex-modulus and time-domain ALV approaches, cross-checked on the same non-aging composite |
 | [Volterra operators: interpolation and inversion](@ref tut-volterra-inversion) | histories and kernels between the instants, doubled instants for loads that jump, and the creep function by inverting the relaxation operator, checked against two closed-form pairs (Zener, aging Maxwell); convergence on uniform and logarithmic grids |
-| [Aging viscoelastic schemes side by side](@ref tut-alv-schemes) | Dilute / Mori-Tanaka / Maxwell / PCW on one creep test; the aspect ratio; where the distribution shape decides the answer |
+| [Aging viscoelastic schemes side by side](@ref tut-alv-schemes) | Dilute / Mori–Tanaka / Maxwell / PCW on one creep test; the aspect ratio; where the distribution shape decides the answer |
 | [Aging creep: loading age against inclusion shape](@ref tut-aging-ages-aspect) | aging and morphology on the same output: three loading ages × three aspect ratios, and why the shape effect is an offset independent of the age |
 | [Derivatives through the aging-viscoelastic calculation](@ref tut-alv-sensitivities) | `ForwardDiff` through the Volterra assembly: the `set_param` lens for RVE parameters, closure capture for moduli and relaxation times |
 | [A creeping laminate](@ref tut-laminate-alv) | the exact multilayer in aging viscoelasticity: the same algebra with Volterra products in place of tensor products |
@@ -132,7 +151,7 @@ The derivatives of an estimate, and what they are used for. Theory:
 | Page | What it shows |
 | :--- | :--- |
 | [Derivatives and sensitivities](@ref tut-sensitivities) | differentiate any result with `ForwardDiff`, no finite differences |
-| [One derivative, several routes](@ref tut-derivative-routes) | the coefficient of a tensor in each symmetry class that contains it, and the chain rule that relates the derivatives taken in two classes |
+| [One derivative, several approaches](@ref tut-derivative-routes) | the coefficient of a tensor in each symmetry class that contains it, and the chain rule that relates the derivatives taken in two classes |
 | [From derivatives to a strength criterion](@ref tut-strength-criteria) | those derivatives as a macroscopic strength criterion |
 | [Nonlinear solvers for the self-consistent fixed point](@ref tut-nonlinear-solvers) | `NonlinearSolve.jl` instead of Picard, and sensitivities that agree either way |
 | [Nonlinear homogenization by the secant method](@ref tut-secant-elastoplasticity) | elastic–perfectly plastic porous solid, closed by second moments |

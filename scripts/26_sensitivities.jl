@@ -46,11 +46,11 @@ const idxC = C -> get_array(C)[1, 1, 1, 1]
 
 # ── 1) Scalar sensitivity w.r.t. the volume fraction ────────────────────────
 ∂_f = derivative(rve, MoriTanaka(), amount(:I); indexer = idxC)
-@printf "\n[1] ∂C[1111]/∂f_I    (Mori-Tanaka)  = %.6f\n" ∂_f
+@printf "\n[1] ∂C[1111]/∂f_I    (Mori–Tanaka)  = %.6f\n" ∂_f
 
 # ── 2) Sensitivity w.r.t. the inclusion bulk modulus ────────────────────────
 ∂_k = derivative(rve, MoriTanaka(), property(:I, :C, :k); indexer = idxC)
-@printf "[2] ∂C[1111]/∂k_I    (Mori-Tanaka)  = %.6f\n" ∂_k
+@printf "[2] ∂C[1111]/∂k_I    (Mori–Tanaka)  = %.6f\n" ∂_k
 
 # ── 3) Geometry sensitivity (sphere → the effect is zero, but the machinery
 #       runs and demonstrates the lens API).

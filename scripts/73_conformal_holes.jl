@@ -289,7 +289,7 @@ function plane_cell(c, hole, f; kw...)
     return rve
 end
 const c_strain = plane_strain_stiffness(C₀)
-schemes = ["Mori-Tanaka" => MoriTanaka(), "differential" => DifferentialScheme(), "self-consistent" => SelfConsistent()]
+schemes = ["Mori–Tanaka" => MoriTanaka(), "differential" => DifferentialScheme(), "self-consistent" => SelfConsistent()]
 fs = range(0, 0.25; length = 11)
 plane_bulk(t) = (c = canonical_components(t); (c[1, 1, 1, 1] + c[1, 1, 2, 2]) / 2)
 panels = map(["circle" => ConformalHole(()), "triangle" => polygon(3, 100)]) do (name, hole)
@@ -317,7 +317,7 @@ bulk_shear(isotropify(homogenize(at_random, SelfConsistent(), :C))) ./ (k_matrix
 #
 # A thin plate loaded in its plane is in plane stress. Its mean fields satisfy
 # the equations of plane strain with another bulk modulus, and the cell is the
-# same with the plane-stress stiffness of the plate. Young's modulus of a plate
+# same with the plane-stress stiffness of the plate. Young modulus of a plate
 # with holes of four sections, by the self-consistent scheme. The estimate is a
 # general tensor of the plane, which these sections leave isotropic: its moduli
 # are read on its isotropic part.
@@ -357,3 +357,7 @@ end
 # The conductivity across aligned pores then follows from the scheme as for
 # any inclusion; along the pores it is that of the mixture law, the pores being
 # prisms.
+
+# ## Where to go next
+#
+# Next in this chapter: [The elliptic hole, from an isotropic to an anisotropic plate](@ref app-elliptic-hole) — the stress along the edge of an elliptic hole in an isotropic plate and in an orthotropic plywood sheet, against the closed forms and the tables of the two classical books; the stress ahead of the tip; the same hole as an inclusion and as an insulator.

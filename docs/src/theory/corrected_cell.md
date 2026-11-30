@@ -33,7 +33,7 @@ uncorrected computation needs `R/a` between 10 and 40 before it can be trusted.
 
 ```@example cell
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 # The geometry the correction is about: an inclusion of size a at the center of a
 # meshed ball of radius R, with the boundary condition applied on ∂Ω.
@@ -315,7 +315,7 @@ abandoned: the implied cavity volume is 2.9 % wrong at ``V_\Omega/V_{\mathcal D}
 = 8`` and 9.2 % at 216, with the concentration error tracking it, and convergence
 of ``O(h)`` where the direct approach gives more.
 
-One consequence of that approach is worth keeping even after abandoning it:
+One consequence of that approach remains after abandoning it:
 **normalize by the volume the meshed wall actually encloses**, not by the closed
 form. Integrating over one boundary and dividing by another's volume leaves a
 systematic error of the geometry's own size, and refining removes none of it
@@ -338,8 +338,7 @@ because it shrinks both together.
 
 ### Two exact answers, and why they are exact
 
-Two numbers from this construction are worth reading as statements rather than
-as measurements.
+Two numbers from this construction are statements rather than measurements.
 
 **Transverse isotropy holds to round-off.** For an axisymmetric cavity,
 ``\mathbb A_{1212} = (\mathbb A_{1111} - \mathbb A_{1122})/2`` and the
@@ -447,8 +446,8 @@ three problems on the same mesh:
 
 | Family | Boundary condition | Yields |
 |:--|:--|:--|
-| **traction**, ``\boldsymbol\Sigma^{(i)}\cdot\underline{n} = \underline{e}_i`` | ``\underline{u}\big\|_{\partial\Omega} = (\mathbb S_0:\boldsymbol\Sigma^{(i)})\cdot\underline{x}`` | columns of ``\boldsymbol{B}_s`` |
-| **dipole**, unit intensity ``\underline{e}_m`` | ``\underline{u}\big\|_{\partial\Omega} = -b\,S_f\bigl(\operatorname{\mathbf{grad}}\,\boldsymbol G:\mathbb C_0\cdot\underline{n}\bigr)\cdot\underline{e}_m`` | columns of ``\boldsymbol{B}_u`` |
+| **traction**, ``\boldsymbol\Sigma^{(i)}\cdot\underline{n} = \underline{e}_i`` | ``\underline{u}\big\rvert_{\partial\Omega} = (\mathbb S_0:\boldsymbol\Sigma^{(i)})\cdot\underline{x}`` | columns of ``\boldsymbol{B}_s`` |
+| **dipole**, unit intensity ``\underline{e}_m`` | ``\underline{u}\big\rvert_{\partial\Omega} = -b\,S_f\bigl(\operatorname{\mathbf{grad}}\,\boldsymbol G:\mathbb C_0\cdot\underline{n}\bigr)\cdot\underline{e}_m`` | columns of ``\boldsymbol{B}_u`` |
 
 ``\boldsymbol{B}_s`` is the COD tensor of the *truncated* cell; ``\boldsymbol{B}_u`` is
 its response to the crack's own far field. Superposing,
@@ -491,6 +490,6 @@ dipole term gains against the closed form of the opening tensor. The pore
 declination of §4 is used by
 [A recycled-concrete aggregate, by axisymmetric Fourier elements](@ref app-recycled-aggregate),
 and the calls that run these solves are described in
-[Finite-element inclusions](@ref man-fe-inclusions). The last page of the
-chapter, [Elliptic integrals](@ref th-elliptic-integrals), documents the special
+[Finite-element inclusions](@ref man-fe-inclusions). The next
+appendix, [Elliptic integrals](@ref th-elliptic-integrals), documents the special
 functions on which the closed forms of the foundations rely.

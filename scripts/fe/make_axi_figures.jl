@@ -260,7 +260,7 @@ end
 #
 #  The engineering figure of the paper: a recycled-concrete aggregate whose
 #  adhered mortar softens (E₂ ↓) at fixed old-aggregate fraction, for several
-#  eccentricities of the core.  Mori-Tanaka, aggregate volume fraction 0.4.
+#  eccentricities of the core.  Mori–Tanaka, aggregate volume fraction 0.4.
 
 want("contrast") && let
     C₀ = C_PASTE
@@ -272,7 +272,7 @@ want("contrast") && let
     plt = plot(;
         xlabel = "E₂ / E_m   (adhered mortar / fresh paste)",
         ylabel = "E_eff / E_m", xscale = :log10, legend = :topleft, size = (700, 470),
-        title = "Recycled aggregate (Mori-Tanaka, f = $fracs, w = $W_CORE, " *
+        title = "Recycled aggregate (Mori–Tanaka, f = $fracs, w = $W_CORE, " *
             "E₁/E_m = $(round(E_agg / E_paste, digits = 1)), ν = 0.2)",
         titlefontsize = 10,
     )
@@ -335,7 +335,7 @@ want("contrast") && let
     )
 
     println(report, "## Effective Young modulus of a recycled-aggregate mortar\n")
-    println(report, "`E_eff/E_m`, Mori-Tanaka, `f = $fracs`, `w = $W_CORE`,")
+    println(report, "`E_eff/E_m`, Mori–Tanaka, `f = $fracs`, `w = $W_CORE`,")
     println(report, "`E_agg/E_m = $(E_agg / E_paste)`, all Poisson ratios 0.2.\n")
     println(report, "| E₂/E_m | α = 0 | α = 0.4 | α = 0.8 | α = 0 exact |")
     println(report, "| ---: | ---: | ---: | ---: | ---: |")

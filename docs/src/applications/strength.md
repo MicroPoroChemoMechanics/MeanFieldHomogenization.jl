@@ -17,8 +17,8 @@ through three nested homogenization scales.
 | Scale | RVE | Phases | Scheme |
 |:-----:|:----|:-------|:------:|
 | 1 | Hydrate foam (HF) | oriented hydrate needles + water + air | Self-Consistent |
-| 2 | Cement paste (CP) | HF matrix + clinker grains | Mori-Tanaka |
-| 3 | Mortar (MO) | CP matrix + sand grains | Mori-Tanaka |
+| 2 | Cement paste (CP) | HF matrix + clinker grains | Mori–Tanaka |
+| 3 | Mortar (MO) | CP matrix + sand grains | Mori–Tanaka |
 
 The criterion needs ``\partial \mathbb C^{\mathrm{hom}}_{\mathrm{MO}}/\partial
 \mu_{\mathrm{hyd}}``, propagated through all three scales. Echoes assembles it by an
@@ -47,12 +47,17 @@ using TensND
 using ForwardDiff
 using LinearAlgebra
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+using JSON
+gr();
 
-const d_clin, d_hyd, d_san = 3.15, 2.073, 2.648
-const K_clin, μ_clin = 116.7, 53.8
-const K_hyd_ref, μ_hyd_ref = 18.7, 11.8
-const K_san, μ_san = 37.8, 44.3
+# Densities (relative to water) and phase moduli (GPa) of pichler2011.
+lit = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "pichler2011.json"))["quantities"]
+v(name) = lit[name]["value"]
+const d_clin, d_hyd, d_san = v("rho_clin"), v("rho_hyd"), v("rho_san")
+const K_clin, μ_clin = v("k_clin"), v("mu_clin")
+const K_hyd_ref, μ_hyd_ref = v("k_hyd"), v("mu_hyd")
+const K_san, μ_san = v("k_san"), v("mu_san")
+const w_full, m_hyd = v("water_per_cement_full"), v("hydrate_mass_factor")   # 0.42 and 1.42 of Powers' model
 
 # Water/air are regularized to a tiny positive stiffness: it selects the
 # percolating SC branch and keeps the iteration smooth (deliberate deviation
@@ -63,11 +68,15 @@ const NTHETA = 20
 const ω_aspect = 1.0e4
 
 f_clin(wc, α) = (1 - α) / (1 + d_clin * wc)
-f_w(wc, α) = d_clin * (wc - 0.42α) / (1 + d_clin * wc)
-f_hyd(wc, α) = 1.42 * d_clin / d_hyd * α / (1 + d_clin * wc)
+f_w(wc, α) = d_clin * (wc - w_full * α) / (1 + d_clin * wc)
+f_hyd(wc, α) = m_hyd * d_clin / d_hyd * α / (1 + d_clin * wc)
 fh_san(wc, sc) = sc / d_san / (1 / d_clin + wc + sc / d_san)
-αmax(wc) = min(1.0, wc / 0.42)
+αmax(wc) = min(1.0, wc / w_full)
 nothing # hide
+```
+
+```@example strength
+Main.show_literature("pichler2011") # hide
 ```
 
 ## Scale 1 — hydrate foam (multi-bin self-consistent)
@@ -159,11 +168,11 @@ end
 nothing # hide
 ```
 
-## Scales 2 and 3 — cement paste and mortar (Mori-Tanaka)
+## Scales 2 and 3 — cement paste and mortar (Mori–Tanaka)
 
 The converged foam is a `TensTI{4}`; [`best_fit_ti`](@extref TensND TensND.best_fit_ti) extracts its physical
 5-parameter TI stiffness (Echoes does the same with `tensor(C_hf.array, TI)`)
-before the two Mori-Tanaka stages: clinker grains in the foam matrix (CP), then
+before the two Mori–Tanaka stages: clinker grains in the foam matrix (CP), then
 sand grains in the paste matrix (MO).
 
 ```@example strength
@@ -290,7 +299,7 @@ measures.
 The dual number above is put by hand on the argument `μ_b0` of the chain. The
 same derivative is the one of the parameter `property(:HYD1, :C, :μ)`, the shear
 modulus of the phase `:HYD1` of the foam ([Sensitivities](@ref man-sensitivities)).
-At the scale of the foam, the two routes give the same number:
+At the scale of the foam, the two approaches give the same number:
 
 ```@example strength
 wc, α = 0.5, αmax(0.5) * (1 - 1e-12)
@@ -390,7 +399,7 @@ J_mo = ForwardDiff.jacobian(p -> vec(get_array(build_mo(wc, sc, rebuildTI(p)))),
 (size_dHF_dμ = size(dHF_dμ), size_J_cp = size(J_cp), size_J_mo = size(J_mo))
 ```
 
-The chain rule is now literally a product of these Jacobians — ``\partial\mathbb
+The chain rule is a product of these Jacobians — ``\partial\mathbb
 C_{\mathrm{MO}}/\partial\mu = J_{\mathrm{MO}}\,J_{CP}\,\partial\mathbb C_{HF}/\partial\mu`` — and it
 reproduces the single-pass result to machine precision:
 
@@ -476,7 +485,7 @@ differentiated at once — a hand-rolled `ForwardDiff.Tag` seeded into
 
 The [declarative style](@ref man-multiscale) writes the same chain as a
 single object, a phase property *being* another cell plus a scheme. Here the
-last two scales are plain Mori-Tanaka stages with nothing in between, so they
+last two scales are plain Mori–Tanaka stages with nothing in between, so they
 port directly:
 
 ```@example strength
@@ -509,9 +518,9 @@ chain is *written*, not in what it computes.
 
 ### Why the foam stage keeps its explicit form here
 
-The seam between the hydrate foam and the cement paste is **not** a plain
+The mechanism between the hydrate foam and the cement paste is **not** a plain
 hand-off: the converged `TensTI{4,T,8}` is passed through `best_fit_ti` before
-the Mori-Tanaka stage, to match what Echoes does. A `Homogenized` resolves to
+the Mori–Tanaka stage, to match what Echoes does. A `Homogenized` resolves to
 whatever the inner scheme returns, so a post-processing step of that kind has
 to happen outside it.
 
@@ -519,7 +528,7 @@ That is the general rule stated in [Multiscale models](@ref man-multiscale):
 the declarative style is for chains whose scales hand results straight to one
 another; a scale that needs a projection, a criterion or a change of variables
 in between keeps its explicit form. Both styles are supported in their own right, and mixing
-them — as here, explicit at the foam seam and declarative afterwards — is
+them — as here, explicit at the foam mechanism and declarative afterwards — is
 normal.
 
 ### What the declarative form would provide

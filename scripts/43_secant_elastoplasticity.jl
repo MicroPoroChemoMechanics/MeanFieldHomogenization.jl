@@ -101,7 +101,7 @@ using TensND
 using ForwardDiff
 using Printf
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" before Literate runs
+gr();
 
 # ## §1 The porous material
 #

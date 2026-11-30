@@ -12,10 +12,10 @@ Darcy flow are the same mathematical problem, so the same functions serve all
 four — the dispatch is on the **order of the property tensor you pass**, not on
 a keyword.
 
-```julia
+```@example conductivity
 using MeanFieldHomogenization, TensND
 
-C₀ = TensISO{3}(3 * 70.0, 2 * 30.0)   # order 4 → elasticity
+C₀ = iso_stiffness(70.0, 30.0)        # order 4 → elasticity
 K₀ = TensISO{3}(5.0)                  # order 2 → conduction
 
 hill_tensor(Ellipsoid(1.0), C₀)       # order-4 Hill tensor ℙ
@@ -38,17 +38,18 @@ hill_tensor(Ellipsoid(1.0), K₀)       # order-2 Hill tensor 𝐏
 Isotropic, transversely isotropic and fully anisotropic conductivities are
 `TensND` order-2 tensors:
 
-```julia
-using MeanFieldHomogenization, TensND, LinearAlgebra
+```@example conductivity
+using LinearAlgebra
 
 K_iso   = TensISO{3}(2.5)                              # isotropic
 K_ti    = TensND.TensTI{2}(1.0, 4.0, (0., 0., 1.))     # transverse, axial, axis
 K_aniso = TensND.Tens(Matrix(Diagonal([3.2, 0.5, 0.6]))) # orthotropic
+nothing #hide
 ```
 
 ## The Hill and Eshelby tensors
 
-```julia
+```@example conductivity
 ell = Ellipsoid(3.0, 1.0, 1.0)        # prolate spheroid
 
 P = hill_tensor(ell, K_iso)           # 𝐏(𝐀, 𝐊)
@@ -73,7 +74,7 @@ these are ``\boldsymbol{P} = \boldsymbol{1}/(3k_0)`` and
 An RVE carries its conduction properties under the `:K` key, and every scheme
 works unchanged:
 
-```julia
+```@example conductivity
 rve = RVE()
 add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
 add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(20.0)); fraction = 0.3)
@@ -81,6 +82,7 @@ add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(20.0)); fraction = 0.3
 K_MT = homogenize(rve, MoriTanaka(), :K)
 K_SC = homogenize(rve, SelfConsistent(), :K)
 K_D  = homogenize(rve, DifferentialScheme(), :K)
+first.(canonical_components.((K_MT, K_SC, K_D)))    # the three isotropic conductivities
 ```
 
 The third argument selects the physics: `:C` for elasticity, `:K` for
@@ -90,17 +92,18 @@ independently.
 ## Cracks
 
 The transport analog of the crack compliance is the **crack resistivity
-contribution** ``\boldsymbol{R}``, a rank-1 order-2 tensor: only the normal
-component of the flux can jump across a crack. It is assembled from a scalar
+contribution** ``\boldsymbol{R}``, a rank-1 order-2 tensor: the temperature
+jumps across an insulating crack, by an amount driven by the normal component
+of the flux alone. It is assembled from a scalar
 COD ``b``, with the same geometric factors ``3/4`` (elliptic) and ``2/\pi``
 (ribbon) as in elasticity.
 
-```julia
+```@example conductivity
 pc = PennyCrack(1.0)
 K₀ = TensISO{3}(2.5)
 
 b  = cod_tensor(pc, K₀)                    # scalar COD, = 8/(3πK) for a penny
-R  = inverse_property_contribution(pc, K₀)       # 𝐑 = (3/4)·b·(ŵ⊗ŵ)
+R  = inverse_property_contribution(pc, K₀)       # 𝐑 = (3/4)·b·(n⊗n)
 ΔR = delta_inverse_property(pc, R, 0.05)        # dilute correction at density ε
 ```
 
@@ -116,16 +119,16 @@ In conduction, composite particles with imperfect interfaces are provided by:
   low-conducting ([`KapitzaInterface`](@ref)) and highly-conducting
   ([`SurfaceConductiveInterface`](@ref)) models.
 
-```julia
+```@example conductivity
 s = LayeredSpheroid(
     (1.0,), (2.0,), (TensISO{3}(1e-6),);            # insulating oblate core
     interfaces = (MeanFieldHomogenization.SurfaceConductiveInterface(2.0),),
     Nseries = 5,
 )
 
-A = gradient_gradient_concentration(s, TensISO{3}(1e-6), TensISO{3}(1.0))  # ⟨∇T⟩ = 𝐀_Ω·𝐇
-B = flux_gradient_concentration(s, TensISO{3}(1e-6), TensISO{3}(1.0))      # ⟨𝐊∇T⟩ = 𝐁_Ω·𝐇
-k_eq = B[1, 1] / A[1, 1]                                          # equivalent particle
+A = gradient_gradient_concentration(s, TensISO{3}(1e-6), TensISO{3}(1.0))  # ⟨grad T⟩ = 𝐀_Ω·𝐇
+B = flux_gradient_concentration(s, TensISO{3}(1e-6), TensISO{3}(1.0))      # ⟨𝐊·grad T⟩ = 𝐁_Ω·𝐇
+k_eq = canonical_components(B)[1, 1] / canonical_components(A)[1, 1]     # equivalent particle
 ```
 
 Theory: [Layered sphere](@ref th-layered-sphere) and
@@ -163,3 +166,5 @@ physics to time dependence, on the same `RVE` machinery. The tutorial
 effective conductivities, and
 [Cement paste: chloride diffusivity and elasticity](@ref app-cement-paste-diffusion)
 computes both properties on one microstructure.
+
+Next in this chapter: [Brinkman inclusions](@ref man-brinkman) — the size-dependent inclusions of a Stokes flow, for the permeability.

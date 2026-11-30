@@ -2,7 +2,7 @@
 EditURL = "../../../../scripts/100_derivative_routes.jl"
 ```
 
-# [One derivative, several routes](@id tut-derivative-routes)
+# [One derivative, several approaches](@id tut-derivative-routes)
 
 !!! tip "The whole page as one script"
     Every block of this page, in order, is [`scripts/100_derivative_routes.jl`](https://github.com/MicroPoroChemoMechanics/MeanFieldHomogenization.jl/blob/main/scripts/100_derivative_routes.jl).
@@ -31,7 +31,7 @@ using Printf
 ## The cell
 
 Spheres of an isotropic phase ``\mathbb{C}_I`` in an isotropic matrix, by the
-Mori-Tanaka scheme. The quantity differentiated is the component
+Mori–Tanaka scheme. The quantity differentiated is the component
 ``f = C^{\mathrm{hom}}_{3333}`` of the effective stiffness.
 
 ````@example derivative_routes
@@ -131,9 +131,9 @@ g(C) = canonical_components(C)[1, 3, 1, 3]
 @printf "∂g/∂C₁₃₁₃ = %.12f   2 ∂g/∂M₅₅ = %.12f\n" ∂g(property(:I, :C, :C1313; symmetry = (:ORTHO, frame))) 2 * ∂g(property(:I, :C, :M55))
 ````
 
-## A Hill tensor, by three routes
+## A Hill tensor, by three approaches
 
-The same routes apply to any function of a tensor, here the Hill tensor
+The same approaches apply to any function of a tensor, here the Hill tensor
 ``\mathbb{P}`` of a prolate spheroid of axis ``\underline{e}_3`` in the isotropic
 matrix ``\mathbb{C}_0``, differentiated with respect to the bulk modulus ``k_0``
 of the matrix. [`get_coefficient`](@ref) and [`set_coefficient`](@ref) read and
@@ -183,7 +183,7 @@ by_ANISO = sum(∂P_∂M[r] * ∂M_∂k[i, j] for (r, (i, j)) in enumerate(pairs
 (; by_k, by_TI, by_ANISO)
 ````
 
-The three numbers agree to rounding: each route is exact, and only the class
+The three numbers agree to rounding: each approach is exact, and only the class
 in which the matrix is allowed to move differs.
 
 ## Out of the isotropic class
@@ -212,6 +212,10 @@ J = jacobian(cell(C_I), MoriTanaka(), [property(:I, :C, :k)])
 This is the situation of the strength criterion of
 [Quasi-brittle strength of cement paste and mortar](@ref app-strength), where
 the modulus of the hydrate needles of a single orientation is perturbed.
+
+## Where to go next
+
+Next in this chapter: [From derivatives to a strength criterion](@ref tut-strength-criteria) — those derivatives as a macroscopic strength criterion.
 
 ---
 

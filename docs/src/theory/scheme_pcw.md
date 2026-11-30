@@ -319,8 +319,7 @@ the distribution.
 
 ## 7. Concentration tensors
 
-The estimate is now complete, in general and in its two special cases. Unlike
-Mori–Tanaka, the derivation never used concentration tensors, but they follow
+Unlike Mori–Tanaka, the derivation never used concentration tensors, but they follow
 from its stationarity condition. The mean of the strain that the
 integral equation of §1 produces in phase ``i`` from the trial polarization is
 ``\boldsymbol E - \langle\mathbb G^0\ast(\boldsymbol\tau - \bar{\boldsymbol\tau})\rangle_i
@@ -523,13 +522,16 @@ the system of §4 is regular in that limit,
 ```
 
 and a crack family enters it with ``f_c\,\mathbb N_c`` replaced by
-``\kappa_c\,\varepsilon_c\,\mathbb N_c``,
+``c_c\,\varepsilon_c\,\mathbb N_c``, where ``\varepsilon_c`` is the density of
+the family, ``c_c`` the factor that turns it into a volume (``4\pi/3`` for
+a crack bounded in its plane, ``\pi`` per unit length for a ribbon,
+[Why N a b²](@ref th-cod-density)) and
 ``\mathbb N_c = -\,\mathbb C_0:\mathbb H_c:\mathbb C_0``, as in every other scheme of
 the chapter. Since a crack is softer than the matrix, a matrix holding cracks
 alone is its stiffest phase, and the estimate is an upper bound for its class
 within the admissible densities below.
 Its concentration tensor degenerates in the same way: the strain carried by the
-openings is ``\kappa_c\,\varepsilon_c\,\mathbb H_c:\mathbb C_0:\mathbb E_c``.
+openings is ``c_c\,\varepsilon_c\,\mathbb H_c:\mathbb C_0:\mathbb E_c``.
 
 The condition that ``\mathcal D`` exclude overlaps limits the amounts that a
 given pair of shapes can describe. Take a single family of identical, aligned,
@@ -564,7 +566,7 @@ non-interaction approximation, which Mori–Tanaka also gives for cracks
 ## 10. Framework and limits
 
 The assumptions met along the derivation delimit where the estimate can be
-used, and are worth checking before using it.
+used.
 
 - A matrix–inclusion morphology: the matrix is the comparison medium and
   carries no polarization.

@@ -2,7 +2,7 @@
 
 !!! info "Before this page"
     [Crack opening displacement and compliance](@ref th-cod-tensors) §3, for
-    ``\mathbb{H} = k\,\underline{n}\stackrel{s}{\otimes}\boldsymbol{B}\stackrel{s}{\otimes}\underline{n}``
+    ``\mathbb{H} = \kappa\,\underline{n}\stackrel{s}{\otimes}\boldsymbol{B}\stackrel{s}{\otimes}\underline{n}``
     and the density of a crack family, and §7, for the intensity factors
     ``\underline{K}``, ``\underline{N}`` and the energy release rate.
 
@@ -109,18 +109,18 @@ Then
 \end{aligned}
 ```
 
-and (3) takes the form ``\mathbb{H} = k\,\underline{n}\stackrel{s}{\otimes}\boldsymbol{B}\stackrel{s}{\otimes}\underline{n}``
+and (3) takes the form ``\mathbb{H} = \kappa\,\underline{n}\stackrel{s}{\otimes}\boldsymbol{B}\stackrel{s}{\otimes}\underline{n}``
 of the COD page, with
 
 ```math
 \boxed{\;
-\boldsymbol{B} = \frac{2}{\pi f k \ell^{d}}\int_{\lambda_0}^{\lambda_1}\!\int_{L(\lambda)}
+\boldsymbol{B} = \frac{2}{\pi f \kappa \ell^{d}}\int_{\lambda_0}^{\lambda_1}\!\int_{L(\lambda)}
 \boldsymbol{M}^{\!T}\cdot\boldsymbol{B}^{\mathcal{R}}\cdot\boldsymbol{M}\;v_\nu\,\mathrm{d}l\,\mathrm{d}\lambda
 \;}
 \tag{4}
 ```
 
-(``k = 3/4``, ``f = 4\pi/3`` for a crack normalized as a penny). This is
+(``\kappa = 3/4``, ``f = 4\pi/3`` for a crack normalized as a penny). This is
 [`rice_cod_tensor`](@ref): the user gives the front point by point, the matrix
 enters only through ``\boldsymbol{B}^{\mathcal{R}}``.
 
@@ -176,7 +176,7 @@ word, with the resistivity ``\boldsymbol{R}`` in place of ``\mathbb{S}`` and
 ```math
 \begin{aligned}
 \boldsymbol{R} &= \frac{2}{\pi f \ell^{d}}\int\!\!\int b^{\mathcal{R}}\,\underline{k}\otimes\underline{k}\;v_\nu\,\mathrm{d}l\,\mathrm{d}\lambda ,\\
-b &= \frac{2}{\pi f k \ell^{d}}\int\!\!\int b^{\mathcal{R}}\,m^{2}\;v_\nu\,\mathrm{d}l\,\mathrm{d}\lambda\\
+b &= \frac{2}{\pi f \kappa \ell^{d}}\int\!\!\int b^{\mathcal{R}}\,m^{2}\;v_\nu\,\mathrm{d}l\,\mathrm{d}\lambda\\
 &\qquad\text{(flat crack, } K_T = m\,\underline{n}\cdot\boldsymbol{\sigma}^{\infty}\text{)} .
 \end{aligned}
 ```
@@ -308,7 +308,7 @@ sum of positive terms, accurate at ``s\to r``.
 ### Discretization and intensity factors
 
 With ``r = m + h\,t``, ``m = (a+c)/2``, ``h = (a-c)/2``, each unknown is sought
-as ``h\sqrt{1-t^{2}}\sum_{n<N}c_n U_n(t)``, ``U_n`` the Chebyshev polynomials of
+as ``h\sqrt{1-t^{2}}\sum_{n<n_{\max}}c_n U_n(t)``, ``U_n`` the Chebyshev polynomials of
 the second kind: the square root at both fronts is built in. The Galerkin
 system is assembled on the ``\theta`` of ``t = \cos\theta``, where the
 derivatives of the unknowns are the Chebyshev polynomials ``T_{n+1}``. Near the
@@ -321,12 +321,12 @@ intensity factor ``N`` and, through ``\underline{K} = \pi(\boldsymbol{B}^{\mathc
 K_I &= E^{*}N_n,\\
 K_{II} &= E^{*}N_\nu,\\
 K_{III} &= 2\mu\,N_\tau ,\\
-N &= \frac{\sqrt{\pi h}}{4}\sum_{n<N}c_n\,(\pm1)^{n}(n+1)
+N &= \frac{\sqrt{\pi h}}{4}\sum_{n<n_{\max}}c_n\,(\pm1)^{n}(n+1)
 \end{aligned}
 ```
 
 (``+`` at the outer front, ``-`` at the inner one). The error decreases as
-``\exp(-0.8\,N\sqrt{c/a})``; ``N`` is chosen accordingly, from 24 to 160.
+``\exp(-0.8\,n_{\max}\sqrt{c/a})``; ``n_{\max}`` is chosen accordingly, from 24 to 160.
 
 ```@example rice
 crack = AnnularCrack(1.0, 0.5)
@@ -418,14 +418,14 @@ equatorial plane opens under a normal stress with
 ``K_I = \sigma\,F(\lambda)\sqrt{\pi c}``, ``\lambda = c/a``, the factor ``F``
 fitted by [fett1994](@citet) [kachanov2018; eqs. (4.4.16) and (4.4.17)](@cite). The
 ring is grown from the surface of the pore, its front at radius ``\rho`` from
-``a`` to ``a + c``, and by (4), in an isotropic matrix,
+``a`` to ``a + c``, and by (2), the opening mode alone, in an isotropic matrix,
 
 ```math
-V H_{nnnn}^{\mathrm{ring}} = \frac{4\pi}{E^{*}}\int_a^{a+c}\rho\,F^{2}\Bigl(\frac{\rho-a}{a}\Bigr)\,\pi(\rho-a)\,\mathrm{d}\rho ,
+V\,\Delta S_{nnnn}^{\mathrm{ring}} = \frac{4\pi}{E^{*}}\int_a^{a+c}\rho\,F^{2}\Bigl(\frac{\rho-a}{a}\Bigr)\,\pi(\rho-a)\,\mathrm{d}\rho ,
 ```
 
 to which the pore adds its own contribution. Only the opening mode of this
-configuration is published, so only ``H_{nnnn}`` follows:
+configuration is published, so only ``\Delta S_{nnnn}`` follows:
 [`saturn_ring_compliance`](@ref).
 
 ```@example rice
@@ -438,9 +438,11 @@ these contributions against the geometry.
 
 ## Where to go next
 
-The next page, [Interacting cracks](@ref th-interacting-cracks), lets several
-cracks of a plane load each other. [Degenerate shapes and extreme aspect ratios](@ref th-degenerate-shapes)
-closes the chapter with the shapes at which the closed forms of the ellipsoid
+The next page, [Degenerate shapes and extreme aspect ratios](@ref th-degenerate-shapes),
+closes this section with the shapes at which the closed forms of the ellipsoid
 and of the crack reach removable limits. A contour for which neither the
 opening nor the intensity factors are published is treated by the integral
-equation of [Planar cracks of any contour](@ref th-gaussian-cracks).
+equation of [Planar cracks of any contour](@ref th-gaussian-cracks), and several
+cracks of a plane that load each other in
+[Interacting cracks](@ref th-interacting-cracks), with the interactions between
+inclusions.

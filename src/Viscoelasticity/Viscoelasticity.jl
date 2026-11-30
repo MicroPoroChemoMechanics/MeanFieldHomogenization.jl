@@ -31,8 +31,9 @@ Provides:
 
 All ALV operators are stored as dense `Matrix{T}` of size ``(Bn)\\times(Bn)``
 (``B = 6`` for 4-tensor, ``B = 1`` for scalar) with explicit zeros above
-the block diagonal — this is the convention of
-[sanahuja2013](@citet) and of the C++ library Echoes.
+the block diagonal — the trapezoidal rule of [bazant1972](@citet), applied to
+homogenization by [sanahuja2013](@citet) with scalar bulk and shear matrices,
+written here in ``6\\times 6`` blocks as in the C++ library Echoes.
 """
 module Viscoelasticity
 

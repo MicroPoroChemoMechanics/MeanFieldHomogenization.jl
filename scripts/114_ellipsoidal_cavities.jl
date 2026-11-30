@@ -21,6 +21,7 @@ using TensND
 using ForwardDiff
 using Printf
 using Plots
+using JSON
 gr();
 nothing #hide
 
@@ -43,14 +44,18 @@ volume_change(cavity, E, ν) = 𝟏 ⊡ compliance_contribution(cavity, 0 * C₀
 compressibility(a₁, a₂, a₃, a; E = 1.0, ν) = a₁ * a₂ * a₃ / (3a^3) * E * volume_change(Ellipsoid(a₁, a₂, a₃), E, ν)
 nothing #hide
 
-# is that quantity. The article does not print the Poisson's ratio of its
+# is that quantity. The article does not print the Poisson ratio of its
 # Fig. 8. Its dotted line, the sphere of the volume of the cavity, is the line
 # ``\lambda`` itself; eq. (5.9) gives the sphere
 # ``\tfrac32(1-\nu_0)\,\lambda``, which is ``\lambda`` for ``\nu_0 = 1/3``, the value
 # used here.
 
-ν₀ = 1 / 3
+paper = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "kachanovAMR1994.json"))
+ν₀ = paper["quantities"]["nu0"]["value"]
+ratios = [row["a1_over_a2"] for row in paper["tables"]["figure_8a"]]
 nothing #hide
+
+#md Main.show_literature("kachanovAMR1994") # hide
 
 # **Spheroids and triaxial ellipsoids.** The first family of shapes keeps
 # ``a = \sqrt{a_1a_2}`` and varies ``\lambda = a_3/a``: the spheroid
@@ -60,7 +65,7 @@ nothing #hide
 λs = range(0.02, 2.0; length = 100)
 shape(λ, r) = (sqrt(r), 1 / sqrt(r), λ)                              ## a₁/a₂ = r, a₁a₂ = 1
 p = plot(; xlabel = "λ = a₃/a", ylabel = "V E₀ Δεᵢᵢ / (4π a³ q)", legend = :topleft, size = (620, 380))
-for (r, label) in ((1.0, "spheroid a₁ = a₂"), (0.5, "a₁ = a₂/2"), (0.25, "a₁ = a₂/4"))
+for (r, label) in zip(ratios, ("spheroid a₁ = a₂", "a₁ = a₂/2", "a₁ = a₂/4"))
     plot!(p, λs, [compressibility(shape(λ, r)..., 1.0; ν = ν₀) for λ in λs]; lw = 2, label)
 end
 plot!(p, λs, 1.5 * (1 - ν₀) .* λs; ls = :dot, color = :black, label = "sphere of the same volume, eq. (5.9)")
@@ -166,7 +171,7 @@ E3_parallel(p, ρ; ν = ν₀) = 1 / (1 + pores(p, ν) * 3(1 - ν) * (9 + 5ν) /
 G13_parallel(p, ρ; ν = ν₀) = 1 / (2(1 + ν)) / (1 + pores(p, ν) * 15(1 - ν) / (7 - 5ν) + ρ / (1 - p) * 8(1 - ν) / (3(1 - ν / 2)))
 nothing #hide
 
-# The Young's modulus of the random mixture is read on the isotropic estimate;
+# The Young modulus of the random mixture is read on the isotropic estimate;
 # ``E_3`` and ``G_{13}`` of the parallel one on its compliance, ``1/S_{3333}`` and
 # ``1/(4S_{1313})``:
 

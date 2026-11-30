@@ -21,16 +21,17 @@ on its own theory page, listed in [The schemes at a glance](@ref th-schemes-glan
 
 ![Matrix carrying ellipsoids and coated spheres — the morphology Mori–Tanaka reads into an RVE](../assets/schemes/rve_mori_tanaka.svg)
 
-```julia
+```@example schemes
 using MeanFieldHomogenization, TensND
 
 rve = RVE()
 add_phase!(rve, :M, Ellipsoid(1.0),
-           Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+           Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
 add_phase!(rve, :I, Ellipsoid(1.0, 1.0, 0.5),
-           Dict(:C => TensISO{3}(60.0, 20.0)); fraction = 0.2)
+           Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.2)
 add_phase!(rve, :CRACK, PennyCrack(1.0),
-           Dict(:C => TensISO{3}(30.0, 10.0)); density  = 0.05)
+           Dict(:C => iso_stiffness(10.0, 5.0)); density  = 0.05)
+nothing #hide
 ```
 
 `fraction = :rest` declares the phase that takes up the volume the others
@@ -52,7 +53,7 @@ separately.
 phase with `fraction = :rest`. Which fractions are given and which is derived
 is governed by the RVE's [`AbstractFractionClosure`](@ref):
 
-```julia
+```@example schemes
 RVE()                       # inferred: ComplementFraction() if a phase says
                             # `fraction = :rest`, StrictFractions() otherwise
 RVE(; closure = :strict)    # the declared fractions must already sum to 1
@@ -62,7 +63,7 @@ RVE(; closure = :rescale)   # they are relative proportions: 2, 3, 5 → 0.2, 0.
 **The reference medium** — the infinite medium each inclusion is embedded in —
 is a modeling choice, and belongs to the scheme:
 
-```julia
+```@example schemes
 homogenize(rve, MoriTanaka(:M), :C)   # :M is the reference medium
 homogenize(rve, MoriTanaka(:I), :C)   # so is :I — a different composite
 homogenize(rve, MoriTanaka(), :C)     # unnamed: the `:rest` phase, if there is one
@@ -87,7 +88,7 @@ return a different composite. Which schemes need one:
 
 ## Calling a scheme
 
-```julia
+```@example schemes
 C_voigt = homogenize(rve, Voigt())         # type-instance
 C_mt    = homogenize(rve, :mt)             # Symbol shortcut (lowercase canonical)
 C_sc    = homogenize(rve, SelfConsistent(; abstol = 1e-12, maxiters = 200))
@@ -116,8 +117,8 @@ decides when the iteration stops.
 | `:mem` | `:MEM`, `:multipole_expansion`, `:MultipoleExpansion` |
 | `:eim` | `:EIM`, `:equivalent_inclusion` |
 
-!!! note "The last two act on a different cell"
-    `:cluster` and `:eim` are **N-body** schemes: they resolve the interaction
+!!! note "The last three act on a different cell"
+    `:cluster`, `:mem` and `:eim` are **N-body** schemes: they resolve the interaction
     between individual inclusions and therefore need their positions, which an
     `RVE` does not carry. They act on a [`ParticleAssembly`](@ref) instead — see
     [the particle-assembly page](@ref man-assemblies).
@@ -209,10 +210,12 @@ family is weighted by its density, its tensors being per unit density, and the
 conduction readers ([`gradient_gradient_concentration`](@ref),
 [`flux_flux_concentration`](@ref), [`property_contribution`](@ref), …) apply
 to `concentration_tensors(rve, scheme, :K)`. The concentration tensors are also
-what [`levin_free_gradient`](@ref) and [`levin_preflux`](@ref) need to turn
-eigenstrains or prestresses of the phases into their macroscopic counterpart
-([Levin's theorem](@ref th-levin)), and [`levin_free_gradient`](@ref) and
-[`levin_preflux`](@ref) eigengradients or pre-fluxes in conduction.
+what [`levin_free_gradient`](@ref) and [`levin_preflux`](@ref) need to turn the
+free fields of the phases into their macroscopic counterparts
+([Levin's theorem](@ref th-levin)): eigengradients and pre-fluxes in
+conduction, eigenstrains and prestresses in elasticity, where
+[`levin_free_strain`](@ref) and [`levin_prestress`](@ref) are the same two
+functions under their elastic names.
 
 ## [Distribution shape (Maxwell, PCW)](@id man-distribution-shape)
 
@@ -248,10 +251,10 @@ Each flat inclusion inside its own spherical safety domain, the domains paving t
 </div>
 ```
 
-```julia
+```@example schemes
 rve = RVE(; distribution_shape = Ellipsoid(1.0, 1.0, 0.3))   # oblate outer
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
-add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
+add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(20.0, 10.0));
            fraction = 0.3)
 homogenize(rve, Maxwell())
 ```
@@ -294,18 +297,25 @@ data, not a sign that the field is in the wrong place.
     So an RVE that declares none raises, the way a matrix-based scheme raises
     when no phase can play the reference medium:
 
-    ```julia
-    rve = RVE()                                    # no distribution declared
-    homogenize(rve, PonteCastanedaWillis())        # ArgumentError, naming the collapse
+    ```@example schemes
+    bare = RVE()                                   # no distribution declared
+    add_phase!(bare, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
+    add_phase!(bare, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.3)
+    try
+        homogenize(bare, PonteCastanedaWillis())
+    catch err                                      # an ArgumentError, naming the collapse
+        sprint(showerror, err)
+    end
     ```
 
     A spherical distribution remains a perfectly legitimate modeling choice. It
     just has to be the caller's:
 
-    ```julia
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    # ... phases added, every inclusion a sphere ...
-    homogenize(rve, PonteCastanedaWillis()) ≈ homogenize(rve, MoriTanaka())   # true, and on purpose
+    ```@example schemes
+    spheres = RVE(; distribution_shape = Ellipsoid(1.0))
+    add_phase!(spheres, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
+    add_phase!(spheres, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.3)
+    homogenize(spheres, PonteCastanedaWillis()) ≈ homogenize(spheres, MoriTanaka())   # true, and on purpose
     ```
 
     With spherical inclusions, this is also the quickest way to check that the
@@ -319,7 +329,8 @@ or a granular assembly is homogenized this way and not by Mori–Tanaka.
 `SelfConsistent` has no reference-medium field at all, and an RVE whose
 fractions are all declared needs no complement phase either:
 
-```julia
+```@example schemes
+C_A, C_B = iso_stiffness(10.0, 5.0), iso_stiffness(40.0, 20.0)
 poly = RVE(; closure = :strict)
 add_phase!(poly, :A, Ellipsoid(1.0), Dict(:C => C_A); fraction = 0.4)
 add_phase!(poly, :B, Ellipsoid(1.0), Dict(:C => C_B); fraction = 0.6)
@@ -334,7 +345,7 @@ all.
 
 ![A tessellation in which no phase surrounds the others](../assets/schemes/rve_self_consistent.svg)
 
-```julia
+```@example schemes
 homogenize(rve, SelfConsistent())                            # built-in damped Picard (default)
 homogenize(rve, SelfConsistent(; algorithm = NewtonDefault()))  # built-in Newton-Raphson (dependency-free)
 
@@ -425,8 +436,8 @@ requirement.
     the relative term still decides. Tighten **both**, or set `abstol = 0` for
     a purely relative test:
 
-    ```julia
-    SelfConsistent(; abstol = 0.0, reltol = 1e-14, maxiters = 50_000)
+    ```@example schemes
+    homogenize(poly, SelfConsistent(; abstol = 0.0, reltol = 1e-14, maxiters = 50_000), :C)
     ```
 
     This matters wherever a converged value is read off rather than plotted —
@@ -453,10 +464,14 @@ the phases are grown (the **trajectory**).
 
 ### Trajectories
 
-```julia
-homogenize(rve, DifferentialScheme())                             # Proportional (default)
-homogenize(rve, DifferentialScheme(; trajectory = Sequential(:I1, :I2)))
-homogenize(rve, DifferentialScheme(; trajectory = Path(:I1 => τ -> τ^2, :I2 => τ -> 2τ - τ^2)))
+```@example schemes
+two = RVE()                                                       # a matrix and two phases
+add_phase!(two, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
+add_phase!(two, :I1, Ellipsoid(1.0), Dict(:C => iso_stiffness(40.0, 20.0)); fraction = 0.2)
+add_phase!(two, :I2, Ellipsoid(1.0, 1.0, 0.3), Dict(:C => iso_stiffness(1.0, 0.5)); fraction = 0.1)
+homogenize(two, DifferentialScheme())                             # Proportional (default)
+homogenize(two, DifferentialScheme(; trajectory = Sequential(:I1, :I2)))
+homogenize(two, DifferentialScheme(; trajectory = Path(:I1 => τ -> τ^2, :I2 => τ -> 2τ - τ^2)))
 homogenize(rve, DifferentialScheme(; trajectory = CustomPath(:I => collect(range(0.0, 1.0; length = 101)))))
 ```
 
@@ -470,14 +485,14 @@ differently (see
 
 ### Stiffness or compliance
 
-```julia
+```@example schemes
 homogenize(rve, DifferentialScheme(), :C)                             # stiffness (default)
 homogenize(rve, DifferentialScheme(; formulation = :compliance), :C)  # compliance
 ```
 
 Both integrate the same trajectory and return the same declared
 property; they differ only in which variable carries the solver's error
-control. Prefer `:compliance` for a medium softening towards percolation
+control. Prefer `:compliance` for a medium softening toward percolation
 (porous, cracked), `:stiffness` for a stiffening one.
 
 ### Solver control
@@ -490,10 +505,11 @@ Verner methods. `nsteps` sets **only** the density
 of saved points along `τ`; the step size is adaptive and governed by the
 tolerances.
 
-```julia
-using OrdinaryDiffEqVerner          # or: using OrdinaryDiffEq
-DifferentialScheme(; alg = Vern9(), abstol = 1e-12, reltol = 1e-10)
-DifferentialScheme(; maxiters = 10^7)   # unrecognised kwargs go to `solve`
+```@example schemes
+using OrdinaryDiffEq                # or the lighter OrdinaryDiffEqVerner
+fine = DifferentialScheme(; alg = Vern9(), abstol = 1e-12, reltol = 1e-10)
+long = DifferentialScheme(; maxiters = 10^7)   # unrecognized kwargs go to `solve`
+homogenize(rve, fine, :C)
 ```
 
 Implicit algorithms (`Rosenbrock23()`, `Rodas5P()`, …) work with their default
@@ -503,9 +519,10 @@ in the state and in `τ`, so no finite-difference Jacobian is needed.
 To follow the effective property *along* the incorporation path rather
 than at `τ = 1` only:
 
-```julia
+```@example schemes
 τ, Cs = differential_path(rve, DifferentialScheme(; nsteps = 200), :C)
 ks = [k_mu(C)[1] for C in Cs]
+(length(τ), first(ks), last(ks))    # 201 points, from the matrix to the composite
 ```
 
 ## Frequency-domain viscoelasticity
@@ -514,15 +531,16 @@ Nothing in the schemes above requires real moduli. Complex ones yield the
 frequency-domain response of a viscoelastic composite, by the correspondence
 principle of [The Laplace-Carson approach](@ref th-laplace-carson):
 
-```julia
+```@example schemes
 δ = 0.05
-rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0 + δ * im, 10.0 + 0.5δ * im)); fraction = :rest)
-add_phase!(rve, :I, Ellipsoid(1.0),
-           Dict(:C => TensISO{3}(60.0 + δ * im, 20.0 + 0.5δ * im));
+lossy = RVE()
+add_phase!(lossy, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0 + δ * im / 3, 5.0 + δ * im / 4)); fraction = :rest)
+add_phase!(lossy, :I, Ellipsoid(1.0),
+           Dict(:C => iso_stiffness(20.0 + δ * im / 3, 10.0 + δ * im / 4));
            fraction = 0.3)
 
-C_eff = homogenize(rve, MoriTanaka())   # eltype(C_eff) == ComplexF64
+C_eff = homogenize(lossy, MoriTanaka())
+eltype(C_eff)
 ```
 
 All schemes propagate `Complex{Float64}` through their tensor algebra.
@@ -534,7 +552,7 @@ For full time-domain ALV homogenization (relaxation / creep kernels
 `R(t,t')` / `J(t,t')`, possibly aging), pass a [`ViscoLaw`](@ref)
 property and a `times` grid to [`homogenize_alv`](@ref):
 
-```julia
+```@example schemes
 function R_iso(t, tp)
     α = 3 * (3.0 + 2.0 * exp(-(t - tp) / 1.0))
     β = 2 * (1.0 + 1.0 * exp(-(t - tp) / 0.5))
@@ -545,11 +563,12 @@ law_M = ViscoLaw(R_iso, :relaxation)
 rve = RVE()
 add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
 add_phase!(rve, :I, Ellipsoid(1.0),
-            Dict(:C => heaviside_law(TensISO{3}(60.0, 20.0)));
+            Dict(:C => heaviside_law(iso_stiffness(20.0, 10.0)));
             fraction = 0.20)
 
 times = collect(range(0.0, 5.0; length = 50))
-C_eff = homogenize_alv(rve, MoriTanaka(), :C; times = times)   # 300 × 300
+C_eff = homogenize_alv(rve, MoriTanaka(), :C; times = times)
+size(C_eff)                      # six Kelvin–Mandel components at 50 instants
 ```
 
 See the dedicated [Viscoelasticity manual](@ref man-viscoelasticity) for the
@@ -563,12 +582,12 @@ can be differentiated with respect to any input of its RVE. The closure below
 is the minimal form; [Sensitivities](@ref man-sensitivities) describes the
 interface that spares writing it.
 
-```julia
+```@example schemes
 using ForwardDiff
 df = ForwardDiff.derivative(0.3) do f
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
+    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(20.0, 10.0));
                fraction = f)
     mandel(homogenize(rve, MoriTanaka()))[1, 1]
 end
@@ -585,13 +604,17 @@ plain `RVE()` therefore accepts a `ForwardDiff.Dual` fraction, a
 complex one, a symbolic one, and phases whose amounts have *different*
 element types:
 
-```julia
-rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_complex); fraction = :rest)   # complex moduli
-add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C_complex);
+```@example schemes
+C_complex = iso_stiffness(10.0 + 0.1im, 5.0 + 0.05im)
+C1 = iso_stiffness(30.0, 15.0)
+dual_x = ForwardDiff.Dual(0.2, 1.0)                       # a fraction carrying a derivative
+mixed = RVE()
+add_phase!(mixed, :M, Ellipsoid(1.0), Dict(:C => C_complex); fraction = :rest)   # complex moduli
+add_phase!(mixed, :I, Ellipsoid(1.0), Dict(:C => C_complex);
            fraction = 0.3)                                # real fraction
-add_phase!(rve, :J, Ellipsoid(1.0), Dict(:C => C1);
+add_phase!(mixed, :J, Ellipsoid(1.0), Dict(:C => C1);
            fraction = dual_x)                             # Dual fraction
+eltype(mixed)
 ```
 
 The type parameter of `RVE{T,S}` is a **floor for promotion**, not a
@@ -620,3 +643,5 @@ cell that carries them and the two schemes that read them, and
 tutorials [A first homogenization](@ref tut-first-estimate) and
 [Bounds and classical schemes](@ref tut-bounds-and-schemes) compare the schemes
 of this page on worked examples.
+
+Next in this chapter: [Plane problems](@ref man-plane-problems) — the cells of the plane, in plane strain and in plane stress.

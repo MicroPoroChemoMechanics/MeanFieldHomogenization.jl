@@ -245,3 +245,7 @@ add_phase!(lin, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 60e3, 2 * 80.0 / 3
 add_phase!(lin, :P, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 150e3, 2 * 320.0 / 3e-3)); fraction = f)
 E = Mandel{Float64}(1e-3, -5e-4, -5e-4, 0, 0, 0)
 point_update(c, E, initial_state(c), 1.0)[2] ≈ mandel(homogenize(lin, MoriTanaka(), :C))
+
+# ## Where to go next
+#
+# Next in this chapter: [The affine formulation for elasto-viscoplastic composites](@ref ml-theory-affine-evp) — phases with a history, linearized in time at each step and turned by the Laplace–Carson transform into a thermoelastic composite.

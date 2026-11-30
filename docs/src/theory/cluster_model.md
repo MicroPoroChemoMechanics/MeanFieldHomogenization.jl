@@ -121,7 +121,7 @@ and [`concentration_tensors`](@ref) returns them in the form of
 ``\mathbb A_{\sigma\varepsilon,I} = \mathbb C_I:\mathbb A_I``, and the matrix
 closing both averages as above.
 
-## 4. The Mori-Tanaka limit
+## 4. The Mori–Tanaka limit
 
 Reduce the cluster to its own receiver. Every ``\bar{\mathbb{T}}`` vanishes and
 
@@ -131,7 +131,7 @@ Reduce the cluster to its own receiver. Every ``\bar{\mathbb{T}}`` vanishes and
 \mathbb{M}_{IK} = -f_K\, \mathbb{P}_0 : \Delta\mathbb{C}_K ,
 ```
 
-which is the Mori-Tanaka system term by term.
+which is the Mori–Tanaka system term by term.
 
 !!! note "An exact degeneracy, not an approximation"
     With `cluster_radius = 0` the cluster model **is** [`MoriTanaka`](@ref), as an
@@ -146,16 +146,16 @@ Since ``\bar{\mathbb{T}}`` has no isotropic part
 ([Two-inclusion interaction tensors](@ref th-interaction) §4), the correction is
 purely deviatoric:
 
-* the effective **bulk** modulus of a cubic array equals the Mori-Tanaka one exactly;
+* the effective **bulk** modulus of a cubic array equals the Mori–Tanaka one exactly;
 * the effective **shear** moduli do not, and the array is *cubic*, not isotropic — the
   two shear constants differ;
 * for a statistically isotropic arrangement the orientation average of
-  ``\bar{\mathbb{T}}`` vanishes and the model collapses back onto Mori-Tanaka. The
+  ``\bar{\mathbb{T}}`` vanishes and the model collapses back onto Mori–Tanaka. The
   cluster model is therefore a statement about *anisotropic or specific* arrangements,
   which is why it needs a [`ParticleAssembly`](@ref) rather than an `RVE`.
 
 Their own results, reproduced in `scripts/91`: the estimate is flat beyond
-``R_c \approx 2`` periods; Mori-Tanaka *overestimates* the shear modulus of a
+``R_c \approx 2`` periods; Mori–Tanaka *overestimates* the shear modulus of a
 simple-cubic array of stiff spheres, so it is not a bound for that distribution; and at
 equal volume fraction the SC, BCC and FCC arrangements differ, the simple-cubic one
 being the softest.

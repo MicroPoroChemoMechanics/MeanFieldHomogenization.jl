@@ -171,3 +171,7 @@ readdir(dir)
 
 A [`MaterialCache`](@ref), which a homogenized material uses to avoid solving
 the same microstructure twice, is not thread-safe: one per thread, or none.
+
+## Where to go next
+
+Next in this chapter: [Scale transition](@ref fe-scale-transition) — the equations: incremental format, consistent tangent, tangent blocks.

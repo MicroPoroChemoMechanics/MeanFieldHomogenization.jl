@@ -1,0 +1,422 @@
+{
+ "schema": "mfh-literature/1",
+ "source": {
+  "key": "sevostianovIJES2016",
+  "doi": "10.1016/j.ijengsci.2015.12.005",
+  "citation": "Sevostianov, I., Chen, F., Giraud, A., Grgic, D. (2016). Compliance and resistivity contribution tensors of axisymmetric concave pores. International Journal of Engineering Science 101, 14-28.",
+  "location": "Appendix B, Tables B.1 and B.3 (p. 25), Table B.4 (p. 26)"
+ },
+ "transcription": {
+  "from": "the published article (PDF), text layer read and checked on rendered pages",
+  "checked_against_source": true,
+  "note": "Captions: Table B.1. Calculated components of the compliance contribution tensor. Table B.3. Relative errors on components of compliance tensor between mesh a and mesh b. Table B.4. Components of resistivity contribution tensor of superspheroid. Normalization: the paper does not state the matrix constants used for the tables. Eq. (2.1) defines H by eps = (V*/V) H : sigma (V* = superspheroid volume, Eq. 1.3-1.4), Eq. (2.3) defines R by Delta(grad T) = (V*/V) R . q. The p = 1.00 row is consistent with the unit-sphere formulas (3.9) for E0 = 1 and nu0 close to 1/3 (H1111 = 2.0012, H1122 = -0.4981, H1212 = (H1111-H1122)/2 = 1.2496, H1313 = 1.2499 vs 2, -0.5, 1.25 for nu0 = 1/3; nu0 = 0.33 gives 2.0006, -0.4978, 1.2492, so the two cannot be told apart) and R = 3/(2 k0) with k0 = 1 (R11 = 1.5012, R33 = 1.4963); these are inferences, not statements of the paper. Shape: Eq. (1.2) (x1^2+x2^2)^p/a^(2p) + |x3|^(2p)/(a^(2p) gamma^(2p)) = 1 with a = gamma = 1 (Section 1, p. 15), e3 along the symmetry axis; Tables B.1/B.3 computed by 3D FEM (NX Simulation, 10-node tetrahedra), B.1 with mesh b; B.4 from 3D FEM mesh b, completed by 2D-axisymmetric FEM for R33 (Section 2.2, pp. 18-19). Typesetting: Tables B.3 and B.4 print decimal commas (e.g. '0,21%', '2,02468100'), transcribed with decimal points; Table B.3 values are percent; column header 'p' in B.1, 'P' in B.3 and B.4. Table B.4 has no p = 0.33 row (17 rows vs 18). Observations, left uncorrected: (1) Table B.1, H1313 at p = 0.60 and p = 0.65 are both printed 1.269780 (identical adjacent entries; elsewhere H1313 decreases strictly); the B.3 relative error for H1313 at p = 0.65 (0.91%) is also an outlier among neighbors (0.02%, 0.18%). (2) Table B.1, H1111 is not monotone at small p: 1.887796 at p = 0.20 > 1.808015 at p = 0.25, then increasing. (3) Table B.3, H1111 at p = 0.95 is 0.27% while neighbors are 0.01% and 0.00%. (4) Section 2.2 (p. 19) states 'All relative errors are lower than 1%', whereas Table B.3 prints H1133 errors of 1.32% (p = 0.25), 2.50% (p = 0.30) and 1.47% (p = 0.33). (5) Table B.4, R11 is not monotone: it decreases to 1.505546 at p = 0.55, rises to 1.509923 at p = 0.80, decreases to 1.507043 at p = 0.90, rises to 1.507253 at p = 0.95 and falls to 1.501244 at p = 1.00. (6) At p = 1.00 (sphere) the printed H1111 = 2.001203 vs H3333 = 2.001212, H1122 = -0.498053 vs H1133 = -0.498057, R11 = 1.501244 vs R33 = 1.496256: small numerical anisotropy of the sphere results. (7) R33 at p = 0.20 printed with 7 decimals (15.1971865) and R11 with 8 decimals throughout, other columns with 6."
+ },
+ "quantities": {
+  "E0": {
+   "value": 1.0,
+   "unit": "1",
+   "kind": "inferred",
+   "uncertainty": null,
+   "location": "Table B.1, row p = 1.00",
+   "description": "Young modulus of the matrix, inferred from the spherical row against Eq. (3.9); the paper does not state it."
+  },
+  "nu0": {
+   "value": 0.3333333333333333,
+   "unit": "1",
+   "kind": "inferred",
+   "uncertainty": null,
+   "location": "Table B.1, row p = 1.00",
+   "description": "Poisson ratio of the matrix, inferred from the spherical row against Eq. (3.9) (0.33 fits as well); the paper does not state it."
+  },
+  "k0": {
+   "value": 1.0,
+   "unit": "1",
+   "kind": "inferred",
+   "uncertainty": null,
+   "location": "Table B.4, row p = 1.00",
+   "description": "Conductivity of the matrix, inferred from R = 3/(2 k0) at the sphere; the paper does not state it."
+  }
+ },
+ "tables": {
+  "table_B1": [
+   {
+    "p": 0.2,
+    "H1111": 1.887796,
+    "H1122": -0.477459,
+    "H1133": -0.964299,
+    "H3333": 27.73187,
+    "H1313": 8.024717
+   },
+   {
+    "p": 0.25,
+    "H1111": 1.808015,
+    "H1122": -0.419517,
+    "H1133": -0.842265,
+    "H3333": 12.3542,
+    "H1313": 3.65424
+   },
+   {
+    "p": 0.3,
+    "H1111": 1.81996,
+    "H1122": -0.42028,
+    "H1133": -0.78359,
+    "H3333": 7.4055,
+    "H1313": 2.558693
+   },
+   {
+    "p": 0.33,
+    "H1111": 1.84012,
+    "H1122": -0.421878,
+    "H1133": -0.73939,
+    "H3333": 5.89542,
+    "H1313": 1.90143
+   },
+   {
+    "p": 0.35,
+    "H1111": 1.85486,
+    "H1122": -0.424255,
+    "H1133": -0.720632,
+    "H3333": 5.217026,
+    "H1313": 1.742868
+   },
+   {
+    "p": 0.4,
+    "H1111": 1.89429,
+    "H1122": -0.434329,
+    "H1133": -0.681435,
+    "H3333": 4.0654,
+    "H1313": 1.506599
+   },
+   {
+    "p": 0.45,
+    "H1111": 1.918003,
+    "H1122": -0.443068,
+    "H1133": -0.642262,
+    "H3333": 3.352013,
+    "H1313": 1.3884
+   },
+   {
+    "p": 0.5,
+    "H1111": 1.93764,
+    "H1122": -0.451064,
+    "H1133": -0.611918,
+    "H3333": 2.916446,
+    "H1313": 1.323735
+   },
+   {
+    "p": 0.55,
+    "H1111": 1.95287,
+    "H1122": -0.45958,
+    "H1133": -0.587291,
+    "H3333": 2.63941,
+    "H1313": 1.289338
+   },
+   {
+    "p": 0.6,
+    "H1111": 1.96377,
+    "H1122": -0.466431,
+    "H1133": -0.568153,
+    "H3333": 2.45698,
+    "H1313": 1.26978
+   },
+   {
+    "p": 0.65,
+    "H1111": 1.973077,
+    "H1122": -0.472413,
+    "H1133": -0.553477,
+    "H3333": 2.332502,
+    "H1313": 1.26978
+   },
+   {
+    "p": 0.7,
+    "H1111": 1.979451,
+    "H1122": -0.477634,
+    "H1133": -0.54116,
+    "H3333": 2.241809,
+    "H1313": 1.25869
+   },
+   {
+    "p": 0.75,
+    "H1111": 1.984812,
+    "H1122": -0.482264,
+    "H1133": -0.531049,
+    "H3333": 2.17469,
+    "H1313": 1.252894
+   },
+   {
+    "p": 0.8,
+    "H1111": 1.989424,
+    "H1122": -0.486274,
+    "H1133": -0.522567,
+    "H3333": 2.12256,
+    "H1313": 1.251279
+   },
+   {
+    "p": 0.85,
+    "H1111": 1.993319,
+    "H1122": -0.489852,
+    "H1133": -0.515269,
+    "H3333": 2.081938,
+    "H1313": 1.250837
+   },
+   {
+    "p": 0.9,
+    "H1111": 1.996558,
+    "H1122": -0.492969,
+    "H1133": -0.508869,
+    "H3333": 2.04918,
+    "H1313": 1.25065
+   },
+   {
+    "p": 0.95,
+    "H1111": 1.999258,
+    "H1122": -0.49625,
+    "H1133": -0.501454,
+    "H3333": 2.02734,
+    "H1313": 1.25005
+   },
+   {
+    "p": 1.0,
+    "H1111": 2.001203,
+    "H1122": -0.498053,
+    "H1133": -0.498057,
+    "H3333": 2.001212,
+    "H1313": 1.2499
+   }
+  ],
+  "table_B3": [
+   {
+    "p": 0.2,
+    "H1111": 0.21,
+    "H1122": 0.46,
+    "H1133": 0.17,
+    "H3333": 0.41,
+    "H1313": 0.42
+   },
+   {
+    "p": 0.25,
+    "H1111": 0.07,
+    "H1122": 0.18,
+    "H1133": 1.32,
+    "H3333": 0.43,
+    "H1313": 0.33
+   },
+   {
+    "p": 0.3,
+    "H1111": 0.33,
+    "H1122": 0.42,
+    "H1133": 2.5,
+    "H3333": 0.1,
+    "H1313": 0.83
+   },
+   {
+    "p": 0.33,
+    "H1111": 0.02,
+    "H1122": 0.06,
+    "H1133": 1.47,
+    "H3333": 0.44,
+    "H1313": 0.31
+   },
+   {
+    "p": 0.35,
+    "H1111": 0.01,
+    "H1122": 0.04,
+    "H1133": 0.11,
+    "H3333": 0.4,
+    "H1313": 0.27
+   },
+   {
+    "p": 0.4,
+    "H1111": 0.0,
+    "H1122": 0.01,
+    "H1133": 0.13,
+    "H3333": 0.4,
+    "H1313": 0.16
+   },
+   {
+    "p": 0.45,
+    "H1111": 0.0,
+    "H1122": 0.0,
+    "H1133": 0.11,
+    "H3333": 0.29,
+    "H1313": 0.07
+   },
+   {
+    "p": 0.5,
+    "H1111": 0.01,
+    "H1122": 0.0,
+    "H1133": 0.11,
+    "H3333": 0.21,
+    "H1313": 0.06
+   },
+   {
+    "p": 0.55,
+    "H1111": 0.01,
+    "H1122": 0.01,
+    "H1133": 0.07,
+    "H3333": 0.16,
+    "H1313": 0.02
+   },
+   {
+    "p": 0.6,
+    "H1111": 0.01,
+    "H1122": 0.01,
+    "H1133": 0.05,
+    "H3333": 0.08,
+    "H1313": 0.02
+   },
+   {
+    "p": 0.65,
+    "H1111": 0.02,
+    "H1122": 0.02,
+    "H1133": 0.04,
+    "H3333": 0.05,
+    "H1313": 0.91
+   },
+   {
+    "p": 0.7,
+    "H1111": 0.01,
+    "H1122": 0.01,
+    "H1133": 0.02,
+    "H3333": 0.03,
+    "H1313": 0.18
+   },
+   {
+    "p": 0.75,
+    "H1111": 0.01,
+    "H1122": 0.01,
+    "H1133": 0.04,
+    "H3333": 0.04,
+    "H1313": 0.23
+   },
+   {
+    "p": 0.8,
+    "H1111": 0.01,
+    "H1122": 0.01,
+    "H1133": 0.02,
+    "H3333": 0.02,
+    "H1313": 0.22
+   },
+   {
+    "p": 0.85,
+    "H1111": 0.01,
+    "H1122": 0.01,
+    "H1133": 0.02,
+    "H3333": 0.02,
+    "H1313": 0.11
+   },
+   {
+    "p": 0.9,
+    "H1111": 0.01,
+    "H1122": 0.01,
+    "H1133": 0.01,
+    "H3333": 0.01,
+    "H1313": 0.06
+   },
+   {
+    "p": 0.95,
+    "H1111": 0.27,
+    "H1122": 0.03,
+    "H1133": 0.02,
+    "H3333": 0.02,
+    "H1313": 0.02
+   },
+   {
+    "p": 1.0,
+    "H1111": 0.0,
+    "H1122": 0.0,
+    "H1133": 0.0,
+    "H3333": 0.0,
+    "H1313": 0.04
+   }
+  ],
+  "table_B4": [
+   {
+    "p": 0.2,
+    "R11": 2.024681,
+    "R33": 15.1971865
+   },
+   {
+    "p": 0.25,
+    "R11": 1.715557,
+    "R33": 6.631911
+   },
+   {
+    "p": 0.3,
+    "R11": 1.64,
+    "R33": 3.939221
+   },
+   {
+    "p": 0.35,
+    "R11": 1.548567,
+    "R33": 2.823389
+   },
+   {
+    "p": 0.4,
+    "R11": 1.528998,
+    "R33": 2.289616
+   },
+   {
+    "p": 0.45,
+    "R11": 1.511922,
+    "R33": 1.999021
+   },
+   {
+    "p": 0.5,
+    "R11": 1.5063,
+    "R33": 1.832213
+   },
+   {
+    "p": 0.55,
+    "R11": 1.505546,
+    "R33": 1.728305
+   },
+   {
+    "p": 0.6,
+    "R11": 1.505895,
+    "R33": 1.662567
+   },
+   {
+    "p": 0.65,
+    "R11": 1.507544,
+    "R33": 1.616467
+   },
+   {
+    "p": 0.7,
+    "R11": 1.509126,
+    "R33": 1.587973
+   },
+   {
+    "p": 0.75,
+    "R11": 1.509902,
+    "R33": 1.559419
+   },
+   {
+    "p": 0.8,
+    "R11": 1.509923,
+    "R33": 1.539122
+   },
+   {
+    "p": 0.85,
+    "R11": 1.508904,
+    "R33": 1.523779
+   },
+   {
+    "p": 0.9,
+    "R11": 1.507043,
+    "R33": 1.509388
+   },
+   {
+    "p": 0.95,
+    "R11": 1.507253,
+    "R33": 1.505122
+   },
+   {
+    "p": 1.0,
+    "R11": 1.501244,
+    "R33": 1.496256
+   }
+  ]
+ },
+ "notes": []
+}

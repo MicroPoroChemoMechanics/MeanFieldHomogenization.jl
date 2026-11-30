@@ -18,10 +18,12 @@ EditURL = "../../../../scripts/02_hill_elasticity.jl"
 
 The Hill tensor ``\mathbb{P}`` is the single object every mean-field scheme in
 this package is built on. It answers Eshelby's question — *given a uniform
-eigenstrain in an ellipsoidal inclusion embedded in an infinite matrix
-``\mathbb{C}_0``, what is the resulting strain inside?* — and it depends on the
-**shape** of the inclusion and on the **matrix**, never on the inclusion's own
-stiffness.
+eigenstrain ``\boldsymbol{\varepsilon}^\ast`` in an ellipsoidal inclusion
+embedded in an infinite matrix ``\mathbb{C}_0``, what is the resulting strain
+inside?* — through the Eshelby tensor ``\mathbb{S}^{\mathrm{E}} = \mathbb{P}:\mathbb{C}_0``,
+the strain inside being ``\mathbb{S}^{\mathrm{E}}:\boldsymbol{\varepsilon}^\ast``. It
+depends on the **shape** of the inclusion and on the **matrix**, never on the
+inclusion's own stiffness.
 
 The closed forms are collected in [Hill polarization
 tensors](@ref th-hill-tensors); this page is the computational tour. Related
@@ -121,11 +123,13 @@ let ell = Ellipsoid(5.0, 1.0, 1.0)
 end
 ````
 
-### The oblate spheroid — a disc
+### The oblate spheroid — a disk
 
-`a = b = 5, c = 1`. The component normal to the disc dominates, which is the
-whole reason flat inclusions are such effective reinforcements — and, in the
-``c/a \to 0`` limit, why a crack is not a small perturbation.
+`a = b = 5, c = 1`. The component normal to the disk dominates: a flat
+inclusion deforms easily across its plane, so that a soft one, a flat pore or
+a crack, opens widely and softens the solid much more than a sphere of the
+same volume — and, in the ``c/a \to 0`` limit, a crack is not a small
+perturbation.
 
 ````@example hill_tensors
 let ell = Ellipsoid(5.0, 5.0, 1.0)
@@ -193,9 +197,12 @@ end
     `:nestedquadgk`, the faster and the more accurate of the two cubatures;
     `:decuhr` is an explicit choice once `import DECUHR, Integrals` has run.
 
-## §3 Two dimensions — plane strain
+## §3 Two dimensions
 
-The same entry point, with 2-D inclusions and a 2-D reference.
+The same entry point, with 2-D inclusions and a 2-D reference: the plane-strain
+stiffness of the isotropic matrix, then a stiffness of the plane given
+directly, that of an orthotropic sheet in plane stress built from its
+engineering constants.
 
 ````@example hill_tensors
 let

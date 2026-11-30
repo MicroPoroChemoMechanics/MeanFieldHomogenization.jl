@@ -1,7 +1,7 @@
 # [Aging basic creep of concrete: a CEM I cement, with and without silica fume](@id app-aging-basic-creep)
 
 !!! info "Before this page"
-    [A hydrating blended cement paste, coupled to its chemistry](@ref app-blended-hydration)
+    [A hydrating blended paste of CEM I 52.5 N, coupled to its chemistry](@ref app-blended-hydration)
     for the four-scale elastic model and the hydration it is fed with, and
     [Aging creep of solidifying cementitious materials](@ref app-aging-creep) for a phase
     that solidifies. The nesting of aging scales is in the
@@ -39,7 +39,7 @@ using TensND
 using JSON
 using Printf
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 const SCRIPTS = joinpath(pkgdir(MeanFieldHomogenization), "scripts")
 include(joinpath(SCRIPTS, "common", "paste_micromechanics.jl"))
@@ -233,3 +233,7 @@ predates a new dependency). The script activates that environment itself, prints
 elastic compliance and the last measured point of each test against the model, and rewrites
 `docs/src/assets/applications/aging_basic_creep/results.json`. From the REPL,
 `include("scripts/47_aging_basic_creep_concrete.jl")` does the same.
+
+## Where to go next
+
+Next in this chapter: [Quasi-brittle strength of cement paste and mortar](@ref app-strength) — the uniaxial compressive strength upscaled from the hydrate foam to the paste and the mortar.

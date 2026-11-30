@@ -174,7 +174,7 @@ families, and the transport fields come from `LayeredSphereTransportFields`.
 
 !!! tip "`side` at an interface"
     A radius that falls *on* an interface is ambiguous, and across a
-    `SpringInterface` the displacement genuinely jumps. `side = :outer`
+    `SpringInterface` the displacement jumps. `side = :outer`
     (the default) or `:inner` selects the limit; `layer = k` forces one.
 
 Three checks come free and are worth using on a new configuration:
@@ -204,7 +204,7 @@ material being its direction 3 (the fiber axis, or the radial direction):
 |:--|:--|:--|
 | `:hill` | ``(k, l, m, n, p)`` | Hill's moduli: ``k = \tfrac12(C_{1111} + C_{1122})``, ``l = C_{1133}``, ``m = \tfrac12(C_{1111} - C_{1122})``, ``n = C_{3333}``, ``p = C_{2323}`` |
 | `:components` | ``(C_{1111}, C_{1122}, C_{1133}, C_{3333}, C_{2323})`` | the default of `ti_from_constants` |
-| `:engineering` | ``(E_1, E_3, \nu_{12}, \nu_{31}, G_{31})`` | Young's moduli across and along the axis, Poisson's ratios, axial shear modulus |
+| `:engineering` | ``(E_1, E_3, \nu_{12}, \nu_{31}, G_{31})`` | Young moduli across and along the axis, Poisson ratios, axial shear modulus |
 | `:hoenig` | ``(E, \nu_1, \nu_2, H, \Gamma)`` | Hoenig's parameters |
 | `:walpole` | ``(\ell_1, \ell_2, \ell_3, \ell_5, \ell_6)`` | the default of `radial_ti` |
 
@@ -474,7 +474,7 @@ shells are *more* elongated than the outer ones.
 [`layered_spheroid_from_fractions`](@ref MeanFieldHomogenization.LayeredSpheroids.layered_spheroid_from_fractions)
 builds one from volume fractions instead, which is usually what is known.
 
-Both physics are served, and elasticity is a genuinely different solve from
+Both physics are served, and elasticity is a different solve from
 conduction: the confocal surfaces are not homothetic, so the harmonic degrees
 couple across a *perfect* interface too, and one global system is assembled
 rather than a chain of transfer matrices. `Nseries` sets the truncation.
@@ -555,3 +555,5 @@ replaces the uniform shell by a zone whose moduli vary with the radius.
 - [API — LayeredSphere](@ref api-layered-sphere),
   [API — LayeredCylinder](@ref api-layered-cylinder),
   [API — LayeredSpheroid](@ref api-layered-spheroid) — the docstrings
+
+Next in this chapter: [Toroidal inclusions](@ref man-toroidal-inclusions) — the insulating torus.

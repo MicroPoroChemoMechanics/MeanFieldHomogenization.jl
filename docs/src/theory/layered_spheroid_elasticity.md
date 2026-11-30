@@ -48,7 +48,7 @@ So they are derived below, from the chart, and every claim is checked by a
 
 ## 2. The representation, and one set of operators for all three problems
 
-With ``\mu`` the shear modulus and ``\nu`` Poisson's ratio, Papkovich–Neuber
+With ``\mu`` the shear modulus and ``\nu`` Poisson ratio, Papkovich–Neuber
 writes the displacement on four harmonic potentials. The same representation holds for an aging viscoelastic solid, with Volterra kernels in place of the moduli ([Papkovich–Neuber in aging linear viscoelasticity](@ref th-papkovich-neuber-alv)), and the spheroid of this page is solved with aging layers in [The confocal layered spheroid](@ref th-visco-layered-spheroid). Collecting the last three
 into ``\underline\varphi = (\varphi_1,\varphi_2,\varphi_3)`` and writing
 ``\Phi = \varphi_0 + \underline x\cdot\underline\varphi``:
@@ -468,7 +468,7 @@ T_p = w2 * diff(Φ, p, 1, q, 1) + p * diff(Φ, q) - q * diff(Φ, p) -
 
 ## [6. A self-test of the chart, not a result](@id th-spheroid-selftest)
 
-That ``\operatorname{div}\boldsymbol\sigma = 0`` is **not** something this page
+That ``\underline{\operatorname{div}}\,\boldsymbol\sigma = 0`` is **not** something this page
 establishes. Papkovich–Neuber with harmonic potentials satisfies Navier's
 equation identically — that is the whole content of the representation, it is
 classical, and it is coordinate-free, so re-deriving it in a particular chart
@@ -489,7 +489,7 @@ In this chart and at ``m = 0``, harmonicity reads
 
 which eliminates every ``p``-derivative of order ``\ge 2``; differentiating it
 once in ``p`` and once in ``q`` supplies the third-order eliminations that
-``\operatorname{div}\boldsymbol\sigma`` needs. Imposing only that:
+``\underline{\operatorname{div}}\,\boldsymbol\sigma`` needs. Imposing only that:
 
 ```@example spheroid_elastic
 dz = canonical_components(divergence(σ, S))[3]           # the axial component
@@ -609,7 +609,7 @@ Both were found through a disagreement with the Eshelby solution, and both are e
 **Degree ``0`` of ``\varphi_0``.** Only its *regular* part is a constant and
 therefore inert; the irregular one is ``P_0(p)Q_0(q) = \operatorname{arccoth} q``,
 an essential mode. Dropping it does not merely lose accuracy — it makes the
-case-I system **genuinely inconsistent**, least-squares residual ``10^{-1}``
+case-I system **inconsistent**, least-squares residual ``10^{-1}``
 instead of ``10^{-16}``, and the answer out by 10%. Its regular counterpart is
 an exactly zero column, which the solver filters rather than tolerates:
 ``Float64`` QR survived it, a `ForwardDiff.Dual` element type did not.
@@ -755,8 +755,7 @@ restatement. It holds to the truncation accuracy.
 
 The conduction solver takes a Kapitza resistance or a surface conductance
 directly, because the jump they impose projects exactly on the harmonics of the
-interface. The elastic spring does not, and the difference is worth stating
-before the remedy.
+interface. The elastic spring does not.
 
 Take the normal part of a spring law, `[u_q] = s_n\,\sigma_{qq}`. Substituting the
 two verified forms `u_q = \bar q\,U_q/(2\mu c w)` and `\sigma_{qq} = T_q/(c^2w^4)`:
@@ -808,7 +807,15 @@ asm = ParticleAssembly(; boundary = MixedBC(Ellipsoid(1 / cbrt(0.3), 1 / cbrt(0.
 add_matrix!(asm, Dict(:C => C₀))
 add_particle!(asm, :p, (0.0, 0.0, 0.0), oblate, Dict(:C => C₁))
 M = mandel(homogenize(asm, MoriTanaka(), :C), CanonicalBasis{3, Float64}())
-round.((M[1, 1], M[3, 3]); digits = 4)
+import MeanFieldHomogenization
+using JSON
+row = only(r for r in JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "kushch2018.json"))["tables"]["maxwell_aligned"]
+    if r["D"] == 10.0 && isapprox(r["e"], 1 / 3))
+(computed = round.((M[1, 1], M[3, 3]); digits = 4), published = (row["C11"], row["C33"]))
+```
+
+```@example spheroid_elastic
+Main.show_literature("kushch2018") # hide
 ```
 
 **A thin interphase** — an extra confocal layer — is the other way to model an

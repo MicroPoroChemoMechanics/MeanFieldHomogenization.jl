@@ -154,7 +154,7 @@ F(p^\star;\theta) = \underbrace{F(p^\star;\theta_0)}_{=\;0}
                   = \varepsilon\,\frac{\partial F}{\partial\theta} .
 ```
 
-This is the crux: **the real part cancels because ``p^\star`` is a root**, so
+**The real part cancels because ``p^\star`` is a root**, so
 the residual is purely infinitesimal.
 
 **Step 3 — the correction is therefore purely infinitesimal too.** ``\partial

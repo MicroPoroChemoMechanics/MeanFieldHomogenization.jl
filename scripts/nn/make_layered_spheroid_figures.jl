@@ -253,7 +253,7 @@ open(joinpath(OUT, "layered_spheroid_comparison.md"), "w") do io
     println(io, "| Quantity with no closed form | surrogate vs the cell, worst |")
     println(io, "| --- | ---: |")
     @printf(
-        io, "| `C₁₁₁₁` of a Mori-Tanaka estimate, `f = %.2f` | %.2f %% |\n",
+        io, "| `C₁₁₁₁` of a Mori–Tanaka estimate, `f = %.2f` | %.2f %% |\n",
         FRAC, mx(E_nn, E_fe)
     )
     println(io)

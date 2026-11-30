@@ -33,7 +33,7 @@ ordinary stiffness,
 ```
 
 after which the strain concentration rule keeps its classical form. **No new
-scheme is needed**: the equivalent particle drops into Mori-Tanaka — or any
+scheme is needed**: the equivalent particle drops into Mori–Tanaka — or any
 other estimate of the package — unchanged.
 
 Two consequences run through everything below: ``\mathbb{C}^{\mathrm{int}}``
@@ -122,7 +122,7 @@ D = canonical_components(surface_stiffness(Ellipsoid(1.0e6, 1.0, 1.0), κs, μs)
 
 ``\mathbb{C}^{\mathrm{int}} \propto 1/\rho`` under a homothety of ratio ``\rho``,
 so the interface matters for small particles and disappears for
-large ones. Feeding the equivalent particle to Mori-Tanaka makes that visible
+large ones. Feeding the equivalent particle to Mori–Tanaka makes that visible
 directly on the effective moduli.
 
 ````@example nano_spheroids
@@ -144,7 +144,7 @@ radii = 10.0 .^ range(-9, -6; length = 60)       ## 1 nm to 1 μm
 μ_nano = [mt_with_interface(r) for r in radii]
 μ_bulk = mt_with_interface(1.0; with_interface = false)
 
-@printf "\nMori-Tanaka with the equivalent particle, f = %.2f:\n" f
+@printf "\nMori–Tanaka with the equivalent particle, f = %.2f:\n" f
 for r in (1.0e-9, 5.0e-9, 2.0e-8, 1.0e-7)
     @printf "  radius %6.1f nm :  μ_eff = %.4f GPa   (+%.1f %% vs no interface)\n" r * 1.0e9 mt_with_interface(r) 100 * (mt_with_interface(r) / μ_bulk - 1)
 end

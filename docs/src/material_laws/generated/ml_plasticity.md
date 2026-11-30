@@ -17,7 +17,7 @@ form, and shows the difference a reversal makes.
 
 ## The law and the path
 
-The parameters, in MPa: Young's modulus ``E``, Poisson's ratio ``\nu``, the
+The parameters, in MPa: Young modulus ``E``, Poisson ratio ``\nu``, the
 initial yield stress ``\sigma_0``, and a hardening modulus of 10 GPa, given to
 the isotropic part in one law and to the kinematic part in the other.
 
@@ -77,6 +77,10 @@ Both laws give the same first loading. On the way back they part:
 
 The cumulated plastic strain ``p``, an internal variable of the law, is read by
 name (`r[:p]`); the plastic strain tensor by its components (`r[:εᵖ11]`).
+
+## Where to go next
+
+Next in this chapter: [A damage law written from scratch](@ref ml-ex-damage) — a law of your own, with a threshold and an evolving internal variable.
 
 ---
 

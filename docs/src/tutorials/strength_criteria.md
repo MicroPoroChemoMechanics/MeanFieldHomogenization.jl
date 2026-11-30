@@ -27,7 +27,7 @@ using TensND
 using ForwardDiff
 using LinearAlgebra
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 const k_s, μ_s0 = 1.0e6, 1.0
 const TINY = 1.0e-12
@@ -131,7 +131,7 @@ plt
 
 The ellipses differ noticeably between schemes — `SelfConsistent` and
 `AsymmetricSelfConsistent` predict a markedly smaller admissible domain
-than `Mori-Tanaka` or `Maxwell` at this porosity, the same qualitative
+than `Mori–Tanaka` or `Maxwell` at this porosity, the same qualitative
 ranking (percolating vs. isolated-pore topology) seen throughout the
 [porous benchmark tutorial](@ref tut-porous-benchmark). Mean-field
 homogenization gives the moduli; automatic differentiation gives their

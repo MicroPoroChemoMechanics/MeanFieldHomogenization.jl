@@ -154,8 +154,10 @@ F = F_found[:, nearest] .* transpose(sign.(diag(transpose(F_found[:, nearest]) *
 # The components of ``\Delta\mathbb S`` in the frame are those of the tensor
 # expressed in the basis of its axes ([`express`](@extref TensND TensND.express)).
 # The printed frame is rounded to three decimals and is left-handed: it is made
-# orthonormal by its polar factor and right-handed by turning one axis, which
-# changes no component of a tensor of order four.
+# orthonormal by its polar factor and right-handed by reversing one axis.
+# Reversing an axis changes the sign of the components in which its index appears an odd
+# number of times, and of none of the nine orthotropic components compared
+# below, in which every index appears twice or four times.
 
 function orthonormal(A)                              ## polar factor, made right-handed
     f = svd(A)
@@ -218,7 +220,7 @@ end
 # values 110.45 and 34.69 GPa quoted above:
 
 C11, C44 = pwave_modulus(C_iso), shear_modulus(C_iso)
-E_N, E_T = 100 .* Z_N .* C11, 100 .* Z_T .* C44           ## per cent
+E_N, E_T = 100 .* Z_N .* C11, 100 .* Z_T .* C44           ## percent
 nor = lit["tables"]["normalized_compliances_10MPa"]
 for i in 1:3
     @printf(
@@ -271,9 +273,12 @@ compare(V) = (largest = maximum(abs, V - fig6b), diagonal = maximum(abs, diag(V 
 mirror(V) = (D = Diagonal([1, 1, 1, -1, -1, 1]); D * V * D)
 (found = compare(mirror(voigt_stiffness(C_model))), printed_data = compare(mirror(voigt_stiffness(C_model_printed))))
 
-# The mirror image is the same medium written in a left-handed frame, and the
-# frame of the cracks printed in the article is left-handed. The distances of
-# the model to the symmetry classes, which a reflection does not change:
+# Fig. 6b is thus the model of this page reflected through the horizontal
+# plane. A reflection is also what a left-handed frame amounts to, and the
+# printed frame of the cracks is left-handed; which step of the computation
+# behind the figure introduced it cannot be told from the article. The
+# distances of the model to the symmetry classes, which a reflection does not
+# change:
 
 @printf("Fig. 6b  computed  ISO %5.2f  TI %5.2f  ORT %5.2f %%\n", distances(C_model)...)
 @printf("         printed   ISO %5.1f  TI %5.1f  ORT %5.1f %%\n", printed("6b")...)
@@ -383,12 +388,12 @@ for (name, n) in directions
 end
 
 # The P wave along ``Z``, across the foliation, loses a quarter of its velocity
-# when the cracks open, and 7 to 8 per cent along ``X`` and ``Y``. The model
+# when the cracks open, and 7 to 8 percent along ``X`` and ``Y``. The model
 # of the intact rock with three sets, which ignores the couplings
 # ``\Delta S_{iijj}`` and the components outside the orthotropic pattern,
 # recovers the S waves to within 0.06 km/s and the P waves less well,
 # the largest gap being along ``Z``. The article reports a deviation of the model
-# from the measurements below 5 per cent; the relative differences of the P
+# from the measurements below 5 percent; the relative differences of the P
 # velocities along the three axes are:
 
 [

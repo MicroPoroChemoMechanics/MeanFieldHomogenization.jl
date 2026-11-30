@@ -8,7 +8,7 @@
 #  Same parameters on both sides (matrix V, interface laws Rn / Rt,
 #  spheroidal crack with η → 0, density 0.10 — a value below the
 #  Bristow-O'Connell percolation so all schemes converge cleanly).
-#  Loading t₀ = 0.  Schemes : Mori-Tanaka, Self-Consistent, Ponte-
+#  Loading t₀ = 0.  Schemes : Mori–Tanaka, Self-Consistent, Ponte-
 #  Castañeda–Willis.
 #
 #  Note on scheme separation : at low density (d = 0.10) the three

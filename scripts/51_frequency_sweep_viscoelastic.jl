@@ -1,7 +1,7 @@
 # =============================================================================
 #  51_frequency_sweep_viscoelastic.jl
 #
-#  Frequency sweep on a 2-phase viscoelastic RVE using the Mori-Tanaka and
+#  Frequency sweep on a 2-phase viscoelastic RVE using the Mori–Tanaka and
 #  self-consistent schemes.  Each phase is a standard solid in each channel,
 #  built with `iso_rheology(zener_maxwell(...), zener_maxwell(...))` from the
 #  rheological model library.

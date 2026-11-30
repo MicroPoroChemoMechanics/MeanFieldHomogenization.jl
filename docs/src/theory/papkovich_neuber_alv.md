@@ -9,7 +9,7 @@
 In elasticity, the displacement of a body without body force can be written
 with harmonic potentials: a vector and a scalar, from which the displacement
 follows by derivatives and multiplications. This is the representation of
-Papkovich and Neuber [love1927](@cite), on which the
+Papkovich (1932) and [neuber1934](@citet), on which the
 [elastic confocal spheroid](@ref th-spheroid-elasticity) rests. This page shows
 that the same representation holds for an isotropic **aging** linear
 viscoelastic solid, the constants becoming Volterra kernels, and identifies the
@@ -24,7 +24,7 @@ The solid is isotropic, with the relaxation kernels ``\lambda(t,t')`` and
 force, equilibrium and the constitutive law read
 
 ```math
-\operatorname{div}\boldsymbol\sigma = \underline 0,
+\underline{\operatorname{div}}\,\boldsymbol\sigma = \underline 0,
 \qquad
 \boldsymbol\sigma = \lambda\circ\operatorname{tr}\boldsymbol\varepsilon\,\boldsymbol 1
   + 2\mu\circ\boldsymbol\varepsilon

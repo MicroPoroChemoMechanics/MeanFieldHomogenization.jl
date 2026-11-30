@@ -48,7 +48,7 @@ println("  In-plane isotropy of a TI tensor, T_1212 = (T_1111 - T_1122)/2:")
 
 println()
 println("  Vanishing isotropic part — the reason a cubic array keeps the")
-println("  Mori-Tanaka bulk modulus exactly:")
+println("  Mori–Tanaka bulk modulus exactly:")
 @printf "    T_iijj = %+.3e     T_ijij = %+.3e\n" sum(A[i, i, j, j] for i in 1:3, j in 1:3) sum(A[i, j, i, j] for i in 1:3, j in 1:3)
 
 println()

@@ -20,8 +20,8 @@
 #    built from such families is TI about it, so the average leaves it
 #    unchanged — echoes computes the per-bin concentration in the running
 #    estimate likewise.
-#  * Cement Paste (CP)  — Mori-Tanaka (HF matrix + clinker).
-#  * Mortar (MO)        — Mori-Tanaka (CP matrix + sand).
+#  * Cement Paste (CP)  — Mori–Tanaka (HF matrix + clinker).
+#  * Mortar (MO)        — Mori–Tanaka (CP matrix + sand).
 #  * Strength           — Pichler & Hellmich (2011): the quadratic average
 #    √⟨½ s:s⟩ of the deviatoric stress in the hydrates (the article's
 #    normalization, ½ under the root) is bounded by σ_ult. With the pull-back
@@ -185,7 +185,7 @@ end
 # μ_b0 : perturbing the θ=0 family preserves the TI(ez) major symmetry).
 # `best_fit_ti` extracts the physical 5-parameter TI stiffness — echoes does
 # the same with `tensor(C_hf.array, TI)` before the CP scale — keeping the
-# CP / MO Mori-Tanaka stages on the analytical TI-coaxial Hill branch.
+# CP / MO Mori–Tanaka stages on the analytical TI-coaxial Hill branch.
 function multiscale_C_mo(wc, α_p, sc, μ_b0; N::Int = NTHETA, ω::Real = ω_aspect, kw...)
     C_hf = best_fit_ti(build_hf(wc, α_p, μ_b0; N = N, ω = ω, kw...), (0.0, 0.0, 1.0))
     C_cp = build_cp(wc, α_p, C_hf)

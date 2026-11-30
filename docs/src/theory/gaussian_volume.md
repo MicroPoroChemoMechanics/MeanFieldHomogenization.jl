@@ -105,10 +105,10 @@ the first being the potential of a Gaussian charge, the second the solution of
 ```math
 \begin{aligned}
 &\text{conduction, } \boldsymbol{K}_0 = k_0\boldsymbol{1}:\\
-&\quad\boldsymbol{G}^0_h = -\frac{1}{k_0}\,\operatorname{grad}\operatorname{grad}\Phi_0 ,\\
+&\quad\boldsymbol{G}^0_h = -\frac{1}{k_0}\,\operatorname{\mathbf{grad}}\,\underline{\operatorname{grad}}\,\Phi_0 ,\\
 &\text{elasticity, } (\mu,\nu):\\
 &\quad\mathbb{G}^0_h = -\frac{1}{\mu}\left[
-  \boldsymbol{1}\stackrel{s}{\boxtimes}\operatorname{grad}\operatorname{grad}\Phi_0
+  \boldsymbol{1}\stackrel{s}{\boxtimes}\operatorname{\mathbf{grad}}\,\underline{\operatorname{grad}}\,\Phi_0
   - \frac{1}{2(1-\nu)}\,\operatorname{grad}^{4}\Phi_2\right],
 \end{aligned}
 ```
@@ -118,7 +118,7 @@ The gradients of a function of ``\rho`` in the direction
 ``\underline{n}`` are, with ``\boldsymbol{N} = \underline{n}\otimes\underline{n}``,
 
 ```math
-\operatorname{grad}\operatorname{grad}\Phi_0 = \alpha\,\boldsymbol{1}+\beta\,\boldsymbol{N},
+\operatorname{\mathbf{grad}}\,\underline{\operatorname{grad}}\,\Phi_0 = \alpha\,\boldsymbol{1}+\beta\,\boldsymbol{N},
 \qquad
 \alpha = \frac{\Phi_0'}{\rho},\quad \beta = \Phi_0''-\frac{\Phi_0'}{\rho},
 ```

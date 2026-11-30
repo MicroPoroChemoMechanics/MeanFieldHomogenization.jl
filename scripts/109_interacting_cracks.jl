@@ -333,7 +333,7 @@ nothing #hide
 
 # Their factors are written without the factor ``\sqrt{2\pi}`` of the usual
 # normalization; the ratios ``K/K^0`` to the factors of an isolated crack do not
-# depend on it. The cracks have the radius 1, the solid a Young's modulus 1:
+# depend on it. The cracks have the radius 1, the solid a Young modulus 1:
 
 iso(ν) = TensISO{3}(1 / (1 - 2ν), 1 / (1 + ν))
 tension = Tens([0.0 0.0 0.0; 0.0 0.0 0.0; 0.0 0.0 1.0])
@@ -387,7 +387,7 @@ end
 # The values agree to the last digit up to a spacing of one diameter, and by
 # ``4\times10^{-4}`` beyond, where the interaction itself is of that order. The
 # table is captioned ``\nu = 0.5``; its values are those of ``\nu = 0.25``,
-# which is the Poisson's ratio used above. With ``\nu = 0.5``, the package gives
+# which is the Poisson ratio used above. With ``\nu = 0.5``, the package gives
 # at the smallest gap
 
 ν = 0.5 - 1.0e-12                                          ## incompressible, approached
@@ -417,3 +417,5 @@ end
 #   once, through the schemes, as sets of fractures.
 # - [Cracks of the KTB gneiss read on its velocities](@ref app-ktb-cracks): the
 #   compliance of the cracks of a rock, read on its wave velocities.
+#
+# Next in this chapter: [A recycled-concrete aggregate, by axisymmetric Fourier elements](@ref app-recycled-aggregate) — an old aggregate wrapped in a shell of adhered mortar, off center, solved by finite elements and checked against the concentric layered sphere.

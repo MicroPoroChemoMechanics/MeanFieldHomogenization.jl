@@ -20,7 +20,7 @@ A uniaxial compression makes a rock anisotropic: the waves that travel along
 the stress speed up more than those that cross it, and the shear wave that
 crosses the stress splits. [johnsonJGR1996](@citet) measure the effect by two
 coefficients, ``a_P`` for the P waves and ``b_S`` for the splitting, and find
-them, for rocks, larger than for metals and glass by two to four orders of
+them, for rocks, larger than for metals and glass by one to four orders of
 magnitude. This page computes them for a rock whose cracks close under the
 stress, then compares the ratio ``a_P/b_S`` that the closure of cracks predicts
 with the ratios of their table.
@@ -118,7 +118,7 @@ plot(p1, p2; layout = (1, 2), size = (780, 320), legend = :bottomright, left_mar
 ````
 
 Both coefficients are negative, as for the rocks of the table, and of the
-same order, a few ``\mathrm{GPa}^{-1}``. They vanish as the confinement closes the
+order of those of the granite, a few ``\mathrm{GPa}^{-1}``. They vanish as the confinement closes the
 cracks: only the cracks still open, and about to close, make the velocities
 depend on the stress. The interactions, through the self-consistent estimate,
 raise the magnitude by about a quarter at low confinement, where most cracks
@@ -134,7 +134,7 @@ pressure and the law of closure. Their ratio holds none of them:
 ```
 
 ``\lambda`` and ``\mu`` the Lamé moduli of the rock at the reference state,
-``\nu_0`` the Poisson's ratio of its matrix. It can be compared with the
+``\nu_0`` the Poisson ratio of its matrix. It can be compared with the
 measurements without knowing the cracks. Table 1 of [johnsonJGR1996](@citet)
 gives, for each rock, the moduli ``K``, ``\mu`` at the reference state and
 the two coefficients:
@@ -147,12 +147,16 @@ nothing #hide
 
 The closure law here is drained: the comparison keeps the dry rocks of the
 table (the metal and the glass have no cracks, and the saturated sandstone
-does not drain at the frequencies of the measurement). For the granite, both
-coefficients were measured; for the other rocks, the table gives those
-predicted from the third-order constants fitted on the measurements.
+does not drain at the frequencies of the measurement). For every rock the
+table gives both coefficients predicted from the third-order constants fitted
+on the measurements; ``a_P`` was measured on the granite only. The ratio is
+taken between predicted values, and between measured values where both exist.
 
 ````@example stress_induced_anisotropy
-coefficient(row, name) = something(row["$name measured (1/GPa)"], row["$name predicted (1/GPa)"])
+function table_ratio(row, kind)
+    a, b = row["a_P $kind (1/GPa)"], row["b_S $kind (1/GPa)"]
+    return a === nothing || b === nothing ? "  – " : @sprintf("%4.2f", a / b)
+end
 dry = filter(r -> r["material"] in ("Barre granite", "Dry F32 Fontainebleau sandstone", "Dry F32, thermally cracked", "Dry D82 marble"), lit["tables"]["table_1"])
 function closure_ratio(K, μ, ν₀)
     λ = K - 2μ / 3
@@ -160,15 +164,15 @@ function closure_ratio(K, μ, ν₀)
 end
 for r in dry
     @printf(
-        "%-34s a_P/b_S = %4.2f (table)   %4.2f to %4.2f (closure, ν₀ from 0.35 to 0.1)\n",
-        r["material"], coefficient(r, "a_P") / coefficient(r, "b_S"),
+        "%-34s a_P/b_S = %s predicted, %s measured (table)   %4.2f to %4.2f (closure, ν₀ from 0.35 to 0.1)\n",
+        r["material"], table_ratio(r, "predicted"), table_ratio(r, "measured"),
         closure_ratio(r["K (GPa)"], r["mu (GPa)"], 0.35), closure_ratio(r["K (GPa)"], r["mu (GPa)"], 0.1)
     )
 end
 ````
 
 The closure of cracks gives a ratio from 2.0 to 2.5 for every rock and any
-Poisson's ratio of the matrix, where the table gives between 3.5 and 5.5.
+Poisson ratio of the matrix, where the table gives between 3.5 and 5.5.
 The model that leads to the closed form has its own assumptions, each of which
 acts on the ratio: circular cracks, whose normal and tangential compliances
 keep the ratio ``1 - \nu_0/2``; no friction on the closed cracks and no

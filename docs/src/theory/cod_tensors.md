@@ -223,8 +223,7 @@ fraction of the **maximum** jump ``\underline{\beta}`` at the crack center:
 \end{aligned}
 ```
 
-``\chi`` is worth introducing explicitly, because **every numerical factor on
-this page comes from it**. It is the one quantity that distinguishes the
+Every numerical factor on this page comes from ``\chi``. It is the one quantity that distinguishes the
 elliptic geometry from the ribbon one.
 
 ### The 3-D → 2-D limit: a trap
@@ -402,7 +401,7 @@ Multiplying (4) by ``\rho/V = c/(b\,V)``,
 
 and ``cS/V`` is a number set by the shape alone:
 
-| | surface ``S`` | volume ``V`` | ``k = cS/V`` |
+| | surface ``S`` | volume ``V`` | ``\kappa = cS/V`` |
 | :-- | :-- | :-- | :-- |
 | **elliptic** (3-D) | ``\pi a b`` | ``\tfrac{4}{3}\pi a b c`` | ``\tfrac{3}{4}`` |
 | **ribbon** (2-D), per unit length | ``2b`` | ``\pi b c`` | ``\tfrac{2}{\pi}`` |
@@ -417,7 +416,7 @@ independence of size.
 ``N`` cracks per unit volume (per unit area for ribbons) add, by step 2,
 ``N V\,\mathbb{Q}^{-1}`` to the compliance, whose limit (4) is
 ``N S b\,\underline{n}\stackrel{s}{\otimes}\boldsymbol{B}\stackrel{s}{\otimes}\underline{n}
-= (N S b/k)\,\mathbb{H}``: ``\tfrac{4\pi}{3}\,N a b^{2}\,\mathbb{H}`` for the
+= (N S b/\kappa)\,\mathbb{H}``: ``\tfrac{4\pi}{3}\,N a b^{2}\,\mathbb{H}`` for the
 ellipse and ``\pi N b^{2}\,\mathbb{H}`` for the ribbon, the crack densities of
 [§6](@ref th-cod-dilute).
 
@@ -428,7 +427,7 @@ image are ``B_{ij}(1+\delta_{i3})(1+\delta_{j3})/4``. ``\boldsymbol{B}`` is
 therefore read back from ``\mathbb{H}``, and the bridge works both ways:
 [`compliance_from_cod`](@ref) and [`cod_from_compliance`](@ref)
 (`src/Cracks/cod_H_bridge.jl`), each the exact inverse of the other, apply the
-factor ``k`` of the shape family of the crack.
+factor ``\kappa`` of the shape family of the crack.
 
 ### [Conventions: what ``\boldsymbol{B}`` and ``\mathbb{H}`` are normalized by](@id th-cod-conventions)
 
@@ -456,7 +455,7 @@ normalization by ``a`` and returns ``\mathbb{H}_a``:
 | convention | elliptic | ribbon |
 | :--------- | :------- | :----- |
 | **`MeanFieldHomogenization`**, ``\boldsymbol{B}`` of [barthelemyIJSS2026](@citet): ``b`` | ``\lim \rho\,\mathbb{Q}^{-1} = \tfrac{3}{4}\,\underline{n}\stackrel{s}{\otimes}\boldsymbol{B}\stackrel{s}{\otimes}\underline{n}`` | ``\lim \rho\,\mathbb{Q}^{-1} = \tfrac{2}{\pi}\,\underline{n}\stackrel{s}{\otimes}\boldsymbol{B}\stackrel{s}{\otimes}\underline{n}`` |
-| [barthelemyIJES2021](@citet), [barthelemyMMS2023](@citet), Echoes: ``a`` for the ellipse | ``\lim \omega\,\mathbb{Q}^{-1} = \tfrac{3\eta}{4}\,\underline{n}\stackrel{s}{\otimes}\boldsymbol{B}\stackrel{s}{\otimes}\underline{n}`` | as in `MeanFieldHomogenization` |
+| [barthelemyIJES2021](@citet), [barthelemyMMS2023](@citet), Echoes: ``a`` for the ellipse | ``\lim \omega\,\mathbb{Q}^{-1} = \tfrac{3\eta}{4}\,\underline{n}\stackrel{s}{\otimes}\boldsymbol{B}\stackrel{s}{\otimes}\underline{n} = \tfrac{3}{4}\,\underline{n}\stackrel{s}{\otimes}\boldsymbol{B}_a\stackrel{s}{\otimes}\underline{n}``, ``\boldsymbol{B}`` that of this package | as in `MeanFieldHomogenization` |
 
 They coincide for the **penny crack** ``\eta=1``, which is why the discrepancy is
 invisible on the most common test case — and why a penny-only cross-check cannot
@@ -494,9 +493,9 @@ the flatness ``\rho = c/b``. That path never touches the crack machinery, so
 agreement with [`inverse_property_contribution`](@ref) is evidence rather than
 tautology:
 
-```@example Horacle
+```@example Hcheck
 using MeanFieldHomogenization, TensND, LinearAlgebra, Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 E, ν = 210.0, 0.3
 C₀ = TensISO{3}(E / (1 - 2ν), E / (1 + ν))   # (3k, 2μ)
@@ -524,7 +523,7 @@ plt
 
 The three curves are straight lines of **slope 1**: the error decays like
 ``\rho``, which is the order of the Taylor term that resolves the limit
-[barthelemyIJSS2009](@cite). That slope is the real content of the check — a
+[barthelemyIJSS2009](@cite). That slope is what the check tests — a
 single ``\rho`` would not distinguish a true limit from a coincidence.
 
 !!! note "How flat the flattening approach goes"
@@ -543,7 +542,7 @@ combination ``\bigl(10\,\mathbb{H}(\rho/10)-\mathbb{H}(\rho)\bigr)/9`` cancels
 its first-order term and leaves ``O(\rho^{2})``. Each side is compared with the
 other through [`compliance_from_cod`](@ref) and [`cod_from_compliance`](@ref):
 
-```@example Horacle
+```@example Hcheck
 import DECUHR, Integrals   # loads the `:decuhr` back-end
 using Printf
 
@@ -645,7 +644,8 @@ Three structural reductions precede any integration:
    ``\underline{n}`` — so is the whole construction, since ``\underline{n}`` is
    also the integrated direction. One in-plane direction determines all of them.
 2. **Homogeneity.** Degree ``1`` factors out a single
-   ``\rho = \|\underline{\xi}^{\star}\|``.
+   ``\rho = \|\underline{\xi}^{\star}\|``. In this section ``\rho`` is that
+   norm, not the flatness ``c/b`` of §1–3.
 3. **Parity.** The ``\underline{u}``–``\underline{n}`` block of the integrand is
    odd in ``\xi_n`` and integrates to zero.
 
@@ -1112,7 +1112,7 @@ Stroh roots located numerically.
 
 ### Isotropic matrix
 
-For ``\mathbb{C} = 3k\,\mathbb{J}+2\mu\,\mathbb{K}`` with Young's modulus ``E``
+For ``\mathbb{C} = 3k\,\mathbb{J}+2\mu\,\mathbb{K}`` with Young modulus ``E``
 and Poisson ratio ``\nu``, in the crack frame
 ``(\underline{\ell},\underline{m},\underline{n})`` — derived step by step in
 [The isotropic matrix, from the kernel to ``\boldsymbol{B}``](@ref th-cod-iso-derivation):
@@ -1296,7 +1296,7 @@ algorithm traits:
 whatever else is loaded: it is the fastest and the most accurate of the three
 (see [Hill polarization tensors](@ref th-hill-tensors)). `Residue` is available
 on an explicit `method = :residues` (`src/Core/dispatch.jl`). On a circular
-crack in a triclinic matrix, a first derivative of ``\mathbb{B}`` takes about
+crack in a triclinic matrix, a first derivative of ``\boldsymbol{B}`` takes about
 3 ms by residues and 0.65 ms by `NestedQuadGK` (cases
 `kernels/cod.dual.residues.penny.tri` and `kernels/cod.dual.nqgk.penny.tri` of
 `scripts/bench/bench_suite.jl`). The residue sums also hold where the roots of
@@ -1304,7 +1304,7 @@ the acoustic polynomial coincide, as for a reference anisotropic in *type* and
 isotropic in *value*, which the self-consistent and differential schemes reach
 at their first step: the residues of coincident poles are summed together
 ([Residue sums over groups of poles](@ref th-hill-residue-groups)), and
-``\mathbb{B}`` agrees with the closed form of the isotropic matrix.
+``\boldsymbol{B}`` agrees with the closed form of the isotropic matrix.
 
 **Derivatives.** All three carry the dual numbers of `ForwardDiff`, in the
 stiffness and in the geometry of the crack. The two cubatures differentiate
@@ -1315,7 +1315,7 @@ order of derivation being a residue sum over the roots of ``Q_0`` with one more
 unit of multiplicity
 ([Derivatives of the residue sums](@ref th-hill-residue-derivatives)). The
 figure compares the derivative of ``\boldsymbol{B}`` with respect to an
-anisotropy parameter by the two routes: an elliptic crack ``b/a = 0.45`` in a
+anisotropy parameter by the two approaches: an elliptic crack ``b/a = 0.45`` in a
 cubic matrix of moduli ``C_{1111} = k + 4\mu/3``, ``C_{1122} = k - 2\mu/3`` and
 ``C_{2323} = \mu\,(1 + p)``, with its normal along an axis of the cube. At
 ``p = 0`` the matrix is isotropic and ``Q`` has a triple root.
@@ -1390,19 +1390,19 @@ the number of cracks, times the area of each, times its mean opening. The area i
 ``S = \pi a b``; the opening is proportional to the **half-width** ``b``, which the
 definition of ``\boldsymbol{B}`` (§2) divides out, so that ``\boldsymbol{B}`` depends on the
 shape ``\eta`` and on the matrix alone. Their product ``N\,S\,b = \pi N a b^{2}`` is the
-density, up to the number ``\pi/k = 4\pi/3`` that the factor ``k`` of step 4 sets. For a
+density, up to the number ``\pi/\kappa = 4\pi/3`` that the factor ``\kappa`` of step 4 sets. For a
 ribbon, per unit length, the area becomes the width ``2b`` and ``N\,S\,b = 2N b^{2}``,
-whence ``\varepsilon^{2\mathrm{d}} = N b^{2}`` and the factor ``\pi = 2/k``.
+whence ``\varepsilon^{2\mathrm{d}} = N b^{2}`` and the factor ``\pi = 2/\kappa``.
 
 The normalization by ``b`` is what makes this work for every shape: ``\boldsymbol{B}``, and
 so ``\mathbb{H}``, stay bounded and nonzero from the penny (``\eta = 1``) to the ribbon
-(``\eta \to 0``), and ``k`` does not depend on ``\eta``. Other normalizations move a
+(``\eta \to 0``), and ``\kappa`` does not depend on ``\eta``. Other normalizations move a
 factor of ``\eta`` into ``\mathbb{H}``:
 
 | density | ``\mathbb{H}`` that goes with it | as ``\eta\to 0`` at fixed ``N a b^{2}`` |
 | :-- | :-- | :-- |
 | ``N a b^{2}`` (this package, [barthelemyIJSS2026](@citet)) | ``\tfrac34\,\underline{n}\stackrel{s}{\otimes}\boldsymbol{B}\stackrel{s}{\otimes}\underline{n}`` | finite, tends to the ribbon's |
-| ``N a^{3}`` (Echoes) | ``\eta\,\mathbb{H}`` | the density diverges, ``\eta\,\mathbb{H}\to 0`` |
+| ``N a^{3}`` (Echoes) | ``\eta^{2}\,\mathbb{H} = \eta\,\mathbb{H}_a`` | the density diverges, ``\eta^{2}\,\mathbb{H}\to 0`` |
 | ``N b^{3}`` | ``\mathbb{H}/\eta`` | ``\mathbb{H}/\eta`` diverges |
 
 [budiansky1976](@citet) define the density of a family of plane cracks of area ``A`` and
@@ -1422,7 +1422,7 @@ this conversion, and differ by the factor ``\eta`` without it.
 ### [Several families: the crack density tensors](@id th-cod-density-tensors)
 
 A circular crack of normal ``\underline n`` in an isotropic matrix of Young's
-modulus ``E_0`` and Poisson's ratio ``\nu_0`` has
+modulus ``E_0`` and Poisson ratio ``\nu_0`` has
 ``\boldsymbol B = \frac{16(1-\nu_0^2)}{3\pi E_0}\bigl(\boldsymbol 1-\frac{\nu_0}{2}\,\underline n\otimes\underline n\bigr)\big/(1-\nu_0/2)``
 (§5), so that its dilute correction per unit density,
 ``\frac{4\pi}{3}\,\mathbb H = \pi\,\underline n\stackrel{s}{\otimes}\boldsymbol B\stackrel{s}{\otimes}\underline n``,
@@ -1447,17 +1447,19 @@ orientations enter through two moments only, the crack density tensors of
 ```math
 \begin{aligned}
 \boldsymbol\alpha &=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i,\\
-\mathbb\beta &=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i\otimes\underline n_i\otimes\underline n_i,\\
-\Delta\mathbb S &=h\Bigl[\tfrac12\bigl(\boldsymbol 1\stackrel{s}{\boxtimes}\boldsymbol\alpha+\boldsymbol\alpha\stackrel{s}{\boxtimes}\boldsymbol 1\bigr)-\frac{\nu_0}{2}\,\mathbb\beta\Bigr] .
+\boldsymbol\beta &=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i\otimes\underline n_i\otimes\underline n_i,\\
+\Delta\mathbb S &=h\Bigl[\tfrac12\bigl(\boldsymbol 1\stackrel{s}{\boxtimes}\boldsymbol\alpha+\boldsymbol\alpha\stackrel{s}{\boxtimes}\boldsymbol 1\bigr)-\frac{\nu_0}{2}\,\boldsymbol\beta\Bigr] .
 \end{aligned}
 ```
 
-They describe any distribution of orientations, discrete or continuous. For
+``\boldsymbol\beta`` is of order four, in bold since a Greek letter has no
+blackboard form ([Nomenclature](@ref nomenclature)). They describe any
+distribution of orientations, discrete or continuous. For
 random orientations of total density ``\varepsilon``,
 ``\boldsymbol\alpha=\frac{\varepsilon}{3}\,\boldsymbol 1`` and
-``\mathbb\beta=\varepsilon\,(\mathbb J/3+2\,\mathbb K/15)``. An elliptic crack
+``\boldsymbol\beta=\varepsilon\,(\mathbb J/3+2\,\mathbb K/15)``. An elliptic crack
 adds a dependence on its in-plane axes, and the two moments no longer suffice.
-[`crack_density_tensors`](@ref) returns ``\boldsymbol\alpha`` and ``\mathbb\beta`` of a
+[`crack_density_tensors`](@ref) returns ``\boldsymbol\alpha`` and ``\boldsymbol\beta`` of a
 list of families or of the crack phases of a cell, and
 [`dilute_crack_compliance`](@ref) the compliance above, which is the sum of the
 contributions of the families:

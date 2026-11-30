@@ -34,7 +34,7 @@ using TensND
 using Printf
 using LinearAlgebra
 
-# ## A genuinely non-major-symmetric tensor
+# ## A non-major-symmetric tensor
 #
 # The dilute strain concentration of a stiff prolate spheroid in a softer
 # isotropic matrix:
@@ -75,7 +75,7 @@ A_fit = best_fit_ti(A, n)                     # TensTI{4,T,5}
 # Two RVEs identical except for the symmetrization mechanism applied to the
 # tilted-needle phase. The exact average is what the scheme kernels use.
 
-function homogenise_with(symmode)
+function homogenize_with(symmode)
     rve = RVE()
     add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
     add_phase!(
@@ -85,9 +85,9 @@ function homogenise_with(symmode)
     return homogenize(rve, MoriTanaka(), :C)
 end
 
-C_iso = homogenise_with(:iso)                       # full SO(3) average
-C_ti = homogenise_with(TISymmetrize(n))             # exact azimuthal average
-@printf "MT homogenised C₃₃₃₃ :  iso-average = %.4f   TI(ez)-average = %.4f\n" canonical_components(C_iso)[3, 3, 3, 3] canonical_components(C_ti)[3, 3, 3, 3]
+C_iso = homogenize_with(:iso)                       # full SO(3) average
+C_ti = homogenize_with(TISymmetrize(n))             # exact azimuthal average
+@printf "MT homogenized C₃₃₃₃ :  iso-average = %.4f   TI(ez)-average = %.4f\n" canonical_components(C_iso)[3, 3, 3, 3] canonical_components(C_ti)[3, 3, 3, 3]
 println("\nDone.")
 
 # The two values of ``C_{3333}`` differ because the two averages keep different

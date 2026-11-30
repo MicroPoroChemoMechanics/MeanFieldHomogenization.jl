@@ -38,7 +38,7 @@ import Pkg                                                          #jl
 Pkg.activate(joinpath(@__DIR__, "..", "docs"); io = devnull)        #jl
 
 using MeanFieldHomogenization, TensND, LinearAlgebra, JSON, Printf, Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 nothing #hide
 
 # ## 1. The typical concrete
@@ -389,7 +389,7 @@ check("θ / π of the peak, compression", θc / π, val(part2, "theta_compressio
 # largest macroscopic principal stress. In principal stress space, each of the
 # three principal stresses can be the largest, which gives three planes
 # ``B_{\mathrm{vol}}\Sigma_m + B_{\mathrm{dev}}(\Sigma_k - \Sigma_m) = T^{\mathrm{ult}}``:
-# the domain is a three-sided pyramid around the hydrostatic axis, open towards
+# the domain is a three-sided pyramid around the hydrostatic axis, open toward
 # hydrostatic compression.
 
 σI(σ) = eigmax(Symmetric(canonical_components(σ)))

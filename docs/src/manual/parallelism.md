@@ -58,3 +58,7 @@ The Hill tensors read back by [`with_hill_cache`](@ref) live in a
 [`HillCache`](@ref) guarded by a lock: one cache serves several threads, each
 tensor computed once. Everything else a computation needs is local to its
 task.
+
+## Where to go next
+
+Next in this chapter: [Elliptic integrals — examples](@ref man-elliptic-examples) — the elliptic integrals called directly.

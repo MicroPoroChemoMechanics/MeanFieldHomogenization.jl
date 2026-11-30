@@ -1,0 +1,502 @@
+{
+ "schema": "mfh-literature/1",
+ "source": {
+  "key": "someCBM2022",
+  "doi": "10.1016/j.conbuildmat.2022.128260",
+  "citation": "Somé, S. C., Barthélémy, J.-F., Mouillet, V., Hammoum, F., Liu, G. (2022). Effect of thermo-oxidative ageing on the rheological properties of bituminous binders and mixes: Experimental study and multi-scale modeling. Construction and Building Materials 344, 128260.",
+  "location": "Section 2.1 and Table 2 (p. 3); Section 2.2, Table 3 and Eq. (3) (p. 4); Section 3.4, Eqs. (9)-(10) and Table 5 (p. 7); Section 5.1 (p. 8); Section 5.2.1, Table 7 and Eqs. (11)-(13) (p. 9); Section 5.2.1 Eq. (14) and Section 5.2.2 Eq. (15) (p. 11)"
+ },
+ "transcription": {
+  "from": "the published article (PDF), text layer read and checked on rendered pages",
+  "checked_against_source": true,
+  "note": "Values copied as printed. In Eq. (9) of the paper E_0 is the static and E_inf the glassy modulus; in Model2S2P1D(E00, E0, ...) the static modulus is E00 and the glassy one E0. Table 5 gives no beta for the mixes (2S2P fit) and no E_0 for the binders (1S2P1D fit). Mass fractions in Table 2 are percent of the total mix."
+ },
+ "quantities": {
+  "w_bitumen": {
+   "value": 0.054,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 2.1 and Table 2, p. 3",
+   "description": "bitumen mass content of the AC 0/10 mixes (5.4 %)"
+  },
+  "rho_bitumen": {
+   "value": 1040,
+   "unit": "kg/m^3",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 2, p. 3; Section 5.1, p. 8",
+   "description": "bitumen density"
+  },
+  "rho_aggregate": {
+   "value": 2700,
+   "unit": "kg/m^3",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 2, p. 3; Section 5.1, p. 8",
+   "description": "density of filler, sand and aggregates"
+  },
+  "f_voids": {
+   "value": 0.06,
+   "unit": "1",
+   "kind": "measured",
+   "uncertainty": null,
+   "location": "Table 7, p. 9; Section 5.2.1, p. 11",
+   "description": "air-void volume fraction of the mixes"
+  },
+  "E_aggregate": {
+   "value": 95,
+   "unit": "GPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.1, p. 8",
+   "description": "Young modulus of aggregates, sand and fines"
+  },
+  "nu_aggregate": {
+   "value": 0.17,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.1, p. 8",
+   "description": "Poisson ratio of aggregates, sand and fines"
+  },
+  "k_bitumen": {
+   "value": 2500,
+   "unit": "MPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.4, p. 7; Section 5.1, p. 8",
+   "description": "bitumen bulk modulus (assumed, after Tschoegl)"
+  },
+  "e0_film": {
+   "value": 61.3,
+   "unit": "um",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Eq. (3), p. 4",
+   "description": "prefactor of the nominal mastic film thickness e = e0 (d/d0)^0.513"
+  },
+  "d0_film": {
+   "value": 1,
+   "unit": "mm",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (3), p. 4",
+   "description": "reference diameter of Eq. (3)"
+  },
+  "beta_film": {
+   "value": 0.513,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Eq. (3), p. 4; Eq. (11), p. 9",
+   "description": "exponent of the mastic film thickness law"
+  },
+  "d_mean_0_2": {
+   "value": 1,
+   "unit": "mm",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 3, p. 4",
+   "description": "mean diameter of the 0/2 fraction"
+  },
+  "d_mean_2_4": {
+   "value": 3,
+   "unit": "mm",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 3, p. 4; Section 5.2.1, p. 9",
+   "description": "mean diameter of the 2/4 fraction"
+  },
+  "d_mean_4_6p3": {
+   "value": 5.15,
+   "unit": "mm",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 3, p. 4",
+   "description": "mean diameter of the 4/6.3 fraction (Section 5.2.1, p. 9, prints 4.15 mm for this fraction)"
+  },
+  "d_mean_6p3_10": {
+   "value": 8.15,
+   "unit": "mm",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 3, p. 4; Section 5.2.1, p. 9",
+   "description": "mean diameter of the 6.3/10 fraction"
+  },
+  "f_bit_mastic": {
+   "value": 0.63,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.2.1, p. 9",
+   "description": "bitumen volume fraction in the mastic (HMA and WMA)"
+  },
+  "f_fines_mastic": {
+   "value": 0.37,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.2.1, p. 9",
+   "description": "filler volume fraction in the mastic (HMA and WMA)"
+  },
+  "alpha_HMA": {
+   "value": 0.00582,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 5.2.2, p. 11",
+   "description": "share of the mastic coating the coarse aggregates, hot mixes"
+  },
+  "chi_HMA": {
+   "value": 0.98,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 5.2.2, p. 11",
+   "description": "surface fraction of mastic film in the contact interphase, hot mixes (printed as approximately 0.98)"
+  },
+  "kt_HMA": {
+   "value": 6100.0,
+   "unit": "unspecified",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 5.2.2, p. 11",
+   "description": "tangential contact stiffness, hot mixes (printed as approximately 6.1e3; unit not stated)"
+  },
+  "alpha_WMA": {
+   "value": 0.00416,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 5.2.2, p. 11",
+   "description": "share of the mastic coating the coarse aggregates, warm mixes"
+  },
+  "chi_WMA": {
+   "value": 0.98,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 5.2.2, p. 11",
+   "description": "surface fraction of mastic film in the contact interphase, warm mixes (printed as approximately 0.98)"
+  },
+  "kt_WMA": {
+   "value": 3700.0,
+   "unit": "unspecified",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 5.2.2, p. 11",
+   "description": "tangential contact stiffness, warm mixes (printed as approximately 3.7e3; unit not stated)"
+  },
+  "f_mastic_coat_HMA": {
+   "value": 0.002,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 5.2.1, p. 10",
+   "description": "share of the mastic coating the coarse aggregates, hot mixes (0.2 %)"
+  },
+  "f_mastic_coat_WMA": {
+   "value": 0.012,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 5.2.1, p. 10",
+   "description": "share of the mastic coating the coarse aggregates, warm mixes (1.2 %)"
+  },
+  "f_mortar_mix_HMA": {
+   "value": 0.4586,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.2.1, p. 11",
+   "description": "mortar volume fraction in the hot mix"
+  },
+  "f_coated_ag_mix_HMA": {
+   "value": 0.4814,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.2.1, p. 11",
+   "description": "coated-aggregate volume fraction in the hot mix"
+  },
+  "f_mortar_mix_WMA": {
+   "value": 0.456,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.2.1, p. 11",
+   "description": "mortar volume fraction in the warm mix"
+  },
+  "f_coated_ag_mix_WMA": {
+   "value": 0.484,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.2.1, p. 11",
+   "description": "coated-aggregate volume fraction in the warm mix"
+  },
+  "T_ref": {
+   "value": 10,
+   "unit": "degC",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.3, p. 6; Table 5, p. 7",
+   "description": "reference temperature of the master curves"
+  }
+ },
+ "tables": {
+  "mix_composition_mass": [
+   {
+    "constituent": "limestone filler",
+    "mass_percent": 2.96,
+    "density_kg_m3": 2700
+   },
+   {
+    "constituent": "0/2",
+    "mass_percent": 27.59,
+    "density_kg_m3": 2700
+   },
+   {
+    "constituent": "2/6.3",
+    "mass_percent": 25.05,
+    "density_kg_m3": 2700
+   },
+   {
+    "constituent": "6.3/10",
+    "mass_percent": 44.4,
+    "density_kg_m3": 2700
+   },
+   {
+    "constituent": "bitumen 50/70",
+    "mass_percent": 5.4,
+    "density_kg_m3": 1040
+   }
+  ],
+  "mix_volume_fractions_percent": [
+   {
+    "bitumen": 12.1,
+    "fines": 7.2,
+    "sand": 26.6,
+    "2/4": 12.1,
+    "4/6.3": 13.3,
+    "6.3/10": 22.7,
+    "voids": 6.0
+   }
+  ],
+  "bitumen_content_per_fraction": [
+   {
+    "fraction": "0/2",
+    "d_mean_mm": 1,
+    "bitumen_mass_percent": 10.31
+   },
+   {
+    "fraction": "2/4",
+    "d_mean_mm": 3,
+    "bitumen_mass_percent": 4.29
+   },
+   {
+    "fraction": "4/6.3",
+    "d_mean_mm": 5.15,
+    "bitumen_mass_percent": 3.62
+   },
+   {
+    "fraction": "6.3/10",
+    "d_mean_mm": 8.15,
+    "bitumen_mass_percent": 2.36
+   }
+  ],
+  "mix_2S2P_Tref10C": [
+   {
+    "state": "H0",
+    "E0_static_MPa": 45,
+    "Einf_glassy_MPa": 25000,
+    "delta": 1.85,
+    "tau_s": 0.52,
+    "k": 0.21,
+    "h": 0.61
+   },
+   {
+    "state": "H3",
+    "E0_static_MPa": 52,
+    "Einf_glassy_MPa": 25000,
+    "delta": 2.68,
+    "tau_s": 1.88,
+    "k": 0.19,
+    "h": 0.61
+   },
+   {
+    "state": "H6",
+    "E0_static_MPa": 100,
+    "Einf_glassy_MPa": 25000,
+    "delta": 3.17,
+    "tau_s": 4.78,
+    "k": 0.19,
+    "h": 0.59
+   },
+   {
+    "state": "H9",
+    "E0_static_MPa": 10,
+    "Einf_glassy_MPa": 25000,
+    "delta": 3.42,
+    "tau_s": 7.63,
+    "k": 0.19,
+    "h": 0.59
+   },
+   {
+    "state": "W0",
+    "E0_static_MPa": 25,
+    "Einf_glassy_MPa": 25000,
+    "delta": 1.98,
+    "tau_s": 0.38,
+    "k": 0.19,
+    "h": 0.61
+   },
+   {
+    "state": "W3",
+    "E0_static_MPa": 47,
+    "Einf_glassy_MPa": 25000,
+    "delta": 3.77,
+    "tau_s": 7.37,
+    "k": 0.19,
+    "h": 0.61
+   },
+   {
+    "state": "W6",
+    "E0_static_MPa": 88,
+    "Einf_glassy_MPa": 25000,
+    "delta": 3.68,
+    "tau_s": 101,
+    "k": 0.19,
+    "h": 0.59
+   },
+   {
+    "state": "W9",
+    "E0_static_MPa": 100,
+    "Einf_glassy_MPa": 25000,
+    "delta": 3.0,
+    "tau_s": 1000,
+    "k": 0.19,
+    "h": 0.59
+   },
+   {
+    "state": "M0",
+    "E0_static_MPa": 49,
+    "Einf_glassy_MPa": 25000,
+    "delta": 2.55,
+    "tau_s": 0.09,
+    "k": 0.19,
+    "h": 0.61
+   }
+  ],
+  "binder_1S2P1D_Tref10C": [
+   {
+    "binder": "B0",
+    "Einf_glassy_MPa": 1800,
+    "delta": 2.89,
+    "tau_s": 0.000365,
+    "k": 0.15,
+    "h": 0.62,
+    "beta": 96
+   },
+   {
+    "binder": "B(RTFOT163)",
+    "Einf_glassy_MPa": 1800,
+    "delta": 2.81,
+    "tau_s": 0.000955,
+    "k": 0.21,
+    "h": 0.62,
+    "beta": 178
+   },
+   {
+    "binder": "B(RTFOT163+PAV)",
+    "Einf_glassy_MPa": 1800,
+    "delta": 4.9,
+    "tau_s": 0.00483,
+    "k": 0.29,
+    "h": 0.62,
+    "beta": 310
+   },
+   {
+    "binder": "B(H0)",
+    "Einf_glassy_MPa": 1800,
+    "delta": 3.32,
+    "tau_s": 0.00108,
+    "k": 0.21,
+    "h": 0.62,
+    "beta": 145
+   },
+   {
+    "binder": "B(H3)",
+    "Einf_glassy_MPa": 1800,
+    "delta": 3.6,
+    "tau_s": 0.00132,
+    "k": 0.24,
+    "h": 0.62,
+    "beta": 178
+   },
+   {
+    "binder": "B(H9)",
+    "Einf_glassy_MPa": 1800,
+    "delta": 4.6,
+    "tau_s": 0.00227,
+    "k": 0.24,
+    "h": 0.62,
+    "beta": 221
+   },
+   {
+    "binder": "B(RTFOT140)",
+    "Einf_glassy_MPa": 1800,
+    "delta": 3.03,
+    "tau_s": 0.000401,
+    "k": 0.19,
+    "h": 0.62,
+    "beta": 145
+   },
+   {
+    "binder": "B(RTFOT140+PAV)",
+    "Einf_glassy_MPa": 1800,
+    "delta": 5.5,
+    "tau_s": 0.00304,
+    "k": 0.26,
+    "h": 0.62,
+    "beta": 278
+   },
+   {
+    "binder": "B(W0)",
+    "Einf_glassy_MPa": 1800,
+    "delta": 5.56,
+    "tau_s": 0.00516,
+    "k": 0.24,
+    "h": 0.62,
+    "beta": 105
+   },
+   {
+    "binder": "B(W3)",
+    "Einf_glassy_MPa": 1800,
+    "delta": 8.13,
+    "tau_s": 0.0162,
+    "k": 0.26,
+    "h": 0.61,
+    "beta": 288
+   },
+   {
+    "binder": "B(W6)",
+    "Einf_glassy_MPa": 1800,
+    "delta": 9.78,
+    "tau_s": 0.0393,
+    "k": 0.26,
+    "h": 0.6,
+    "beta": 490
+   }
+  ]
+ },
+ "notes": [
+  "Table 5 gives E_inf = 25000 MPa for every mix and 1800 MPa for every binder; the paper states that E_inf was kept fixed during the fit.",
+  "The binder parameters were fitted on the phase angle versus reduced frequency (Section 3.4) and the tensile modulus derived from G* with k_bit = 2500 MPa through Eq. (10).",
+  "Eq. (14) prints J twice; the following sentence names J and K the spherical and deviatoric projectors, so the second term is read as acting on K.",
+  "Section 5.2.1 (p. 9) gives 4.15 mm as the mean diameter of the 4/6.3 fraction, Table 3 (p. 4) gives 5.15 mm; Table 3 is transcribed.",
+  "The contact parameters are printed rounded (chi approximately 0.98, k_t approximately 6.1e3 and 3.7e3); the unit of k_t is not stated, and it multiplies the film thickness of Eq. (11), written in micrometers.",
+  "The film-thickness law Eq. (3) is the authors' own fit on their mixes; Eq. (1) is Duriez's bitumen-film law, 20 (d/d0)^0.8."
+ ]
+}

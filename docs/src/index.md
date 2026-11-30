@@ -113,8 +113,8 @@ were ported from it, with the methods of the articles it implements: the complia
 the Hill polarization tensor of a crack in an anisotropic matrix [barthelemyIJSS2009](@cite),
 the Hill polarization tensor of an ellipsoid and of a crack in an anisotropic conductor
 [barthelemyTIPM2009](@cite), and the Eshelby problem and the schemes of aging linear
-viscoelasticity [barthelemyIJSS2016, barthelemyIJES2019](@cite), discretized in time as
-proposed by [sanahuja2013](@citet).
+viscoelasticity [barthelemyIJSS2016, barthelemyIJES2019](@cite), discretized in time by the
+trapezoidal rule of [bazant1972](@citet) as [sanahuja2013](@citet) applies it.
 
 Echoes remains the reference of the port: the same problems are run by both libraries
 in [Cross-validation](@ref dev-validation), and their timings are compared in
@@ -146,23 +146,9 @@ correspondence between the two libraries, class by class.
 
 ## Installation
 
-```julia-repl
-pkg> add MeanFieldHomogenization
-```
-
-Nothing else has to be installed by hand for numerical work, derivatives
-included.
-
-!!! tip "What to load for symbolic computations"
-    | to work with | add | load |
-    | :--- | :--- | :--- |
-    | numbers and derivatives (`ForwardDiff`) | nothing | `using MeanFieldHomogenization` |
-    | SymPy symbols (`Sym`: `symbols`, `@syms`) | `pkg> add SymPyPythonCall` | `using MeanFieldHomogenization, SymPyPythonCall` |
-    | Symbolics variables (`Num`: `@variables`) | `pkg> add Symbolics` | `using MeanFieldHomogenization, Symbolics` |
-
-    SymPyPythonCall is optional: loading it activates the SymPy methods of
-    MeanFieldHomogenization and of TensND. The first time it loads, CondaPkg
-    installs a private Python with `sympy` (internet needed, once).
+`pkg> add MeanFieldHomogenization` installs the package and everything numerical
+work needs, derivatives included; [Getting started](@ref getting-started) gives
+the details and the optional extensions, symbolic computation among them.
 
 ## A first calculation
 
@@ -172,7 +158,7 @@ lets the self-consistent branch stay on the physical solution:
 
 ```@example home
 using MeanFieldHomogenization, TensND, Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 C_solid = iso_stiffness(90.0, 30.0)     # GPa
 C_void  = iso_stiffness(0.01, 0.005)
@@ -187,7 +173,7 @@ end
 fs = range(0.0, 0.5; length = 61)
 schemes = ("Voigt" => Voigt(),
            "Reuss" => Reuss(),
-           "Mori-Tanaka" => MoriTanaka(),
+           "Mori–Tanaka" => MoriTanaka(),
            "Dilute (dual)" => DiluteDual(),
            "Self-consistent" => AsymmetricSelfConsistent(; abstol = 1.0e-10,
                                                            maxiters = 200,

@@ -271,7 +271,7 @@ those that fail.
 
 ### Checks
 
-**The tangent is consistent.** The contract checker compares the tangent from
+**The tangent is consistent.** The interface check ([`check_material_interface`](@ref)) compares the tangent from
 the implicit-function theorem with the derivative of the stress, on a damaging
 step:
 
@@ -296,6 +296,10 @@ then the Mori–Tanaka stiffness at the initial density:
 - The law is a law of `MaterialLaws` and runs at the quadrature points of a
   [finite-element computation](@ref fe-quickstart). A softening law localizes
   in a structure, and the finite-element response then depends on the mesh.
+
+## Where to go next
+
+Next in this chapter: [Nonlinear poroelasticity of a cracked rock](@ref ml-theory-closing-cracks) — cracks closing under the Terzaghi effective stress, stress-dependent stiffness and Biot tensor.
 
 ---
 

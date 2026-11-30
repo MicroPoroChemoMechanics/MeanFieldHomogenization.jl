@@ -16,7 +16,7 @@
 #
 #  All trajectories satisfy `f_α(0) = 0`, `f_α(1) = 1`, so they reach
 #  the same **target** volume fractions at τ = 1.  But the resulting
-#  effective stiffness `C^hom(τ = 1)` **differs** : DEM is genuinely
+#  effective stiffness `C^hom(τ = 1)` **differs** : DEM is
 #  path-dependent because each infinitesimal volume increment is added
 #  as a dilute inclusion in the *current* effective medium, which
 #  itself depends on the prior incorporation history.
@@ -131,6 +131,6 @@ for (name, _) in paths_to_run
     @printf "  %-32s  %-12.5f  %-12.5f\n" name k[end] μ[end]
 end
 println()
-println("The DEM scheme is genuinely **path-dependent** : different")
+println("The DEM scheme is **path-dependent** : different")
 println("incorporation sequences `τ → f_α(τ)` reaching the same target")
 println("volume fractions `f_α^∞` at τ=1 give different `C^hom(τ=1)`.")

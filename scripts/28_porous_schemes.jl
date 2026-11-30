@@ -7,7 +7,7 @@
 #  is plotted side-by-side, mirroring the reference benchmark figure for
 #  the same canonical porous problem.
 #
-#  Schemes covered : Voigt, Reuss, Dilute, DiluteDual, Mori-Tanaka,
+#  Schemes covered : Voigt, Reuss, Dilute, DiluteDual, Mori–Tanaka,
 #  Maxwell, PCW, Self-Consistent, Asymmetric Self-Consistent, Differential.
 # =============================================================================
 
@@ -71,7 +71,7 @@ end
 const SCHEMES = [
     (Voigt(), "Voigt", :red, :dash),
     (Reuss(), "Reuss", :blue, :dash),
-    (MoriTanaka(), "Mori-Tanaka", :black, :solid),
+    (MoriTanaka(), "Mori–Tanaka", :black, :solid),
     (
         SelfConsistent(; abstol = 1.0e-10, maxiters = 300, select_best = true),
         "Self-Consistent", :red, :solid,

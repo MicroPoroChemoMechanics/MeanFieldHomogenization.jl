@@ -11,14 +11,14 @@
 
 Following [sanahuja2007](@citet) — and mirroring the corresponding chapter of
 the Echoes book [echoes](@cite) — this page builds a **two-scale micromechanical
-model** of Portland cement paste predicting the effective Young's modulus from
+model** of Portland cement paste predicting the effective Young modulus from
 the water-to-cement ratio ``w/c`` and the hydration degree ``\alpha``.
 
 The three ingredients are:
 
 - a **self-consistent scheme** at the C-S-H scale, whose percolation threshold
   produces the setting transition;
-- a **two-step Mori-Tanaka** homogenization at the paste scale, for the
+- a **two-step Mori–Tanaka** homogenization at the paste scale, for the
   inner/outer core-shell morphology;
 - a **Biot poromechanics correction** turning drained into undrained moduli.
 
@@ -43,16 +43,23 @@ Two C-S-H types coexist at the paste scale:
 using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
-using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+using Plots, JSON
+gr();
 
-const ω_i, ω_o, φ_i = 0.12, 0.033, 0.30
+paper = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "sanahuja2007.json"))
+q(name) = paper["quantities"][name]["value"]
 
-C_sol = iso_stiffness_E_nu(71.6, 0.27)      # solid C-S-H
-C_anhyd = iso_stiffness_E_nu(135.0, 0.3)    # anhydrous clinker
-C_zero = TensISO{3}(0.0, 0.0)               # empty pore
+const ω_i, ω_o, φ_i = q("r_inner"), q("r_outer"), q("phi_inner")
+
+C_sol = iso_stiffness_E_nu(q("E_solid"), q("nu_solid"))          # solid C-S-H
+C_anhyd = iso_stiffness_E_nu(q("E_anhydrous"), q("nu_anhydrous")) # anhydrous clinker
+C_zero = TensISO{3}(0.0, 0.0)                                      # empty pore
 
 (E_nu(C_sol), k_mu(C_sol))
+```
+
+```@example paste
+Main.show_literature("sanahuja2007") # hide
 ```
 
 ## Powers hydration model and volume fractions
@@ -74,10 +81,10 @@ m_{\mathrm{LD}} = 3.017\,\alpha\,w/c - 1.347\,\alpha + 0.538 .
 ```
 
 ```@example paste
-fa(wc, a) = 0.32 * (1 - a) / (wc + 0.32)
-fp(wc, a) = (wc - 0.17a) / (wc + 0.32)
-amax(wc) = min(1.0, wc / 0.4175)
-mLD(wc, a) = clamp(3.017a * wc - 1.347a + 0.538, 0.0, 1.0)
+fa(wc, a) = q("powers_a") * (1 - a) / (wc + q("powers_a"))
+fp(wc, a) = (wc - q("powers_p") * a) / (wc + q("powers_a"))
+amax(wc) = min(1.0, wc / q("powers_w"))
+mLD(wc, a) = clamp(q("mLD_a") * a * wc + q("mLD_b") * a + q("mLD_c"), 0.0, 1.0)
 
 function volume_fractions(wc, α)
     _fa, _fp = fa(wc, α), fp(wc, α)
@@ -113,8 +120,11 @@ function C_porous_sc(φ, ω)
 end
 
 C_inner = C_porous_sc(φ_i, ω_i)
-(E_inner = round(E_nu(C_inner)[1], digits = 3),)
+(E_inner = round(E_nu(C_inner)[1], digits = 3), measured = q("E_inner"))
 ```
+
+The measured modulus of the inner hydrates (nanoindentation, Table 3 of
+[sanahuja2007](@citet)) is printed beside the estimate.
 
 The inner hydrates are fixed once and for all. The outer ones stiffen as
 ``\varphi_o`` drops; below the percolation threshold they carry no stiffness at
@@ -127,9 +137,10 @@ for φ in (0.2, 0.4, 0.6, 0.8, 0.9)
 end
 ```
 
-The thinner the platelets, the lower the porosity at which the solid skeleton
-loses connectivity — this is precisely the mechanism that sets the setting
-threshold in the paper.
+The thinner the platelets, the lower the solid fraction at which the skeleton
+is still connected, hence the higher the porosity it sustains: flat outer
+hydrates make the paste set early. This is the mechanism that sets the setting
+threshold in [sanahuja2007](@citet), section 2.2.1.
 
 ## Scale 1 — cement paste
 
@@ -186,14 +197,35 @@ The three predictions of [sanahuja2007](@citet) are reproduced:
 - a **lower asymptotic stiffness for higher ``w/c``**, reflecting the larger
   residual porosity at full hydration.
 
-Plotting the Young's modulus against the hydration degree makes all three
+The setting threshold ``\alpha_0``, the hydration degree at which the outer
+hydrates percolate, is found by bisection and set beside the values measured
+in Table 2 of [sanahuja2007](@citet), on which the aspect ratio ``\omega_o`` of
+the outer platelets was calibrated:
+
+```@example paste
+# Set once the paste modulus leaves the residue the self-consistent iteration
+# returns past the threshold: a ten-thousandth of the solid modulus.
+is_set(wc, α) = (C = C_paste(wc, α); C !== nothing && E_nu(C)[1] > 1.0e-4 * q("E_solid"))
+function setting_threshold(wc; steps = 20)
+    lo, hi = 0.0, amax(wc)
+    for _ in 1:steps
+        mid = (lo + hi) / 2
+        is_set(wc, mid) ? (hi = mid) : (lo = mid)
+    end
+    return hi
+end
+[(w_c = r["w_c"], α₀ = round(setting_threshold(r["w_c"]); digits = 3), measured = r["alpha0_exp"])
+    for r in paper["tables"]["setting_threshold_Table2"]]
+```
+
+Plotting the Young modulus against the hydration degree makes all three
 visible at once — the flat zero-stiffness plateau before percolation, the rise,
 and the ``w/c``-ordered asymptotes:
 
 ```@example paste
 α_plot = 0.0:0.01:1.0
 plt = plot(;
-    xlabel = "hydration degree α", ylabel = "Young's modulus E (GPa)",
+    xlabel = "hydration degree α", ylabel = "Young modulus E (GPa)",
     legend = :topleft, framestyle = :box, size = (760, 480),
 )
 for wc in (0.25, 0.35, 0.45, 0.55)
@@ -215,7 +247,12 @@ plt
 
 Ultrasonic measurements probe the **undrained** moduli of a saturated paste.
 For a porous medium with a homogeneous isotropic solid of bulk modulus ``k_s``,
-Biot theory gives
+saturated by a fluid of bulk modulus ``k_f``, Biot theory gives
+``1/M = (b-\varphi)/k_s + \varphi/k_f``. The pore water is taken here as
+incompressible, ``k_f\to\infty``, which drops the second term: the undrained
+bulk modulus computed below is an upper bound of that of the water-saturated
+paste, the shear modulus being unchanged ([`inverse_biot_modulus`](@ref) takes
+``k_f`` as a keyword):
 
 ```math
 b = 1 - \frac{k^{\mathrm{hom}}}{k_s}, \qquad
@@ -336,7 +373,7 @@ ratios:
 ```@example paste
 α_plot = 0.0:0.01:1.0
 plt = plot(;
-    xlabel = "hydration degree α", ylabel = "Young's modulus E (GPa)",
+    xlabel = "hydration degree α", ylabel = "Young modulus E (GPa)",
     legend = :topleft, framestyle = :box, size = (760, 480),
 )
 for (wc, col) in ((0.35, 1), (0.55, 2))
@@ -364,7 +401,7 @@ the outer hydrates, which the two forms share.
 ## Where to go next
 
 The volume fractions of this page come from the Powers and Tennis–Jennings
-correlations. [A hydrating blended cement paste, coupled to its chemistry](@ref app-blended-hydration)
+correlations. [A hydrating blended paste of CEM I 52.5 N, coupled to its chemistry](@ref app-blended-hydration)
 computes them instead from the hydration kinetics and the stoichiometry of the
 reactions, and feeds them to a four-scale model of the same family.
 [Cement paste: chloride diffusivity and elasticity](@ref app-cement-paste-diffusion)

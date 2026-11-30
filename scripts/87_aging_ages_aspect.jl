@@ -13,7 +13,7 @@
 # aged in the meantime.
 #
 # This page runs one composite — a viscoelastic matrix with viscoelastic
-# inclusions, 20 % by volume, homogenized by Mori-Tanaka — and sweeps the two
+# inclusions, 20 % by volume, homogenized by Mori–Tanaka — and sweeps the two
 # parameters that fight each other:
 #
 # * the **loading age** ``t' \in \{0, 20, 40\}``, which is the aging itself;
@@ -170,7 +170,7 @@ end
 # the inclusions makes the composite creep *less*. At equal volume fraction a
 # flat stiff inclusion is the better reinforcement — the matrix cannot flow past
 # it without straining it, so more of the load is carried by the phase that does
-# not creep, and the effective compliance drops towards the inclusion bound.
+# not creep, and the effective compliance drops toward the inclusion bound.
 #
 # ## The figure
 #
@@ -264,7 +264,7 @@ end
 # fraction, a modulus or a relaxation time, through the whole Volterra assembly.
 #
 # * [Aging viscoelastic schemes side by side](@ref tut-alv-schemes) — the same kind of
-#   test across Dilute / Mori-Tanaka / Maxwell / PCW
+#   test across Dilute / Mori–Tanaka / Maxwell / PCW
 # * [Frequency or time?](@ref tut-freq-vs-time) — when the non-aging frequency approach
 #   is enough
 # * [Aging creep of solidifying cementitious materials](@ref app-aging-creep) —

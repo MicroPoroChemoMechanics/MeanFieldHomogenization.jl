@@ -1,0 +1,398 @@
+{
+ "schema": "mfh-literature/1",
+ "source": {
+  "key": "sanahujaCONCREEP2013",
+  "doi": "10.1061/9780784413111.023",
+  "citation": "Sanahuja, J. (2013). Efficient homogenization of ageing creep of random media: Application to solidifying cementitious materials. In Mechanics and Physics of Creep, Shrinkage, and Durability of Concrete (CONCREEP-9, Cambridge, Massachusetts), American Society of Civil Engineers, pp. 201-210.",
+  "location": "Section 'Application to effective creep of a solidifying composite': Eqs. (7)-(10), Table 1, Figs. 4 and 6 (preprint pp. 5-9, proceedings pp. 205-209)"
+ },
+ "transcription": {
+  "from": "the author's preprint of the published proceedings paper (PDF, LaTeX, 10 pages dated 2013-05-15), text layer read and checked on rendered pages; figure values read from the vector paths of the PDF",
+  "checked_against_source": true,
+  "note": "Table 1 transcribed from the text layer and checked on the page rendered at 200 dpi. Figure 4 and 6 values were read exactly from the PDF vector paths (PyMuPDF get_drawings): axes calibrated on the tick marks (t/tau: 0, 1, 2, 3 at 43.70 pt per unit; E0 J: 0 to 15 over 108.15 pt), so a value is known to about +-0.01 (path coordinates are rounded to 0.05 pt). Page numbers refer to the preprint; the published version occupies pp. 201-210 and its layout was not seen."
+ },
+ "quantities": {
+  "E_matrix": {
+   "value": 1.0,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1, p. 6 of the preprint (p. 206 of the proceedings)",
+   "description": "Young's modulus of the matrix, E/E0 (stresses normalized by E0)"
+  },
+  "nu_matrix": {
+   "value": 0.2,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1, p. 6 of the preprint (p. 206 of the proceedings)",
+   "description": "Poisson ratio of the matrix"
+  },
+  "tau_bulk_matrix": {
+   "value": 0.2,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1, p. 6 of the preprint (p. 206 of the proceedings); Eq. (8)",
+   "description": "bulk Maxwell characteristic time eta/k of the matrix, normalized by the aging time tau"
+  },
+  "tau_shear_matrix": {
+   "value": 0.133,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1, p. 6 of the preprint (p. 206 of the proceedings); Eq. (8)",
+   "description": "shear Maxwell characteristic time gamma/g of the matrix, normalized by tau"
+  },
+  "f_matrix": {
+   "value": 0.6,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1, p. 6 of the preprint (p. 206 of the proceedings)",
+   "description": "volume fraction of the matrix (constant)"
+  },
+  "E_precipitate": {
+   "value": 5.0,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1, p. 6 of the preprint (p. 206 of the proceedings)",
+   "description": "Young's modulus of the precipitate, E/E0"
+  },
+  "nu_precipitate": {
+   "value": 0.3,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1, p. 6 of the preprint (p. 206 of the proceedings)",
+   "description": "Poisson ratio of the precipitate"
+  },
+  "tau_bulk_precipitate": {
+   "value": 1.0,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1, p. 6 of the preprint (p. 206 of the proceedings); Eq. (8)",
+   "description": "bulk Maxwell characteristic time eta/k of the precipitate, normalized by tau"
+  },
+  "tau_shear_precipitate": {
+   "value": 1.67,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1, p. 6 of the preprint (p. 206 of the proceedings); Eq. (8)",
+   "description": "shear Maxwell characteristic time gamma/g of the precipitate, normalized by tau"
+  },
+  "f_precipitate_final": {
+   "value": 0.3,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1, p. 6 of the preprint (p. 206 of the proceedings); p. 7",
+   "description": "final volume fraction f_s^inf of precipitate (grows from 0)"
+  },
+  "porosity_final": {
+   "value": 0.1,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "p. 7, 'Influence of the precipitation mechanism'",
+   "description": "final porosity 1 - f0 - f_s^inf"
+  },
+  "alpha_fig4": {
+   "value": 4,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1; Fig. 4 caption, p. 7",
+   "description": "kinetic exponent of f_s(t) = f_s^inf (t/tau)^alpha / (1 + (t/tau)^alpha), Eq. (7), used for Fig. 4"
+  },
+  "N_fictitious_phases": {
+   "value": 100,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "captions of Figs. 4 (p. 7) and 6 (p. 9)",
+   "description": "number N of fictitious aging phases; phase i precipitates at t_i with f_s(t_i) = (i - 1/2) f_s^inf / N, Eq. (9)"
+  },
+  "t_max": {
+   "value": 3.331,
+   "unit": "1",
+   "kind": "read on a figure",
+   "uncertainty": 0.003,
+   "location": "Figs. 4 and 6, right edge of the frame",
+   "description": "upper end of the time axis t/tau, read from the frame (consistent with 10/3)"
+  }
+ },
+ "tables": {
+  "table1_material_parameters": [
+   {
+    "phase": "matrix",
+    "E_over_E0": 1,
+    "nu": 0.2,
+    "eta_over_k_over_tau": 0.2,
+    "gamma_over_g_over_tau": 0.133,
+    "f": "0.6",
+    "alpha": "n/a"
+   },
+   {
+    "phase": "precipitate",
+    "E_over_E0": 5,
+    "nu": 0.3,
+    "eta_over_k_over_tau": 1,
+    "gamma_over_g_over_tau": 1.67,
+    "f": "from 0 to f_s^inf = 0.3",
+    "alpha": "1, 4 or 7"
+   }
+  ],
+  "fig4_fig6_creep_curves": [
+   {
+    "figure": "Fig. 4 left, p. 7",
+    "model": "whole_pores",
+    "alpha": 4,
+    "t_load": 0.333,
+    "E0J_history_start": 2.309,
+    "E0J_frozen_start": 2.302,
+    "E0J_history_end": null,
+    "t_exit_history": 1.623,
+    "E0J_frozen_end": null,
+    "t_exit_frozen": 1.123
+   },
+   {
+    "figure": "Fig. 4 left, p. 7",
+    "model": "whole_pores",
+    "alpha": 4,
+    "t_load": 0.667,
+    "E0J_history_start": 1.921,
+    "E0J_frozen_start": 1.928,
+    "E0J_history_end": null,
+    "t_exit_history": 2.676,
+    "E0J_frozen_end": null,
+    "t_exit_frozen": 1.664
+   },
+   {
+    "figure": "Fig. 4 left, p. 7",
+    "model": "whole_pores",
+    "alpha": 4,
+    "t_load": 1.334,
+    "E0J_history_start": 1.033,
+    "E0J_frozen_start": 1.04,
+    "E0J_history_end": 11.241,
+    "t_exit_history": null,
+    "E0J_frozen_end": 13.752,
+    "t_exit_frozen": null
+   },
+   {
+    "figure": "Fig. 4 left, p. 7",
+    "model": "whole_pores",
+    "alpha": 4,
+    "t_load": 2.0,
+    "E0J_history_start": 0.867,
+    "E0J_frozen_start": 0.867,
+    "E0J_history_end": 7.372,
+    "t_exit_history": null,
+    "E0J_frozen_end": 7.691,
+    "t_exit_frozen": null
+   },
+   {
+    "figure": "Fig. 4 left, p. 7",
+    "model": "whole_pores",
+    "alpha": 4,
+    "t_load": 2.667,
+    "E0J_history_start": 0.832,
+    "E0J_frozen_start": 0.832,
+    "E0J_history_end": 4.043,
+    "t_exit_history": null,
+    "E0J_frozen_end": 4.092,
+    "t_exit_frozen": null
+   },
+   {
+    "figure": "Fig. 4 right, p. 7",
+    "model": "layers",
+    "alpha": 4,
+    "t_load": 0.333,
+    "E0J_history_start": 2.254,
+    "E0J_frozen_start": 2.24,
+    "E0J_history_end": null,
+    "t_exit_history": 2.998,
+    "E0J_frozen_end": null,
+    "t_exit_frozen": 1.247
+   },
+   {
+    "figure": "Fig. 4 right, p. 7",
+    "model": "layers",
+    "alpha": 4,
+    "t_load": 0.667,
+    "E0J_history_start": 1.54,
+    "E0J_frozen_start": 1.553,
+    "E0J_history_end": 11.311,
+    "t_exit_history": null,
+    "E0J_frozen_end": null,
+    "t_exit_frozen": 3.047
+   },
+   {
+    "figure": "Fig. 4 right, p. 7",
+    "model": "layers",
+    "alpha": 4,
+    "t_load": 1.334,
+    "E0J_history_start": 0.804,
+    "E0J_frozen_start": 0.804,
+    "E0J_history_end": 7.323,
+    "t_exit_history": null,
+    "E0J_frozen_end": 7.601,
+    "t_exit_frozen": null
+   },
+   {
+    "figure": "Fig. 4 right, p. 7",
+    "model": "layers",
+    "alpha": 4,
+    "t_load": 2.0,
+    "E0J_history_start": 0.707,
+    "E0J_frozen_start": 0.707,
+    "E0J_history_end": 5.014,
+    "t_exit_history": null,
+    "E0J_frozen_end": 5.056,
+    "t_exit_frozen": null
+   },
+   {
+    "figure": "Fig. 4 right, p. 7",
+    "model": "layers",
+    "alpha": 4,
+    "t_load": 2.667,
+    "E0J_history_start": 0.687,
+    "E0J_frozen_start": 0.687,
+    "E0J_history_end": 2.857,
+    "t_exit_history": null,
+    "E0J_frozen_end": 2.871,
+    "t_exit_frozen": null
+   },
+   {
+    "figure": "Fig. 6 left, p. 9",
+    "model": "whole_pores",
+    "alpha": 1,
+    "t_load": 0.333,
+    "E0J_history_start": 1.768,
+    "E0J_frozen_start": 1.761,
+    "E0J_history_end": null,
+    "t_exit_history": 1.849,
+    "E0J_frozen_end": null,
+    "t_exit_frozen": 1.46
+   },
+   {
+    "figure": "Fig. 6 left, p. 9",
+    "model": "whole_pores",
+    "alpha": 1,
+    "t_load": 0.667,
+    "E0J_history_start": 1.498,
+    "E0J_frozen_start": 1.498,
+    "E0J_history_end": null,
+    "t_exit_history": 2.397,
+    "E0J_frozen_end": null,
+    "t_exit_frozen": 2.049
+   },
+   {
+    "figure": "Fig. 6 left, p. 9",
+    "model": "whole_pores",
+    "alpha": 1,
+    "t_load": 1.334,
+    "E0J_history_start": 1.262,
+    "E0J_frozen_start": 1.255,
+    "E0J_history_end": null,
+    "t_exit_history": 3.327,
+    "E0J_frozen_end": null,
+    "t_exit_frozen": 3.062
+   },
+   {
+    "figure": "Fig. 6 left, p. 9",
+    "model": "whole_pores",
+    "alpha": 1,
+    "t_load": 2.0,
+    "E0J_history_start": 1.137,
+    "E0J_frozen_start": 1.144,
+    "E0J_history_end": 9.945,
+    "t_exit_history": null,
+    "E0J_frozen_end": 10.603,
+    "t_exit_frozen": null
+   },
+   {
+    "figure": "Fig. 6 left, p. 9",
+    "model": "whole_pores",
+    "alpha": 1,
+    "t_load": 2.667,
+    "E0J_history_start": 1.068,
+    "E0J_frozen_start": 1.075,
+    "E0J_history_end": 5.34,
+    "t_exit_history": null,
+    "E0J_frozen_end": 5.479,
+    "t_exit_frozen": null
+   },
+   {
+    "figure": "Fig. 6 right, p. 9",
+    "model": "whole_pores",
+    "alpha": 7,
+    "t_load": 0.333,
+    "E0J_history_start": 2.33,
+    "E0J_frozen_start": 2.33,
+    "E0J_history_end": null,
+    "t_exit_history": 1.536,
+    "E0J_frozen_end": null,
+    "t_exit_frozen": 1.108
+   },
+   {
+    "figure": "Fig. 6 right, p. 9",
+    "model": "whole_pores",
+    "alpha": 7,
+    "t_load": 0.667,
+    "E0J_history_start": 2.178,
+    "E0J_frozen_start": 2.185,
+    "E0J_history_end": null,
+    "t_exit_history": 2.68,
+    "E0J_frozen_end": null,
+    "t_exit_frozen": 1.512
+   },
+   {
+    "figure": "Fig. 6 right, p. 9",
+    "model": "whole_pores",
+    "alpha": 7,
+    "t_load": 1.334,
+    "E0J_history_start": 0.922,
+    "E0J_frozen_start": 0.922,
+    "E0J_history_end": 10.569,
+    "t_exit_history": null,
+    "E0J_frozen_end": 11.907,
+    "t_exit_frozen": null
+   },
+   {
+    "figure": "Fig. 6 right, p. 9",
+    "model": "whole_pores",
+    "alpha": 7,
+    "t_load": 2.0,
+    "E0J_history_start": 0.825,
+    "E0J_frozen_start": 0.825,
+    "E0J_history_end": 7.157,
+    "t_exit_history": null,
+    "E0J_frozen_end": 7.24,
+    "t_exit_frozen": null
+   },
+   {
+    "figure": "Fig. 6 right, p. 9",
+    "model": "whole_pores",
+    "alpha": 7,
+    "t_load": 2.667,
+    "E0J_history_start": 0.818,
+    "E0J_frozen_start": 0.818,
+    "E0J_history_end": 3.981,
+    "t_exit_history": null,
+    "E0J_frozen_end": 4.001,
+    "t_exit_frozen": null
+   }
+  ]
+ },
+ "notes": [
+  "The loading ages are not stated in the text except t'/tau = 0.33 and 1.33 (p. 8); the five vertical jumps of Figs. 4 and 6 lie at t'/tau = 0.333, 0.667, 1.334, 2.000, 2.667, that is 1/3, 2/3, 4/3, 2 and 8/3.",
+  "In Figs. 4 and 6 plain lines are the history-dependent creep, dashed lines the frozen-microstructure creep, and dotted lines the elastic compliance 1/E^hom(t) of the current morphology (p. 7).",
+  "In fig4_fig6_creep_curves, J_end is E0 J(t_max, t') at t/tau = 3.331, or null when the curve leaves the frame (E0 J = 15) earlier; t_exit is then the time at which it reaches 15.",
+  "Fig. 4: whole pores left, layers right (alpha = 4). Fig. 6: whole pores with alpha = 1 (left) and alpha = 7 (right)."
+ ]
+}

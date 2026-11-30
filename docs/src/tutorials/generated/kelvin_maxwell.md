@@ -55,7 +55,7 @@ conversion is robust.](../../assets/rheology/kelvin_maxwell_conversion.svg)
 using MeanFieldHomogenization
 using Printf
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" before Literate runs
+gr();
 nothing #hide
 ````
 

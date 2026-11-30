@@ -418,7 +418,7 @@ opens in proportion to the traction [hashin1990](@cite):
 A membrane carries the surface stress
 ``\boldsymbol\sigma^{\mathrm s} = \lambda^{\mathrm s}(\operatorname{tr}\boldsymbol\varepsilon^{\mathrm s})\boldsymbol 1^{\mathrm s} + 2\mu^{\mathrm s}\boldsymbol\varepsilon^{\mathrm s}``
 of the strain in its tangent plane [chenDvorakYu2007](@cite), and its
-equilibrium, ``[\![\boldsymbol\sigma]\!]\cdot\underline{e}_r = -\operatorname{div}^{\mathrm s}\boldsymbol\sigma^{\mathrm s}``,
+equilibrium, ``[\![\boldsymbol\sigma]\!]\cdot\underline{e}_r = -\underline{\operatorname{div}}^{\mathrm s}\,\boldsymbol\sigma^{\mathrm s}``,
 gives at the radius ``R``, with ``\kappa^{\mathrm s} = \lambda^{\mathrm s} + \mu^{\mathrm s}``:
 
 ```math

@@ -450,7 +450,7 @@ displacement of the edge, hence the mean strain of the hole per unit remote
 strain: its strain concentration tensor. The ellipse has besides a Hill
 tensor in any matrix of the plane
 ([Hill polarization tensors](@ref th-hill-plane)), from which the package
-computes the concentration of `Ellipsoid(a, b)`. The two routes, for several
+computes the concentration of `Ellipsoid(a, b)`. The two approaches, for several
 angles of the fibers:
 
 ````@example elliptic_hole
@@ -464,7 +464,7 @@ end
 
 A plywood sheet with aligned holes, at the area fraction ``f = 0.05``, the
 fibers along the major axes: its Young moduli along and across the holes,
-divided by those of the sheet, by the dilute and the Mori-Tanaka schemes,
+divided by those of the sheet, by the dilute and the Mori–Tanaka schemes,
 with the holes as `ConformalHole` and as `Ellipsoid`:
 
 ````@example elliptic_hole
@@ -476,7 +476,7 @@ function perforated(C, f; shape = hole)
 end
 young_moduli(C) = (S = canonical_components(inv(C)); (1 / S[1, 1, 1, 1], 1 / S[2, 2, 2, 2]))   ## along e₁ and e₂
 E_sheet = young_moduli(plywood(0.0))
-for (name, scheme) in ("dilute" => Dilute(), "Mori-Tanaka" => MoriTanaka())
+for (name, scheme) in ("dilute" => Dilute(), "Mori–Tanaka" => MoriTanaka())
     E_map = young_moduli(homogenize(perforated(plywood(0.0), 0.05), scheme, :C)) ./ E_sheet
     E_hill = young_moduli(homogenize(perforated(plywood(0.0), 0.05; shape = Ellipsoid(semi_axes...)), scheme, :C)) ./ E_sheet
     @printf "%-12s ConformalHole %.5f %.5f   Ellipsoid %.5f %.5f\n" name E_map[1] E_map[2] E_hill[1] E_hill[2]

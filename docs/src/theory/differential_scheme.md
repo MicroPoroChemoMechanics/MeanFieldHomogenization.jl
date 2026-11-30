@@ -165,7 +165,7 @@ The two forms are *exactly* equivalent: the second is the image of the
 first under ``\mathbb S = \mathbb C^{-1}``, term by term. They are not
 numerically identical, though — the solver controls its error on
 whichever variable is integrated. The compliance form is better
-conditioned for a medium that softens towards percolation (porous or
+conditioned for a medium that softens toward percolation (porous or
 cracked), the stiffness form for one that stiffens. Both are available
 through the `formulation` keyword and can be compared on the same RVE:
 
@@ -245,7 +245,7 @@ mechanical effect. Three consequences for the scheme:
 2. **There is no saturation from the volume side.** A solid phase is
    bounded by ``\sum_i f_i < 1``; a crack density is not, so nothing
    geometric stops the integration — `f₀` is still 1 at any density.
-   The effective stiffness decays towards zero asymptotically in
+   The effective stiffness decays toward zero asymptotically in
    ``\varepsilon_c`` without a finite threshold, unlike the
    self-consistent scheme, because each infinitesimal crack increment is
    introduced into an already-degraded medium.
@@ -326,7 +326,7 @@ material, and they will not give the same effective stiffness:
 
 ```@example diffpaths
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 f1∞, f2∞ = 0.25, 0.20
 τ = range(0, 1; length = 201)

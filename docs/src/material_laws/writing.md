@@ -223,3 +223,7 @@ check_material_interface(damage; verbose = false), check_material_interface(biot
     a matrix product such as `p.ℂ * g.ε` performs; write such a law with traces
     and deviators, as above, until that is fixed. A law with internal variables
     is solved iteratively and refuses symbolic numbers with a clear message.
+
+## Where to go next
+
+Next in this chapter: [The laws shipped](@ref ml-laws) — the six laws, their equations, parameters and behavior along typical paths.

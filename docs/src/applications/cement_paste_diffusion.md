@@ -29,22 +29,36 @@ scheme through its concentration tensors, exactly as in Echoes [echoes](@cite).
 Because a single [`RVE`](@ref) carries several property keys at once, the *same*
 microstructure is homogenized for stiffness (`:C`, a 4th-order tensor) and for
 diffusivity (`:D`, a 2nd-order tensor). All diffusivities are normalized by the
-bulk-water value ``D_{\mathrm{bulk}} = 1``.
+bulk-water value ``D_{\mathrm{bulk}} = 1``. The moduli are **undrained**, since
+the measured moduli the model is compared with are dynamic moduli of saturated
+pastes: here the pores are filled with water treated as an elastic phase of
+bulk modulus ``k_w = 2.3`` GPa and zero shear modulus. This approximates the
+Biot–Gassmann undrained moduli the paper applies at each scale (its Eqs. (19)
+and (20)), which keep the drained shear modulus; with it the modulus of the
+Helmuth and Turk paste below is recovered to 0.3 %. The parameters are read
+from the package's literature file.
 
 ```@example diffusion
 using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
-using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+using Plots, JSON
+gr();
+
+paper = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "achourCBM2020.json"))
+q(name) = paper["quantities"][name]["value"]
 
 # Isotropic property helpers.
 Diso(d) = TensISO{3}(d)             # isotropic 2nd-order diffusivity d·𝟏
 avg_D(D) = tr(Array(D)) / 3         # scalar diffusivity from a 2nd-order tensor
 const D_bulk = Diso(1.0)            # capillary / bulk-water diffusivity
-const Z4 = TensISO{3}(0.0, 0.0)     # empty pore stiffness
+const C_water = iso_stiffness(q("k_water"), 0.0)   # water in the pores: undrained moduli
 const Z2 = Diso(0.0)                # zero diffusivity (impervious solid)
 nothing # hide
+```
+
+```@example diffusion
+Main.show_literature("achourCBM2020") # hide
 ```
 
 ## Volume fractions: Powers' hydration model
@@ -73,9 +87,9 @@ layer** (LD-C-S-H, ``\varphi_{\mathrm{LD}} = 0.37``), with a fraction ``\eta = 2
 crystalline hydrates (portlandite) in each.
 
 ```@example diffusion
-const ρ_a, κ_h, η = 3.13, 2.13, 0.20
-const φ_HD, φ_LD = 0.24, 0.37
-const φ_od0 = 0.63          # initial small-capillary fraction in the outer domain
+const ρ_a, κ_h, η = q("rho_a"), q("kappa_h"), q("eta")
+const φ_HD, φ_LD = q("phi_hdcsh"), q("phi_ldcsh")
+const φ_od0 = q("phi_od_init")   # initial small-capillary fraction in the outer domain
 
 αmax(wc) = min(1.0, wc * ρ_a / (κ_h - 1.0))
 
@@ -83,7 +97,7 @@ fa(wc, α) = (1.0 - α) / (1.0 + ρ_a * wc)
 fh(wc, α) = κ_h * α / (1.0 + ρ_a * wc)
 fcp(wc, α) = max(0.0, 1.0 - fa(wc, α) - fh(wc, α))
 
-mLD(wc, α) = min(1.0, 0.538 + α * (3.017wc - 1.347))
+mLD(wc, α) = min(1.0, q("Mr_a0") + α * (q("Mr_a_wc") * wc + q("Mr_a_1")))
 function μLD(wc, α)
     mr = mLD(wc, α)
     return mr * (1.0 - φ_HD) / (1.0 - φ_LD + mr * (φ_LD - φ_HD))
@@ -115,17 +129,17 @@ homogenization steps:
    (``\omega_h = 0.013``) so that the solid percolates at the observed setting
    degree; the capillary pores are prolate (``\omega_{\mathrm{cp}} = 6``) so the pore
    network stays connected throughout hydration.
-2. **Level II — cement paste** (Mori-Tanaka): spherical anhydrous clinker
+2. **Level II — cement paste** (Mori–Tanaka): spherical anhydrous clinker
    inclusions embedded in the hydrate-foam matrix.
 
 The same phase properties serve the mechanical and the diffusion problems.
 
 ```@example diffusion
-const C_anhyd = iso_stiffness_E_nu(135.0, 0.3)    # anhydrous clinker
-const C_hyd = iso_stiffness_E_nu(25.3, 0.29)      # hydration products (calibrated)
-const D_hyd = Diso(5.04e-4)                       # hydrate diffusivity (Yu 1991 fit)
+const C_anhyd = iso_stiffness_E_nu(q("E_clinker"), q("nu_clinker"))          # anhydrous clinker
+const C_hyd = iso_stiffness_E_nu(q("E_hydrates_eng"), q("nu_hydrates_eng"))  # hydration products (calibrated)
+const D_hyd = Diso(q("D_hydrates_eng"))       # hydrate diffusivity, fitted on Yu and Page (1991)
 
-const ω_h, ω_cp = 0.013, 6.0
+const ω_h, ω_cp = q("omega_h"), q("omega_cp")
 
 function engineering_model(wc, α = -1.0)
     α < 0 && (α = αmax(wc))
@@ -137,7 +151,7 @@ function engineering_model(wc, α = -1.0)
     foam = RVE()
     add_phase!(foam, :HYD, Ellipsoid(1.0, 1.0, ω_h), Dict(:C => C_hyd, :D => D_hyd); fraction = :rest, symmetrize = IsoSymmetrize())
     add_phase!(
-        foam, :CAP, Ellipsoid(1.0, 1.0, ω_cp), Dict(:C => Z4, :D => D_bulk);
+        foam, :CAP, Ellipsoid(1.0, 1.0, ω_cp), Dict(:C => C_water, :D => D_bulk);
         fraction = _fcp / ft, symmetrize = IsoSymmetrize()
     )
     C_foam = homogenize(foam, SelfConsistent(), :C)
@@ -156,7 +170,7 @@ function engineering_model(wc, α = -1.0)
         fraction = _fa
     )
     D_cp = homogenize(paste, MoriTanaka(), :D)
-    k_mu(C_foam)[1] < 1.0e-6 && return (0.0, avg_D(D_cp))  # foam not percolated ⇒ E=0
+    k_mu(C_foam)[2] < 1.0e-6 && return (0.0, avg_D(D_cp))  # foam not percolated ⇒ E=0
 
     C_cp = homogenize(paste, MoriTanaka(), :C)
     return (E_nu(C_cp)[1], avg_D(D_cp))
@@ -181,7 +195,7 @@ function engineering_declarative(wc, α = -1.0)
 
     foam = RVE()
     add_phase!(foam, :HYD, Ellipsoid(1.0, 1.0, ω_h), Dict(:C => C_hyd, :D => D_hyd); fraction = :rest, symmetrize = IsoSymmetrize())
-    add_phase!(foam, :CAP, Ellipsoid(1.0, 1.0, ω_cp), Dict(:C => Z4, :D => D_bulk);
+    add_phase!(foam, :CAP, Ellipsoid(1.0, 1.0, ω_cp), Dict(:C => C_water, :D => D_bulk);
         fraction = _fcp / ft, symmetrize = IsoSymmetrize())
 
     h = Homogenized(foam, SelfConsistent())          # answers :C AND :D
@@ -202,13 +216,13 @@ end
 ```
 
 The two agree exactly. Note what the declarative form does *not* change: the
-percolation condition (`k_mu(C_foam)[1] < 1e-6 ⇒ E = 0`) is a decision taken
+percolation condition (`k_mu(C_foam)[2] < 1e-6 ⇒ E = 0`) is a decision taken
 *between* the scales, so it stays in the explicit driver — which is why the
 production model on this page keeps the explicit form. The declarative
 variant is shown here for the microstructure-description saving, which is
 what it is good at.
 
-The effective Young's modulus and (log-scale) chloride diffusivity over the
+The effective Young modulus and (log-scale) chloride diffusivity over the
 whole hydration range, for a set of water-to-cement ratios:
 
 ```@example diffusion
@@ -255,23 +269,23 @@ cement-paste assembly at the grain scale.
 Both HD- and LD-C-S-H gels are self-consistent assemblages of **oblate solid
 bricks** (``\omega_s = 0.12``, ``E = 63`` GPa, ``\nu = 0.27``, impervious) and
 **prolate gel pores** (``\omega_p = 1/\omega_s \approx 8.3``,
-``D_{\mathrm{gel}} = 0.025\,D_{\mathrm{bulk}}``). The prolate pore shape is what keeps the
+``D_{\mathrm{gel}} = 0.0246\,D_{\mathrm{bulk}}``). The prolate pore shape is what keeps the
 gel diffusivity non-zero at the HD porosity ``\varphi_{\mathrm{HD}} = 0.24``. The gel
 properties are fixed (independent of ``w/c`` and ``\alpha``), so they are
 computed once.
 
 ```@example diffusion
-const ω_s = 0.12
+const ω_s = q("omega_s_csh")
 const ω_p = 1.0 / ω_s
-const C_brick = iso_stiffness_E_nu(63.0, 0.27)
-const C_crystal = iso_stiffness_E_nu(42.3, 0.324)   # portlandite
-const D_gel = Diso(0.025)
+const C_brick = iso_stiffness_E_nu(q("E_csh_brick"), q("nu_csh_brick"))
+const C_crystal = iso_stiffness_E_nu(q("E_portlandite"), q("nu_portlandite"))   # portlandite
+const D_gel = Diso(q("D_gel_pores"))
 
 function homogenize_csh(φ)
     gel = RVE()
     add_phase!(gel, :BRICK, Ellipsoid(1.0, 1.0, ω_s), Dict(:C => C_brick, :D => Z2); fraction = :rest, symmetrize = IsoSymmetrize())
     add_phase!(
-        gel, :PORE, Ellipsoid(1.0, 1.0, ω_p), Dict(:C => Z4, :D => D_gel);
+        gel, :PORE, Ellipsoid(1.0, 1.0, ω_p), Dict(:C => C_water, :D => D_gel);
         fraction = φ, symmetrize = IsoSymmetrize()
     )
     C = homogenize(gel, SelfConsistent(), :C)
@@ -281,20 +295,21 @@ end
 
 C_HD, D_HD = homogenize_csh(φ_HD)
 C_LD, D_LD = homogenize_csh(φ_LD)
-(E_HD = round(E_nu(C_HD)[1], digits = 2), D_HD = round(avg_D(D_HD), sigdigits = 3),
-    E_LD = round(E_nu(C_LD)[1], digits = 2), D_LD = round(avg_D(D_LD), sigdigits = 3))
+(E_HD = round(E_nu(C_HD)[1], digits = 2), D_HD = round(avg_D(D_HD), sigdigits = 3), D_HD_paper = q("D_hdcsh"),
+    E_LD = round(E_nu(C_LD)[1], digits = 2), D_LD = round(avg_D(D_LD), sigdigits = 3), D_LD_paper = q("D_ldcsh"))
 ```
 
 ### Level I — inner and outer hydrate layers
 
 The **inner layer** is a self-consistent mixture of HD-C-S-H gel and spherical
-nano-crystals. The **outer layer** is built in two SC steps: oblate LD-C-S-H
-foam (``\omega_{\mathrm{LD}} = 0.14``, the aspect ratio that controls its setting
-threshold) mixed with spherical small capillary pores, then folded together with
-spherical micro-crystals.
+nano-crystals. The **outer layer** is a self-consistent mixture of oblate
+LD-C-S-H particles (``\omega_{\mathrm{LD}} = 0.138``, the aspect ratio calibrated
+on early-age moduli, rounded to 0.14 in Table 1 of the paper) and spherical
+small capillary pores. The micro-crystals, much larger than these pores, enter
+only at the next level.
 
 ```@example diffusion
-const ω_LD = 0.14
+const ω_LD = q("omega_ldcsh")
 
 function inner_layer_props()
     r = RVE()
@@ -309,40 +324,25 @@ end
 const C_inner, D_inner = inner_layer_props()   # fixed, α-independent
 
 function outer_layer_props(wc, α)
-    _fohp, _fscp = fohp(wc, α), fscp(wc, α)
-    f_ld = (1.0 - η) * _fohp
+    f_ld, _fscp = (1.0 - η) * fohp(wc, α), fscp(wc, α)   # LD-C-S-H and small capillary pores
     f_tot = f_ld + _fscp
     f_tot < 1.0e-12 && return C_LD, D_LD
-    φ_scp = _fscp / f_tot
-
-    # Step 1 — oblate LD-C-S-H foam + spherical small capillary pores.
-    r1 = RVE()
-    add_phase!(r1, :LDCSH, Ellipsoid(1.0, 1.0, ω_LD), Dict(:C => C_LD, :D => D_LD); fraction = :rest, symmetrize = IsoSymmetrize())
+    r = RVE()
+    add_phase!(r, :LDCSH, Ellipsoid(1.0, 1.0, ω_LD), Dict(:C => C_LD, :D => D_LD); fraction = :rest, symmetrize = IsoSymmetrize())
     add_phase!(
-        r1, :SCP, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => Z4, :D => D_bulk);
-        fraction = φ_scp
+        r, :SCP, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => C_water, :D => D_bulk);
+        fraction = _fscp / f_tot
     )
-    C1 = homogenize(r1, SelfConsistent(), :C)
-    D1 = homogenize(r1, SelfConsistent(), :D)
-
-    # Step 2 — outer C-S-H + spherical micro-crystals.
-    η_out = η * _fohp / (_fohp + _fscp)
-    r2 = RVE()
-    add_phase!(r2, :CSH, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => C1, :D => D1); fraction = :rest)
-    add_phase!(
-        r2, :CRYSTAL, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => C_crystal, :D => Z2);
-        fraction = η_out
-    )
-    return homogenize(r2, SelfConsistent(), :C), homogenize(r2, SelfConsistent(), :D)
+    return homogenize(r, SelfConsistent(), :C), homogenize(r, SelfConsistent(), :D)
 end
 nothing # hide
 ```
 
 ### Level II — cement paste
 
-The paste is a generalized self-consistent scheme with two inclusion types: a
-three-layer composite sphere (anhydrous core + inner layer + outer layer) and
-spherical **large capillary pores**. The layer radii are recovered from the
+The paste is a generalized self-consistent scheme with three inclusion types: a
+three-layer composite sphere (anhydrous core + inner layer + outer layer),
+spherical **large capillary pores** and spherical **micro-crystals**. The layer radii are recovered from the
 cumulative layer volume fractions; because a [`LayeredSphere`](@ref) stores one
 property family, the stiffness and diffusivity problems each get their own sphere
 (same radii, different per-layer moduli).
@@ -362,8 +362,8 @@ iso_D(D) = Diso(avg_D(D))
 function detailed_model(wc, α = -1.0)
     α < 0 && (α = αmax(wc))
     _fa, _fihp, _fohp = fa(wc, α), fihp(wc, α), fohp(wc, α)
-    _fscp, _flcp = fscp(wc, α), flcp(wc, α)
-    g = (_fa, _fihp, _fohp + _fscp)         # core, inner, outer
+    _fscp, _flcp, f_mc = fscp(wc, α), flcp(wc, α), η * fohp(wc, α)
+    g = (_fa, _fihp, (1.0 - η) * _fohp + _fscp)   # core, inner, outer
     f_layers = sum(g)
     f_layers < 1.0e-10 && return (nothing, nothing)
     g[1] < 1.0e-10 && return (nothing, nothing)   # no anhydrous core
@@ -377,13 +377,15 @@ function detailed_model(wc, α = -1.0)
     rC = RVE()
     add_phase!(rC, :PASTE, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => C_LD); fraction = :rest)   # SC: reference only
     add_phase!(rC, :LAYERS, sphere_C, Dict(:C => C_anhyd); fraction = f_layers)
-    add_phase!(rC, :LCP, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => Z4); fraction = _flcp)
+    add_phase!(rC, :LCP, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => C_water); fraction = _flcp)
+    add_phase!(rC, :MC, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => C_crystal); fraction = f_mc)
     C_cp = homogenize(rC, SelfConsistent(), :C)
 
     rD = RVE()
     add_phase!(rD, :PASTE, Ellipsoid(1.0, 1.0, 1.0), Dict(:D => D_LD); fraction = :rest)
     add_phase!(rD, :LAYERS, sphere_D, Dict(:D => D_bulk); fraction = f_layers)
     add_phase!(rD, :LCP, Ellipsoid(1.0, 1.0, 1.0), Dict(:D => D_bulk); fraction = _flcp)
+    add_phase!(rD, :MC, Ellipsoid(1.0, 1.0, 1.0), Dict(:D => Z2); fraction = f_mc)
     D_cp = homogenize(rD, SelfConsistent(), :D)
 
     return (E_nu(C_cp)[1], avg_D(D_cp))
@@ -410,7 +412,7 @@ wc = 0.4
 ae, Ee, De = model_curves(engineering_model, wc)
 ad, Ed, Dd = model_curves(detailed_model, wc)
 
-pE = plot(; xlabel = "α", ylabel = "E_hom (GPa)", title = "Young's modulus — w/c=$wc",
+pE = plot(; xlabel = "α", ylabel = "E_hom (GPa)", title = "Young modulus — w/c=$wc",
     legend = :topleft, framestyle = :box)
 plot!(pE, ae, Ee; label = "engineering", lw = 2, ls = :dash)
 plot!(pE, ad, Ed; label = "detailed", lw = 2)
@@ -421,6 +423,24 @@ plot!(pD, ae, max.(De, 1.0e-8); label = "engineering", lw = 2, ls = :dash)
 plot!(pD, ad, max.(Dd, 1.0e-8); label = "detailed", lw = 2)
 
 plot(pE, pD; layout = (1, 2), left_margin = 8Plots.mm, bottom_margin = 8Plots.mm, size = (1000, 450))
+```
+
+Two published points check the chain end to end. The Young modulus of the
+mature paste of Helmuth and Turk (``w/c = 0.4``, ``\alpha = 1``), on which the
+hydrate modulus of the engineering model was calibrated, and the chloride
+diffusivity measured by Caré (``w/c = 0.45``, ``\alpha = 0.81``), with the
+predictions of both models as published (diffusivities in m²/s):
+
+```@example diffusion
+D_Care(model) = model(0.45, q("alpha_Care"))[2] * q("D_bulk")
+(
+    Helmuth_Turk = (engineering = engineering_model(0.4, 1.0)[1], measured = q("E_HT_wc04")),
+    Care = (
+        engineering = D_Care(engineering_model), engineering_paper = q("D_Care_engineering"),
+        detailed = D_Care(detailed_model), detailed_paper = q("D_Care_detailed"),
+        measured = q("D_Care_wc045"),
+    ),
+)
 ```
 
 ## Percolation diagrams: role of the inclusion shapes
@@ -452,7 +472,7 @@ coupled system in the solid fraction ``f_s`` and the Poisson ratio ``\nu`` of th
 SC medium, involving the Hill tensor ``\mathbb P_s = \mathbb P(\omega_s,\mathbb
 C(\nu))`` of the solid and the dual Hill tensor ``\mathbb Q_p = \mathbb C - \mathbb
 C:\mathbb P_p:\mathbb C`` of the pore (with ``\mathbb C(\nu)`` the SC medium
-normalized to unit Young's modulus):
+normalized to unit Young modulus):
 
 ```math
 \begin{aligned}

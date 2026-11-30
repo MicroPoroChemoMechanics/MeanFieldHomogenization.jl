@@ -130,3 +130,7 @@ add_phase!(rve, :A, Ellipsoid(1.0), Dict(:C => iso_stiffness_young_poisson(70e3,
 E = Mandel{Float64}(1e-4, 0, 0, 0, 0, 0)
 (point_update(taylor, E, initial_state(taylor), 1.0)[2] ≈ mandel(homogenize(rve, Voigt(), :C)),
  point_update(sachs, E, initial_state(sachs), 1.0)[2] ≈ mandel(homogenize(rve, Reuss(), :C)))
+
+# ## Where to go next
+#
+# Next in this chapter: [Polycrystals](@ref ml-theory-polycrystals) — grains of single crystals under the Taylor model; the Taylor factor of a random FCC aggregate.

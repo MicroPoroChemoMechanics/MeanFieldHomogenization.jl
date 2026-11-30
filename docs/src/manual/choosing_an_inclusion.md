@@ -7,7 +7,7 @@
 
 A scheme reads one thing from a phase: the response of a single inclusion
 embedded in the reference medium. This page compares the ways the package
-obtains that response, so that the route can be chosen from what is known of
+obtains that response, so that the approach can be chosen from what is known of
 the morphology and from what is needed downstream: an anisotropic reference
 medium, a derivative, a given accuracy.
 
@@ -28,12 +28,12 @@ tensor, so a phase measured by a volume fraction and entered at level C is
 refused by `MoriTanaka` and by the self-consistent schemes; a phase measured by
 a density (a crack) is not concerned.
 
-## The routes
+## The approaches
 
-Each route below ends in the same `add_phase!` call. They differ by how the
+Each approach below ends in the same `add_phase!` call. They differ by how the
 response is computed, and therefore by what they allow.
 
-| Route | Types | Level | Response obtained by | Page |
+| Approach | Types | Level | Response obtained by | Page |
 | :--- | :--- | :--- | :--- | :--- |
 | ellipsoid and its limits | [`Ellipsoid`](@ref), `Cylinder` | A | closed form, or a quadrature for a general anisotropy | [Ellipsoidal inclusions](@ref man-ellipsoidal-inclusions), [Cylindrical inclusions](@ref man-cylindrical-inclusions) |
 | elliptical and ribbon cracks | [`EllipticCrack`](@ref), `RibbonCrack` | density | the crack-opening tensor | [Cracks](@ref man-cracks) |
@@ -44,15 +44,15 @@ response is computed, and therefore by what they allow.
 | flat crack of any contour | [`PlanarCrack`](@ref) | density | integral equation of the crack on a grid of Gaussians | [Planar cracks of any contour](@ref man-planar-cracks) |
 | any region of space | [`GaussianInclusion`](@ref) | B | integral equation of the heterogeneity on a grid of Gaussians | [Heterogeneities of any shape](@ref man-gaussian-inclusions) |
 | a meshed cell | the `FE…` types | density, or B | one inclusion in a finite cell, solved by finite elements | [Finite-element inclusions](@ref man-fe-inclusions) |
-| a trained network | `NeuralHillInclusion`, `NeuralConcentrationInclusion` | A or B | evaluation of a network trained on one of the routes above | [Neural-surrogate inclusions](@ref man-neural-inclusions) |
+| a trained network | `NeuralHillInclusion`, `NeuralConcentrationInclusion` | A or B | evaluation of a network trained on one of the approaches above | [Neural-surrogate inclusions](@ref man-neural-inclusions) |
 
 The last four are themselves custom inclusions: they enter the schemes through
 the interface of [Custom inclusions](@ref man-custom-inclusions), and a
 morphology of your own enters the same way.
 
-## What each route allows
+## What each approach allows
 
-| Route | Reference medium | Derivatives | Accuracy | Cost |
+| Approach | Reference medium | Derivatives | Accuracy | Cost |
 | :--- | :--- | :--- | :--- | :--- |
 | ellipsoid and its limits | any anisotropy | shape and properties | exact | none |
 | elliptical and ribbon cracks | any anisotropy | shape and properties | exact | none |
@@ -69,27 +69,27 @@ Three consequences of this table.
 
 **An isotropic reference medium restricts the iterative schemes.** A
 self-consistent or a differential scheme evaluates the inclusion in its current
-estimate, which is anisotropic as soon as the inclusions are aligned. A route
+estimate, which is anisotropic as soon as the inclusions are aligned. An approach
 limited to an isotropic reference then needs `symmetrize = IsoSymmetrize()` on
 the phase; the one-shot schemes (`Dilute`, `MoriTanaka`, `Maxwell`) are not
 concerned.
 
 **A derivative with respect to the shape excludes the grid and the mesh.** The
 nodes inside a contour or the elements of a mesh do not vary continuously with
-a shape parameter, and both routes refuse the request. The closed forms, the
+a shape parameter, and both approaches refuse the request. The closed forms, the
 layered patterns and the networks accept it
 ([Sensitivities](@ref man-sensitivities)).
 
-**An exact route is preferred whenever it exists.** A grid, a mesh or a network
+**An exact approach is preferred whenever it exists.** A grid, a mesh or a network
 is for a morphology that has no closed form. The accuracy columns of
 [Heterogeneities of any shape](@ref man-gaussian-inclusions),
 [Finite-element inclusions](@ref man-fe-inclusions) and
-[The models shipped today](@ref man-neural-models) measure each of them against
+[The models shipped with the package](@ref man-neural-models) measure each of them against
 an ellipsoid, where the exact answer is known.
 
-## Which route for which situation
+## Which approach for which situation
 
-| Situation | Route |
+| Situation | Approach |
 | :--- | :--- |
 | the shape is an ellipsoid, a cylinder, an elliptical or a ribbon crack | the closed form |
 | a coated particle with concentric, coaxial or confocal layers | a layered pattern |
@@ -110,10 +110,12 @@ differentiated, deserves a type: the fields of a subtype of
 
 ## Where to go next
 
-- [Custom inclusions](@ref man-custom-inclusions): the interface every route
+- [Custom inclusions](@ref man-custom-inclusions): the interface every approach
   above goes through.
 - [The custom-inclusion interface: three entry levels, one answer](@ref tut-custom-inclusion-contract):
   one morphology entered at each level.
-- [A concave pore through every route](@ref app-pore-routes): one shape with
+- [A concave pore through every approach](@ref app-pore-routes): one shape with
   no closed form, by a published table, a mesh, a network and a grid, with the
   deviations measured.
+
+Next in this chapter: [Ellipsoidal inclusions](@ref man-ellipsoidal-inclusions) — the Hill, Eshelby and concentration tensors of an ellipsoid and of its limits.

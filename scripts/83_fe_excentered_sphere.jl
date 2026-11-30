@@ -159,7 +159,7 @@ end
 # concentric case must reproduce the composite sphere; the eccentric one is
 # what the exercise is for.
 
-println("\n  Mori-Tanaka, aggregate volume fraction 0.4:")
+println("\n  Mori–Tanaka, aggregate volume fraction 0.4:")
 println("     α          k_eff        μ_eff        E_eff")
 for α in (0.0, 0.4, 0.8)
     incl = FEExcenteredSphere(

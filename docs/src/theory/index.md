@@ -6,7 +6,7 @@ order in which it is built. Every page follows the
 [Conventions](@ref th-notation) and the [Nomenclature](@ref nomenclature), and
 every formula is either cited or derived on the page.
 
-The order below is the dependency chain, and it is worth reading in that order.
+The order below is the dependency chain, in which the pages are best read.
 It starts with the problems of a single heterogeneity in an infinite medium: the
 Eshelby problem and the tensors it produces, the interaction of two inclusions,
 the crack as the flat limit of an ellipsoid, the layered patterns that
@@ -22,6 +22,12 @@ viscoelasticity.
     Every symbol of these pages is in the [Nomenclature](@ref nomenclature),
     with its meaning and its unit. Hovering an equation shows the symbols it
     holds, with their meaning on the page.
+
+!!! tip "Where each subject lives"
+    Theory, Manual and Tutorials have the same sections, in the same order:
+    the derivation of a notion in Theory, its syntax in the Manual, a worked
+    calculation in the Tutorials. [One table](@ref man-subject-table) gives
+    the three pages of each subject.
 
 ## Foundations: the chain, in one paragraph
 
@@ -125,7 +131,6 @@ descriptor.
 | [Crack opening displacement](@ref th-cod-tensors) | the flat-inclusion limit: a crack has no volume, so it is described by ``\boldsymbol{B}`` and ``\mathbb{H}`` instead of a volume fraction |
 | [Thermal cracks](@ref th-thermal-cracks) | the same limit for scalar transport |
 | [Contributions from intensity factors](@ref th-rice-contributions) | the compliance of a crack whose opening is not known in closed form, by integration of its intensity factors along a growth of the crack |
-| [Interacting cracks](@ref th-interacting-cracks) | the intensity factors of cracks of a plane that load each other, by the method of average tractions, in an isotropic or anisotropic plane |
 | [Degenerate shapes](@ref th-degenerate-shapes) | the closed forms of the Hill, Eshelby and crack opening tensors at the shapes where they reach ``0/0`` limits: sphere, disc, needle |
 
 ## The generalized Eshelby problem: morphological patterns
@@ -189,6 +194,16 @@ then has its page, with its figure, its assumption and its equations.
 | [Self-consistent schemes](@ref th-scheme-self-consistent) | each phase in the effective medium, with or without a distinguished matrix |
 | [Differential scheme](@ref th-differential-scheme) | incorporation as an ODE in a fictitious time, and what a crack — which has no volume to replace — does to it |
 | [Laminate](@ref th-laminate) | a periodic stack solved exactly: no inclusion at all, the interface algebra replaces the Hill tensor |
+
+## Interactions between inclusions
+
+The cluster model, the equivalent inclusion method and the multipole expansion
+method drop the one-site assumption: instead of averaging the interaction
+between inclusions, they resolve it, and therefore need to know *where* the
+inclusions are. The last page applies the same idea to the cracks of a plane.
+
+| Page | What it adds |
+| :--- | :----------- |
 | [The cluster model](@ref th-cluster) | the mean strain of every inclusion, resolved inside a cluster [molinari1996](@cite) |
 | [The equivalent inclusion method](@ref th-eim) | the same physics as a variational Galerkin problem, with rigorous bounds [brisard2014](@cite) |
 | [The multipole expansion method](@ref th-mem) | the whole field around each sphere, as a series of harmonics carried from one center to the next [kushch2013](@cite) |
@@ -200,15 +215,17 @@ then has its page, with its figure, its assumption and its equations.
 | [The multipole expansion method for ellipsoids in elasticity](@ref th-mem-ellipsoids-elasticity) | the Papkovich–Neuber potentials on the ellipsoidal harmonics, the response of an ellipsoid bonded by springs, and its spherical form |
 | [The multipole expansion method with anisotropic constituents](@ref th-mem-anisotropic) | the affine map that makes an orthotropic matrix isotropic, and the response of a particle of anisotropic conductivity |
 | [The multipole expansion method for penny-shaped cracks](@ref th-mem-cracks) | the crack as the focal disk of its oblate coordinates, its response in conduction and in elasticity, and the reading of a close neighbor through the flux or the traction on its plane |
+| [Interacting cracks](@ref th-interacting-cracks) | the intensity factors of cracks of a plane that load each other, by the method of average tractions, in an isotropic or anisotropic plane |
+
+## Beyond the effective stiffness
+
+Every scheme also estimates the concentration tensors of the phases; these two
+pages draw from them what the effective stiffness alone does not give.
+
+| Page | What it adds |
+| :--- | :----------- |
 | [Cracks seen as fractures](@ref th-fracture-compliance) | the share of each crack family in the compliance under each scheme, read as the compliance of a set of fractures; sets of fractures, and three orthogonal ones |
 | [Levin's theorem](@ref th-levin) | the response to free strains and prestresses of the phases — thermal expansion, Biot tensor — from the concentration tensors of any scheme |
-
-The cluster model, the equivalent inclusion method and the multipole expansion
-method drop the one-site assumption: instead of averaging the interaction
-between inclusions, they resolve it, and therefore need to know *where* the
-inclusions are.
-Every scheme also estimates the concentration tensors of the phases, and the
-last page draws from them what the effective stiffness alone does not give.
 
 ## Derivatives and second moments
 
@@ -230,7 +247,7 @@ tensor of order two, then applied to a flow whose inclusions carry a size.
 
 | Page | What it adds |
 | :--- | :----------- |
-| [Extension to conductivity](@ref th-conductivity) | the order-4 ↔ order-2 dictionary stated once — Hooke against Fourier, Fick, Darcy and Ohm — what transposes untouched, and the two things that genuinely differ |
+| [Extension to conductivity](@ref th-conductivity) | the order-4 ↔ order-2 dictionary stated once — Hooke against Fourier, Fick, Darcy and Ohm — what transposes untouched, and the two things that differ |
 | [Cross-property connections](@ref th-cross-property) | when the elastic and conductive contributions of the same pores and cracks are tied, exactly or approximately, and what the approximation drops |
 | [Permeability from Stokes flow](@ref th-brinkman) | Darcy's law at the scale of the pores does not hold: the permeability from the Brinkman inhomogeneity problem, whose solution depends on the size of the inclusion |
 
@@ -275,7 +292,7 @@ algebra is not merely analogous but *identical, symbol for symbol*:
 | Eshelby tensor | ``\mathbb{S}^{\mathrm{E}} = \mathbb{P}:\mathbb{C}`` | ``\boldsymbol{S}^{\mathrm{E}} = \boldsymbol{P}\cdot\boldsymbol{K}`` |
 | crack descriptor | COD tensor ``\boldsymbol{B}``, compliance ``\mathbb{H}`` | COD scalar ``b``, resistivity ``\boldsymbol{R}`` |
 
-One asymmetry is worth knowing in advance: for an **arbitrarily anisotropic**
+One asymmetry matters from the start: for an **arbitrarily anisotropic**
 matrix the order-2 Hill tensor has a *closed form* (via a square-root
 transformation), whereas the order-4 one requires numerical cubature. This is
 why the conductivity paths in `MeanFieldHomogenization` are analytical far more often than
@@ -285,14 +302,14 @@ the elastic ones.
 
 `MeanFieldHomogenization` is a pure-Julia reimplementation of the Eshelby/Hill machinery of
 the [Echoes manual](https://jfbarthelemy.github.io/echoes/), and the
-Hill-tensor pages follow its appendix closely — same expressions, same
-conventions, same bibliography. Two families of difference are flagged
-explicitly wherever they occur:
+Hill-tensor pages follow the order and the notation of its appendix, by the
+same author. Two families of difference are flagged explicitly wherever they
+occur:
 
 - **extensions**: infinite cylinders and 2-D plane strain as inclusion
   types of their own, an analytical transversely isotropic path, automatic
   differentiation and symbolic number types throughout;
-- **conventions that genuinely differ**: the crack opening displacement tensor
+- **conventions that differ**: the crack opening displacement tensor
   ``\boldsymbol{B}`` and the compliance ``\mathbb{H}`` are the notable case.
   `MeanFieldHomogenization` computes ``\boldsymbol{B}`` first and derives ``\mathbb{H}``
   from it, where Echoes computes ``\mathbb{H}`` directly and never forms

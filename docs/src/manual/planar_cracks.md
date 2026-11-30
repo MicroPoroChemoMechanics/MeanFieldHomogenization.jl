@@ -235,3 +235,5 @@ contour contains do not vary continuously with it.
 - [Approximation by Gaussians](@ref th-gaussian-approximation): the
   approximation itself.
 - [Cracks](@ref man-cracks): what every crack provides.
+
+Next in this chapter: [Layered inclusions](@ref man-layered) — coated particles and interphases: layered spheres, cylinders, spheroids and ellipsoids.

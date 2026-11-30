@@ -209,6 +209,10 @@ c = AffineEVPComposite(rve, (M = matrix, P = matrix); relaxation_times = θ)
 point_response(c, pull)[:σ11] ≈ point_response(matrix, pull)[:σ11]
 ````
 
+## Where to go next
+
+Next in this chapter: [The quasi-elastic affine formulation](@ref ml-theory-quasi-elastic) — the numerical inversion of the transform replaced by a direct one: an elastic composite with an eigenstrain, solved once per step.
+
 ---
 
 *This page was generated using [Literate.jl](https://github.com/fredrikekre/Literate.jl).*

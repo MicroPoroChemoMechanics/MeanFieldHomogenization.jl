@@ -36,7 +36,7 @@ using TensND
 using LinearAlgebra
 using Printf
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" before Literate runs
+gr();
 nothing #hide
 ````
 
@@ -143,7 +143,7 @@ nothing #hide
 ````@example alv_schemes
 const SCHEMES = (
     (Dilute(), "Dilute", :gray, :dot),
-    (MoriTanaka(), "Mori-Tanaka", :blue, :solid),
+    (MoriTanaka(), "Mori–Tanaka", :blue, :solid),
     (Maxwell(), "Maxwell", :purple, :dash),
     (PonteCastanedaWillis(), "PCW", :green, :dashdot),
 )
@@ -170,7 +170,7 @@ plt_sphere
 
 Four schemes, three visible curves. `Dilute` sits above the others — it
 ignores the interaction between inclusions, so it under-reinforces — while
-Mori-Tanaka, Maxwell and PCW fall exactly on top of each other:
+Mori–Tanaka, Maxwell and PCW fall exactly on top of each other:
 
 ````@example alv_schemes
 let rve = build_rve(1.0)
@@ -185,7 +185,7 @@ end
 That collapse is not a coincidence and not an approximation. Maxwell and PCW
 polarize against the matrix and build their Hill operator on the
 *distribution* shape; when the distribution shape equals the inclusion shape —
-here both spherical — their formula reduces algebraically to Mori-Tanaka's.
+here both spherical — their formula reduces algebraically to Mori–Tanaka's.
 The three schemes only have distinct content once the two shapes differ.
 
 ## §4 The aspect ratio
@@ -201,7 +201,7 @@ const RATIOS = (1.0, 0.1, 0.01)
 
 plt_ratio = plot(;
     xlabel = "t", ylabel = "J^E_eff(t)", xscale = :log10,
-    title = "Mori-Tanaka — aspect ratio at f = $FRACTION", legend = :topleft,
+    title = "Mori–Tanaka — aspect ratio at f = $FRACTION", legend = :topleft,
     framestyle = :box, size = (760, 470),
 )
 for (α, col) in zip(RATIOS, (:blue, :orange, :red))
@@ -239,7 +239,7 @@ compliance. The cause is geometric, not numerical: the RVE still declares a
 *spherical* distribution shape, and a sphere cannot host 30 % of 100:1 discs
 without the enveloping spheres overlapping. This is the admissibility
 restriction of [ponte1995](@citet), and outside it the estimate carries no
-meaning. Mori-Tanaka is unaffected because it never uses a distribution shape
+meaning. Mori–Tanaka is unaffected because it never uses a distribution shape
 distinct from the inclusion's.
 
 The remedy is to declare the distribution shape the morphology actually has:

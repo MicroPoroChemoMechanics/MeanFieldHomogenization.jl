@@ -11,7 +11,7 @@
 #      with `fₖ(t) = fμ(t) = 0.5 exp(-t/20) + 0.5`.
 #    * iso pore (near-zero stiffness `Cᵢ = 1e6 · 𝕀`).
 #    * spheroidal inclusions, ω ∈ {1, 0.1}, fractions f ∈ {0, 0.4}.
-#    * schemes : Mori-Tanaka, Self-Consistent.
+#    * schemes : Mori–Tanaka, Self-Consistent.
 #
 #  Note : the original Python script also exercises `DIFF`
 #  (Differential), which is **not** part of the ALV calculation yet.  We

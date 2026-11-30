@@ -213,7 +213,7 @@ first(TensND.get_data(property_contribution(coated, TensISO{3}(k_m)))), closed_f
 # ## 6. A wound coating
 #
 # A fiber in a coating whose stiffness along the radius differs from that in
-# the tangent plane, in the Mori-Tanaka scheme. With isotropic moduli written
+# the tangent plane, in the Mori–Tanaka scheme. With isotropic moduli written
 # as a radial field, the isotropic coating is recovered:
 
 C₀, C₁, C₂ = iso_stiffness(10.0, 6.0), iso_stiffness(40.0, 20.0), iso_stiffness(4.0, 3.0)
@@ -241,3 +241,5 @@ estimate(set_coefficient(wound, :Crrrr, 4 * get_coefficient(wound, :Crrrr)))
 # - [Layered cylinder, section 3](@ref th-layered-cylinder-radial):
 #   the matrices found here, the averages and the parameters of a layer.
 # - [Layered inclusions](@ref man-layered): the syntax.
+#
+# Next in this chapter: [Graded isotropic layers with interfaces at given radii](@ref tut-graded-layers-interfaces) — a sphere and a fiber whose bulk and shear moduli are functions of the radius, with imperfect interfaces at chosen radii: syntax, checks against thin uniform layers, effective moduli and their derivatives.

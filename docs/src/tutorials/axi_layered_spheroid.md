@@ -18,6 +18,13 @@ package already carries. The method is
     element runs at documentation-build time: the documentation environment
     carries neither Ferrite nor gmsh, on purpose.
 
+!!! note "Code shown, not run"
+    This tutorial meshes finite-element cells and trains a network; the
+    documentation build shows its code without running it. The whole
+    computation is `scripts/94_fe_neural_layered_spheroid.jl`, which runs with
+    the finite-element (`using Ferrite, FerriteGmsh, Gmsh`) and neural
+    (`using Lux, Optimisers, Zygote`) extensions loaded.
+
 ## Why mesh a body that has a closed form
 
 Because most of them do not. The confocal multilayer spheroid has an analytic
@@ -288,7 +295,7 @@ believes they are without a net:
   truncation bias instead of none, and reads as a mesh that will not converge.
 
 **And what is not guaranteed.** Off the two exact slices there is no reference,
-only convergence. In particular a nest whose layers have genuinely different
+only convergence. In particular a nest whose layers have different
 aspect ratios has no closed form in this package and, as far as we know,
 nowhere else.
 
@@ -378,7 +385,7 @@ absolute moduli would be spending capacity on a redundancy.
 **The aspect ratio and the moduli enter in `log`, the core fraction linearly.** A
 `SampleBox` is linear, so the feature *is* the sampling law.
 
-**Poisson's ratio is fixed at 0.2 and stated, not swept.** The shipped pair is
+**Poisson ratio is fixed at 0.2 and stated, not swept.** The shipped pair is
 the confocal prolate slice at one Poisson ratio, and `guard = :error` refuses a
 query outside the box instead of extrapolating.
 
@@ -455,7 +462,7 @@ At the box boundary `c/a = 3.0`, the same two quantities: value 0.10 %, derivati
 
 | Quantity with no closed form | surrogate vs the cell, worst |
 | --- | ---: |
-| `C₁₁₁₁` of a Mori-Tanaka estimate, `f = 0.30` | 0.02 % |
+| `C₁₁₁₁` of a Mori–Tanaka estimate, `f = 0.30` | 0.02 % |
 
 | Cost of one evaluation | |
 | --- | ---: |

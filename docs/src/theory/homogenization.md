@@ -29,7 +29,7 @@ The representative volume element (RVE) holds
 
 The drawings of this chapter are redrawn after the Echoes book [echoes](@cite).
 
-![An RVE loaded by ``\underline u = \boldsymbol E\cdot\underline x`` is replaced by a sum of single-inclusion problems in the infinite matrix ``\mathbb C_0``, each loaded by ``\underline u = \boldsymbol E^0\cdot\underline x``](../assets/schemes/rve_decomposition.svg)
+![An RVE loaded by u = E·x is replaced by a sum of single-inclusion problems in the infinite matrix ℂ₀, each loaded by u = E⁰·x](../assets/schemes/rve_decomposition.svg)
 
 That picture is the mean-field approximation, and every scheme of this chapter
 is one answer to the question it leaves open: what is ``\boldsymbol E^0``, and in
@@ -210,22 +210,24 @@ and the page where the scheme is derived.
 The pages of the chapter follow the order of the table. The bounds use no shape
 at all. The next four pages embed the inclusions in the matrix, each with a
 richer description of what surrounds them. The self-consistent and differential
-schemes then replace the matrix by the effective medium, the laminate is solved
-exactly, and the last two schemes resolve the interaction inclusion by inclusion.
-A last page, on [Levin's theorem](@ref th-levin), applies to all of them.
+schemes then replace the matrix by the effective medium, and the laminate is
+solved exactly. The last three schemes, which resolve the interaction inclusion
+by inclusion, have a section of their own, and
+[Levin's theorem](@ref th-levin), after them, applies to all.
 
 ## [4. Schemes that need positions](@id th-nbody)
 
-Every scheme of the table but the last two sees one inclusion in a reference
+Every scheme of the table but the last three sees one inclusion in a reference
 medium and accounts for the others only through that reference: the interaction
-is treated in an average sense. The [`ClusterModel`](@ref) and the
-[`EquivalentInclusion`](@ref) method drop that one-site assumption and resolve
-the interaction inclusion by inclusion, which needs strictly more information
-than an `RVE` carries — the positions. They act on a [`ParticleAssembly`](@ref)
-instead, and share one ingredient, the
-[two-inclusion interaction tensor](@ref th-interaction) ``\mathbb{T}^{ab}``.
-Both degenerate exactly onto Mori–Tanaka when the interaction is switched off,
-which is the sharpest available check that their assembly is right.
+is treated in an average sense. The [`ClusterModel`](@ref), the
+[`EquivalentInclusion`](@ref) method and the [`MultipoleExpansion`](@ref) drop
+that one-site assumption and resolve the interaction inclusion by inclusion,
+which needs strictly more information than an `RVE` carries — the positions.
+They act on a [`ParticleAssembly`](@ref) instead. The first two share one
+ingredient, the [two-inclusion interaction tensor](@ref th-interaction)
+``\mathbb{T}^{ab}``, and both degenerate exactly onto Mori–Tanaka when the
+interaction is switched off, which is the sharpest available check that their
+assembly is right.
 
 ## 5. Number-type compatibility
 

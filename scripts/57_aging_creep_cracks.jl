@@ -4,7 +4,7 @@
 #  Julia reproduction of the aging-creep penny-crack benchmark —
 #  pure penny crack (no interface stiffness) in an iso ALV matrix,
 #  using all the crack-aware homogenization schemes available in
-#  `MeanFieldHomogenization`:  Dilute, Mori-Tanaka, Maxwell, Self-Consistent,
+#  `MeanFieldHomogenization`:  Dilute, Mori–Tanaka, Maxwell, Self-Consistent,
 #  Asymmetric Self-Consistent, Ponte-Castañeda Willis, Differential.
 #
 #  The Python benchmark uses cracks **with interface stiffness**

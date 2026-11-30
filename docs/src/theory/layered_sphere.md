@@ -360,13 +360,14 @@ The transfer matrices are small matrices of rational functions of the moduli
 and of the radii: they are exercised with `Float64`, `BigFloat`,
 `ForwardDiff.Dual`, `SymPyPythonCall.Sym` and `Symbolics.Num`. With symbols,
 
-```julia
-using SymPyPythonCall; @syms κ₀ μ₀ κ₁ μ₁
+```@example layered_sphere
+using SymPyPythonCall
+@syms κ₀ μ₀ κ₁ μ₁
 s = LayeredSphere((Sym(1),), (TensISO{3}(3κ₁, 2μ₁),))
 simplify(MeanFieldHomogenization.LayeredSpheres._bulk_concentration(s, κ₀, μ₀)[1])
-# → (3κ₀ + 4μ₀) / (3κ₁ + 4μ₀)
 ```
 
+the strain concentration of a homogeneous sphere, ``(3\kappa_0 + 4\mu_0)/(3\kappa_1 + 4\mu_0)``,
 and the derivative with respect to any modulus or radius is obtained
 by wrapping the computation in `ForwardDiff.derivative` /
 `ForwardDiff.gradient`. A sphere whose layers are all isotropic and uniform is
@@ -579,7 +580,7 @@ For the deviatoric part, on ``(U, W, \sigma_{rr}, \sigma_{r\theta})``:
 **The membrane on the sphere.** The surface stress of the membrane,
 ``\boldsymbol\sigma^{\mathrm s}=\lambda^{\mathrm s}(\operatorname{tr}\boldsymbol\varepsilon^{\mathrm s})\,\boldsymbol 1_T+2\mu^{\mathrm s}\boldsymbol\varepsilon^{\mathrm s}``,
 ``\kappa^{\mathrm s}=\lambda^{\mathrm s}+\mu^{\mathrm s}``, balances the jump of
-the traction across it: ``[\![\boldsymbol\sigma]\!]\cdot\underline n+\operatorname{div}_{\mathrm s}\boldsymbol\sigma^{\mathrm s}=\underline 0``.
+the traction across it: ``[\![\boldsymbol\sigma]\!]\cdot\underline n+\underline{\operatorname{div}}_{\mathrm s}\,\boldsymbol\sigma^{\mathrm s}=\underline 0``.
 On the sphere of radius ``r``, whose curvature gives the normal component, its
 three components read, for a field independent of ``\varphi``,
 
@@ -606,11 +607,11 @@ and, for the spherical part ``u_r=U``, ``W=0`` without the factor ``P_2``, the
 first gives the ``4\kappa^{\mathrm s}/r^2`` of the matrix above.
 
 **The surface-conductive interface.** A tangential flux
-``\underline w=-k^{\mathrm s}\,\operatorname{grad}_{\mathrm s}T`` along the
+``\underline w=-k^{\mathrm s}\,\underline{\operatorname{grad}}_{\mathrm s}\,T`` along the
 interface takes what crosses the sphere and does not leave it on the other
 side: ``[\![q_n]\!]+\operatorname{div}_{\mathrm s}\underline w=0``. For a field
 of harmonic degree ``\ell``,
-``\operatorname{div}_{\mathrm s}\operatorname{grad}_{\mathrm s}Y_\ell=-\ell(\ell+1)\,Y_\ell/r^2``,
+``\operatorname{div}_{\mathrm s}\underline{\operatorname{grad}}_{\mathrm s}\,Y_\ell=-\ell(\ell+1)\,Y_\ell/r^2``,
 so that ``[\![q_n]\!]=-\ell(\ell+1)\,k^{\mathrm s}\,T/r^2``: the matrix above.
 
 These matrices act on the state without the factor ``r``. On the state ``Y``

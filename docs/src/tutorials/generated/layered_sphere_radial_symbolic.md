@@ -334,7 +334,7 @@ expressions depends on its law.
 ## 6. A coated sphere
 
 A core in a shell whose stiffness along the radius differs from that in the
-tangent plane, in the Mori-Tanaka scheme. With isotropic moduli written as a
+tangent plane, in the Mori–Tanaka scheme. With isotropic moduli written as a
 radial field, the isotropic sphere is recovered:
 
 ````@example layered_sphere_radial_symbolic
@@ -361,6 +361,8 @@ estimate(set_coefficient(radial_ti(SphericalChart(), C₂), :Crrrr, 4 * get_coef
   the statement of these results, the parameters of a layer and the second
   moments in a layer.
 - [Layered inclusions](@ref man-layered): the syntax.
+
+Next in this chapter: [Coated fibers: the layered cylinder at work](@ref tut-layered-cylinder) — a unidirectional composite of coated fibers, from one fiber to the effective medium and its creep.
 
 ---
 

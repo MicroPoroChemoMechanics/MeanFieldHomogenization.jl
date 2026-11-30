@@ -143,7 +143,7 @@ contribution(as_function), contribution(as_power)
 #
 # In a scheme the phase is the particle with its zone. For a volume fraction
 # ``c`` of particles its fraction is ``c\,(r_2/a)^3``, the zone being counted
-# up to ``r_2``. With the Mori-Tanaka scheme:
+# up to ``r_2``. With the Mori–Tanaka scheme:
 
 function effective(sphere; c = 0.05)
     rve = RVE()
@@ -215,3 +215,5 @@ hill_moduli(best_fit_ti(homogenize(composite, MoriTanaka(), :C), ez))
 #   equations.
 # - [Layered inclusions](@ref man-layered): the syntax, and the notations of
 #   the moduli of a layer.
+#
+# Next in this chapter: [The n-layer confocal spheroid: geometry and effective conductivity](@ref tut-layered-spheroid-effective) — the confocal `n`-layer spheroid, the equivalent particle, harmonic-series accuracy.

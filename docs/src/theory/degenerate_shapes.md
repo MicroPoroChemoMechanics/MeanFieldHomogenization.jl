@@ -410,3 +410,5 @@ problem of a concentric multilayer. The closed forms treated here are those of
 [Hill polarization tensors](@ref th-hill-tensors) and
 [COD tensors](@ref th-cod-tensors), and the self-consistent iteration that
 relies on them is in [Self-consistent schemes](@ref th-scheme-self-consistent).
+
+Next in this chapter: [Layered spheres and cylinders: the radial problem](@ref th-radial-problems) — the problem a concentric pattern sets, on the state an interface transmits, and the two strategies that solve it: the radial modes of a layer with their transfer matrix, and a system of the first order crossed by the power of a matrix, or integrated when the moduli vary with the radius.

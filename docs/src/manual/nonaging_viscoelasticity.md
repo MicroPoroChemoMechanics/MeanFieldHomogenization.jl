@@ -38,7 +38,7 @@ carson_relaxation(matrix, 1.0)                          # ℝ*(p) at p = 1
 
 A cell whose phases carry ``\mathbb{R}^{*}(p)`` is homogenized by [`homogenize`](@ref)
 as an elastic one. At ``p = i\omega`` the moduli are complex and the result is the
-[complex modulus](@ref th-lc-complex-modulus) of the composite at the pulsation
+[complex modulus](@ref th-lc-complex-modulus) of the composite at the angular frequency
 ``\omega``: every scheme computes in `Complex{Float64}`.
 
 ```@example nonaging

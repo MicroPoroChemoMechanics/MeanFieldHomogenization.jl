@@ -124,7 +124,7 @@ Two traps are worth stating. The 5-parameter form is *not* the
 docstring advertises: the generic builder dispatches to `tensor_ti::build`,
 which reads coefficients on the sym-Walpole basis, while those components
 belong to `build_Cijkl`, which it never calls. The 9-parameter form, by
-contrast, *is* the Cijkl one — the two arities genuinely disagree.
+contrast, *is* the Cijkl one — the two arities disagree.
 
 Echoes' sym-Walpole basis turns out to be TensND's Walpole basis with
 ``\mathbb W_3`` and ``\mathbb W_4`` already symmetrized (``\ell_3 = \ell_4``),
@@ -153,7 +153,7 @@ Over the 225 scripts of `echoes_tests/`, `creep/`, `echoes_concrete/` and
 The finding counts are occurrences rather than files, and they are a work queue
 rather than a verdict: `survey` ranks the unmapped symbols by how many scripts
 each one blocks. `echoes_tests/porous.py` translates, runs, and reproduces the
-captured Echoes 1.0 values exactly (Mori-Tanaka at ``\varphi = 0.3``:
+captured Echoes 1.0 values exactly (Mori–Tanaka at ``\varphi = 0.3``:
 ``k = 33.460582``, ``\mu = 17.626742``).
 
 ## Staying in step

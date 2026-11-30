@@ -113,7 +113,7 @@ single inclusion the same integral gives
 so the one-inclusion case is exactly the
 ``\boldsymbol{\varepsilon} = -\mathbb{P}:\boldsymbol{\tau}`` of
 [the Eshelby problem](@ref th-eshelby-problem). See
-[`self_interaction_tensor`](@ref) and the Mori-Tanaka limit on the
+[`self_interaction_tensor`](@ref) and the Mori–Tanaka limit on the
 [cluster-model page](@ref th-cluster).
 
 !!! warning "Two sign conventions exist"
@@ -283,7 +283,7 @@ i.e. the interaction tensor has **no isotropic part** (in conduction, it is trac
 The decomposition into isotropic and anisotropic parts being linear, any sum of
 interaction tensors inherits the property. The consequence is sharp: for an arrangement
 of cubic symmetry the effective **bulk** modulus is blind to the spatial distribution
-and coincides exactly with the Mori-Tanaka estimate. Only the shear response sees the
+and coincides exactly with the Mori–Tanaka estimate. Only the shear response sees the
 arrangement.
 
 ## 5. General ellipsoids
@@ -346,7 +346,7 @@ G(\underline{x}) = \frac{1}{4\pi\sqrt{\det\boldsymbol{K}_0}\;
 
 and its Hessian is written out directly.
 
-Two consequences worth keeping in mind when reading an anisotropic result:
+Two consequences follow for an anisotropic result:
 
 * the **closed forms of the previous sections no longer apply**, not even for a ball
   pair. Their exactness rested on the isotropic Green function being biharmonic, which
@@ -354,7 +354,7 @@ Two consequences worth keeping in mind when reading an anisotropic result:
   goes through the truncated multipole expansion;
 * the **isotropic part no longer vanishes**. ``T_{iijj} = T_{ijij} = 0`` is a property
   of the isotropic kernel, so with an anisotropic reference the bulk response *does*
-  see the spatial arrangement. The statement "a cubic array keeps the Mori-Tanaka bulk
+  see the spatial arrangement. The statement "a cubic array keeps the Mori–Tanaka bulk
   modulus exactly" holds for an isotropic matrix only.
 
 In the plane the contour normal to ``\underline{x}`` reduces to two points, and

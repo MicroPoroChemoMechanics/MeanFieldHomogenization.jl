@@ -100,7 +100,7 @@ Base.eltype(a::AbstractAmount) = eltype(typeof(a))
 """
     _sums_to_unit(a::AbstractAmount) -> Bool
 
-Whether the amount counts towards the matrix-fraction complement
+Whether the amount counts toward the matrix-fraction complement
 ``f_0 = 1 - \\sum_i f_i``, summed over the phases for which this is `true`. `true` for
 [`VolumeFraction`](@ref), `false` for [`CrackDensity`](@ref).
 """

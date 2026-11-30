@@ -278,7 +278,7 @@ mean_zz = simplify(integrate(u_z * cos(θ) * 2PI * R^2 * sin(θ), (θ, 0, PI)) /
 # ## 6. A coated sphere
 #
 # A core in a shell whose stiffness along the radius differs from that in the
-# tangent plane, in the Mori-Tanaka scheme. With isotropic moduli written as a
+# tangent plane, in the Mori–Tanaka scheme. With isotropic moduli written as a
 # radial field, the isotropic sphere is recovered:
 
 C₀, C₁, C₂ = iso_stiffness(10.0, 6.0), iso_stiffness(40.0, 20.0), iso_stiffness(4.0, 3.0)
@@ -301,3 +301,5 @@ estimate(set_coefficient(radial_ti(SphericalChart(), C₂), :Crrrr, 4 * get_coef
 #   the statement of these results, the parameters of a layer and the second
 #   moments in a layer.
 # - [Layered inclusions](@ref man-layered): the syntax.
+#
+# Next in this chapter: [Coated fibers: the layered cylinder at work](@ref tut-layered-cylinder) — a unidirectional composite of coated fibers, from one fiber to the effective medium and its creep.

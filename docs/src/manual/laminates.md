@@ -16,11 +16,11 @@ alongside [`RVE`](@ref), solved by the [`Laminated`](@ref) scheme.
 
 Construction mirrors an `RVE`: an empty cell, then layers in stacking order.
 
-```julia
+```@example laminates
 using MeanFieldHomogenization, TensND
 
-C_A = TensISO{3}(3 * 2.0, 2 * 0.8)      # 3κ, 2μ
-C_B = TensISO{3}(3 * 0.5, 2 * 0.2)
+C_A = iso_stiffness(2.0, 0.8)      # bulk and shear moduli
+C_B = iso_stiffness(0.5, 0.2)
 
 lam = Laminate(; normal = (0, 0, 1))
 add_layer!(lam, :A, Dict(:C => C_A); fraction = 0.3)
@@ -43,12 +43,11 @@ with the weight `1/L`, an interface *density*, so the **absolute period** sets
 their size effect. With perfect bonding the result depends on the fractions
 alone and `L` is irrelevant.
 
-```julia
+```@example laminates
 lam = Laminate(; normal = (0, 0, 1))
 add_layer!(lam, :A, Dict(:C => C_A); thickness = 30.0e-6)     # 30 µm
 add_layer!(lam, :B, Dict(:C => C_B); thickness = 70.0e-6)
-laminate_period(lam)                # 1.0e-4
-layer_volume_fraction(lam, :A)      # 0.3
+(period = laminate_period(lam), fraction_A = layer_volume_fraction(lam, :A))
 ```
 
 ### The frame
@@ -73,8 +72,10 @@ canonical axis is least aligned with `n̂` — a comparison, which can never
 degenerate. A symbolic normal cannot answer that comparison, so it falls back to
 `e₁`; when the normal may itself lie along `e₁`, name another reference:
 
-```julia
-lam = Laminate(; normal = (cos(θ), 0, sin(θ)), in_plane = (0, 1, 0))
+```@example laminates
+θ = π / 6
+tilted = Laminate(; normal = (cos(θ), 0, sin(θ)), in_plane = (0, 1, 0))
+nothing #hide
 ```
 
 `in_plane` goes with `normal` only — `euler_angles` and `basis` already fix the
@@ -85,13 +86,13 @@ whole frame.
 The physics is selected by the **order of the stored property**, exactly as
 for the mean-field schemes — the property key is only a dictionary key.
 
-```julia
-lam = Laminate(; normal = (0, 0, 1))
-add_layer!(lam, :A, Dict(:C => C_A, :K => TensISO{3}(2.0)); fraction = 0.3)
-add_layer!(lam, :B, Dict(:C => C_B, :K => TensISO{3}(0.3)); fraction = 0.7)
+```@example laminates
+lamCK = Laminate(; normal = (0, 0, 1))
+add_layer!(lamCK, :A, Dict(:C => C_A, :K => TensISO{3}(2.0)); fraction = 0.3)
+add_layer!(lamCK, :B, Dict(:C => C_B, :K => TensISO{3}(0.3)); fraction = 0.7)
 
-homogenize(lam, Laminated(), :C)    # 4th order → elasticity
-homogenize(lam, Laminated(), :K)    # 2nd order → transport
+homogenize(lamCK, Laminated(), :C)    # 4th order → elasticity
+homogenize(lamCK, Laminated(), :K)    # 2nd order → transport
 ```
 
 ### The returned type
@@ -126,7 +127,7 @@ instead.
 bracket the exact answer, and two of the bracketings are **equalities**: the
 in-plane shear is exactly Voigt, the out-of-plane response exactly Reuss.
 
-```julia
+```@example laminates
 homogenize(lam, Voigt(), :C)
 homogenize(lam, Reuss(), :C)
 ```
@@ -143,12 +144,13 @@ by periodicity.
 | elasticity | `SpringInterface(kn, kt)` | `MembraneInterface(κs, μs)` |
 | transport | `KapitzaInterface(ρ)` | `SurfaceConductiveInterface(ks)` |
 
-```julia
+```@example laminates
 lam = Laminate(; normal = (0, 0, 1))
 add_layer!(lam, :A, Dict(:C => C_A); thickness = 0.3,
            interface = SpringInterface(1.0e3, 5.0e2))      # stiffnesses
 add_layer!(lam, :B, Dict(:C => C_B); thickness = 0.7,
            interface = MembraneInterface(0.07, 0.04))
+homogenize(lam, Laminated(), :C)
 ```
 
 !!! note "Stiffnesses in, compliances stored"
@@ -177,17 +179,19 @@ also accepts a full tensor:
 | `SurfaceConductiveInterface(ks)` | `AnisotropicSurfaceConductiveInterface(𝐤ˢ)` — any in-plane surface conductivity |
 | `KapitzaInterface(ρ)` | — *already general*: `[T] = −ρ qₙ` relates two scalars |
 
-```julia
+```@example laminates
 # a spring with different normal and tangential compliances, and a coupling
 𝒦 = [3.0e-3 5.0e-4 0.0; 5.0e-4 8.0e-3 0.0; 0.0 0.0 1.0e-3]
-add_layer!(lam, :A, Dict(:C => C_A); thickness = 0.3,
+lam_aniso = Laminate(; normal = (0, 0, 1))
+add_layer!(lam_aniso, :A, Dict(:C => C_A); thickness = 0.3,
            interface = AnisotropicSpringInterface(𝒦))
 
 # an orthotropic membrane: in-plane Kelvin-Mandel block (ℓ⊗ℓ, m⊗m, √2 ℓ⊗ˢm),
 # so the [3,3] entry is 2 Cˢ₁₂₁₂
 ℂˢ = [0.20 0.05 0.0; 0.05 0.09 0.0; 0.0 0.0 0.06]
-add_layer!(lam, :B, Dict(:C => C_B); thickness = 0.7,
+add_layer!(lam_aniso, :B, Dict(:C => C_B); thickness = 0.7,
            interface = AnisotropicMembraneInterface(ℂˢ))
+homogenize(lam_aniso, Laminated(), :C)
 ```
 
 A tensor field is read as **components in the layer frame** `(ℓ, m, n)` when
@@ -208,16 +212,17 @@ traction jump at all).
 
 The displacement jump itself is available:
 
-```julia
-interface_jump(lam, 1, E)      # [u] across interface 1 under macroscopic strain E
+```@example laminates
+E = TensISO{3}(1.0e-3)              # a hydrostatic macroscopic strain
+interface_jump(lam, 1, E)           # [u] across the spring interface 1 under macroscopic strain E
 ```
 
 ## Per-layer fields
 
-```julia
+```@example laminates
 layer_gradient_concentration(lam, :A)     # 𝔸_A,  ε_A = 𝔸_A : E,   Σ f 𝔸 = 𝕀
 layer_flux_concentration(lam, :A)         # 𝔹_A,  σ_A = 𝔹_A : Σ
-layer_gradient_concentration(lam, :A; property = :K)   # the same in conduction
+layer_gradient_concentration(lamCK, :A; property = :K)   # the same in conduction
 laminate_hill(lam, :A)                    # (ℙ_A, ℚ_A), the two Hill tensors
 ```
 
@@ -225,12 +230,12 @@ A layer also answers the package-wide concentration generics, under the same
 names used for every inclusion — with the layer *name* in place of the
 `(ℂ₁, ℂ₀)` pair, a laminate having neither a matrix nor a reference medium:
 
-```julia
+```@example laminates
 gradient_gradient_concentration(lam, :A)   # 𝔸_A      — same object as above
 flux_gradient_concentration(lam, :A)       # ℂ_A : 𝔸_A,          Σ f · = ℂ^hom
 gradient_flux_concentration(lam, :A)       # 𝔸_A : 𝕊^hom,        Σ f · = 𝕊^hom
 flux_flux_concentration(lam, :A)           # 𝔹_A
-gradient_gradient_concentration(lam, :A; property = :K)   # the same four in conduction
+gradient_gradient_concentration(lamCK, :A; property = :K)   # the same four in conduction
 ```
 
 The two mixed tensors `ℂ_i : 𝔸_i` and `𝔸_i : 𝕊^hom` have no `layer_*` name;
@@ -250,14 +255,14 @@ exact under `ForwardDiff.Dual` and evaluable symbolically.
 Two lenses are specific to a laminate, on top of the shared
 `PropertyParameter`:
 
-```julia
+```@example laminates
 thickness(:A)                 # ThicknessParameter — a layer thickness
 interface_param(1, :kn)       # InterfaceParameter — an interface scalar
 property(:A, :C, :shear)      # shared with the RVE; `phase` names a LAYER here
 
-derivative(lam, Laminated(), thickness(:A); indexer = C -> k_mu(C)[1])
+derivative(lam, Laminated(), thickness(:A); indexer = C -> canonical_components(C)[3, 3, 3, 3])
 gradient(lam, Laminated(), [thickness(:A), interface_param(1, :kn)];
-         indexer = C -> k_mu(C)[2])
+         indexer = C -> canonical_components(C)[1, 3, 1, 3])
 ```
 
 Differentiating with respect to a thickness is not the same as with respect to
@@ -281,7 +286,7 @@ element-type **floor**, and it is what a canonical frame takes its own element
 type from, so `Laminate(; T = Sym)` and `Laminate(; T = Sym, normal = (0, 0, 1))`
 agree — but neither is required to obtain an exact symbolic answer.
 
-```julia
+```@example laminates
 using SymPyPythonCall
 @syms k_A::positive mu_A::positive k_B::positive mu_B::positive f::positive
 
@@ -290,7 +295,7 @@ add_layer!(lam, :A, Dict(:C => iso_stiffness(k_A, mu_A)); fraction = f)
 add_layer!(lam, :B, Dict(:C => iso_stiffness(k_B, mu_B)); fraction = 1 - f)
 
 C = homogenize(lam, Laminated(), :C)
-simplify(C[2, 3, 2, 3])     # mu_A*mu_B/(f*mu_B + mu_A*(1 - f))
+simplify(C[2, 3, 2, 3])     # the harmonic mean of the shear moduli
 ```
 
 !!! note "Why the frame's element type matters"
@@ -310,12 +315,12 @@ frame rather than pretending otherwise.
 
 Store a [`ViscoLaw`](@ref) per layer and call `homogenize_alv`:
 
-```julia
+```@example laminates
 lam = Laminate(; normal = (0, 0, 1))
 add_layer!(lam, :A, Dict(:C => maxwell_relaxation(C_A, [C_A], [3.0])); thickness = 0.4)
 add_layer!(lam, :B, Dict(:C => heaviside_law(C_B)); thickness = 0.6)
 
-homogenize_alv(lam, Laminated(), :C; times = 0.0:2.0:10.0)
+size(homogenize_alv(lam, Laminated(), :C; times = 0.0:2.0:10.0))
 ```
 
 `Voigt` and `Reuss` are available in ALV too. Interfaces stay elastic in this
@@ -327,11 +332,15 @@ A laminate is a cell like any other: chain it explicitly, or nest it
 declaratively with [`Homogenized`](@ref) — in either direction. See
 [Multiscale models](@ref man-multiscale).
 
-```julia
+```@example laminates
+C_matrix = iso_stiffness(1.0, 0.5)
+stack = Laminate(; normal = (0, 0, 1))
+add_layer!(stack, :A, Dict(:C => C_A); fraction = 0.3)
+add_layer!(stack, :B, Dict(:C => C_B); fraction = 0.7)
 rve = RVE()
 add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_matrix); fraction = :rest)
 add_phase!(rve, :agg, Ellipsoid(1.0),
-           Dict(:C => Homogenized(lam, Laminated())); fraction = 0.3)
+           Dict(:C => Homogenized(stack, Laminated())); fraction = 0.3)
 homogenize(rve, MoriTanaka(), :C)
 ```
 
@@ -342,7 +351,7 @@ homogenize(rve, MoriTanaka(), :C)
 
 ## Where to go next
 
-[Conductivity](@ref man-conductivity) opens the part of the manual devoted to
+[Conductivity](@ref man-conductivity), further on, opens the part of the manual devoted to
 other physics and to time dependence, with the order-2 counterpart of every
 call met so far. The tutorials
 [Periodic multilayer: the exact laminate solution](@ref tut-laminate),
@@ -352,3 +361,5 @@ and
 work through the sections of this page, and
 [Symbolic laminates: arithmetic and harmonic averages](@ref tut-symbolic-laminate)
 derives the effective moduli in closed form.
+
+Next in this chapter: [Multiscale models](@ref man-multiscale) — a cell nested inside a cell.

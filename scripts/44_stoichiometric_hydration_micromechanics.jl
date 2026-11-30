@@ -13,7 +13,7 @@
 #  The chain, end to end:
 #
 #    binder composition
-#      → Parrot-Killoh (clinker) + Waller (addition)        [ChemistryLab]
+#      → Parrott-Killoh (clinker) + Waller (addition)        [ChemistryLab]
 #      → moles of every phase, by stoichiometry             [ChemistryLab]
 #      → volume fractions + chemical-shrinkage void         [ChemistryLab]
 #      → four-scale SC/SC/MT/MT homogenization              [MeanFieldHomogenization]
@@ -88,7 +88,7 @@ p_alpha = plot(
     TIMES ./ 86400, [α[k] for k in ("C3S", "C2S", "C3A", "C4AF")];
     xscale = :log10, xlabel = "age [days]", ylabel = "degree of hydration α",
     label = ["C₃S" "C₂S" "C₃A" "C₄AF"], lw = 2, legend = :topleft,
-    title = "Parrot & Killoh kinetics",
+    title = "Parrott & Killoh kinetics",
 )
 plot!(p_alpha, TIMES ./ 86400, ᾱ; lw = 3, color = :black, ls = :dash, label = "ᾱ (mass)")
 
@@ -118,11 +118,11 @@ p_frac = plot(
     title = "Phase assemblage of the sealed paste",
 )
 
-# ── §4  Effective Young's modulus of every mix ──────────────────────────────
+# ── §4  Effective Young modulus of every mix ──────────────────────────────
 
 p_E = plot(;
     xscale = :log10, xlabel = "age [days]", ylabel = "E [GPa]",
-    legend = :topleft, title = "Effective Young's modulus",
+    legend = :topleft, title = "Effective Young modulus",
 )
 results = Dict{String, Vector{Float64}}()
 for (name, mix) in MIXES

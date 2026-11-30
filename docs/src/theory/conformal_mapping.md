@@ -467,7 +467,7 @@ terms in an anisotropic matrix is refused, in elasticity and in conduction.
 ## 11. Checks
 
 The ellipse is the elliptic cylinder of the package, obtained from its Hill
-tensor: the two routes agree on every component.
+tensor: the two approaches agree on every component.
 
 ```@example thconformal
 using MeanFieldHomogenization, TensND

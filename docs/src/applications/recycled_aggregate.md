@@ -340,7 +340,7 @@ not carry. From ``R = 4a`` on, both are at the mesh floor.
 
 ![Effective modulus against the mortar contrast](../assets/fe/axi_contrast.png)
 
-Mori-Tanaka, aggregate volume fraction ``f = 0.4``, ``w = 0.5``,
+Mori–Tanaka, aggregate volume fraction ``f = 0.4``, ``w = 0.5``,
 ``E_1/E_0 = 3.5``, all Poisson ratios 0.2, ``R = 4a``, `nradial = 20`. The
 abscissa ``E_2/E_0`` sweeps the quality of the adhered mortar over a decade and
 a half.
@@ -358,7 +358,7 @@ against the concentric case, which is the only way to see the effect at all.
 The gray dashed line is the numerical error of the concentric finite-element
 curve against the exact one, an order of magnitude below the signal.
 
-``E^{\mathrm{hom}}/E_0``, Mori-Tanaka, aggregate volume fraction 0.4,
+``E^{\mathrm{hom}}/E_0``, Mori–Tanaka, aggregate volume fraction 0.4,
 ``w = 0.5``, ``E_{\mathrm{core}}/E_0 = 3.5``, all Poisson ratios 0.2.
 
 | ``E_{\mathrm{shell}}/E_0`` | ``\alpha = 0`` | ``\alpha = 0.4`` | ``\alpha = 0.8`` | ``\alpha = 0`` exact |
@@ -556,7 +556,7 @@ schemes only ever hit one key.
     finite-element tensors are themselves isotropic only to a few parts in a
     million — a tighter guard would refuse a perfectly legitimate problem. A
     family of **aligned** eccentric spheres, on the other hand, homogenizes to a
-    genuinely transversely isotropic medium, and there the guard fires. Add
+    transversely isotropic medium, and there the guard fires. Add
     `symmetrize = IsoSymmetrize()` to the phase: the scheme then hands the
     kernel an isotropic reference at every iteration, which also collapses a
     whole orientation family onto one cached solve.
@@ -603,8 +603,8 @@ julia --project=. -e 'using MeanFieldHomogenization, Ferrite, FerriteGmsh, Gmsh,
 
 ## Where to go next
 
-The next application, [Concave pores: superspheres and superspheroids](@ref app-concave-pores),
-applies the same finite-element cells to a cavity that has no Eshelby solution
+[Concave pores: superspheres and superspheroids](@ref app-concave-pores), in the
+section on inclusions of any shape, applies the same finite-element cells to a cavity that has no Eshelby solution
 at all, in three dimensions on an octant and on the meridian half-plane by the
 Fourier reduction of this page. The tutorial
 [Replacing a finite-element solve by a neural surrogate](@ref tut-neural-excentered-sphere)
@@ -617,3 +617,5 @@ the eccentricity that the solve itself cannot provide.
 - [Custom inclusions](@ref man-custom-inclusions) — the interface this type
   satisfies
 - [Adding a new inclusion](@ref dev-adding-inclusion) — the developer reference
+
+Next in this chapter: [A graded interphase around a spherical particle](@ref app-graded-interphase) — a zone whose moduli vary with the radius, as thin layers, against an exact series in elasticity and conduction.

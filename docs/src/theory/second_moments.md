@@ -256,7 +256,7 @@ spectrum(T) = extrema(eigvals(Symmetric(collect(mandel(T, CanonicalBasis{3, Floa
 (matrix = spectrum(covariance(MoriTanaka(), :M)), inclusions = spectrum(covariance(MoriTanaka(), :I)))
 ```
 
-The Mori-Tanaka estimate gives the ellipsoidal inclusions a uniform strain,
+The Mori–Tanaka estimate gives the ellipsoidal inclusions a uniform strain,
 zero covariance up to rounding, and lets the matrix fluctuate. In a
 self-consistent estimate both phases fluctuate:
 
@@ -366,7 +366,7 @@ norm(second_moment(lam, Laminated(), :A, E) - ε_A ⊗ ε_A) / norm(ε_A ⊗ ε_
 ``(k_1, \mu_1)`` coated by a shell of outer radius ``b`` and moduli
 ``(k_0, \mu_0)``, with ``f = a^3/b^3``, deforms as the homogeneous medium that
 surrounds it when the latter has the bulk modulus of
-[hashin1962spheres](@citet), which is also the Mori-Tanaka estimate of spheres.
+[hashin1962spheres](@citet), which is also the Mori–Tanaka estimate of spheres.
 The displacement is radial, ``A_1\,r`` in the core and ``A\,r + B/r^2`` in the
 shell. Its continuity and that of the radial stress at ``r = a``, with the
 displacement ``e\,b`` at ``r = b``, give
@@ -391,7 +391,7 @@ mean over the shell is
 ```
 
 The shell shears although neither the macroscopic strain nor the mean strain
-of the shell has a deviator. The derivative of the Mori-Tanaka estimate returns
+of the shell has a deviator. The derivative of the Mori–Tanaka estimate returns
 these moments:
 
 ```@example sm

@@ -40,7 +40,7 @@ Only the **entry points** are typed on the supertype (`homogenize`,
 typed on `RVE`. That split is deliberate: it is what makes the abstraction
 regression-free, and what makes a mis-applied scheme report itself.
 
-`src/Core/cells.jl` also carries the **declarative multiscale** seam. A
+`src/Core/cells.jl` also carries the **declarative multiscale** mechanism. A
 property value may be a `Homogenized(cell, scheme)`, resolved lazily by
 `resolve_property` — called from exactly two places, `phase_property` and
 `layer_property` — and memoized per `(cell, key)` for the duration of one
@@ -60,7 +60,7 @@ when touching it:
 | Module | Responsibility |
 | :--- | :--- |
 | [`MeanFieldHomogenization.Elliptic`](@ref) | Type-generic Legendre and Carlson elliptic integrals (`ForwardDiff`/`Sym` compatible). |
-| [`MeanFieldHomogenization.Core`](@ref) | Abstractions, traits, shared numerics (Green/Newton kernels, Masson residue algorithm, DECUHR seam). |
+| [`MeanFieldHomogenization.Core`](@ref) | Abstractions, traits, shared numerics (Green/Newton kernels, Masson residue algorithm, DECUHR mechanism). |
 | [`MeanFieldHomogenization.Elasticity`](@ref) | Hill polarization tensor for ellipsoidal inclusions and infinite cylinders (2D/3D, iso/aniso/TI-coaxial). |
 | [`MeanFieldHomogenization.Cracks`](@ref) | Crack-opening-displacement (COD) tensor, compliance contribution, stress/displacement intensity factors. |
 | [`MeanFieldHomogenization.Conductivity`](@ref) | Second-order Hill tensor for transport problems (diffusion, conduction, Darcy flow), closed form for any matrix anisotropy. |

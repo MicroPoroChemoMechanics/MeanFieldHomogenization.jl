@@ -19,7 +19,7 @@ matrix that creeps and whose properties still change with its age. This page
 takes the material of [honorioIJSS2017](@cite): elastic spheres, possibly
 coated, in a matrix whose relaxation functions are those of a generalized
 Maxwell model multiplied by a function of the age of loading. It computes its
-effective relaxation functions by the Mori-Tanaka scheme and by the
+effective relaxation functions by the Mori–Tanaka scheme and by the
 generalized self-consistent scheme, in which the exact solution of the
 layered sphere is used with operators of time in place of the moduli.
 
@@ -93,7 +93,7 @@ length(times)
 
 ## Two schemes
 
-With 40 % of spheres, the Mori-Tanaka estimate is that of the scheme of the
+With 40 % of spheres, the Mori–Tanaka estimate is that of the scheme of the
 package on laws of time:
 
 ````@example aging_coated_spheres
@@ -122,7 +122,7 @@ operator ``\widetilde{\mathbb{C}}``; the scheme requires
 the product and the inverse being those of Volterra, which are the product
 and the inverse of the matrices of the operators. The two operators of a
 layered sphere in an aging reference are functions of the package; the fixed
-point is iterated from the Mori-Tanaka estimate.
+point is iterated from the Mori–Tanaka estimate.
 
 ````@example aging_coated_spheres
 function generalized_self_consistent(sphere, start; tolerance = 1.0e-10)
@@ -143,7 +143,7 @@ iterations
 
 The relaxation functions at the five ages (the case of Fig. 7 of the
 article), the generalized self-consistent scheme in solid lines and the
-Mori-Tanaka scheme in dashed lines:
+Mori–Tanaka scheme in dashed lines:
 
 ````@example aging_coated_spheres
 function draw(estimates; title)
@@ -157,7 +157,7 @@ function draw(estimates; title)
     end
     return plot(panels...; layout = (1, 2), size = (860, 360), plot_title = title, plot_titlefontsize = 10, left_margin = 4Plots.mm, bottom_margin = 4Plots.mm)
 end
-draw((("generalized self-consistent", gsc, :solid), ("Mori-Tanaka", mori_tanaka, :dash)); title = "40 % of elastic spheres, loading at 0.5, 1, 2, 5 and 10 days")
+draw((("generalized self-consistent", gsc, :solid), ("Mori–Tanaka", mori_tanaka, :dash)); title = "40 % of elastic spheres, loading at 0.5, 1, 2, 5 and 10 days")
 ````
 
 The two bulk relaxation functions coincide: under a hydrostatic loading the
@@ -206,6 +206,10 @@ coated = LayeredSphere(radii((0.25, 0.15, 0.6)), (core, coating, matrix))
 gsc_coated, iterations = generalized_self_consistent(coated, gsc)
 draw((("coated spheres", gsc_coated, :solid), ("spheres without coating", gsc, :dash)); title = "Generalized self-consistent scheme: 25 % of core and 15 % of coating, or 40 % of core")
 ````
+
+## Where to go next
+
+Next in this chapter: [Stokes-to-Darcy permeability of porous media](@ref app-stokes-darcy) — the permeability of granular, fibrous, tubular and double-porosity media from the Stokes flow in their pores, through size-dependent Brinkman inclusions.
 
 ---
 

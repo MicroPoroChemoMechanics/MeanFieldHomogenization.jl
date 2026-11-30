@@ -15,7 +15,7 @@
     leaving it untyped is ambiguous with that fallback.
 
 `MeanFieldHomogenization.Schemes` ships Voigt/Reuss, dilute (direct and dual),
-Mori-Tanaka, Maxwell, Ponte-Castañeda–Willis, self-consistent (symmetric and
+Mori–Tanaka, Maxwell, Ponte-Castañeda–Willis, self-consistent (symmetric and
 asymmetric) and differential, each in an elastic and an aging-viscoelastic
 flavor. A new scheme slots in beside them:
 
@@ -38,7 +38,7 @@ flavor. A new scheme slots in beside them:
    header must hold in your kernel too — all helpers of a given evaluation must
    share the same projected `P₀`, and orientation averaging must never be
    folded into a tensor product.
-5. Prefer the bundled seams (`_phase_dilute_and_contribution`,
+5. Prefer the bundled mechanisms (`_phase_dilute_and_contribution`,
    `_phase_dilute_and_stress_average`, `_phase_compliance_and_contribution`)
    when you need two objects per phase: they share the single expensive solve.
 6. Consider what your kernel *requires* of an inclusion. Needing only the

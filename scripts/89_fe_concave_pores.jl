@@ -34,6 +34,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Printf
+using JSON
 using SpecialFunctions
 
 import Ferrite, FerriteGmsh, Gmsh                                    #jl
@@ -160,7 +161,7 @@ println("numbers as physical rather than numerical.")
 
 # ## 4. Effective properties
 #
-# Their §3: the non-interaction approximation, Mori-Tanaka and Maxwell, all
+# Their §3: the non-interaction approximation, Mori–Tanaka and Maxwell, all
 # three driven by the single scalar `η`. The package computes them from its own
 # measured contribution tensors instead, so the comparison is a comparison of
 # *models* and not of arithmetic.
@@ -182,7 +183,7 @@ for p in PS
 end
 
 # Their Eq. (4.1)–(4.2) tie the elastic drop to the conductive one, and hold for
-# both NIA and Mori-Tanaka. A free cross-check of the whole chain.
+# both NIA and Mori–Tanaka. A free cross-check of the whole chain.
 println("\n", "-"^78)
 println("Cross-property connections, their Eq. (4.1)–(4.2), on the NIA")
 println("-"^78)
@@ -234,90 +235,33 @@ end
 # `H₁₁₁₁/(−H₁₁₂₂) = (9+5ν₀)/(1+5ν₀)` gives `ν₀ = 0.330`, and `ν₀ = 1/3` with
 # `E₀ = 1` reproduces all five components and both resistivities to 0.06 % —
 # which is their own finite-element error. Presented as an inference, not as a
-# datum.
+# datum, and recorded as such in the literature file read below.
 
-const ν₀_axi = 1 / 3
-const E₀_axi = 1.0
+# Their Tables B.1 (the compliance contribution), B.3 (the relative change
+# between their two meshes, in percent) and B.4 (the resistivity
+# contribution), read from the package's literature file, where their source,
+# their transcription and the inferred normalization are recorded. Table B.3
+# is their own mesh-convergence check and the faithful yardstick for any
+# comparison: between their two meshes the components move by up to 2.50 % at
+# `p = 0.30` (on `H₁₁₃₃`) and 0.4 % on `H₃₃₃₃`, so agreement closer than that
+# is agreement to within their own resolution. Table B.4 has no `p = 0.33` row.
+
+const AXI_PAPER = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "sevostianovIJES2016.json"))
+"`p => (column values...)` for one table of the paper."
+paper_table(name, columns) = Dict(Float64(row["p"]) => Tuple(Float64(row[c]) for c in columns) for row in AXI_PAPER["tables"][name])
+const ν₀_axi = AXI_PAPER["quantities"]["nu0"]["value"]
+const E₀_axi = AXI_PAPER["quantities"]["E0"]["value"]
+const H_COLUMNS = ("H1111", "H1122", "H1133", "H3333", "H1313")
+const THEIR_H = paper_table("table_B1", H_COLUMNS)
+const THEIR_H_MESH_PCT = paper_table("table_B3", H_COLUMNS)
+const THEIR_R = paper_table("table_B4", ("R11", "R33"))
+
 const C₀_axi = iso_stiffness(
     E₀_axi / (3 * (1 - 2ν₀_axi)), E₀_axi / (2 * (1 + ν₀_axi))
 )
-const K₀_axi = TensISO{3}(1.0)
+const K₀_axi = TensISO{3}(AXI_PAPER["quantities"]["k0"]["value"])
 
 const AXI = FEAxiMeshOptions(; nradial = 28, radius_ratio = 6.0)
-
-# A subset of their Table B.1 and B.4, for comparison. Seven of eighteen rows,
-# spanning the concave range they study and their `p = 1` control.
-# Table B.1 in full, all eighteen rows, transcribed from the paper. Their own
-# mesh-convergence check is Table B.3, and it is the faithful yardstick for any
-# comparison: between their two meshes the components move by up to 2.50 % at
-# `p = 0.30` (on `H₁₁₃₃`) and 0.4 % on `H₃₃₃₃`, so agreement closer than that
-# is agreement to within their own resolution.
-const THEIR_H = Dict(          # p => (H₁₁₁₁, H₁₁₂₂, H₁₁₃₃, H₃₃₃₃, H₁₃₁₃)
-    0.2 => (1.887796, -0.477459, -0.964299, 27.73187, 8.024717),
-    0.25 => (1.808015, -0.419517, -0.842265, 12.3542, 3.65424),
-    0.3 => (1.81996, -0.42028, -0.78359, 7.4055, 2.558693),
-    0.33 => (1.84012, -0.421878, -0.73939, 5.89542, 1.90143),
-    0.35 => (1.85486, -0.424255, -0.720632, 5.217026, 1.742868),
-    0.4 => (1.89429, -0.434329, -0.681435, 4.0654, 1.506599),
-    0.45 => (1.918003, -0.443068, -0.642262, 3.352013, 1.3884),
-    0.5 => (1.93764, -0.451064, -0.611918, 2.916446, 1.323735),
-    0.55 => (1.95287, -0.45958, -0.587291, 2.63941, 1.289338),
-    0.6 => (1.96377, -0.466431, -0.568153, 2.45698, 1.26978),
-    0.65 => (1.973077, -0.472413, -0.553477, 2.332502, 1.26978),
-    0.7 => (1.979451, -0.477634, -0.54116, 2.241809, 1.25869),
-    0.75 => (1.984812, -0.482264, -0.531049, 2.17469, 1.252894),
-    0.8 => (1.989424, -0.486274, -0.522567, 2.12256, 1.251279),
-    0.85 => (1.993319, -0.489852, -0.515269, 2.081938, 1.250837),
-    0.9 => (1.996558, -0.492969, -0.508869, 2.04918, 1.25065),
-    0.95 => (1.999258, -0.49625, -0.501454, 2.02734, 1.25005),
-    1.0 => (2.001203, -0.498053, -0.498057, 2.001212, 1.2499),
-)
-
-# Their Table B.3, the relative change between their two meshes, kept alongside
-# so a discrepancy can be compared against their own uncertainty rather than
-# against zero. Same column order as `THEIR_H`, in percent.
-const THEIR_H_MESH_PCT = Dict(
-    0.2 => (0.21, 0.46, 0.17, 0.41, 0.42),
-    0.25 => (0.07, 0.18, 1.32, 0.43, 0.33),
-    0.3 => (0.33, 0.42, 2.5, 0.1, 0.83),
-    0.33 => (0.02, 0.06, 1.47, 0.44, 0.31),
-    0.35 => (0.01, 0.04, 0.11, 0.4, 0.27),
-    0.4 => (0.0, 0.01, 0.13, 0.4, 0.16),
-    0.45 => (0.0, 0.0, 0.11, 0.29, 0.07),
-    0.5 => (0.01, 0.0, 0.11, 0.21, 0.06),
-    0.55 => (0.01, 0.01, 0.07, 0.16, 0.02),
-    0.6 => (0.01, 0.01, 0.05, 0.08, 0.02),
-    0.65 => (0.02, 0.02, 0.04, 0.05, 0.91),
-    0.7 => (0.01, 0.01, 0.02, 0.03, 0.18),
-    0.75 => (0.01, 0.01, 0.04, 0.04, 0.23),
-    0.8 => (0.01, 0.01, 0.02, 0.02, 0.22),
-    0.85 => (0.01, 0.01, 0.02, 0.02, 0.11),
-    0.9 => (0.01, 0.01, 0.01, 0.01, 0.06),
-    0.95 => (0.27, 0.03, 0.02, 0.02, 0.02),
-    1.0 => (0.0, 0.0, 0.0, 0.0, 0.04),
-)
-
-# Table B.4 in full, seventeen rows — they report `p = 0.35` here where the
-# compliance table also carries `p = 0.33`.
-const THEIR_R = Dict(          # p => (R₁₁, R₃₃)
-    0.2 => (2.024681, 15.1971865),
-    0.25 => (1.715557, 6.631911),
-    0.3 => (1.64, 3.939221),
-    0.35 => (1.548567, 2.823389),
-    0.4 => (1.528998, 2.289616),
-    0.45 => (1.511922, 1.999021),
-    0.5 => (1.5063, 1.832213),
-    0.55 => (1.505546, 1.728305),
-    0.6 => (1.505895, 1.662567),
-    0.65 => (1.507544, 1.616467),
-    0.7 => (1.509126, 1.587973),
-    0.75 => (1.509902, 1.559419),
-    0.8 => (1.509923, 1.539122),
-    0.85 => (1.508904, 1.523779),
-    0.9 => (1.507043, 1.509388),
-    0.95 => (1.507253, 1.505122),
-    1.0 => (1.501244, 1.496256),
-)
 
 "Compliance and resistivity contribution of the axisymmetric cavity."
 function axi_contributions(p)

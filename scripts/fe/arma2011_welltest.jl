@@ -249,9 +249,9 @@ end
 # ── The two cases ────────────────────────────────────────────────────────────
 #
 # WHY TWO.  With Table 2 taken literally, the estimate implemented here gives a
-# 24-darcy reservoir, hence a draw-down of 33 kPa. The paper's own Fig. 6 reads
-# 200–400 (mD) and its Fig. 7 reaches −1.8 MPa, i.e. a permeability some fifty
-# times smaller — the difference between this simplified self-consistent
+# 23-darcy reservoir, hence a draw-down of 33 kPa. The color scale of the
+# paper's Fig. 6 runs from 200 to 400 (no unit printed) and its Fig. 7 reaches
+# −1.77 MPa, i.e. a permeability some fifty times smaller — the difference between this simplified self-consistent
 # estimate and the paper's Eq. (12), which carries a matrix concentration factor
 # built on the order-2 Hill tensor of the effective medium.
 #

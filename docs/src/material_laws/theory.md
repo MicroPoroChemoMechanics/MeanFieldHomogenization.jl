@@ -204,3 +204,7 @@ The consistent tangent makes this iteration converge quadratically; with a
 linear hardening law a single correction is exact. A step whose local or
 global iteration fails is retried as two half steps, recursively, which is
 also what a finite-element driver does.
+
+## Where to go next
+
+Next in this chapter: [Writing a law](@ref ml-writing) — the residual approach, the potential approach, internal variables, coupled fields.

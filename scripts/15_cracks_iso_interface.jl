@@ -19,7 +19,7 @@
 #      Budiansky `density = N a b² → volume fraction (4π/3) ε ω` for a
 #      thin spheroid of aspect ratio ω).
 #
-#  Both implementations cover schemes : Mori-Tanaka, Asymmetric
+#  Both implementations cover schemes : Mori–Tanaka, Asymmetric
 #  Self-Consistent (cracks supported in MFH only via ASC, not SC),
 #  Differential, PCW, Maxwell.  Density sweep `d ∈ [0, 1.2]`.
 #

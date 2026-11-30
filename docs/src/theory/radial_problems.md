@@ -160,7 +160,7 @@ the same products, cut at the amplitudes or at the states. The package cuts at
 the states, on which an imperfect interface acts (section 9), and which stay
 finite when a layer is incompressible.
 
-The amplitudes are worth keeping: they give the field at every point of the
+The amplitudes are kept: they give the field at every point of the
 layer, and its mean in closed form. This strategy is that of the isotropic
 layers of the sphere, of the layers of the cylinder that are isotropic or
 transversely isotropic about its axis, and of every layer in aging

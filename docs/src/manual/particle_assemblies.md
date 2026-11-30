@@ -17,19 +17,19 @@ act on a [`ParticleAssembly`](@ref) rather than on an `RVE`.
 
 ## Building an assembly
 
-```julia
+```@example assemblies
 using MeanFieldHomogenization, TensND
 
-C_m = TensISO{3}(3 * 1.0, 2 * 0.4)      # k = 1, μ = 0.4
-C_i = TensISO{3}(3 * 10.0, 2 * 6.0)
+C_m = iso_stiffness(1.0, 0.4)      # bulk and shear moduli
+C_i = iso_stiffness(10.0, 6.0)
 
-asm = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 3.0))
-add_matrix!(asm, Dict(:C => C_m))
-add_particle!(asm, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.25), Dict(:C => C_i))
-add_particle!(asm, :p2, (0.5, 0.5, 0.5), Ellipsoid(0.25), Dict(:C => C_i))
+two_spheres = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 3.0))
+add_matrix!(two_spheres, Dict(:C => C_m))
+add_particle!(two_spheres, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.25), Dict(:C => C_i))
+add_particle!(two_spheres, :p2, (0.5, 0.5, 0.5), Ellipsoid(0.25), Dict(:C => C_i))
 
-homogenize(asm, ClusterModel(), :C)
-homogenize(asm, EquivalentInclusion(), :C)
+homogenize(two_spheres, ClusterModel(), :C)
+homogenize(two_spheres, EquivalentInclusion(), :C)
 ```
 
 !!! note "Why an assembly has a matrix and an RVE does not"
@@ -55,29 +55,30 @@ so forgetting the positions is always well defined. [`RVE(asm)`](@ref) does exac
 that, and it is applied automatically: **every one-site scheme of the package works
 directly on an assembly**.
 
-```julia
-homogenize(asm, ClusterModel(), :C)          # reads the positions
-homogenize(asm, EquivalentInclusion(), :C)   # reads the positions
-homogenize(asm, MoriTanaka(), :C)            # ignores them — via RVE(asm)
-homogenize(asm, SelfConsistent(), :C)
-homogenize(asm, DifferentialScheme(), :C)
-homogenize(asm, Voigt(), :C), homogenize(asm, Reuss(), :C)
+```@example assemblies
+homogenize(two_spheres, ClusterModel(), :C)          # reads the positions
+homogenize(two_spheres, EquivalentInclusion(), :C)   # reads the positions
+homogenize(two_spheres, MoriTanaka(), :C)            # ignores them — via RVE(two_spheres)
+homogenize(two_spheres, SelfConsistent(), :C)
+homogenize(two_spheres, DifferentialScheme(), :C)
+homogenize(two_spheres, Voigt(), :C), homogenize(two_spheres, Reuss(), :C)
 
-rve = RVE(asm)                               # …the intermediate cell, to inspect
+rve = RVE(two_spheres)                               # …the intermediate cell, to inspect
+nothing #hide
 ```
 
-So "what would Mori-Tanaka say about *this* microstructure?" is one call rather than
+So "what would Mori–Tanaka say about *this* microstructure?" is one call rather than
 a second, hand-built cell — and the exact degeneracy of the cluster model becomes a
 statement about a single object:
 
-```julia
-homogenize(asm, ClusterModel(; cluster_radius = 0.0), :C) ≈ homogenize(asm, MoriTanaka(), :C)
+```@example assemblies
+homogenize(two_spheres, ClusterModel(; cluster_radius = 0.0), :C) ≈ homogenize(two_spheres, MoriTanaka(), :C)
 ```
 
 The conversion keeps **one phase per particle**, named as the particle was. It does
 not need to merge identical ones: every scheme sums over phases linearly, so `N`
 identical phases of fraction `f/N` give exactly the same effective property as one
-phase of fraction `f` — in Mori-Tanaka, in the self-consistent fixed point and along
+phase of fraction `f` — in Mori–Tanaka, in the self-consistent fixed point and along
 a differential path alike.
 
 Two keywords are forwarded through `homogenize` to the conversion:
@@ -102,11 +103,9 @@ Two keywords are forwarded through `homogenize` to the conversion:
 
 Derived quantities remain available on the assembly itself:
 
-```julia
-particle_volume_fraction(asm, :p1)
-inclusion_volume_fraction(asm)
-matrix_volume_fraction(asm)
-assembly_volume(asm)
+```@example assemblies
+(particle_volume_fraction(two_spheres, :p1), inclusion_volume_fraction(two_spheres),
+    matrix_volume_fraction(two_spheres), assembly_volume(two_spheres))
 ```
 
 [`validate_assembly`](@ref) checks that a matrix and at least one particle are present,
@@ -122,7 +121,7 @@ That difference lives in the boundary, not in the scheme.
 | | measure of `Ω` | far-field term | source |
 | :-- | :-- | :-- | :-- |
 | [`PeriodicBox`](@ref)`(L; cutoff = R_c)` | `Lᵈ` | Hill tensor of the inclusion shape | [molinari1996](@cite) |
-| [`MixedBC`](@ref)`(shape)` | volume of `shape` | Hill tensor of the SVE, ``\mathbb P_\Omega`` | [brisard2014](@cite) |
+| [`MixedBC`](@ref)`(shape)` | volume of `shape` | Hill tensor of the SVE, ``\mathbb P_\Omega`` | [brisard2013bc](@cite) |
 
 `PeriodicBox` tiles space and truncates the image sums to a **sphere** of radius `R_c`
 around the receiver; the default `3L` sits inside the convergence plateau reported in
@@ -135,25 +134,26 @@ is what makes the cross-check below possible.
 
 ## Generators
 
-```julia
+```@example assemblies
 # Cubic arrays. All sites of a Bravais lattice are
 # equivalent, so the system collapses to one unknown.
-asm = cubic_lattice(:sc, Dict(:C => C_m), Dict(:C => C_i); fraction = 0.3)
-asm = cubic_lattice(:fcc, Dict(:C => C_m), Dict(:C => C_i); fraction = 0.4, cutoff = 4.0)
-max_packing_fraction(:bcc)              # 0.6802 — where spheres touch
+sc = cubic_lattice(:sc, Dict(:C => C_m), Dict(:C => C_i); fraction = 0.3)
+fcc = cubic_lattice(:fcc, Dict(:C => C_m), Dict(:C => C_i); fraction = 0.4, cutoff = 4.0)
 
-# A two-material motif: their BCC array of alternating voids and rigid spheres.
-cubic_lattice(:bcc, Dict(:C => C_m), [Dict(:C => C_i), Dict(:C => C_void)]; fraction = 0.2)
+# A two-material motif: their BCC array of alternating voids and stiff spheres.
+C_void = iso_stiffness(1.0e-6, 1.0e-6)
+motif = cubic_lattice(:bcc, Dict(:C => C_m), [Dict(:C => C_i), Dict(:C => C_void)]; fraction = 0.2)
 
 # Hard-particle Metropolis microstructures, in a periodic box …
 using Random
-asm = random_assembly(32, Dict(:C => C_m), Dict(:C => C_i);
+box = random_assembly(27, Dict(:C => C_m), Dict(:C => C_i);
                       fraction = 0.3, rng = MersenneTwister(1), cycles = 20_000)
 
 # … or inside an ellipsoidal SVE, which is the geometry of their Table 1.
-asm = random_assembly(160, Dict(:C => C_m), Dict(:C => C_void);
+sve = random_assembly(160, Dict(:C => C_m), Dict(:C => C_void);
                       radius = 1.0, dim = 2, rng = MersenneTwister(1),
                       boundary = MixedBC(Ellipsoid(20.0, 20.0)))
+max_packing_fraction(:bcc)              # where spheres touch
 ```
 
 Both generators are deterministic given their inputs; always pass an explicit `rng`.
@@ -166,10 +166,12 @@ equations, and it is what makes a lattice estimate cheap: `cubic_lattice` assign
 family per distinct material, so a single-material SC, BCC or FCC array has exactly one
 unknown whatever the number of sites.
 
-```julia
-add_particle!(asm, :a1, (0.0, 0.0, 0.0), Ellipsoid(0.1), Dict(:C => C_i); family = 1)
-add_particle!(asm, :a2, (0.5, 0.0, 0.0), Ellipsoid(0.1), Dict(:C => C_i); family = 1)
-family_labels(asm)          # [1]
+```@example assemblies
+fam = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 3.0))
+add_matrix!(fam, Dict(:C => C_m))
+add_particle!(fam, :a1, (0.0, 0.0, 0.0), Ellipsoid(0.1), Dict(:C => C_i); family = 1)
+add_particle!(fam, :a2, (0.5, 0.0, 0.0), Ellipsoid(0.1), Dict(:C => C_i); family = 1)
+family_labels(fam)
 ```
 
 ## Conduction
@@ -177,10 +179,10 @@ family_labels(asm)          # [1]
 Both kernels are written once and dispatch on the tensor order of the property, so
 transport needs nothing new:
 
-```julia
-asm = cubic_lattice(:sc, Dict(:K => TensISO{3}(1.0)), Dict(:K => TensISO{3}(20.0));
+```@example assemblies
+conducting = cubic_lattice(:sc, Dict(:K => TensISO{3}(1.0)), Dict(:K => TensISO{3}(20.0));
                     fraction = 0.25)
-homogenize(asm, ClusterModel(), :K)
+homogenize(conducting, ClusterModel(), :K)
 ```
 
 ## Multipole expansion
@@ -375,8 +377,8 @@ c[:p1, 1, 0]        # the dipole along e₃, under the three unit gradients
 `interaction_tensor` selects a back-end automatically; pass `method` to override, and
 the option reaches the schemes too:
 
-```julia
-homogenize(asm, ClusterModel(; method = :multipole, order = 2), :C)
+```@example assemblies
+homogenize(two_spheres, ClusterModel(; method = :multipole, order = 2), :C)
 ```
 
 | `method` | applies to | notes |
@@ -392,7 +394,7 @@ quadrature over the unit circle
 a closed form in 2D and 3D. Two consequences to keep in mind there — the *analytical*
 kernel no longer applies even to a ball pair (its exactness came from the isotropic
 Green function being biharmonic), and the isotropic part of `𝕋` no longer vanishes, so
-"a cubic array keeps the Mori-Tanaka bulk modulus" is an isotropic-matrix statement.
+"a cubic array keeps the Mori–Tanaka bulk modulus" is an isotropic-matrix statement.
 
 !!! warning "Two sign conventions exist"
     ``\mathbb{T}^{aa} = +\mathbb{P}``, i.e. the self term **is** the Hill tensor
@@ -403,10 +405,10 @@ Green function being biharmonic), and the isotropic part of `𝕋` no longer van
 
 ## Local fields and bounds
 
-```julia
-τ, names = eim_polarizations(asm)        # per-particle polarization operators
-A, reps  = cluster_concentrations(asm)    # per-family concentration tensors
-eim_bound_type(asm)                      # :upper, :lower or :none
+```@example assemblies
+τ, names = eim_polarizations(two_spheres)        # per-particle polarization operators
+A, reps  = cluster_concentrations(two_spheres)    # per-family concentration tensors
+eim_bound_type(two_spheres)                      # :upper, :lower or :none
 ```
 
 [`eim_bound_type`](@ref) reports whether the equivalent-inclusion estimate is a rigorous
@@ -416,18 +418,19 @@ softer, `:none` for mixed contrasts.
 ## Cross-checking the two schemes
 
 On a periodic assembly with the same cutoff the two are the *same* linear system and
-agree to machine precision — the identity stated in [brisard2014](@citet):
+agree to machine precision, the order-zero influence pseudotensors of
+[brisard2014](@citet), §3.1, being the interaction tensors of [molinari1996](@citet):
 
-```julia
-asm = cubic_lattice(:sc, Dict(:C => C_m), Dict(:C => C_i); fraction = 0.25, cutoff = 3.0)
-homogenize(asm, ClusterModel(), :C) ≈ homogenize(asm, EquivalentInclusion(), :C)   # true
+```@example assemblies
+lattice = cubic_lattice(:sc, Dict(:C => C_m), Dict(:C => C_i); fraction = 0.25, cutoff = 3.0)
+homogenize(lattice, ClusterModel(), :C) ≈ homogenize(lattice, EquivalentInclusion(), :C)   # true
 ```
 
 Useful degeneracies to keep in mind when reading results:
 
 * `cluster_radius = 0` ⟹ exactly [`MoriTanaka`](@ref);
 * one spherical particle in a spherical `MixedBC` SVE ⟹ exactly `MoriTanaka`;
-* a cubic array keeps the Mori-Tanaka **bulk** modulus exactly, at every fraction —
+* a cubic array keeps the Mori–Tanaka **bulk** modulus exactly, at every fraction —
   only the shear response sees the arrangement.
 
 ## Sensitivities
@@ -435,9 +438,9 @@ Useful degeneracies to keep in mind when reading results:
 An assembly answers the usual differentiation entry points, with two lenses no other
 cell has:
 
-```julia
-derivative(asm, ClusterModel(), center_param(:p2, 1); indexer = C -> canonical_components(C)[1, 2, 1, 2])
-derivative(asm, ClusterModel(), radius_param(:p1);    indexer = C -> canonical_components(C)[1, 2, 1, 2])
+```@example assemblies
+derivative(two_spheres, ClusterModel(), center_param(:p2, 1); indexer = C -> canonical_components(C)[1, 2, 1, 2])
+derivative(two_spheres, ClusterModel(), radius_param(:p1);    indexer = C -> canonical_components(C)[1, 2, 1, 2])
 ```
 
 `PropertyParameter` works through the generic cell interface, so moduli need nothing
@@ -446,14 +449,15 @@ stays spherical — and keeps its closed-form kernel — along the whole derivat
 
 ## Multiscale
 
-An assembly is an ordinary cell, so it plugs into the declarative multiscale seam from
+An assembly is an ordinary cell, so it plugs into the declarative multiscale mechanism from
 both sides. The mechanism itself — `Homogenized(cell, scheme)` as a property, lazy
 resolution, memoization, `nested` lenses — is described once in
 [Multiscale homogenization](@ref man-multiscale); what follows is only what is specific
 to an assembly.
 
-```julia
+```@example assemblies
 # An assembly as the INNER cell: a composite whose matrix is itself particulate.
+C_f = iso_stiffness(30.0, 20.0)
 inner = cubic_lattice(:sc, Dict(:C => C_m), Dict(:C => C_i); fraction = 0.3)
 outer = RVE()
 add_phase!(outer, :M, Ellipsoid(1.0), Dict(:C => Homogenized(inner, ClusterModel())); fraction = :rest)
@@ -461,11 +465,14 @@ add_phase!(outer, :F, Ellipsoid(1.0), Dict(:C => C_f); fraction = 0.2)
 homogenize(outer, MoriTanaka(), :C)
 
 # An assembly as the OUTER cell: a particle that is a composite in its own right.
-asm = ParticleAssembly(; boundary = PeriodicBox(1.0))
-add_matrix!(asm, Dict(:C => C_m))
-add_particle!(asm, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.3),
+sub_rve = RVE()
+add_phase!(sub_rve, :M, Ellipsoid(1.0), Dict(:C => C_i); fraction = :rest)
+add_phase!(sub_rve, :I, Ellipsoid(1.0), Dict(:C => C_f); fraction = 0.3)
+outer_asm = ParticleAssembly(; boundary = PeriodicBox(1.0))
+add_matrix!(outer_asm, Dict(:C => C_m))
+add_particle!(outer_asm, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.3),
               Dict(:C => Homogenized(sub_rve, MoriTanaka())))
-homogenize(asm, ClusterModel(), :C)
+homogenize(outer_asm, ClusterModel(), :C)
 ```
 
 Both give exactly the two-step result computed by hand.
@@ -487,7 +494,7 @@ Both give exactly the two-step result computed by hand.
 A `nested` lens addresses a scalar inside the inner cell exactly as it does for an
 `RVE`:
 
-```julia
+```@example assemblies
 lens = nested(:M, :C, property(:matrix, :C, :μ))     # an inner-scale modulus
 derivative(outer, MoriTanaka(), lens; indexer = C -> canonical_components(C)[1, 2, 1, 2])
 ```
@@ -506,7 +513,7 @@ interface behaves as a single particle of stiffness
 ``\mathbb C^{\mathrm{eq}} = \mathbb C_I + \mathbb C^{\mathrm{int}}``, after which the classical
 concentration rule applies unchanged:
 
-```julia
+```@example assemblies
 κs, μs = 64.0, 51.3                      # surface moduli, stiffness × length
 sph = Ellipsoid(0.01)                    # 10 nm particles
 C_eq = equivalent_particle(C_i, sph, κs, μs)
@@ -514,7 +521,7 @@ C_eq = equivalent_particle(C_i, sph, κs, μs)
 rve = RVE()
 add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
 add_phase!(rve, :nano, sph, Dict(:C => C_eq); fraction = 0.15)
-homogenize(rve, MoriTanaka(), :C)        # the paper's extended Mori-Tanaka
+homogenize(rve, MoriTanaka(), :C)        # the paper's extended Mori–Tanaka
 ```
 
 [`surface_stiffness`](@ref) returns ``\mathbb C^{\mathrm{int}}`` for any spheroid, transversely
@@ -527,7 +534,7 @@ particles.
 ## Where to go next
 
 [Multiscale models](@ref man-multiscale) describes, for every cell type, the
-declarative seam used in the multiscale section above. The tutorial
+declarative mechanism used in the multiscale section above. The tutorial
 [Chaining scales through an N-body scheme](@ref tut-multiscale-assemblies)
 builds such a chain on an assembly, and the applications
 [The cluster model on cubic arrays](@ref app-cluster-model) and
@@ -536,3 +543,5 @@ reproduce published numbers with the two schemes.
 
 * [API — Interactions](@ref api-interactions) and
   [API — Particle assemblies](@ref api-assemblies) — the docstrings
+
+Next in this chapter: [Seismic signatures](@ref man-seismic) — what an estimate gives beyond the effective stiffness: fracture compliances, velocities and fluids.

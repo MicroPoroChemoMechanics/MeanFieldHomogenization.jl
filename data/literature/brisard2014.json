@@ -1,0 +1,206 @@
+{
+ "schema": "mfh-literature/1",
+ "source": {
+  "key": "brisard2014",
+  "doi": "10.1016/j.ijsolstr.2013.10.037",
+  "citation": "Brisard, S., Dormieux, L., Sab, K. (2014). A variational form of the equivalent inclusion method for numerical homogenization. International Journal of Solids and Structures 51(3-4), 716-728.",
+  "location": "Section 5.1 (pp. 723-725), Section 5.2 (p. 725), Tables 1 and 2 (p. 725)"
+ },
+ "transcription": {
+  "from": "the published article (PDF), text layer read and checked on rendered pages",
+  "checked_against_source": true,
+  "note": "Tables 1 and 2 and the text of Sections 5.1-5.2 checked on 200 dpi renderings of pp. 724-725. Table 1 bounds are printed as multiples of mu_0; Table 2 bounds are printed as bare numbers, read here as multiples of mu_0."
+ },
+ "quantities": {
+  "N_2d": {
+   "value": 160,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.1, p. 724",
+   "description": "Number of circular pores in the plane-strain SVE"
+  },
+  "R_over_a_2d": {
+   "value": 20.0,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.1, p. 724",
+   "description": "Radius of the circular SVE over the pore radius"
+  },
+  "phi_2d": {
+   "value": 0.4,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.1, p. 724",
+   "description": "Porosity of the plane-strain assemblies"
+  },
+  "nu0": {
+   "value": 0.3,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Sections 5.1 and 5.2, pp. 724-725",
+   "description": "Poisson ratio of the matrix (mu_0 arbitrary)"
+  },
+  "n_realizations_2d": {
+   "value": 1000,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.1, p. 724",
+   "description": "Number of plane-strain configurations averaged"
+  },
+  "mu_fem_2d": {
+   "value": 0.244,
+   "unit": "mu_0",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.1, p. 724",
+   "description": "Finite-element estimate of the apparent shear modulus (kinematic uniform boundary conditions, same 1000 configurations)"
+  },
+  "fem_dofs_2d": {
+   "value": 320000,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.1, p. 724",
+   "description": "Approximate number of degrees of freedom of each finite-element model"
+  },
+  "mu_HS_upper_2d": {
+   "value": 0.349,
+   "unit": "mu_0",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.1, p. 724",
+   "description": "Hashin-Shtrikman upper bound on the apparent shear modulus"
+  },
+  "improvement_p0_vs_HS": {
+   "value": 0.11,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.1, p. 725",
+   "description": "Relative improvement of the order-0 bound on the Hashin-Shtrikman bound"
+  },
+  "rel_error_p3": {
+   "value": 0.012,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.1, p. 724",
+   "description": "Relative error of the order-3 bound against the finite-element value (printed as approximately 1.2 %)"
+  },
+  "N1_3d": {
+   "value": 20,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.2, p. 725",
+   "description": "Number of spherical pores of radius a1"
+  },
+  "N2_3d": {
+   "value": 40,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.2, p. 725",
+   "description": "Number of spherical pores of radius a2 = 0.7 a1"
+  },
+  "N3_3d": {
+   "value": 140,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.2, p. 725",
+   "description": "Number of spherical pores of radius a3 = 0.4 a1"
+  },
+  "a2_over_a1": {
+   "value": 0.7,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.2, p. 725",
+   "description": "Radius ratio of the second pore family"
+  },
+  "a3_over_a1": {
+   "value": 0.4,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.2, p. 725",
+   "description": "Radius ratio of the third pore family"
+  },
+  "phi_3d": {
+   "value": 0.45,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.2, p. 725",
+   "description": "Total porosity of the 3D assemblies"
+  },
+  "R_over_a1_3d": {
+   "value": 4.56,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.2, p. 725",
+   "description": "Radius of the spherical SVE over a1"
+  },
+  "n_realizations_3d": {
+   "value": 100,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.2, p. 725",
+   "description": "Number of 3D configurations averaged"
+  }
+ },
+ "tables": {
+  "table1_plane_strain": [
+   {
+    "p": 0,
+    "bound_mu_over_mu0": 0.31,
+    "dofs": 480
+   },
+   {
+    "p": 1,
+    "bound_mu_over_mu0": 0.278,
+    "dofs": 1440
+   },
+   {
+    "p": 2,
+    "bound_mu_over_mu0": 0.257,
+    "dofs": 2880
+   },
+   {
+    "p": 3,
+    "bound_mu_over_mu0": 0.247,
+    "dofs": 4800
+   }
+  ],
+  "table2_3d_polydisperse": [
+   {
+    "p": 0,
+    "bound_mu_over_mu0": 0.381,
+    "dofs": 1200
+   },
+   {
+    "p": 1,
+    "bound_mu_over_mu0": 0.371,
+    "dofs": 4800
+   },
+   {
+    "p": 2,
+    "bound_mu_over_mu0": 0.363,
+    "dofs": 12200
+   }
+  ]
+ },
+ "notes": [
+  "All bounds are upper bounds on the mean apparent shear modulus, the matrix being stiffer than the pores (Section 3.2); each tabulated value is stated to be accurate within one unit in the last place at 99 % confidence.",
+  "The finite-element reference uses kinematic uniform boundary conditions, whereas the EIM-G uses the mixed boundary conditions of Brisard et al. (2013b); the authors expect the two to coincide for R/a = 20.",
+  "The paper does not describe the algorithm used to generate the random configurations."
+ ]
+}

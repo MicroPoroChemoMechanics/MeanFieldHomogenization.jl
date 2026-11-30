@@ -197,7 +197,7 @@ plane, ``z < 0``, the field follows by symmetry: the faces open symmetrically
 under ``p`` (``\sigma_{xz}``, ``\sigma_{yz}`` odd in ``z``, the other stresses even),
 antisymmetrically under ``\tau`` (the opposite parities). The package checks
 these fields against the equations they must solve, at points above and below
-the plane: equilibrium ``\operatorname{div}\boldsymbol\sigma = \underline 0``,
+the plane: equilibrium ``\underline{\operatorname{div}}\,\boldsymbol\sigma = \underline 0``,
 the compatibility of Beltrami and Michell,
 ``\Delta\sigma_{ij} + \partial_i\partial_j\operatorname{tr}\boldsymbol\sigma/(1+\nu) = 0``
 (both by automatic differentiation, to the rounding of the arithmetic), and the
@@ -255,5 +255,4 @@ exact solutions Kachanov quotes and with the values of Kachanov and Laures.
 
 ## Where to go next
 
-The last page of the chapter turns to the shapes that degenerate into cracks:
-[Degenerate shapes](@ref th-degenerate-shapes).
+Next in this chapter: [Cracks seen as fractures](@ref th-fracture-compliance) — the share of each crack family in the compliance under each scheme, read as the compliance of a set of fractures; sets of fractures, and three orthogonal ones.

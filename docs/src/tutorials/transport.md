@@ -21,7 +21,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 # Isotropic diffusivities: 2nd-order isotropic tensors.
 D_solid = TensISO{3}(0.1)
@@ -51,7 +51,7 @@ for scheme in (Dilute(), MoriTanaka(), SelfConsistent())
 end
 ```
 
-The self-consistent estimate sits above Mori-Tanaka here because the conductive
+The self-consistent estimate sits above Mori–Tanaka here because the conductive
 pores percolate in the SC topology, while MT keeps them isolated in a
 continuous, poorly conductive solid.
 
@@ -200,7 +200,7 @@ drawn below after the Echoes book [echoes](@cite).
 The aggregate + ITZ is a two-layer [`LayeredSphere`](@ref) — an impermeable core
 (``D = 0``, radius ``R_{\mathrm{agg}}``) inside an ITZ shell (thickness ``e_{\mathrm{ITZ}}``)
 — embedded in the cement-paste matrix of reference diffusivity ``D_{\mathrm{cp}} = 1`` and
-homogenized by Mori-Tanaka. Because the composite-sphere inclusion covers
+homogenized by Mori–Tanaka. Because the composite-sphere inclusion covers
 aggregate *and* shell, its volume fraction exceeds the bare-aggregate fraction
 ``f``: ``f_{\mathrm{inc}} = f\,(1 + e_{\mathrm{ITZ}}/R_{\mathrm{agg}})^3``.
 
@@ -216,13 +216,14 @@ function D_itz(f, d_itz)
     return tr(Array(homogenize(r, MoriTanaka(), :K))) / 3
 end
 
-# spot values reproduce the Echoes reference exactly
+# spot values at f = 0.2
 [round(D_itz(0.2, d), digits = 4) for d in (0.001, 50.0, 100.0)]
 ```
 
 Sweeping the aggregate fraction for a range of ITZ-to-paste diffusivity ratios
-``D_{\mathrm{itz}}/D_{\mathrm{cp}}``, against the two classical bounds for purely impenetrable
-spheres (``(1-f)^{3/2}`` and the Maxwell form ``(1-f)/(1+f/2)``):
+``D_{\mathrm{itz}}/D_{\mathrm{cp}}``, against two classical results for impenetrable spheres
+without ITZ: the Maxwell form ``(1-f)/(1+f/2)``, which is the Hashin–Shtrikman upper
+bound, and the differential estimate ``(1-f)^{3/2}``:
 
 ```@example transport
 fs = range(0.001, 0.85; length = 40)
@@ -238,8 +239,8 @@ plt3
 ```
 
 The role of the aggregate + ITZ composite depends strongly on ``D_{\mathrm{itz}}/D_{\mathrm{cp}}``:
-an impermeable ITZ (``\ll 1``) drives ``D^{\mathrm{hom}}`` below both impenetrable-sphere
-bounds; near ``D_{\mathrm{itz}}/D_{\mathrm{cp}} \approx 50`` the two effects nearly cancel and
+an impermeable ITZ (``\ll 1``) drives ``D^{\mathrm{hom}}`` below both curves of impenetrable
+spheres; near ``D_{\mathrm{itz}}/D_{\mathrm{cp}} \approx 50`` the two effects nearly cancel and
 ``D^{\mathrm{hom}} \approx D_{\mathrm{cp}}``; a highly permeable ITZ (``\gg 1``) turns the shells
 into a connected fast-transport network that lifts ``D^{\mathrm{hom}}`` above the neat
 paste value.
@@ -248,15 +249,15 @@ paste value.
 
 In the limit ``e_{\mathrm{ITZ}}\to 0`` the thin, highly-conductive ITZ shell can be
 collapsed onto a **zero-thickness surface-conductive interface** carrying a
-tangential surface current ``\underline{q}^{\mathrm s} = k^{\mathrm s}\,\underline{\operatorname{grad}}_{\!s}\,T`` with
-transmissivity ``k^{\mathrm s} = \alpha = D_s\,e_{\mathrm{ITZ}}`` — the Echoes book's `DUALDISC`
+tangential surface current ``\underline{q}^{\mathrm s} = -k^{\mathrm s}\,\underline{\operatorname{grad}}_{\!s}\,T`` with
+transmissivity ``k^{\mathrm s} = \alpha = D_{\mathrm{itz}}\,e_{\mathrm{ITZ}}`` — the Echoes book's `DUALDISC`
 model. This is a [`SurfaceConductiveInterface`](@ref) on a *bare*
 aggregate (a one-layer [`LayeredSphere`](@ref)); it avoids the explicit shell and
 its volume-fraction correction ``f\,(1+e_{\mathrm{ITZ}}/R_{\mathrm{agg}})^3``:
 
 ```@example transport
 function D_dualdisc(f, d_itz)
-    α = d_itz * eITZ                                   # transmissivity D_s·e
+    α = d_itz * eITZ                                   # transmissivity D_itz·e
     agg = LayeredSphere((Ragg,), (TensISO{3}(0.0),);
         interfaces = (SurfaceConductiveInterface(α),))
     r = RVE()
@@ -269,8 +270,8 @@ end
 [round(D_dualdisc(f, 50.0), digits = 6) for f in (0.1, 0.5, 0.9)]
 ```
 
-The surface-conductive interface reproduces the Echoes `DUALDISC` diffusivity to
-machine precision, and agrees with the explicit two-layer model up to the small
+The surface-conductive interface, the `DUALDISC` model of the Echoes book, agrees
+with the explicit two-layer model up to the small
 ``\approx 3\%`` ITZ volume that the interface idealization neglects:
 
 ```@example transport
@@ -299,7 +300,7 @@ rebuilt — which is the basis of cross-property correlations
 
 ```@example transport
 r2 = RVE()
-add_phase!(r2, :SOLID, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => TensISO{3}(30.0, 12.0), :K => TensISO{3}(0.1)); fraction = :rest)
+add_phase!(r2, :SOLID, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => iso_stiffness(10.0, 6.0), :K => TensISO{3}(0.1)); fraction = :rest)
 add_phase!(
     r2, :PORE, Ellipsoid(1.0, 1.0, 0.1),
     Dict(:C => TensISO{3}(1.0e-9, 1.0e-9), :K => TensISO{3}(1.0));

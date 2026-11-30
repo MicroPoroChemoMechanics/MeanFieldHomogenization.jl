@@ -150,6 +150,10 @@ E = Mandel{Float64}(1e-4, 0, 0, 0, 0, 0)
  point_update(sachs, E, initial_state(sachs), 1.0)[2] ≈ mandel(homogenize(rve, Reuss(), :C)))
 ````
 
+## Where to go next
+
+Next in this chapter: [Polycrystals](@ref ml-theory-polycrystals) — grains of single crystals under the Taylor model; the Taylor factor of a random FCC aggregate.
+
 ---
 
 *This page was generated using [Literate.jl](https://github.com/fredrikekre/Literate.jl).*

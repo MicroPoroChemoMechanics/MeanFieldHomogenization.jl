@@ -44,7 +44,7 @@ using LinearAlgebra
 
 ## The reference: a tilted prolate spheroid
 
-Tilted, so that the effective tensor is genuinely anisotropic and a dropped
+Tilted, so that the effective tensor is anisotropic and a dropped
 rotation cannot hide behind an isotropic answer.
 
 ````@example custom_inclusion_contract
@@ -64,7 +64,7 @@ One callback. Everything else is derived: the eight concentration tensors, the
 four contribution tensors, and every scheme.
 
 ````@example custom_inclusion_contract
-gate_A = CustomInclusion(
+level_A = CustomInclusion(
     semi; basis,
     hill_tensor = (P₀; kw...) -> hill_tensor(ell, P₀; kw...),
 )
@@ -87,7 +87,7 @@ silent: `Dilute` and `MoriTanaka` stay right, only the self-consistent schemes
 drift. As for level A, each callback serves both physics.
 
 ````@example custom_inclusion_contract
-gate_B = CustomInclusion(
+level_B = CustomInclusion(
     semi; basis,
     gradient_gradient_concentration = (P₁, P₀; kw...) -> gradient_gradient_concentration(ell, P₁, P₀; kw...),
 )
@@ -97,10 +97,10 @@ gate_B = CustomInclusion(
 
 The last resort, and the one that gives the least: contribution tensors alone
 do not determine the dilute concentration tensor ``\mathbb A``, so
-Mori-Tanaka and the self-consistent schemes stay out of reach.
+Mori–Tanaka and the self-consistent schemes stay out of reach.
 
 ````@example custom_inclusion_contract
-gate_C = CustomInclusion(
+level_C = CustomInclusion(
     semi; basis,
     property_contribution = (P₁, P₀; kw...) -> property_contribution(ell, P₁, P₀; kw...),
     inverse_property_contribution = (P₁, P₀; kw...) -> inverse_property_contribution(ell, P₁, P₀; kw...),
@@ -114,9 +114,9 @@ and — this is the useful part — what that level leaves unavailable.
 
 ````@example custom_inclusion_contract
 println("="^78)
-check_inclusion_interface(gate_A)
+check_inclusion_interface(level_A)
 println()
-check_inclusion_interface(gate_C)
+check_inclusion_interface(level_C)
 println("="^78)
 ````
 
@@ -139,16 +139,16 @@ ALL = (
     "PCW" => PonteCastanedaWillis(), "SelfConsistent" => SelfConsistent(),
     "ASC" => AsymmetricSelfConsistent(), "Differential" => DifferentialScheme(),
 )
-GATE_C_OK = ("Dilute", "DiluteDual", "Maxwell", "PCW", "Differential")
+LEVEL_C_OK = ("Dilute", "DiluteDual", "Maxwell", "PCW", "Differential")
 
 println("\nElasticity — C_eff[1,1,1,1]\n", "-"^78)
 @printf "%-16s %14s %14s %14s %14s\n" "scheme" "Ellipsoid" "level A" "level B" "level C"
 for (name, sch) in ALL
     ref = c1111(homogenize(rve_with(ell, C₀, C₁, :C), sch, :C))
-    vA = c1111(homogenize(rve_with(gate_A, C₀, C₁, :C), sch, :C))
-    vB = c1111(homogenize(rve_with(gate_B, C₀, C₁, :C), sch, :C))
-    if name in GATE_C_OK
-        vC = c1111(homogenize(rve_with(gate_C, C₀, C₁, :C), sch, :C))
+    vA = c1111(homogenize(rve_with(level_A, C₀, C₁, :C), sch, :C))
+    vB = c1111(homogenize(rve_with(level_B, C₀, C₁, :C), sch, :C))
+    if name in LEVEL_C_OK
+        vC = c1111(homogenize(rve_with(level_C, C₀, C₁, :C), sch, :C))
         @printf "%-16s %14.8f %14.8f %14.8f %14.8f\n" name ref vA vB vC
     else
         @printf "%-16s %14.8f %14.8f %14.8f %14s\n" name ref vA vB "n/a"
@@ -162,10 +162,10 @@ for (name, sch) in (
         "MoriTanaka" => MoriTanaka(), "Maxwell" => Maxwell(),
     )
     ref = k11(homogenize(rve_with(ell, K₀, K₁, :K), sch, :K))
-    vA = k11(homogenize(rve_with(gate_A, K₀, K₁, :K), sch, :K))
-    vB = k11(homogenize(rve_with(gate_B, K₀, K₁, :K), sch, :K))
-    if name in GATE_C_OK
-        vC = k11(homogenize(rve_with(gate_C, K₀, K₁, :K), sch, :K))
+    vA = k11(homogenize(rve_with(level_A, K₀, K₁, :K), sch, :K))
+    vB = k11(homogenize(rve_with(level_B, K₀, K₁, :K), sch, :K))
+    if name in LEVEL_C_OK
+        vC = k11(homogenize(rve_with(level_C, K₀, K₁, :K), sch, :K))
         @printf "%-16s %14.8f %14.8f %14.8f %14.8f\n" name ref vA vB vC
     else
         @printf "%-16s %14.8f %14.8f %14.8f %14s\n" name ref vA vB "n/a"
@@ -177,13 +177,13 @@ Every column agrees to the last digit: the levels are algebraically equivalent
 reformulations of the same information, and the schemes consume whichever is
 available.
 
-## Level 2 — the amount × contribution seam
+## Level 2 — the amount × contribution mechanism
 
 A scheme adds up **an amount times a size-independent contribution**. For a
 volume fraction that is simply ``f\,\mathbb N``, and there is nothing to
 implement. For a *flat* object measured by a **density** the prefactor is
 geometric — ``4\pi/3`` for an elliptical crack of Budiansky density
-``\varepsilon^{3\mathrm d} = N a b^2`` — and that is exactly the seam
+``\varepsilon^{3\mathrm d} = N a b^2`` — and that is exactly the mechanism
 `density_factor` fills.
 
 ````@example custom_inclusion_contract

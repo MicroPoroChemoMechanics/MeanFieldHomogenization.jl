@@ -33,9 +33,9 @@ The new ingredient is the fourth phase geometry: **coated** aggregates.
 | Scale | RVE | Phases | Scheme |
 |:-----:|:----|:-------|:------:|
 | 1 | Hydrate foam (HF) | oriented hydrate needles + water + air | Self-Consistent |
-| 2 | Cement paste (CP) | HF matrix + clinker grains | Mori-Tanaka |
-| 3 | ITZ | CP + extra capillary porosity | Mori-Tanaka |
-| 4 | Concrete | CP matrix + ITZ-coated aggregates | Mori-Tanaka |
+| 2 | Cement paste (CP) | HF matrix + clinker grains | Mori–Tanaka |
+| 3 | ITZ | CP + extra capillary porosity | Mori–Tanaka |
+| 4 | Concrete | CP matrix + ITZ-coated aggregates | Mori–Tanaka |
 
 ```@example itz
 using MeanFieldHomogenization
@@ -43,18 +43,22 @@ using TensND
 using LinearAlgebra
 using Printf
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
-# Densities (relative to water) and phase moduli of pichler2011.
-const d_clin, d_hyd, d_san = 3.15, 2.073, 2.648
-const K_clin, μ_clin = 116.7, 53.8
-const K_hyd, μ_hyd = 18.7, 11.8
-const K_san, μ_san = 37.8, 44.3
+# Densities (relative to water) and phase moduli (GPa) of pichler2011.
+using JSON
+lit = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "pichler2011.json"))["quantities"]
+v(name) = lit[name]["value"]
+const d_clin, d_hyd, d_san = v("rho_clin"), v("rho_hyd"), v("rho_san")
+const K_clin, μ_clin = v("k_clin"), v("mu_clin")
+const K_hyd, μ_hyd = v("k_hyd"), v("mu_hyd")
+const K_san, μ_san = v("k_san"), v("mu_san")
+const w_full, m_hyd = v("water_per_cement_full"), v("hydrate_mass_factor")
 
 # Powers hydration model: volume fractions from w/c and hydration degree α.
 f_clin(wc, α) = (1 - α) / (1 + d_clin * wc)
-f_w(wc, α) = d_clin * (wc - 0.42 * α) / (1 + d_clin * wc)
-f_hyd(wc, α) = 1.42 * d_clin / d_hyd * α / (1 + d_clin * wc)
+f_w(wc, α) = d_clin * (wc - w_full * α) / (1 + d_clin * wc)
+f_hyd(wc, α) = m_hyd * d_clin / d_hyd * α / (1 + d_clin * wc)
 fh_san(wc, sc) = sc / d_san / (1 / d_clin + wc + sc / d_san)
 
 const WC, ALPHA, SC_RATIO = 0.5, 1.0, 3.0
@@ -63,11 +67,15 @@ const WC, ALPHA, SC_RATIO = 0.5, 1.0, 3.0
         WC, ALPHA, SC_RATIO, fh_san(WC, SC_RATIO))
 ```
 
+```@example itz
+Main.show_literature("pichler2011") # hide
+```
+
 ## Scale 1–2: the bulk cement paste
 
 The hydrate foam is a self-consistent polycrystal of needle-shaped hydrates
 (``\omega = 10^4``) discretized into ``N`` polar orientation bins, plus water
-and air; clinker grains are then embedded by Mori-Tanaka. Derivation and
+and air; clinker grains are then embedded by Mori–Tanaka. Derivation and
 cross-check against Echoes: [Quasi-brittle strength](@ref app-strength).
 
 ```@example itz
@@ -133,7 +141,7 @@ C_cp = TensISO{3}(3k_cp, 2μ_cp)
 ## Scale 3: what an ITZ is made of
 
 The ITZ is modeled as the **same paste carrying additional capillary
-porosity** ``\varphi_{\mathrm{ITZ}}``, introduced as spherical voids by Mori-Tanaka.
+porosity** ``\varphi_{\mathrm{ITZ}}``, introduced as spherical voids by Mori–Tanaka.
 No empirical stiffness–porosity relation is involved: the softening comes out of
 the same scheme used everywhere else on this page.
 

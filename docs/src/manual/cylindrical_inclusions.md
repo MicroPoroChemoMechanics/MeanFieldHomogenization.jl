@@ -13,8 +13,8 @@ is implicit).
 
 ## Construction
 
-```julia
-using MeanFieldHomogenization
+```@example cylinder
+using MeanFieldHomogenization, LinearAlgebra
 
 # Elliptic cross-section — returns Cylinder{EllipticCylindrical, …}
 cyl_ell = Cylinder(2.0, 1.0)
@@ -28,6 +28,7 @@ cyl_oriented = Cylinder(2.0, 1.0; euler_angles=(π/2, 0.0, 0.0))
 
 # Via rotation matrix
 cyl_rot = Cylinder(2.0, 1.0, [0 0 1; 1 0 0; 0 1 0])
+nothing #hide
 ```
 
 The local frame convention mirrors `Prolate`: the cylinder axis is the
@@ -72,19 +73,21 @@ As for ellipsoids, the detection is active only for real element types (see
 
 ## Hill tensor
 
-```julia
+```@example cylinder
 using TensND
 K, μ = 175.0, 80.0
-C_iso = TensISO{3}(3K, 2μ)
+C_iso = iso_stiffness(K, μ)
 
 cyl = Cylinder(2.0, 1.0)
 P   = hill_tensor(cyl, C_iso)        # TensOrtho (elliptic)
 P_c = hill_tensor(Cylinder(1.5), C_iso)  # TensTI{4} (circular, TI axis e₁)
+Pc = canonical_components(P_c)
+(P1111 = Pc[1, 1, 1, 1], P1122 = Pc[1, 1, 2, 2], P1212 = Pc[1, 2, 1, 2])
 ```
 
-All components involving the cylinder axis (`P_{11kl}`) are exactly
-zero — reflecting the fact that an infinite cylinder cannot sustain a
-non-uniform axial strain.
+The components ``P_{11kl}`` are exactly zero: an infinite cylinder does not
+change the axial strain, which inside equals the remote one. The antiplane
+components, ``P_{1212}`` and ``P_{1313}``, do not vanish.
 
 For a general anisotropic matrix the call
 `hill_tensor(cyl, C_aniso)` transparently approaches to a dedicated 1D
@@ -98,12 +101,11 @@ applicable to a cylinder — see
 The 2nd-order Hill tensor is computed via the same
 `hill_tensor(…, K₀)` entry point:
 
-```julia
-K = TensISO{3}(3.5)
-H = hill_tensor(cyl, K)
-# H[1, 1]  ≈ 0     (axial component)
-# H[2, 2]  ≈ c / (k (b + c))
-# H[3, 3]  ≈ b / (k (b + c))
+```@example cylinder
+k = 3.5
+H = canonical_components(hill_tensor(cyl, TensISO{3}(k)))
+b, c = 2.0, 1.0                     # semi-axes of the cross-section
+(H11 = H[1, 1], H22 = H[2, 2] - c / (k * (b + c)), H33 = H[3, 3] - b / (k * (b + c)))
 ```
 
 Anisotropic conductors use a `K⁻¹/²` change of variable on the
@@ -113,10 +115,11 @@ transverse 2×2 sub-matrix, reusing the 2D Newton potentials.
 
 `tens_IA`, `tens_UA`, `tens_VA` are all defined for cylinders:
 
-```julia
+```@example cylinder
 IA = tens_IA(cyl)   # 2nd-order, Iₐ = 0, sum = 1
 UA = tens_UA(cyl)   # 4th-order — TensTI{4} (circular) or TensOrtho (elliptic)
 VA = tens_VA(cyl)
+diag(canonical_components(IA)), tr(canonical_components(IA))
 ```
 
 ## ForwardDiff and symbolic element types
@@ -135,3 +138,5 @@ trait at compile time.
 the flat one, where the amount of inclusion becomes a density. A cylinder
 enters an RVE like any other inclusion, through the `add_phase!` call of
 [Homogenization schemes](@ref man-schemes).
+
+Next in this chapter: [Custom inclusions](@ref man-custom-inclusions) — an inclusion supplied from your own code, through one of three entry levels.

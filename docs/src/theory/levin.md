@@ -319,7 +319,7 @@ the same pressure and the two answers coincide.
 Between the two, the fluid flows from the pores that a wave compresses most to
 the others, with a delay. Following [jakobsen2009](@citet) (eq. 18, without the
 flow at the scale of the wave), the fluid content of family ``r``, of volume
-fraction ``\varphi_r``, relaxes towards the mean pressure ``\bar p`` with a time
+fraction ``\varphi_r``, relaxes toward the mean pressure ``\bar p`` with a time
 ``\tau``, the total content being conserved; with a time dependence
 ``e^{\mathrm{i}\omega t}``,
 

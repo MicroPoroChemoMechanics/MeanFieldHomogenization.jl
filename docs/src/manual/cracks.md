@@ -32,11 +32,11 @@ The full set of shapes, tilted cracks included, is in
 [The inclusion zoo](@ref man-inclusion-gallery); the geometry and the symbols
 are defined in [Crack opening displacement](@ref th-cod-tensors).
 
-```julia
+```@example cracks_manual
 using MeanFieldHomogenization, TensND
 E, ν = 210.0, 0.3
 k = E/(3*(1-2ν)); μ = E/(2*(1+ν))
-C₀ = TensISO{3}(3k, 2μ)
+C₀ = iso_stiffness(k, μ)
 
 # Penny-shaped crack — size-independent COD tensor B
 pc = PennyCrack(1.0)
@@ -57,7 +57,7 @@ H_r = inverse_property_contribution(r, C₀)    # H = (2/π) n̂ ⊗ˢ B ⊗ˢ n
 # Thermal / conductivity — scalar COD b and rank-1 resistivity tensor R
 K₀ = TensISO{3}(1.0)
 b  = cod_tensor(pc, K₀)                  # scalar
-R  = inverse_property_contribution(pc, K₀)     # R = (3/4) b (ŵ⊗ŵ)
+R  = inverse_property_contribution(pc, K₀)     # R = (3/4) b (n⊗n)
 ΔR = delta_inverse_property(pc, R, 0.05)      # = (4π/3) ε³ᵈ R
 ```
 
@@ -65,7 +65,7 @@ R  = inverse_property_contribution(pc, K₀)     # R = (3/4) b (ŵ⊗ŵ)
 
 Circular cracks in an isotropic matrix contribute through the moments of their
 orientations, ``\boldsymbol\alpha=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i`` and
-``\mathbb\beta=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i\otimes\underline n_i\otimes\underline n_i``
+``\boldsymbol\beta=\sum_i\varepsilon_i\,\underline n_i\otimes\underline n_i\otimes\underline n_i\otimes\underline n_i``
 ([Several families](@ref th-cod-density-tensors)). [`crack_density_tensors`](@ref)
 reads them on a list of `(density, crack)` pairs or on the crack phases of a
 cell, [`dilute_crack_compliance`](@ref) gives the compliance they add without
@@ -107,8 +107,8 @@ crack (recovering ``\boldsymbol{B}``), and
     approximation, and no published source is known to the package for it. The
     aging version has the same status ([theory](@ref th-visco-cracks)).
 
-```julia
-# Elasticity : iso interface stiffness K = 5·𝟏
+```@example cracks_manual
+# Elasticity: iso interface stiffness K = 5·𝟏
 B_eff = cod_tensor(pc, C₀; K_interface = TensISO{3}(5.0))
 H_eff = inverse_property_contribution(pc, C₀; K_interface = TensISO{3}(5.0))
 
@@ -119,9 +119,9 @@ R_eff = inverse_property_contribution(pc, K₀; α_interface = 1.0)
 
 When building an `RVE` for a `homogenize` call, attach the interface
 data as **phase properties** so the dispatcher picks them up
-automatically :
+automatically:
 
-```julia
+```@example cracks_manual
 rve = RVE()
 add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀, :K => K₀); fraction = :rest)
 add_phase!(rve, :CRACK, PennyCrack(1.0),
@@ -237,9 +237,11 @@ r = sif(coaxial, C₃, Σ₃; angles = [0.0, π / 2])
 
 ## Where to go next
 
-[Layered inclusions](@ref man-layered) leaves the ellipsoid family for
-composite patterns, which have no Hill tensor. The tutorial
+After the cracks, [Layered inclusions](@ref man-layered) leaves the ellipsoid
+family for composite patterns, which have no Hill tensor. The tutorial
 [Cracks and crack density](@ref tut-cracks) drives the calls above through the
 schemes, and
 [Crack distributions: isotropic or parallel](@ref tut-crack-distributions)
 quantifies the choice between the two self-consistent forms discussed above.
+
+Next in this chapter: [Planar cracks of any contour](@ref man-planar-cracks) — a flat crack of any contour, with or without contacts between its faces.

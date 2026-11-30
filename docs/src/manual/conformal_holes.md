@@ -354,4 +354,6 @@ ForwardDiff.derivative(modulus, 0.1)
 - [Plane problems](@ref man-plane-problems): sheets and long bodies with such
   holes, in plane stress and in plane strain, as cells of the plane.
 - [Choosing an inclusion](@ref man-choosing-inclusion): the hole among the
-  other routes.
+  other approaches.
+
+Next in this chapter: [Heterogeneities of any shape](@ref man-gaussian-inclusions) — a heterogeneity of any shape, on a grid of Gaussians.

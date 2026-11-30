@@ -84,11 +84,14 @@ invent.
 The direct style: one function per scale, called in order, each handing its
 result to the next.
 
-```julia
+```@example multiscale
+using MeanFieldHomogenization, TensND
+C_pore, C_hyd, C_clin = iso_stiffness(1.0e-6, 1.0e-6), iso_stiffness(15.0, 10.0), iso_stiffness(100.0, 50.0)
+
 # scale 0 — the hydrate foam
 foam = RVE()
 add_phase!(foam, :PORE, Ellipsoid(1.0), Dict(:C => C_pore); fraction = :rest)
-add_phase!(foam, :hyd, Spheroid(1.0, 0.02), Dict(:C => C_hyd);
+add_phase!(foam, :hyd, Spheroid(0.02), Dict(:C => C_hyd);
            fraction = 0.7, symmetrize = :iso)
 C_foam = homogenize(foam, SelfConsistent(), :C)
 
@@ -113,20 +116,20 @@ wrapped in [`Homogenized`](@ref). The whole multiscale model is then a single
 object, and the evaluation order is deduced from the graph rather than
 imposed.
 
-```julia
+```@example multiscale
 foam = RVE()
 add_phase!(foam, :PORE, Ellipsoid(1.0), Dict(:C => C_pore); fraction = :rest)
-add_phase!(foam, :hyd, Spheroid(1.0, 0.02), Dict(:C => C_hyd);
+add_phase!(foam, :hyd, Spheroid(0.02), Dict(:C => C_hyd);
            fraction = 0.7, symmetrize = :iso)
 
 paste = RVE()
-add_phase!(paste, :FOAM, Ellipsoid(1.0), Dict(:C => Homogenized(foam, SelfConsistent())); fraction = :rest)   # ← the seam
+add_phase!(paste, :FOAM, Ellipsoid(1.0), Dict(:C => Homogenized(foam, SelfConsistent())); fraction = :rest)   # ← the nested homogenization
 add_phase!(paste, :clinker, Ellipsoid(1.0), Dict(:C => C_clin); fraction = 0.2)
 
-C_paste = homogenize(paste, MoriTanaka(), :C)   # resolves `foam` on the way
+C_nested = homogenize(paste, MoriTanaka(), :C)   # resolves `foam` on the way
+C_nested == C_paste                              # the explicit chain, to the last bit
 ```
 
-Both snippets return the same tensor, to the last bit.
 
 ### What the declarative form provides
 
@@ -138,7 +141,7 @@ parameterized as a whole, instead of living in the control flow of a script.
 `derivative` / `gradient` / `jacobian` cross the whole chain in a single
 `ForwardDiff` pass:
 
-```julia
+```@example multiscale
 p = nested(:FOAM, :C, property(:hyd, :C, :shear))   # μ of the hydrates, two scales down
 gradient(paste, MoriTanaka(), [p]; indexer = C -> k_mu(C)[2])
 ```
@@ -154,9 +157,16 @@ scale and, if the scales are to be differentiated jointly, explicit
 conductivity. A coupled elastic/diffusion model therefore describes its
 microstructure once instead of twice.
 
-```julia
-h = Homogenized(foam, SelfConsistent())
-add_phase!(paste, :FOAM, Ellipsoid(1.0), Dict(:C => h, :K => h); fraction = :rest)
+```@example multiscale
+foam_CK = RVE()
+add_phase!(foam_CK, :PORE, Ellipsoid(1.0), Dict(:C => C_pore, :K => TensISO{3}(1.0)); fraction = :rest)
+add_phase!(foam_CK, :hyd, Spheroid(0.02), Dict(:C => C_hyd, :K => TensISO{3}(0.01));
+           fraction = 0.7, symmetrize = :iso)
+h = Homogenized(foam_CK, SelfConsistent())
+paste_CK = RVE()
+add_phase!(paste_CK, :FOAM, Ellipsoid(1.0), Dict(:C => h, :K => h); fraction = :rest)
+add_phase!(paste_CK, :clinker, Ellipsoid(1.0), Dict(:C => C_clin, :K => TensISO{3}(0.01)); fraction = 0.2)
+k_mu(homogenize(paste_CK, MoriTanaka(), :C)), canonical_components(homogenize(paste_CK, MoriTanaka(), :K))[1, 1]
 ```
 
 ### Cost, and the memoization
@@ -232,3 +242,5 @@ periodic stack solved exactly rather than estimated. The tutorial
 writes one chain in both styles, and
 [The interfacial transition zone in concrete](@ref app-itz-concrete) carries the
 four-scale cascade drawn above through to the concrete.
+
+Next in this chapter: [Particle assemblies and N-body schemes](@ref man-assemblies) — cells that carry the positions of their particles, for the schemes that resolve the interactions.

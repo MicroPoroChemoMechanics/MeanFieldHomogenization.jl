@@ -12,6 +12,12 @@
     **inside** a finite-element code, as a constitutive law at each Gauss point,
     see [Finite-element coupling](@ref fe-coupling).
 
+!!! note "Code shown, not run"
+    The blocks of this page mesh and solve finite-element cells, which takes
+    minutes; the documentation build shows them without running them. They run
+    as written once `using Ferrite, FerriteGmsh, Gmsh` (or `using Gridap,
+    GridapGmsh`) has loaded the finite-element extension.
+
 ## What this is
 
 A mean-field scheme never sees a shape. What it asks of each phase is a
@@ -209,7 +215,7 @@ elasticity.
 
 ## [Adding your own morphology](@id man-fe-own-morphology)
 
-Two seams, and it is worth knowing which one a new case needs.
+Two mechanisms, and it is worth knowing which one a new case needs.
 
 **A new discretization library** implements [`FEBackend`](@ref
 MeanFieldHomogenization.FEBackend): nine generics for the axisymmetric family
@@ -251,7 +257,7 @@ soft-but-not-zero stiffness the phase happens to carry, and the answer then
 carries a percent-level error that has nothing to do with the mesh and that
 nothing reveals.
 
-## The morphologies shipped today
+## The morphologies shipped with the package
 
 ### A flat elliptical crack
 
@@ -287,7 +293,7 @@ coarse far field.
 ![Crack plane](../assets/fe/mesh_crack_plane.png)
 
 The upper lip seen from ``+z``, with the exact ellipse in red. Elements shrink
-towards the front.
+toward the front.
 
 ![Section y = 0](../assets/fe/mesh_slice.png)
 
@@ -450,7 +456,7 @@ what you get for the cost:
 Three points on the mesh parameters. `radius_ratio` multiplies the
 **bounding radius**, as for the three-dimensional cell, so an elongated shape
 does not end up with its boundary at ``1.2c``. The meridian profile is **graded**
-towards its two corners for a concave shape — `nprofile` sets how finely it is
+toward its two corners for a concave shape — `nprofile` sets how finely it is
 sampled, `tip_refine` how much the elements shrink at the equatorial crease and
 the poles — because a concave superspheroid closes at the equator as a wedge
 whose half-gap is a fraction of a percent of ``a``, and uniform elements there put

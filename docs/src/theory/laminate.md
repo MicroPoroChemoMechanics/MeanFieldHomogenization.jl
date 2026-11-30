@@ -11,7 +11,7 @@ A **laminate** is a periodic stack of parallel layers: a unit cell of
 *periodic* homogenization, with no matrix, no auxiliary Eshelby problem and
 no reference medium. Its effective behavior is **exact and in closed form**,
 which sets it apart from every other page of this chapter: the schemes built
-on the Eshelby problem ([Mori-Tanaka](@ref th-scheme-mori-tanaka), the
+on the Eshelby problem ([Mori–Tanaka](@ref th-scheme-mori-tanaka), the
 [self-consistent](@ref th-scheme-self-consistent) family, the
 [differential](@ref th-differential-scheme) scheme, …) describe *random*
 morphologies and produce *estimates*; the laminate solution **is** the answer.
@@ -19,7 +19,7 @@ The [`Laminated`](@ref) scheme evaluates it.
 
 ![A stack of layers of normal n, solved exactly.](../assets/schemes/scheme_laminated.svg)
 
-That makes it useful twice over: as a model of genuinely stratified materials
+That makes it useful twice over: as a model of stratified materials
 (coatings, interfacial transition zones, bedded media), and as an exact
 reference against which bounds and estimates can be calibrated — the laminate
 saturates the Voigt bound in the plane of the layers and the Reuss bound
@@ -563,10 +563,10 @@ plane.
 
 ## Where to go next
 
-The last two schemes of the chapter drop the one-site picture of the
-Eshelby-based ones and resolve the interaction inclusion by inclusion, through
-the [two-inclusion interaction tensor](@ref th-interaction) of the first
-chapter. [The cluster model](@ref th-cluster) comes first. The exact solution of
+The next section, on the interactions between inclusions, drops the one-site
+picture of the Eshelby-based schemes and resolves the interaction inclusion by
+inclusion, through the [two-inclusion interaction tensor](@ref th-interaction)
+of the first chapter. [The cluster model](@ref th-cluster) comes first. The exact solution of
 this page is evaluated in the tutorial
 [Periodic multilayer: the exact laminate solution](@ref tut-laminate), and the
 syntax of a laminate cell is in

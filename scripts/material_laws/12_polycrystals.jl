@@ -410,3 +410,6 @@ plot(exponents, [taylor anisotropic tangent lower] / τ₀; lw = 2, marker = :ci
 # aggregate flows least, keeps the grains closer to the average and gives a
 # stiffer estimate.
 
+# ## Where to go next
+#
+# Next in this chapter: [The incremental tangent approach](@ref ml-theory-incremental-tangent) — phases with a history linearized by their tangents at each step, isotropic projection; a particle-reinforced alloy.

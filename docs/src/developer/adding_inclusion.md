@@ -214,7 +214,7 @@ matrix property found under it.
 
 ---
 
-## Level 2 — the amount × contribution seam
+## Level 2 — the amount × contribution mechanism
 
 The scheme picks its branch from the **amount type** registered on the RVE,
 not from the geometry type.
@@ -224,7 +224,7 @@ uses the three-argument contributions and the generic two-argument
 `delta_*(X, f) = f * X`. **Nothing to implement.**
 
 **`density = ε`** ([`CrackDensity`](@ref MeanFieldHomogenization.Schemes.CrackDensity))
-uses the two-argument contributions and the **three-argument** seams
+uses the two-argument contributions and the **three-argument** mechanisms
 
 ```julia
 delta_property(incl, N, ε)      delta_inverse_property(incl, H, ε)
@@ -250,7 +250,7 @@ well — it then owns the four `delta_*` methods itself.
 
 ## Level 3 — optional refinements
 
-- **Bundled seams.** [`concentration_and_contribution`](@ref MeanFieldHomogenization.concentration_and_contribution),
+- **Bundled mechanisms.** [`concentration_and_contribution`](@ref MeanFieldHomogenization.concentration_and_contribution),
   [`concentration_and_flux_average`](@ref MeanFieldHomogenization.concentration_and_flux_average) and
   [`inverse_and_property_contribution`](@ref MeanFieldHomogenization.inverse_and_property_contribution)
   let a scheme obtain two objects from one expensive solve. Generic fallbacks
@@ -264,7 +264,7 @@ well — it then owns the four `delta_*` methods itself.
   requires the whole level-1 path to be type-generic — which rules out
   algorithms hard-wired to `Float64` and external
   solvers that factorize numerically.
-- **Aging viscoelasticity.** The ALV chain of computations has its own per-geometry seam:
+- **Aging viscoelasticity.** The ALV chain of computations has its own per-geometry mechanism:
   either `tens_UA` / `tens_VA`, or a `Viscoelasticity._inclusion_alv_quantities`
   method.
 - **Crack API.** Implement `cod_tensor` if you want `sif` and `dif` too. For

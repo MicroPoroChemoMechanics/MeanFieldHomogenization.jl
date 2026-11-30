@@ -242,7 +242,7 @@ for s in sol_rig
     println("    candidate: ksc = ", s[1], ",  μsc = ", s[2])
 end
 
-# ── Numerical cross-check vs. the API on a genuinely numeric RVE ─────────
+# ── Numerical cross-check vs. the API on a numeric RVE ─────────
 println("\n  Numerical cross-check vs. homogenize(..., SelfConsistent(), :C):")
 k0n, μ0n, fn = 30.0, 15.0, 0.2
 rve_por_num = RVE()
