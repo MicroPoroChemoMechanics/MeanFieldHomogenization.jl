@@ -45,7 +45,7 @@ the continuity conditions of a perfectly bonded interface.
 
 ````@example itz_elastic_limit
 using MeanFieldHomogenization, TensND, LinearAlgebra, JSON, Printf, Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 nothing #hide
 ````
 
@@ -421,7 +421,7 @@ and the crack starts where ``\underline n`` is the principal direction of the
 largest macroscopic principal stress. In principal stress space, each of the
 three principal stresses can be the largest, which gives three planes
 ``B_{\mathrm{vol}}\Sigma_m + B_{\mathrm{dev}}(\Sigma_k - \Sigma_m) = T^{\mathrm{ult}}``:
-the domain is a three-sided pyramid around the hydrostatic axis, open towards
+the domain is a three-sided pyramid around the hydrostatic axis, open toward
 hydrostatic compression.
 
 ````@example itz_elastic_limit

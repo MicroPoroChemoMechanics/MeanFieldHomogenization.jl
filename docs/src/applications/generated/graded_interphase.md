@@ -341,6 +341,10 @@ for D in Ds
 end
 ````
 
+## Where to go next
+
+Next in this chapter: [Coated inclusions: closures on the mean strains, and the exact solution](@ref app-coated-estimates) — the published closures of the coated ellipsoid, each with its assumption, set beside the layered sphere and the confocal spheroid.
+
 ---
 
 *This page was generated using [Literate.jl](https://github.com/fredrikekre/Literate.jl).*

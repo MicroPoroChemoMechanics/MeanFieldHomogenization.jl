@@ -44,8 +44,9 @@ stiffness must satisfy the implicit condition
 \mathbb{C}^{\mathrm{hom}} = \sum_i f_i\,\mathbb{C}_i:\mathbb{A}_i(\mathbb{C}^{\mathrm{hom}}),
 ```
 
-[budiansky1976](@citet), solved by a damped Picard iteration internally
-(`abstol`, `maxiters` control its convergence). This is the natural
+[hill1965composites, budiansky1965](@cite), solved by a fixed-point (Picard)
+iteration, relaxed by the keyword `damping` (the test ``\|\Delta x\| \le \mathrm{abstol} + \mathrm{reltol}\,\|x\|``
+stops it, within `maxiters` iterations). This is the natural
 model for an interpenetrating, polycrystal-like microstructure where no
 phase plays the role of a continuous matrix.
 
@@ -63,7 +64,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 C_m = iso_stiffness(30.0, 10.0)   # matrix
 C_i = iso_stiffness(60.0, 20.0)   # stiffer inclusion

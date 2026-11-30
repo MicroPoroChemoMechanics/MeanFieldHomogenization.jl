@@ -1,6 +1,7 @@
 # =============================================================================
 #  trapezoidal.jl — discrete representation of a Stieltjes / Volterra
-#  integral on a time grid via the trapezoidal rule of sanahuja2013.
+#  integral on a time grid via the trapezoidal rule of bazant1972, as
+#  sanahuja2013 applies it to homogenization.
 #
 #  Given a kernel `f(t, t')` (scalar, tensor, or 6×6 matrix), build the
 #  lower-block-triangular matrix `M` of size `(B·n) × (B·n)` such that
@@ -27,7 +28,7 @@ Build the discrete ``(Bn)\\times(Bn)`` lower-block-triangular matrix
 representing the Stieltjes integral
 ``y(t_i) = \\int_0^{t_i} f(t_i, \\tau)\\,\\mathrm{d}x(\\tau)``
 on the time grid `times` ``= (t_1, \\dots, t_n)`` using the trapezoidal
-rule of [sanahuja2013](@citet).  ``B = 1`` for scalar-valued kernels, ``B = 6``
+rule of [bazant1972](@citet), as [sanahuja2013](@citet) applies it.  ``B = 1`` for scalar-valued kernels, ``B = 6``
 for 4-tensor- or ``6\\times 6``-matrix-valued kernels (Mandel form), ``B = 3``
 for 2-tensor- or ``3\\times 3``-matrix-valued ones; in the plane, ``B = 3`` for a
 4-tensor of the plane (Mandel form) and ``B = 2`` for a 2-tensor.

@@ -91,7 +91,7 @@ approaches compare the same material, which is what the
 ```@example vo
 law_max = maxwell_iso(5.0, 2.0, 1.0, 0.5)     # 3k e^{-t/1} 𝕁 + 2μ e^{-t/0.5} 𝕂: k, μ, then their times
 law_kel = kelvin_iso(3.0, 1.0, [5.0], [2.0], [1.0], [0.5])   # creep: k₀, μ₀, then one Kelvin branch
-law_el = heaviside_law(TensISO{3}(15.0, 4.0))  # elastic: C H(t - t′)
+law_el = heaviside_law(iso_stiffness(5.0, 2.0))  # elastic: C H(t - t′)
 nothing # hide
 ```
 
@@ -247,7 +247,8 @@ is one line of Julia; [`homogenize_alv`](@ref) computes such estimates for every
     composition, its matrix inverse the Volterra inverse, so it goes wherever such a
     matrix goes. `Matrix(R)` writes it out in full.
 
-The matrix is that of the trapezoidal rule of [sanahuja2013](@citet): on the grid
+The matrix is that of the trapezoidal rule of [bazant1972](@citet), applied to
+homogenization by [sanahuja2013](@citet): on the grid
 ``(t_1, \dots, t_n)`` the integral becomes a block lower-triangular matrix of
 ``6\times 6`` blocks at order 4, ``3\times 3`` at order 2. [`trapezoidal_matrix`](@ref)
 writes it out for a law, and [`volterra_inverse`](@ref) inverts such a matrix by
@@ -359,7 +360,7 @@ aligned oblate spheroids:
 ```@example vo
 cell = RVE()
 add_phase!(cell, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
-add_phase!(cell, :I, Ellipsoid(1.0, 1.0, 0.5), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = 0.2)
+add_phase!(cell, :I, Ellipsoid(1.0, 1.0, 0.5), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.2)
 C_eff = homogenize_alv(cell, MoriTanaka(), :C; times)
 ```
 
@@ -409,7 +410,7 @@ A_core = gradient_gradient_concentration_alv(grain, law_M, times; layer = 1)
 size(A_core)                             # 6n × 6n, the instants of `times`
 ```
 
-With a single layer, the kernel is that of the Eshelby route for a homogeneous
+With a single layer, the kernel is that of the Eshelby approach for a homogeneous
 spheroid, [`hill_kernel`](@ref) and [`dilute_concentration_alv`](@ref):
 
 ```@example vo
@@ -749,7 +750,7 @@ That splits the schemes in two:
 ```@example vo
 iso_cell = RVE()          # randomly oriented cracks: the orientation average makes this legitimate
 add_phase!(iso_cell, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
-add_phase!(iso_cell, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = 0.3)
+add_phase!(iso_cell, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.3)
 add_phase!(iso_cell, :F, PennyCrack(1.0), Dict(:C => law_M); density = 0.1, symmetrize = :iso)
 homogenize_alv(iso_cell, SelfConsistent(), :C; times)
 ```
@@ -784,7 +785,7 @@ axis,
 for the self-consistent scheme, the inverse on the right:
 
 ```@example vo
-fiber_law = ViscoLaw((t, tp) -> t < tp ? zero(TensISO{3}(90.0, 40.0)) : TensISO{3}(90.0, 40.0), :relaxation)
+fiber_law = ViscoLaw((t, tp) -> t < tp ? zero(iso_stiffness(30.0, 20.0)) : iso_stiffness(30.0, 20.0), :relaxation)
 aligned = RVE()
 add_phase!(aligned, :M, LayeredCylinder((1.0,), (law_M,)), Dict(:C => law_M); fraction = :rest)
 add_phase!(aligned, :F, LayeredCylinder((0.8, 1.0), (fiber_law, law_M)), Dict(:C => fiber_law); fraction = 0.4)
@@ -875,7 +876,7 @@ using ForwardDiff
 # with respect to a volume fraction: substitute it with `set_param`
 base = RVE()
 add_phase!(base, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
-add_phase!(base, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = 0.2)
+add_phase!(base, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.2)
 dμ_df = ForwardDiff.derivative(0.2) do f
     μ_relax(homogenize_alv(set_param(base, AmountParameter(:I), f), MoriTanaka(), :C; times))
 end
@@ -889,7 +890,7 @@ function μ_of(p)
     f, k_M, μ_M = p
     c = RVE()
     add_phase!(c, :M, Ellipsoid(1.0), Dict(:C => maxwell_iso(k_M, μ_M, 1.0, 0.5)); fraction = :rest)
-    add_phase!(c, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = f)
+    add_phase!(c, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = f)
     return μ_relax(homogenize_alv(c, MoriTanaka(), :C; times))
 end
 ForwardDiff.gradient(μ_of, [0.2, 5.0, 2.0])
@@ -939,3 +940,5 @@ Mandel `(1, 1)` block, `≤ 1e-6` on the full matrix).
   non-aging ones on the same material.
 * Applications: [Aging creep of solidifying cementitious materials](@ref app-aging-creep)
   and [Aging basic creep of concrete](@ref app-aging-basic-creep).
+
+Next in this chapter: [Poromechanics](@ref manual-poromechanics) — the Biot tensor and modulus of a porous cell.

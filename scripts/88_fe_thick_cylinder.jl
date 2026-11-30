@@ -7,7 +7,7 @@
 #
 # Two runs on the same geometry:
 #
-# 1. a **linear** composite (Mori-Tanaka, spherical inclusions), checked against
+# 1. a **linear** composite (Mori–Tanaka, spherical inclusions), checked against
 #    the closed-form Lamé solution — this validates the coupling itself, since
 #    any discrepancy can only come from the coupling implementation;
 # 2. a **microcracked** solid whose cracks close under compression, which has no

@@ -274,7 +274,7 @@ single-valued, would add ``2\pi\mathrm{i}\,(\kappa+1)\,c\,z`` to
 ``2\mu\,(u_x+\mathrm{i}\,u_y)`` after one turn. Only the terms in ``1/z``
 of ``\varphi'`` and ``\psi'`` then make ``\varphi`` and ``\psi`` multi-valued
 ([Holomorphic functions and conformal maps](@ref th-holomorphic-functions),
-section 5): ``\varphi=A\log z+\varphi_*``, ``\psi=B\log z+\psi_*``, with
+section 7): ``\varphi=A\log z+\varphi_*``, ``\psi=B\log z+\psi_*``, with
 ``\varphi_*``, ``\psi_*`` single-valued. After one counterclockwise turn
 around the hole, ``\varphi`` increases by ``2\pi\mathrm{i}A``,
 ``\overline{\psi}`` by ``\overline{2\pi\mathrm{i}B}=-2\pi\mathrm{i}\,\overline{B}``,
@@ -347,7 +347,7 @@ is unchanged and
 ``2\mathrm{i}\,\tau`` before and ``2\mathrm{i}\,\tau\,\mathrm{e}^{2\mathrm{i}\alpha}``
 after). The frame ``(\underline{e}_\rho,\underline{e}_\theta)`` of the map has
 ``\mathrm{e}^{2\mathrm{i}\alpha}=\zeta^2\,\omega'(\zeta)^2/(\rho^2\,\lvert\omega'(\zeta)\rvert^2)=\zeta^2\,\omega'(\zeta)/(\rho^2\,\overline{\omega'(\zeta)})``
-([Holomorphic functions](@ref th-holomorphic-functions), section 6), and
+([Holomorphic functions](@ref th-holomorphic-functions), section 8), and
 ``\bar z=\overline{\omega(\zeta)}``:
 
 ```math
@@ -760,8 +760,10 @@ gives ``l(\mu)>0``: the four roots are complex. The coefficients being real,
 they are two pairs of conjugates; ``\mu_1`` and ``\mu_2`` denote the two of
 positive imaginary part.
 
-**The isotropic medium** has ``a_{11}=a_{22}=1/(4k)+1/(4\mu)``,
-``a_{12}=1/(4k)-1/(4\mu)``, ``a_{66}=1/\mu``, ``a_{16}=a_{26}=0``, so that
+**The isotropic medium**, of bulk modulus ``k`` and shear modulus written
+``G`` in this section, where ``\mu`` is the root, has
+``a_{11}=a_{22}=1/(4k)+1/(4G)``,
+``a_{12}=1/(4k)-1/(4G)``, ``a_{66}=1/G``, ``a_{16}=a_{26}=0``, so that
 ``2a_{12}+a_{66}=2a_{11}`` and ``l(\mu)=a_{11}\,(\mu^2+1)^2``: the double root
 ``\mu_1=\mu_2=\mathrm{i}``, for which ``x+\mu y=z``. The isotropic theory
 is the degenerate case of the anisotropic one.
@@ -774,7 +776,7 @@ roots kept (section 9) against the pair of the package:
 ```@example thpotentials
 using LinearAlgebra
 
-# an orthotropic sheet of Young's moduli E₁, E₂, shear modulus G and Poisson's
+# an orthotropic sheet of Young moduli E₁, E₂, shear modulus G and Poisson's
 # ratio ν₁ (under a stress along its first axis), that axis at the angle γ from e₁
 sheet(E₁, E₂, G, ν₁, γ) = TensOrtho(inv([1/E₁ -ν₁/E₁ 0; -ν₁/E₁ 1/E₂ 0; 0 0 1/(2G)]), Basis(γ))
 C₀ = sheet(1.0, 0.3, 0.12, 0.25, 0.4)
@@ -1136,7 +1138,7 @@ maximum(traction), maximum(abs, hoop_roots .- contour_stress(hole, Σ, θs, C₀
 
 The symmetric ``U`` and ``V`` equal their definitions, and the mean strain of
 the formulas above is that of the concentration tensor of the package, which
-also agrees with the route through the Hill tensor of the ellipse turned by
+also agrees with the approach through the Hill tensor of the ellipse turned by
 ``\arg(m)/2``:
 
 ```@example thpotentials
@@ -1263,7 +1265,7 @@ turned = ((s′ * (cos(γ)^2 - sin(γ)^2) + 2cos(γ) * sin(γ) * (1 - p′)) / d
 ### Lekhnitskii's orthotropic plate
 
 [Lekhnitskii](@cite lekhnitskii1981) (section 31) writes the plate in its axes
-with Young's moduli ``E_1`` and ``E_2``, shear modulus ``G`` and Poisson's ratio
+with Young moduli ``E_1`` and ``E_2``, shear modulus ``G`` and Poisson ratio
 ``\nu_1``, so that ``a_{11}=1/E_1``, ``a_{22}=1/E_2``,
 ``a_{12}=-\nu_1/E_1`` and ``a_{66}=1/G``, and uses two real parameters
 (equation (31.1)), written here ``k_{\mathrm{L}}`` and ``n_{\mathrm{L}}``:
@@ -1340,7 +1342,7 @@ outside it ([Holes given by a conformal map](@ref th-conformal-mapping),
 section 2). ``G-\Psi`` is then holomorphic outside the disk, continuous up to
 the circle, and zero on it: each of its coefficients, an integral over the
 circle ([Holomorphic functions and conformal maps](@ref th-holomorphic-functions),
-section 4), vanishes, and the condition, written on the circle, holds in the
+section 6), vanishes, and the condition, written on the circle, holds in the
 whole matrix:
 
 ```math
@@ -1481,7 +1483,7 @@ maximum(edge), round.(far; digits = 4)
 The stress satisfies equilibrium: with the Jacobian of
 ``(\sigma_{xx},\sigma_{yy},\sqrt2\,\sigma_{xy})`` with respect to
 ``(x,y)``, by dual numbers, the two components of
-``\operatorname{div}\boldsymbol{\sigma}`` vanish:
+``\underline{\operatorname{div}}\,\boldsymbol{\sigma}`` vanish:
 
 ```@example thpotentials
 stress_divergence(stress, x) = (J = ForwardDiff.jacobian(stress, x); (J[1, 1] + J[3, 2] / √2, J[3, 1] / √2 + J[2, 2]))
@@ -1677,7 +1679,7 @@ anisotropic conductor, with one complex variable instead of two. This section
 gives its gradient concentration tensor.
 
 **The variable.** Let ``\boldsymbol{K}`` be a symmetric conductivity of the
-plane, ``\underline{q}=-\boldsymbol{K}\cdot\operatorname{grad}T`` the flux of
+plane, ``\underline{q}=-\boldsymbol{K}\cdot\underline{\operatorname{grad}}\,T`` the flux of
 the temperature ``T``, and ``\operatorname{div}\underline{q}=0``, that is
 ``K_{xx}\,\partial_{xx}T+2K_{xy}\,\partial_{xy}T+K_{yy}\,\partial_{yy}T=0``. A
 function ``T=\operatorname{Re}f(z_\mu)``, ``z_\mu=x+\mu\,y``, has
@@ -1697,7 +1699,7 @@ the operator factors as
 every solution on a simply connected domain is of this form. For an isotropic
 conductivity ``\mu=\mathrm{i}`` and ``z_\mu=z``.
 
-**The flux.** With ``\operatorname{grad}T=(\operatorname{Re}f',\operatorname{Re}(\mu f'))``,
+**The flux.** With ``\underline{\operatorname{grad}}\,T=(\operatorname{Re}f',\operatorname{Re}(\mu f'))``,
 
 ```math
 q_y=-\operatorname{Re}\bigl[(K_{xy}+K_{yy}\,\mu)\,f'\bigr]=-\operatorname{Re}(c\,f'),
@@ -1854,9 +1856,7 @@ isotropic and in an anisotropic plate, the stress ahead of its tip and the
 same hole as an insulator are computed in
 [The elliptic hole, from an isotropic to an anisotropic plate](@ref app-elliptic-hole).
 The functions and maps used here are recalled in
-[Holomorphic functions and conformal maps](@ref th-holomorphic-functions). The
-theory chapter closes here; [Getting started](@ref getting-started) and the
-[Manual](@ref man-index) put the whole chain to use.
+[Holomorphic functions and conformal maps](@ref th-holomorphic-functions).
 
 The next appendices use the same tools in the frequency domain:
 [Causality and the relations of Kramers and Kronig](@ref th-kramers-kronig)

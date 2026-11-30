@@ -16,12 +16,12 @@
 #    `:whole_pores` — every layer is a separate ellipsoidal inclusion.
 #    `:layers`      — pore + N solidifying shells form a single
 #                     `LayeredSphere` inclusion (the *composite-sphere*
-#                     topology of @sanahuja2013).  Requires the bulk
+#                     topology of @sanahujaCONCREEP2013).  Requires the bulk
 #                     and shear ALV recurrences from
 #                     `Viscoelasticity/layered_alv.jl`.
 #
 #  At every loading age t_0 the script computes the effective uniaxial
-#  creep compliance `J^E_eff(t, t_0)` via Mori-Tanaka time-domain
+#  creep compliance `J^E_eff(t, t_0)` via Mori–Tanaka time-domain
 #  homogenization, comparing the **history-dependent** (a layer becomes
 #  active when its setting time is reached during the experiment) and
 #  the **frozen** approach (microstructure is fixed at t_0).
@@ -341,7 +341,7 @@ plot!(
 # Cross-check : the ALV creep curve must start exactly on the elastic
 # reference, `J^E_eff(t_0, t_0) = 1 / E^hom(t_0)`.  The two are computed by
 # entirely different code paths (time-domain Volterra algebra vs the
-# elastic Mori-Tanaka estimate), so agreement is a genuine validation.
+# elastic Mori–Tanaka estimate), so agreement is a genuine validation.
 println("\nCross-check  E₀ · J^E_eff(t₀, t₀)  vs  E₀ / E^hom(t₀) :")
 @printf "  %8s  %12s  %12s  %10s\n" "t₀" "ALV start" "elastic" "rel. err."
 for (k, t_0) in enumerate(loading_ages)

@@ -338,3 +338,7 @@ and 4 threads take 29.4 s where one takes 92.5 s (3.2 times faster), 8 threads
 26.8 s; every run computes the same solution.
 
 ![time of a load step against the number of Julia threads](../assets/fe_coupling/fenicsx/thread_scaling.svg)
+
+## Where to go next
+
+Next in this chapter: [Thick-walled cylinder](@ref fe-thick-cylinder) — worked model, checked against Lamé, then with closing cracks.

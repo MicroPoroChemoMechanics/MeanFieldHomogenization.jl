@@ -117,7 +117,7 @@ symmetry.
 
 ## Where to go next
 
-The applications of the section *Cracked and saturated rocks* follow these
+The applications of the section *Rocks: cracks, fluids and waves* follow these
 calls on data of the literature: the dispersion of a cracked rock by squirt
 flow ([Squirt flow in a cracked rock](@ref app-squirt-dispersion)), the cracks of
 a gneiss read on its velocities ([Cracks of the KTB gneiss](@ref app-ktb-cracks)),

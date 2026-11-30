@@ -43,11 +43,12 @@ Moed, ε = k + 4μ / 3, -1e-3
 (drained[:σ11][end] - Moed * ε, drained[:φ][end] - b * ε,
  undrained[:p][end] + M * b * ε, undrained[:σ11][end] - (Moed + b^2 * M) * ε)
 #
-# ## The same tests on the fractured rock of ARMA 2011
+# ## The same tests on a fractured rock
 #
-# The fractured-reservoir material of [barthelemyARMA2011](@citet), built in
-# [Building a fractured-rock material](@ref fe-fractured-rock), is a material of
-# the same contract with the same two fields. Its stiffness and its Biot
+# The fractured-reservoir material of the model of [barthelemyARMA2011](@citet),
+# built in [Building a fractured-rock material](@ref fe-fractured-rock) with the
+# illustrative parameters of that page (not those of the paper), is a material of
+# the same interface with the same two fields. Its stiffness and its Biot
 # parameters come from a homogenization of the rock and its fractures, and its
 # fractures close under compression. The driver runs it along the same paths:
 #
@@ -67,3 +68,7 @@ rock_drained[:σ33][end], rock_undrained[:σ33][end], rock_undrained[:p][end]
 # the load as pore pressure. Here the Biot coefficient and modulus are not
 # parameters but results of the homogenization, recomputed as the fractures open
 # or close.
+
+# ## Where to go next
+#
+# Next in this chapter: [Homogenizing nonlinear phases: secant methods](@ref ml-theory-secant) — the linear comparison composite, the classical and the modified secant methods; two power-law phases against the Voigt bound.

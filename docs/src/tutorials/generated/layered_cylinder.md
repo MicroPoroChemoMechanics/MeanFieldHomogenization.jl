@@ -159,7 +159,7 @@ contents = vcat(0.0, 0.005, 0.01, 0.02, range(0.04, 0.45; length = 9))
 bare = LayeredCylinder((a,), (C_fiber,))
 p_ET = plot(; xlabel = "carbon fraction ϕ", ylabel = "E_T (GPa)", legend = :topleft,
     title = "Transverse modulus, a = 3.5 µm, e = 0.5 µm, kₙ = kₜ = 20 GPa/µm", titlefontsize = 10)
-for (scheme, name, ls) in ((MoriTanaka(), "Mori-Tanaka", :solid), (SelfConsistent(), "self-consistent", :dash), (DifferentialScheme(), "differential", :dot))
+for (scheme, name, ls) in ((MoriTanaka(), "Mori–Tanaka", :solid), (SelfConsistent(), "self-consistent", :dash), (DifferentialScheme(), "differential", :dot))
     plot!(p_ET, contents, [composite(ϕ, fiber; scheme)[1] for ϕ in contents]; label = name * ", coated", color = 1, ls)
     plot!(p_ET, contents, [composite(ϕ, bare; scheme)[1] for ϕ in contents]; label = name * ", bare", color = 2, ls)
 end
@@ -228,13 +228,17 @@ R = Matrix(homogenize_alv(rve, MoriTanaka(), :C; times))
 J = volterra_inverse(R; block_size = 6)
 creep(i) = [sum(J[6(s - 1) + i, 6(r - 1) + i] for r in 1:s) for s in eachindex(times)]
 plot(times[2:end], 1.0e3 .* creep(1)[2:end]; xscale = :log10, yscale = :log10, label = "transverse, J₁₁", xlabel = "t (days)",
-    ylabel = "creep function (1/TPa)", legend = :topleft, title = "Coated-fiber composite, f = 0.6, Mori-Tanaka", titlefontsize = 10)
+    ylabel = "creep function (1/TPa)", legend = :topleft, title = "Coated-fiber composite, f = 0.6, Mori–Tanaka", titlefontsize = 10)
 plot!(times[2:end], 1.0e3 .* creep(3)[2:end]; label = "axial, J₃₃")
 ````
 
 The axial creep is held by the elastic fibers; the transverse one follows the
 matrix. The aging cylinder is the elastic one evaluated on Volterra matrices
 ([theory, section 10](@ref th-layered-cylinder)).
+
+## Where to go next
+
+Next in this chapter: [Layered cylinder: modes and transfer relations, symbolically](@ref tut-layered-cylinder-symbolic) — the modes of the four problems of a coaxial fiber, the conditions at an interface, and the order of the factors when the moduli do not commute.
 
 ---
 

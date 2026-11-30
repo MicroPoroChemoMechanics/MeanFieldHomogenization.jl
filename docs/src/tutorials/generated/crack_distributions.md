@@ -123,7 +123,7 @@ normal = TensND.vecbasis(crack.basis, :cov)[:, 3]
 
 Three schemes, and they do not merely differ in value — they differ in
 *behavior*. `MoriTanaka` and `DiluteDual` coincide exactly here: a crack has
-no volume, so the Mori-Tanaka denominator reduces to the identity and the
+no volume, so the Mori–Tanaka denominator reduces to the identity and the
 scheme collapses onto the dilute compliance estimate. That is not a bug, it is
 what the crack limit does to the algebra.
 
@@ -134,7 +134,7 @@ const ASC = AsymmetricSelfConsistent(; abstol = 1.0e-8, maxiters = 400, select_b
 kμ_iso(rve, scheme) = k_mu(best_fit_iso(homogenize(rve, scheme, :C)))
 
 for (name, scheme) in (
-        ("Mori-Tanaka", MoriTanaka()), ("DiluteDual", DiluteDual()),
+        ("Mori–Tanaka", MoriTanaka()), ("DiluteDual", DiluteDual()),
         ("SelfConsistent", SC), ("Asym. SC", ASC),
     )
     k, μ = kμ_iso(rve_isotropic(ε), scheme)
@@ -168,14 +168,14 @@ section is where that becomes visible.
 
 `SelfConsistent` iterates on the stiffness, `AsymmetricSelfConsistent` on the
 compliance. **Both percolate** — the effective moduli reach zero at a finite
-crack density, unlike Mori-Tanaka, which only decays asymptotically — but they
+crack density, unlike Mori–Tanaka, which only decays asymptotically — but they
 do so at *different* densities, and that is the practical difference between
 them. The compliance form gives up first.
 
 ````@example crack_distributions
 εs = range(0.0, 1.3; length = 131)
 curves = Dict(
-    "Mori-Tanaka" => [kμ_iso(rve_isotropic(e), MoriTanaka()) for e in εs],
+    "Mori–Tanaka" => [kμ_iso(rve_isotropic(e), MoriTanaka()) for e in εs],
     "SelfConsistent" => [kμ_iso(rve_isotropic(e), SC) for e in εs],
     "Asym. SC" => [kμ_iso(rve_isotropic(e), ASC) for e in εs],
 )
@@ -222,7 +222,7 @@ p_iso = plot(;
     title = "Isotropic crack distribution (E₀ = 1, ν₀ = 0.2)"
 )
 for (name, color) in (
-        ("Mori-Tanaka", :black), ("SelfConsistent", :orange),
+        ("Mori–Tanaka", :black), ("SelfConsistent", :orange),
         ("Asym. SC", :red),
     )
     plot!(
@@ -338,7 +338,7 @@ round.(collect(TensND.ti_params_from_mandel(TensND.mandel(C_par_asc))); digits =
 ## Isotropic against parallel, at equal density
 
 The last comparison is the point of the whole page: same cracks, same
-``\varepsilon``, and a Young's modulus that depends on the direction it is
+``\varepsilon``, and a Young modulus that depends on the direction it is
 measured in only in the second case.
 
 ````@example crack_distributions
@@ -357,7 +357,7 @@ dirs = [cos(a) .* collect(normal) .+ sin(a) .* t̂ for a in angles]
 
 p_dir = plot(;
     proj = :polar, size = (620, 560), legend = :bottomleft,
-    title = "Young's modulus in the plane of the crack normal, ε = $ε"
+    title = "Young modulus in the plane of the crack normal, ε = $ε"
 )
 plot!(
     p_dir, angles, [young_along(C_iso, d) for d in dirs];
@@ -383,10 +383,12 @@ infinite matrix. [Validating a finite-element crack](@ref tut-fe-crack) solves
 the same crack by finite elements in a bounded cell, and shows what the
 corrected boundary condition of
 [The finite Eshelby cell with a corrected boundary condition](@ref th-corrected-cell)
-does to the convergence towards that closed form. The orientation average that
+does to the convergence toward that closed form. The orientation average that
 `IsoSymmetrize()` performs, and how it differs from a best-fit projection onto
 a symmetry class, is the subject of
 [Symmetrization showcase: exact average vs best-fit projection](@ref tut-symmetrization).
+
+Next in this chapter: [Cracks from their intensity factors](@ref tut-rice-cracks) — the annular crack, the circular arc and the crack around a spherical pore, whose contributions follow from the integration of their intensity factors along their growth.
 
 ---
 

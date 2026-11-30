@@ -2,7 +2,7 @@
 #  25_echoes_crosscheck.jl
 #
 #  Cross-validation of MeanFieldHomogenization.Schemes against:
-#   * the Christensen 1990 closed form for the iso 2-phase Mori-Tanaka bulk
+#   * the Christensen 1990 closed form for the iso 2-phase Mori–Tanaka bulk
 #     modulus (analytical reference);
 #   * the iso-porous self-consistent benchmark from the ECHOES reference
 #     implementation this Julia port is validated against.
@@ -18,7 +18,7 @@ using MeanFieldHomogenization
 using TensND
 using Printf
 
-# ── Christensen 1990 closed-form Mori-Tanaka bulk for iso 2-phase ─────────
+# ── Christensen 1990 closed-form Mori–Tanaka bulk for iso 2-phase ─────────
 #
 #   k_MT = k_m + f (k_i - k_m) / (1 + (1-f)(k_i - k_m)/(k_m + 4μ_m/3))
 #   μ_MT = μ_m + f (μ_i - μ_m) / (1 + (1-f)(μ_i - μ_m)/(μ_m + ζ_m))
@@ -31,7 +31,7 @@ function mt_closed_form(km, μm, ki, μi, f)
     return (k_eff, μ_eff)
 end
 
-println("=== Mori-Tanaka — Christensen 1990 cross-check ===")
+println("=== Mori–Tanaka — Christensen 1990 cross-check ===")
 println()
 println("Inputs : matrix (k_m, μ_m) = (10, 5),  inclusion (k_i, μ_i) = (40, 20)")
 println()
@@ -65,7 +65,7 @@ println("Inputs : matrix (E, ν) = (1, 0) ⇒ (k_m, μ_m) = (1/3, 0.5);")
 println("         spherical pores with vanishingly small moduli (≈0).")
 println()
 
-# Compatible with the Hashin-Shtrikman lower bound on a porous iso material.
+# Compatible with the Hashin–Shtrikman lower bound on a porous iso material.
 # We take k_pore, μ_pore = 1e-6 (numerically tiny but non-zero) to keep the
 # stiffness invertible at every iteration.
 function porous_iso(f, scheme)

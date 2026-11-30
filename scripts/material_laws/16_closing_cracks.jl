@@ -331,3 +331,7 @@ check_material_interface(rock; verbose = false)
 #   the [anisotropy induced by a stress](@ref app-stress-induced-anisotropy).
 # - The law has two fields and runs in a coupled finite-element computation as the
 #   poroelastic laws of the [finite-element coupling](@ref fe-quickstart) do.
+
+# ## Where to go next
+#
+# Next in this chapter: [The strength of a porous plastic solid](@ref ml-theory-strength) — the rigid–plastic limit of the secant method, a strength domain from a phase law, normality.

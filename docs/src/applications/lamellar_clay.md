@@ -376,7 +376,7 @@ entirely by the repulsion between platelets at the nanometer scale.
 
 ```@example lamellar
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 φs = range(0.004, 0.2495; length = 200)
 μ̂(v) = Float64(tsubs(ys, φ => Sym(v)))

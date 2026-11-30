@@ -2,7 +2,7 @@
 
 julia_version = "1.13.4"
 manifest_format = "2.1"
-project_hash = "b19f98c0279457632979b6c70c43375b5eda386b"
+project_hash = "dd2ef675f62a770b0f43da4f1919438549e98506"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -1301,7 +1301,7 @@ weakdeps = ["SparseArrays"]
 deps = ["Dates", "Elliptic", "FFTA", "ForwardDiff", "HTTP", "InteractiveUtils", "JSON", "Krylov", "LinearAlgebra", "Malt", "OrdinaryDiffEqTsit5", "Polynomials", "Printf", "QuadGK", "Random", "SimpleNonlinearSolve", "SpecialFunctions", "StaticArrays", "TOML", "TensND", "Tensors"]
 path = "../.."
 uuid = "c1e5f8a3-7b2d-4a6c-9e4f-3b8a2c5d7e9f"
-version = "0.28.1"
+version = "0.32.0"
 
     [deps.MeanFieldHomogenization.extensions]
     MeanFieldHomogenizationDECUHRExt = ["DECUHR", "Integrals"]
@@ -2266,7 +2266,7 @@ version = "0.1.3"
 deps = ["ForwardDiff", "LinearAlgebra", "Random", "Rotations", "SpecialFunctions", "StaticArrays", "SymPyCore", "Symbolics", "Tensors"]
 path = "../../../TensND.jl"
 uuid = "474b5345-2588-4284-8a58-2430a1a40cb0"
-version = "0.13.0"
+version = "0.18.1"
 
     [deps.TensND.extensions]
     TensNDSymPyPythonCallExt = "SymPyPythonCall"

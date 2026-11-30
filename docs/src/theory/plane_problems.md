@@ -59,7 +59,7 @@ strain of an isotropic material of Lamé constants ``\lambda`` and ``\mu``,
 ``k=\lambda+\mu``; in plane stress ``\lambda`` is replaced by
 ``\lambda^*=2\lambda\mu/(\lambda+2\mu)``, and ``k=\lambda^*+\mu=E/(2(1-\nu))``.
 
-The same tensor is read with two pairs of Young's modulus and Poisson's ratio.
+The same tensor is read with two pairs of Young modulus and Poisson ratio.
 Read as the plane strain of a material of space, its ``E`` and ``\nu`` are
 those of that material,
 

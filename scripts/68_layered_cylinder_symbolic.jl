@@ -314,3 +314,7 @@ residual((Χʳ - 1) * bh, (Χʳ + 2) * bh, 3)
 # The same radial problems are written as systems of the first order, crossed
 # by the power of a matrix, in
 # [Layered cylinder: the systems of the first order, symbolically](@ref tut-layered-cylinder-first-order-symbolic).
+
+# ## Where to go next
+#
+# Next in this chapter: [Layered cylinder: the systems of the first order, symbolically](@ref tut-layered-cylinder-first-order-symbolic) — the systems of the loading modes of a layer isotropic or transversely isotropic about the axis, the axial strain as a second member, and the transfer of the modes found again.

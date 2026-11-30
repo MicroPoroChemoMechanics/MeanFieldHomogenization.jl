@@ -236,7 +236,7 @@ instants or a [`TimeGrid`](@ref)): a relaxation ``R(t,t')``, a creep compliance
 ``J(t,t')``, an aging conductivity, … It maps the values of a history on the grid
 to the values of the response, ``\\sigma(t_i)=\\int_0^{t_i}R(t_i,\\tau)\\,
 \\mathrm{d}\\varepsilon(\\tau)``, by the trapezoidal rule of
-[sanahuja2013](@citet).
+[bazant1972](@citet).
 
 It is built from
 

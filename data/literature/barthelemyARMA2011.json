@@ -1,0 +1,248 @@
+{
+ "schema": "mfh-literature/1",
+ "source": {
+  "key": "barthelemyARMA2011",
+  "doi": null,
+  "citation": "Barthélémy, J.-F., Daniel, J.-M. (2011). Multiscale hydromechanical coupling for finite-element simulations of fractured reservoirs. Proceedings of the 45th US Rock Mechanics / Geomechanics Symposium, San Francisco, CA, June 26-29, 2011, American Rock Mechanics Association, paper ARMA 11-557.",
+  "location": "Section 3.2 and Table 2, Figs. 6 and 7, p. 7 (well test); Section 3.1 and Table 1, pp. 5-6 (consolidation column)"
+ },
+ "transcription": {
+  "from": "the published article (PDF), text layer read and checked on rendered pages",
+  "checked_against_source": true,
+  "note": "Tables 1 and 2 and the parameters of Sections 3.1 and 3.2 were read from the text layer and compared with the pages rendered at 200-300 dpi. The two curves of Fig. 7 were digitized from the embedded raster image (calibrated on its gridlines); the end-of-draw-down values are given to the resolution of the plot. The paper has no DOI: none is registered at Crossref, and the record (paper 557, session Coupled Geomechanics Modeling, Vol. 1 p. 44) was checked in the table of contents of the printed proceedings (Curran Associates, ISBN 978-1-61839-154-4)."
+ },
+ "quantities": {
+  "welltest_E_solid": {
+   "value": 30.0,
+   "unit": "GPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.2, p. 7",
+   "description": "Young modulus of the elastic solid phase of the well-test reservoir."
+  },
+  "welltest_nu_solid": {
+   "value": 0.3,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.2, p. 7",
+   "description": "Poisson ratio of the elastic solid phase of the well-test reservoir."
+  },
+  "welltest_reservoir_radius": {
+   "value": 3500.0,
+   "unit": "m",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.2, p. 7",
+   "description": "Radius of the cylindrical reservoir, the well being on its axis."
+  },
+  "welltest_reservoir_height": {
+   "value": 200.0,
+   "unit": "m",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.2, p. 7",
+   "description": "Height of the cylindrical reservoir."
+  },
+  "welltest_flow_rate": {
+   "value": 0.0005,
+   "unit": "m^3/s/m",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.2, item (i), p. 7",
+   "description": "Constant lineic flow rate produced along the well during the draw-down."
+  },
+  "welltest_drawdown_duration": {
+   "value": 24.0,
+   "unit": "h",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.2, item (i), p. 7",
+   "description": "Duration of the draw-down phase, followed by the build-up with the well closed."
+  },
+  "welltest_mesh_tetrahedra": {
+   "value": 5615,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Fig. 5 caption, p. 7",
+   "description": "Number of tetrahedra of the reservoir mesh of the paper."
+  },
+  "welltest_fig7_last_time": {
+   "value": 72.0,
+   "unit": "h",
+   "kind": "read on a figure",
+   "uncertainty": null,
+   "location": "Fig. 7, p. 7 (raster figure digitized at 400 dpi: gridlines at -0.5 MPa and 10 h steps used for calibration; line half-width about 0.01 MPa)",
+   "description": "Time at which the plotted build-up curves end (draw-down 24 h then about 48 h of build-up); the build-up duration is not stated in the text."
+  },
+  "welltest_M1_drawdown_24h": {
+   "value": -1.77,
+   "unit": "MPa",
+   "kind": "read on a figure",
+   "uncertainty": null,
+   "location": "Fig. 7, p. 7 (raster figure digitized at 400 dpi: gridlines at -0.5 MPa and 10 h steps used for calibration; line half-width about 0.01 MPa)",
+   "description": "Well pressure variation of model M1 (permeability frozen) at the end of the draw-down."
+  },
+  "welltest_M2_drawdown_24h": {
+   "value": -2.41,
+   "unit": "MPa",
+   "kind": "read on a figure",
+   "uncertainty": null,
+   "location": "Fig. 7, p. 7 (raster figure digitized at 400 dpi: gridlines at -0.5 MPa and 10 h steps used for calibration; line half-width about 0.01 MPa)",
+   "description": "Well pressure variation of model M2 (permeability updated with the apertures) at the end of the draw-down."
+  },
+  "welltest_fig6_kmax_scale_min": {
+   "value": 200.0,
+   "unit": null,
+   "kind": "read on a figure",
+   "uncertainty": null,
+   "location": "Fig. 6 color bar, p. 7",
+   "description": "Lower end of the color scale of the maximum principal permeability after the draw-down; the bar is labeled 'K 4' and carries no unit."
+  },
+  "welltest_fig6_kmax_scale_max": {
+   "value": 400.0,
+   "unit": null,
+   "kind": "read on a figure",
+   "uncertainty": null,
+   "location": "Fig. 6 color bar, p. 7",
+   "description": "Upper end of the color scale of the maximum principal permeability after the draw-down; no unit is printed."
+  },
+  "column_height": {
+   "value": 10.0,
+   "unit": "m",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.1, p. 5",
+   "description": "Height of the consolidation column."
+  },
+  "column_load": {
+   "value": 20.0,
+   "unit": "MPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.1, p. 5",
+   "description": "Constant compressive load applied on top of the column from t = 0."
+  },
+  "column_mesh_tetrahedra": {
+   "value": 120,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.1, p. 5",
+   "description": "Number of tetrahedra of the column mesh."
+  },
+  "column_E_solid": {
+   "value": 100.0,
+   "unit": "GPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.1, p. 5",
+   "description": "Young modulus of the elastic solid phase of the column."
+  },
+  "column_nu_solid": {
+   "value": 0.3,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.1, p. 5",
+   "description": "Poisson ratio of the elastic solid phase of the column."
+  },
+  "column_displacement_amplification": {
+   "value": 500,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.1 and captions of Figs. 2-4, p. 6",
+   "description": "Amplification factor of the displacements in the plotted deformed meshes."
+  }
+ },
+ "tables": {
+  "table2_welltest_fracture_families": [
+   {
+    "family": 1,
+    "dip_deg": 90.0,
+    "dip_azimuth_deg": 22.5,
+    "radius_m": 1.0,
+    "initial_aperture_m": 0.001,
+    "conductivity_m3": 6.7e-11,
+    "density": 0.37
+   },
+   {
+    "family": 2,
+    "dip_deg": 90.0,
+    "dip_azimuth_deg": 157.5,
+    "radius_m": 1.0,
+    "initial_aperture_m": 0.001,
+    "conductivity_m3": 6.7e-11,
+    "density": 0.37
+   }
+  ],
+  "table1_column_fracture_families": [
+   {
+    "family": 1,
+    "dip_deg": 0.0,
+    "dip_azimuth_deg": 0.0,
+    "radius_m": 0.1,
+    "initial_aperture_m_M2": 0.0001,
+    "initial_aperture_m_M3": 1e-05,
+    "conductivity_m3": 2e-14,
+    "density": 0.1
+   },
+   {
+    "family": 2,
+    "dip_deg": 45.0,
+    "dip_azimuth_deg": 0.0,
+    "radius_m": 0.1,
+    "initial_aperture_m_M2": 0.0001,
+    "initial_aperture_m_M3": 0.0001,
+    "conductivity_m3": 2e-13,
+    "density": 0.25
+   },
+   {
+    "family": 3,
+    "dip_deg": 45.0,
+    "dip_azimuth_deg": 180.0,
+    "radius_m": 0.1,
+    "initial_aperture_m_M2": 0.0001,
+    "initial_aperture_m_M3": 0.0001,
+    "conductivity_m3": 2e-13,
+    "density": 0.25
+   }
+  ],
+  "fig7_well_pressure_digitized": [
+   {
+    "t_h": 3.15,
+    "dp_M1_MPa": -1.375,
+    "dp_M2_MPa": -1.683
+   },
+   {
+    "t_h": 8.79,
+    "dp_M1_MPa": -1.579,
+    "dp_M2_MPa": -2.037
+   },
+   {
+    "t_h": 18.2,
+    "dp_M1_MPa": -1.724,
+    "dp_M2_MPa": -2.309
+   },
+   {
+    "t_h": 21.96,
+    "dp_M1_MPa": -1.756,
+    "dp_M2_MPa": -2.382
+   },
+   {
+    "t_h": 23.66,
+    "dp_M1_MPa": -1.77,
+    "dp_M2_MPa": -2.409
+   }
+  ]
+ },
+ "notes": [
+  "Table 2 and Table 1 call 'initial aperture' the full opening; the text (Section 1.2, p. 3) calls c_i the half-thickness and writes the half-aperture c_i = omega_i a_i, so omega_0 = aperture / (2 radius) = 5e-4 for Table 2.",
+  "Budiansky density d_i = N_i a_i^3 (Section 1, p. 2); conductivity is the intrinsic permeability times the aperture (Section 1.3, p. 4), in m^3.",
+  "The paper does not give the fluid viscosity, the well radius, the permeability of the matrix (taken as non-conducting: only the fracture network carries the flow, Section 1.3), the duration of the build-up, nor the unit of the Fig. 6 color bar.",
+  "The convention relating the dip azimuth to the axes of the mesh is not stated.",
+  "The ratio of the digitized M2 and M1 draw-downs at 24 h is 1.36 (range 1.35-1.38 over the line width)."
+ ]
+}

@@ -43,7 +43,7 @@ using Random
 using Printf
 using LinearAlgebra
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" before Literate runs
+gr();
 
 default(; left_margin = 5Plots.mm, bottom_margin = 5Plots.mm)
 ````

@@ -143,7 +143,7 @@ for ν in (0.0, 0.2, 0.3, 0.33, 0.45)
     @printf "%.2f   %.6f     %.6f          %.6f   %.6f\n" ν ψ approximate_ψ(ν) ψ / approximate_ψ(ν) 1 - 0.3ν
 end
 
-# The approximation overestimates the drop of stiffness by 10 % at
+# The approximation overestimates the drop of stiffness by 11 % at
 # ``\nu_0 = 0.33``. The same relation is printed in
 # [sevostianov2002](@citet) as Eq. (6.5), with the coefficient
 # ``2(1-\nu_0^2)/(2-\nu_0)``; Eq. (6.4a) of that article, from which it is
@@ -265,7 +265,7 @@ function foam_cell(p)
     return rve
 end
 estimates(p, scheme) = (young(homogenize(foam_cell(p), scheme, :C)) / E₀, conductivity(homogenize(foam_cell(p), scheme, :K)) / k₀)
-schemes = ("DiluteDual (NIA)" => DiluteDual(), "Mori-Tanaka" => MoriTanaka(), "differential" => DifferentialScheme(), "self-consistent" => SelfConsistent())
+schemes = ("DiluteDual (NIA)" => DiluteDual(), "Mori–Tanaka" => MoriTanaka(), "differential" => DifferentialScheme(), "self-consistent" => SelfConsistent())
 println("scheme             E/E₀ at p = 0.3   0.45   0.8      k/k₀ at p = 0.3   0.45   0.8")
 for (name, scheme) in schemes
     values = [estimates(p, scheme) for p in (0.3, 0.45, 0.8)]
@@ -292,7 +292,7 @@ plot(
 )
 
 # No single scheme follows both sets of measurements: the measured moduli lie
-# between the Mori-Tanaka and the differential curves, the measured
+# between the Mori–Tanaka and the differential curves, the measured
 # conductivities below all of them. The coefficient ``\psi`` that each scheme
 # implies, ``[(E_0 - E)/E]/[(k_0 - k)/k]`` on its own two estimates:
 
@@ -303,7 +303,7 @@ for (name, scheme) in schemes[1:3]
 end
 
 # In the non-interaction approximation ([`DiluteDual`](@ref)) and with Mori and Tanaka's scheme the ratio is that of
-# the contributions at every porosity: for pores, the Mori-Tanaka estimate is
+# the contributions at every porosity: for pores, the Mori–Tanaka estimate is
 # that of the non-interaction approximation with ``f`` replaced by ``f/(1-f)``, in both
 # properties alike. The differential scheme raises it with the porosity, to
 # 2.4 at ``p = 0.8``; the measurements, which follow the constant coefficient
@@ -422,10 +422,29 @@ end
 # of the isolated crack of the package; below, the table keeps one or two
 # significant digits. The equivalent radius falls fast with the width: a
 # ring of half the radius counts as a circular crack of radius ``0.71a``, a ring
-# of a tenth as one of ``0.26a``. The article's figures give smaller radii for
-# the half ring (about 0.54 and 0.49 for the two properties, read from its
-# Figs. 4a and 6b); the elastic radius of the package is the same by its two
-# routes, Rice's formula and the mean opening of the annulus at its final
+# of a tenth as one of ``0.26a``.
+#
+# The article draws the two radii against ``\lambda`` (its Figs. 4a and 6b) and
+# finds them within 3 % of each other. Read on its figures at ``\lambda = 0.5``,
+# beside the radius of the package and the cube root of ``3T``, ``T`` being the
+# value of Table 1:
+
+annular_q(name) = annular["quantities"][name]["value"]
+T_table(λ) = only(r["resistivity_change"] for r in rows_a if r["lambda"] == λ)
+(
+    package = cbrt(b_T(0.5) / b_T(1.0)),
+    Fig4a_elastic_ν₀_025 = annular_q("Reff_elastic_lambda0p5_nu0p25"),
+    Fig6b_conductive = annular_q("Reff_conductive_lambda0p5"),
+    cbrt_3T_at_05 = cbrt(3T_table(0.5)), cbrt_3T_at_1 = cbrt(3T_table(1.0)),
+)
+
+# The conductive curve of Fig. 6b is ``(3T)^{1/3}`` to within the reading, and it
+# reaches ``0.70`` rather than ``1`` before the full crack at ``\lambda = 1``,
+# where the figure jumps to 1; the elastic curves of Fig. 4a likewise reach 0.76
+# to 0.80. The radii drawn thus carry the normalization volume that the article
+# does not state, while the radius of the package is measured against the full
+# crack. The elastic radius of the package is the same by its two
+# approaches, Rice's formula and the mean opening of the annulus at its final
 # shape:
 
 cbrt(canonical_components(cod_tensor(annulus(0.5), C₀a; method = :opening))[3, 3] / B_nn(1.0))

@@ -53,8 +53,7 @@ three flat faces that had to be built in gray.
 
 ## What can be checked exactly
 
-Two of the three checks below are against their published work, and both pass;
-that is the headline of this section.
+Two of the three checks below are against their published work, and both pass.
 
 **The volume, to machine precision.** Their Eq. (2.7) and the closed form this
 package derives independently agree to ``7\times10^{-16}`` over the whole range,
@@ -164,7 +163,7 @@ above it.
 ``H_{1111}`` moves by less than 0.5 % for ``p \ge 0.7``, by 2 % at ``p = 0.5``
 and by 7 % at ``p = 0.4``: the field is singular at the
 conical points, and each refinement still raises the result.
-[A concave pore through every route](@ref app-pore-routes) sets these values
+[A concave pore through every approach](@ref app-pore-routes) sets these values
 beside the tabulated ones of a later study of the same family, on a finer mesh.
 
 ## The axisymmetric companion, where the data is tabulated
@@ -246,9 +245,8 @@ is presented as one.
 Its tables are self-consistent, and it is the tables this page compares against.
 Reproducing the *printed closed forms* literally does not return those tables, so
 four readings have to be adopted for the two to agree; each is checked on the
-`p = 1` row, where the answer is known independently. They are recorded here to
-save the next reader the same detective work, not as a criticism of a paper whose
-data is sound.
+`p = 1` row, where the answer is known independently. They are recorded here
+for the next reader; the data of the paper are sound.
 
 1. **`V*(p)` in Eqs. (3.10)–(3.11) is to be read as the *normalized* volume**
    `3g(p) = V*/(4π/3)`, not as the volume of Eq. (1.3). Read as the volume
@@ -265,6 +263,21 @@ None of this affects the tabulated values, which is why the tables are what this
 page compares against and the closed forms are not.
 
 ### The two tables, superimposed
+
+The tables are read from the package's literature file, with the inferred
+moduli above; the most concave row of each:
+
+```@example concave
+using MeanFieldHomogenization, JSON
+paper = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "sevostianovIJES2016.json"))
+moduli = Dict(k => q["value"] for (k, q) in paper["quantities"])
+rows = Dict(t => length(paper["tables"][t]) for t in ("table_B1", "table_B3", "table_B4"))
+(moduli = moduli, rows = rows, B1_p020 = first(paper["tables"]["table_B1"]), B4_p020 = first(paper["tables"]["table_B4"]))
+```
+
+```@example concave
+Main.show_literature("sevostianovIJES2016") # hide
+```
 
 All eighteen rows of their Table B.1 and all seventeen of their Table B.4,
 plotted as points against this package's Fourier cell as a line. Both are
@@ -291,8 +304,7 @@ agrees to 1.6 %, ``H_{1313}`` to 0.5 % except at two rows discussed below,
 and for ``p \ge 0.33`` the transverse block agrees to 0.75 %, which is at or
 below the change between their own two meshes.
 
-That is the agreement, and it is worth stating plainly before the disagreements:
-two independent finite-element formulations — theirs three-dimensional on a
+Two independent finite-element formulations — theirs three-dimensional on a
 million-node mesh, ours two-dimensional on sixty thousand — land on the same
 five-constant tensor over a shape family with no closed form.
 
@@ -349,7 +361,7 @@ section, on tetrahedra. At ``p = 0.30``:
 | [sevostianovIJES2016](@citet) | 1.81996 | 7.40550 | **1.64000** | 3.93922 |
 
 The octant gives ``k_0R_{11} = 1.36066``, **0.13 % from the two-dimensional
-value** and rising towards it as the level increases. Two independent
+value** and rising toward it as the level increases. Two independent
 discretizations of ours meet, and the tabulated value sits 17 % from both. The
 octant is not a variant of the Fourier cell: different mesher, different elements, different
 assembly, and no azimuthal modes anywhere — so a fault in the mode-1 transport
@@ -360,7 +372,7 @@ and both are closed-form.
 
 ### The transverse resistivity, and what we make of it
 
-Their ``k_0R_{11}`` column has a property worth noting: over
+Their ``k_0R_{11}`` column is nearly constant: over
 ``p \in [0.55, 0.95]`` it is **flat to 0.3 %** — 1.5055, 1.5059, 1.5075,
 1.5091, 1.5099, 1.5099, 1.5089, 1.5070, 1.5073 — while over the very same rows
 their own ``k_0R_{33}`` falls by 14 % and their ``H_{3333}`` by 22 %. It also
@@ -428,15 +440,16 @@ julia scripts/89_fe_concave_pores.jl      # the comparison, live
 
 ## Where to go next
 
-[A concave pore through every route](@ref app-pore-routes) sets the cell of this
+[A concave pore through every approach](@ref app-pore-routes) sets the cell of this
 page beside a published table, a network and a grid of Gaussians, component by
 component.
 
 The two cells of this page are the teachers of the supersphere and superspheroid
 surrogates described in [Neural-surrogate inclusions](@ref man-neural-inclusions),
 which replace the solve inside a scheme. The shape of the pores matters still
-more for the flow through them: the next page,
-[Stokes-to-Darcy permeability of porous media](@ref app-stokes-darcy), estimates
+more for the flow through them:
+[Stokes-to-Darcy permeability of porous media](@ref app-stokes-darcy), in the
+section on transport in pores, estimates
 the permeability from the Stokes flow in the pores, with inclusions whose
 response depends on their size.
 

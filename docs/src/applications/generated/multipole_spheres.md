@@ -77,7 +77,7 @@ headers = ("0", "10", "100", "1000", "∞")
 
 function comparison(kind, rows; nmax = 15)
     io = IOBuffer()
-    println(io, "| ``c`` | ", join(("``k_1/k_0 = $(h)``" for h in headers), " | "), " |")
+    println(io, "| c | ", join(("k₁/k₀ = $(h)" for h in headers), " | "), " |")
     println(io, "| :-- | ", join(fill(":--", length(headers)), " | "), " |")
     for row in rows
         cells = map(zip(contrasts, columns)) do (k₁, column)
@@ -232,7 +232,7 @@ rows = [("Mori–Tanaka", moduli(MoriTanaka()))]
 append!(rows, [("multipole expansion, nmax = $n", moduli(MultipoleExpansion(; nmax = n))) for n in (2, 4, 6)])
 push!(rows, ("published", (q("fcm_bulk_modulus"), q("fcm_shear_modulus_1"), q("fcm_shear_modulus_2"))))
 io = IOBuffer()
-println(io, "| | ``k/k_0`` | ``\\mu_1/\\mu_0`` | ``\\mu_2/\\mu_0`` |\n| :-- | :-- | :-- | :-- |")
+println(io, "| | k/k₀ | μ₁/μ₀ | μ₂/μ₀ |\n| :-- | :-- | :-- | :-- |")
 for (name, m) in rows
     @printf(io, "| %s | %.4f | %.4f | %.4f |\n", name, m...)
 end
@@ -258,7 +258,7 @@ fractions where this degree gives the third decimal.
 contrasts_el = (0, 10, 1000)
 function stiffness_table(kind, name; cs = (0.1, 0.2, 0.3), nmax = 8)
     io = IOBuffer()
-    println(io, "| ``c`` | ", join(("``\\mu_1/\\mu_0 = $(μ)``" for μ in contrasts_el), " | "), " |")
+    println(io, "| c | ", join(("μ₁/μ₀ = $(μ)" for μ in contrasts_el), " | "), " |")
     println(io, "| :-- | ", join(fill(":--", length(contrasts_el)), " | "), " |")
     for row in book["tables"][name]
         row["c"] in cs || continue
@@ -381,6 +381,10 @@ Main.show_source("scripts/common/docviz.jl")
 ```@raw html
 </details>
 ```
+
+## Where to go next
+
+Next in this chapter: [Spheroids and ellipsoids by the multipole expansion](@ref app-mem-spheroids) — oblate spheroids on three proportional lattices with perfect and imperfect interfaces, spheroids bonded by springs, ellipsoids with a Kapitza interface, against the tables of Kushch.
 
 ---
 

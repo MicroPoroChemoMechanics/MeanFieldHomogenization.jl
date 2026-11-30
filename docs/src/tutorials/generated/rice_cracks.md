@@ -254,6 +254,39 @@ B_penny = TensND.canonical_components(cod_tensor(PennyCrack(1.0), C₀))
 For any flat front, [`rice_cod_tensor`](@ref) takes the front point by point:
 its weight, its outer normal and the matrix ``\boldsymbol{M}`` with
 ``\underline{K} = \boldsymbol{M}\cdot(\boldsymbol{\Sigma}\cdot\underline{n})``.
+An elliptic crack grown self-similarly, ``\lambda`` from 0 to 1, has the
+front ``\lambda(a\cos\theta\,\underline{l} + b\sin\theta\,\underline{m})``, which
+sweeps ``\mathrm{d}A = \lambda\,a\,b\,\mathrm{d}\theta\,\mathrm{d}\lambda``; its
+intensity factors grow as ``\sqrt{\lambda}``, so the matrices of the final crack,
+whose columns are the factors under unit tractions along ``\underline{l}``,
+``\underline{m}``, ``\underline{n}`` ([`sif`](@ref)), serve the whole growth:
+
+````@example rice_cracks
+crack = EllipticCrack(1.0, 0.5)
+ℬ = crack_basis(crack)
+l̂, m̂, n̂ = (TensND.tens_basis(ℬ, i) for i in 1:3)
+a, b = semi_major(crack), semi_minor(crack)
+unit_tractions = (l̂ ⊗ n̂ + n̂ ⊗ l̂, m̂ ⊗ n̂ + n̂ ⊗ m̂, n̂ ⊗ n̂)    ## Σ·n = l̂, m̂, n̂
+nθ = 64
+final_front = map(0:(nθ - 1)) do k
+    θ = 2π * k / nθ
+    y = cos(θ) * l̂ + sin(θ) * m̂
+    ν = normalize([cos(θ) / a, sin(θ) / b, 0.0])
+    M = hcat((TensND.components(first(sif(crack, C₀, Σ; y₀ = y)), ℬ) for Σ in unit_tractions)...)
+    (2π / nθ * a * b, ν, M)
+end
+front(λ) = map(((w, ν, M),) -> (λ * w, ν, sqrt(λ) * M), final_front)
+B_grown = rice_cod_tensor(front, 0.0, 1.0, C₀; size = cbrt(a * b^2), basis = ℬ)
+B_closed = cod_tensor(crack, C₀)
+maximum(abs, TensND.components(B_grown, ℬ) - TensND.components(B_closed, ℬ)) / maximum(abs, TensND.components(B_closed, ℬ))
+````
+
+The tensor integrated along the growth is the closed form of the elliptic
+crack to the accuracy of the quadrature on the front.
+
+## Where to go next
+
+Next in this chapter: [Validating a finite-element crack](@ref tut-fe-crack) — the same crack solved by finite elements: what the corrected boundary condition improves, and convergence to the closed-form COD.
 
 ---
 

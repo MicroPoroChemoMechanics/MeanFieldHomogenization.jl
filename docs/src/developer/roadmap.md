@@ -41,7 +41,7 @@ package already does is described in the [manual](@ref man-index) and the
     Nothing new is needed for it: it is a driver, not a capability.
   - the paper's **self-consistent permeability**, whose matrix concentration factor
     (order-2 Hill tensor of the effective medium) the simpler estimate in
-    `fracture_permeability` omits. It is worth ≈ 55× on the ARMA microstructure
+    `fracture_permeability` omits. It is worth ≈ 50× on the ARMA microstructure
     — the [well test](@ref fe-arma2011-scope) quantifies exactly what it costs.
   - drivers for Gridap, FEniCSx and an Abaqus-shaped UMAT.
 - **Finite-element inclusions**, behind the `FEBackend` interface (see

@@ -40,7 +40,7 @@ using MeanFieldHomogenization
 using TensND
 using Printf
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" before Literate runs
+gr();
 nothing #hide
 ````
 

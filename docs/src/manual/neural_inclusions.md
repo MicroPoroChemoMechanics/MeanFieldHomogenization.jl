@@ -28,6 +28,11 @@ using MeanFieldHomogenization
 import Lux, Optimisers, Zygote        # activates MeanFieldHomogenizationLuxExt
 ```
 
+!!! note "Code shown, not run"
+    The blocks of this page train or evaluate neural networks; the
+    documentation build shows them without running them. Evaluating a shipped
+    model needs no extension; training one needs `using Lux, Optimisers, Zygote`.
+
 ## What it provides
 
 For an ellipsoid a surrogate is neither faster nor more accurate than the closed
@@ -70,8 +75,8 @@ Level A means every scheme works, in elasticity and in transport, and so do
 orientation averaging and the sensitivity API. That is the whole surface: a
 surrogate is an ordinary inclusion whose response happens to be a network.
 
-`shipped_models()` lists the trained models available; the ones committed
-today are described [further down](@ref man-neural-models).
+`shipped_models()` lists the trained models available; the ones shipped
+with the package are described [further down](@ref man-neural-models).
 
 ## The domain guard
 
@@ -88,7 +93,7 @@ hill_tensor(incl, C₀)   # ArgumentError: :log_aspect is outside the box
 
 ## What is exact, and what is fitted
 
-Only what is genuinely unknown is learned. Three properties are enforced by
+Only what is unknown is learned. Three properties are enforced by
 construction and hold to machine precision *however badly* the network is
 trained:
 
@@ -233,7 +238,7 @@ the standardization of both ends, and a per-component `:log` transform wherever
 the dynamic range calls for it — which is the case of the oblate Walpole
 components, several of which grow like ``1/\omega`` as the particle flattens.
 
-## [The models shipped today](@id man-neural-models)
+## [The models shipped with the package](@id man-neural-models)
 
 Trained by `scripts/nn/train_models.jl` against the **analytic** Hill tensor, so
 the labels are exact and the error below is the fit's alone. All were fitted on
@@ -314,7 +319,7 @@ The sample count was measured, and it is the parameter that matters:
 | 2800 | ``4.0\times10^{-4}`` | ``2.8\times10^{-4}`` |
 
 Up to 1200 solves every factor of 1.7 gave a factor of three — the signature of
-four features genuinely under-sampled. Then it stops: the exponent of
+four features under-sampled. Then it stops: the exponent of
 ``\mathrm{rms} \propto N^{-\alpha}`` falls ``2.10 \to 0.95 \to 0.59``, because
 the bulk of the box reaches the **teacher's** own floor, the cell reproducing the
 closed form only to about ``10^{-4}`` itself. Past roughly 2000 solves more
@@ -377,7 +382,7 @@ leaving
 Supplying `fractions` and `properties` unlocks the `Voigt` and `Reuss` bounds,
 which a heterogeneous inclusion cannot otherwise serve.
 
-No trained model ships for this type yet; it is the seam for surrogates trained
+No trained model ships for this type yet; it is the mechanism for surrogates trained
 on [`fe_axi_concentration`](@ref MeanFieldHomogenization.fe_axi_concentration).
 
 ## A surrogate in place of a finite-element cell
@@ -449,7 +454,7 @@ exact, so a failure there is unambiguously the surrogate's.
   pre-projected isotropic reference at every iteration. One-shot schemes are
   unaffected. This is the same restriction the finite-element inclusions carry,
   for the same reason.
-- **One class per surrogate.** `:ti` describes a spheroid, `:ortho` a genuinely
+- **One class per surrogate.** `:ti` describes a spheroid, `:ortho` a
   triaxial ellipsoid, `:iso` a sphere; a mismatch is a constructor error.
 - **The shipped models stop short of the crack and needle limits** (``\omega`` within a
   factor 20 of a sphere), where several Walpole components diverge.

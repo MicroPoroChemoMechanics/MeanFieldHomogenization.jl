@@ -26,13 +26,13 @@ One inclusion whose shape is not an ellipsoid, or whose Hill tensor is derived s
 | [Hill tensors by transformation: closed forms derived step by step](@ref app-hill-transformation) | the Hill tensor of an ellipsoid as that of a sphere in a transformed medium, and the closed form it gives for a spheroid in a coaxial transversely isotropic matrix, derived symbolically and held to the numerical back-ends |
 | [Ellipsoidal cavities and their mixtures with cracks](@ref app-ellipsoidal-cavities) | the compressibility of an ellipsoidal cavity of any shape and its limits, and spherical pores mixed with penny cracks under three schemes, after Kachanov, Tsukrov and Shafiro |
 | [Concave pores: superspheres and superspheroids](@ref app-concave-pores) | pores with no Eshelby solution, computed by finite elements and set against the only published data for this shape family |
-| [A concave pore through every route](@ref app-pore-routes) | one superspherical pore by a published table, a finite-element cell, a neural surrogate and a grid of Gaussians, with the deviations measured |
+| [A concave pore through every approach](@ref app-pore-routes) | one superspherical pore by a published table, a finite-element cell, a neural surrogate and a grid of Gaussians, with the deviations measured |
 | [Ring-shaped pores in a conducting matrix](@ref app-insulating-torus) | the toroidal pore in conduction, by a series of toroidal harmonics, against a published study and spheroids of the same volume |
 | [Prismatic pores with corners](@ref app-conformal-holes) | pores whose section is given by a conformal map, polygons included, against published compressibilities and shear compliances; perforated plates |
 | [The elliptic hole, from an isotropic to an anisotropic plate](@ref app-elliptic-hole) | the stress along the edge of an elliptic hole in an isotropic plate and in an orthotropic plywood sheet, against the closed forms and the tables of the two classical books; the stress ahead of the tip; the same hole as an inclusion and as an insulator |
 | [Elliptical holes and cracks in an anisotropic plate](@ref app-elliptical-holes-anisotropic) | the contributions of elliptic holes and cracks to the compliance of an orthotropic plate, the ellipse as a circle and two cracks, and the effective moduli of oriented and random families, after Tsukrov and Kachanov |
 
-## Interactions between particles
+## Interactions between inclusions
 
 Particles that see where their neighbors are.
 
@@ -62,7 +62,7 @@ A particle in a shell: uniform, graded, approximated by a closure, or aging.
 | [A recycled-concrete aggregate, by axisymmetric Fourier elements](@ref app-recycled-aggregate) | an old aggregate wrapped in a shell of adhered mortar, off center, solved by finite elements and checked against the concentric layered sphere |
 | [A graded interphase around a spherical particle](@ref app-graded-interphase) | a zone whose moduli vary with the radius, as thin layers, against an exact series in elasticity and conduction |
 | [Coated inclusions: closures on the mean strains, and the exact solution](@ref app-coated-estimates) | the published closures of the coated ellipsoid, each with its assumption, set beside the layered sphere and the confocal spheroid |
-| [Coated spheres in an aging viscoelastic matrix](@ref app-aging-coated-spheres) | elastic spheres, coated or not, in a matrix that creeps and ages, by the Mori-Tanaka and generalized self-consistent schemes |
+| [Coated spheres in an aging viscoelastic matrix](@ref app-aging-coated-spheres) | elastic spheres, coated or not, in a matrix that creeps and ages, by the Mori–Tanaka and generalized self-consistent schemes |
 
 ## Transport in pores
 
@@ -83,8 +83,8 @@ The Stokes flow in the pores and the permeability it gives.
 | Page | What it models |
 | :--- | :--- |
 | [Multiscale elasticity of a hydrating cement paste](@ref app-cement-paste) | the Young modulus of a Portland cement paste along its hydration, over two scales |
-| [A hydrating blended cement paste, coupled to its chemistry](@ref app-blended-hydration) | the volume fractions computed by the chemistry of hydration instead of a Powers-type correlation, then the elasticity of a blended paste |
-| [Hydration through the pore solution](@ref app-ionic-hydration) | the same paste, its hydration driven through the ionic species of the pore solution rather than stated solid reactions |
+| [A hydrating blended paste of CEM I 52.5 N, coupled to its chemistry](@ref app-blended-hydration) | the volume fractions computed by the chemistry of hydration instead of a Powers-type correlation, then the elasticity of a blended paste |
+| [Hydration of a CEM I 52.5 N paste through the pore solution](@ref app-ionic-hydration) | the same paste, its hydration driven through the ionic species of the pore solution rather than stated solid reactions |
 | [Cement paste: chloride diffusivity and elasticity](@ref app-cement-paste-diffusion) | one multiscale model that predicts both the chloride diffusivity and the elastic moduli |
 | [Aging creep of solidifying cementitious materials](@ref app-aging-creep) | a phase that solidifies progressively, as C-S-H does, and the aging relaxation kernel that results |
 | [Aging basic creep of concrete: a CEM I cement, with and without silica fume](@ref app-aging-basic-creep) | the creep of a hydrating concrete from its composition, over four aging scales, against creep tests at several loading ages |
@@ -92,7 +92,7 @@ The Stokes flow in the pores and the permeability it gives.
 | [The interfacial transition zone in concrete](@ref app-itz-concrete) | the more porous shell of paste around each aggregate, and the stiffness it costs the concrete |
 | [The elastic limit of concrete: ITZ failure and ITZ–aggregate separation](@ref app-itz-elastic-limit) | where microcracks start around the aggregates: the stress in the ITZ from the Hadamard jump conditions, and the elastic limit surface |
 
-## Geomaterials
+## Geomaterials: contacts and strength
 
 | Page | What it models |
 | :--- | :--- |
@@ -100,7 +100,7 @@ The Stokes flow in the pores and the permeability it gives.
 | [Friction of a granular medium from its contacts](@ref app-granular-friction) | rigid grains bonded by springs, the macroscopic friction coefficient they give, and how it falls as the medium loosens |
 | [The strength of a sandstone: crushing grains and sliding contacts](@ref app-sandstone-strength) | grains that yield and cemented contacts that slide, combined by the modified secant method |
 
-## Cracked and saturated rocks
+## Rocks: cracks, fluids and waves
 
 | Page | What it models |
 | :--- | :--- |

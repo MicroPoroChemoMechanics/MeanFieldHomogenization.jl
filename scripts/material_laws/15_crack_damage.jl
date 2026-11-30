@@ -252,7 +252,7 @@ plot(p1, p2; layout = (1, 2), size = (760, 320), left_margin = 3Plots.mm, bottom
 #
 # ### Checks
 #
-# **The tangent is consistent.** The contract checker compares the tangent from
+# **The tangent is consistent.** The interface check ([`check_material_interface`](@ref)) compares the tangent from
 # the implicit-function theorem with the derivative of the stress, on a damaging
 # step:
 #
@@ -273,3 +273,7 @@ check_material_interface(progressive; verbose = false)
 # - The law is a law of `MaterialLaws` and runs at the quadrature points of a
 #   [finite-element computation](@ref fe-quickstart). A softening law localizes
 #   in a structure, and the finite-element response then depends on the mesh.
+
+# ## Where to go next
+#
+# Next in this chapter: [Nonlinear poroelasticity of a cracked rock](@ref ml-theory-closing-cracks) — cracks closing under the Terzaghi effective stress, stress-dependent stiffness and Biot tensor.

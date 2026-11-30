@@ -126,7 +126,7 @@ c = plane_stress_stiffness(C)
 young_poisson(c), plane_strain_to_plane_stress(young_poisson(c)...), young_poisson(c; convention = :intrinsic)
 ```
 
-!!! warning "Which Young's modulus and Poisson's ratio"
+!!! warning "Which Young modulus and Poisson ratio"
     A `TensISO{4,2}` is read by default as the plane-strain stiffness of a
     material of space (`convention = :plane_strain`): its ``E`` and ``\nu``
     are those of that material. With `convention = :intrinsic` they are the
@@ -203,14 +203,14 @@ homogenize(sheet(c, 0.1), MoriTanaka(), :C)
 
 The estimate is a tensor of the plane, in the state of the properties given:
 here the plane-stress stiffness of the perforated sheet. For circular holes
-Young's modulus of the sheet does not depend on Poisson's ratio, and the
+Young modulus of the sheet does not depend on Poisson ratio, and the
 schemes have the closed forms ``(1-f)/(1+2f)`` (Mori and Tanaka), ``1-3f``
 (self-consistent) and ``(1-f)^3`` (differential):
 
 ```@example manplane
 f = 0.1
 plate_modulus(t) = first(plane_strain_to_plane_stress(young_poisson(t)...))
-for (name, scheme, closed_form) in (("Mori-Tanaka", MoriTanaka(), (1 - f) / (1 + 2f)), ("self-consistent", SelfConsistent(), 1 - 3f), ("differential", DifferentialScheme(), (1 - f)^3))
+for (name, scheme, closed_form) in (("Mori–Tanaka", MoriTanaka(), (1 - f) / (1 + 2f)), ("self-consistent", SelfConsistent(), 1 - 3f), ("differential", DifferentialScheme(), (1 - f)^3))
     @printf "%-16s  E/E₀ = %.6f   closed form %.6f\n" name plate_modulus(homogenize(sheet(c, f), scheme, :C)) / 70.0 closed_form
 end
 ```
@@ -316,14 +316,14 @@ S = canonical_components(inv(homogenize(cracked(c, ρ), MoriTanaka(), :C)))
 70.0 * S[2, 2, 2, 2], 1 + 2π * ρ, 70.0 * S[1, 1, 1, 1]
 ```
 
-Cracks oriented at random leave the sheet isotropic. Young's modulus is
+Cracks oriented at random leave the sheet isotropic. Young modulus is
 ``E/(1+\pi\rho)`` in that approximation ([`DiluteDual`](@ref)), which the scheme of Mori and Tanaka
 keeps, and ``E\,\mathrm{e}^{-\pi\rho}`` by the differential scheme
 [kachanov1992](@cite):
 
 ```@example manplane
 at_random = cracked(c, ρ; symmetrize = IsoSymmetrize())
-for (name, scheme, closed_form) in (("Mori-Tanaka", MoriTanaka(), 1 / (1 + π * ρ)), ("differential", DifferentialScheme(), exp(-π * ρ)))
+for (name, scheme, closed_form) in (("Mori–Tanaka", MoriTanaka(), 1 / (1 + π * ρ)), ("differential", DifferentialScheme(), exp(-π * ρ)))
     @printf "%-14s  E/E₀ = %.6f   closed form %.6f\n" name plate_modulus(homogenize(at_random, scheme, :C)) / 70.0 closed_form
 end
 ```
@@ -464,7 +464,7 @@ C₂ = canonical_components(homogenize(sheet(plane_strain_stiffness(C), 0.1), Se
 C₃[2, 2, 2, 2] - C₂[1, 1, 1, 1], C₃[2, 2, 3, 3] - C₂[1, 1, 2, 2]
 ```
 
-The plane cell is the route to take when the moduli of the plane are what is
+The plane cell is the approach to take when the moduli of the plane are what is
 wanted: it carries tensors of dimension 2 only, and it is the one that gives
 plane stress.
 
@@ -558,7 +558,7 @@ segment accept any anisotropy of the plane. The other restrictions are these.
 
 ## Where to go next
 
-- [Particle assemblies](@ref man-assemblies), the next page: cells that know
+- [Particle assemblies](@ref man-assemblies), in the section on interactions: cells that know
   the positions of their inclusions, disks of the plane included.
 - [Problems of the plane](@ref th-plane-problems): the two states, the classes
   and the two pairs of moduli of a tensor of the plane, and the theory page of
@@ -579,3 +579,5 @@ segment accept any anisotropy of the plane. The other restrictions are these.
   states: [Two dimensions, and any dimension](@extref TensND man-dimensions),
   [Tensors of the plane, of space and of any dimension](@extref TensND th-dimensions)
   and [`plane_stress_stiffness`](@extref TensND TensND.plane_stress_stiffness).
+
+Next in this chapter: [Laminates — periodic multilayer cells](@ref man-laminates) — the periodic stack, solved exactly.

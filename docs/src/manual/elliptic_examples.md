@@ -96,19 +96,18 @@ With the optional `SymPy` extension loaded (the package declares
 `SymPy` as a `[weakdeps]`), the complete integrals become symbolic
 closed-form expressions:
 
-```julia
+```@example elliptic_sympy
 using MeanFieldHomogenization, SymPyPythonCall
 
 @syms m
-ell_K(m)       # → K(m) as a SymPy expression
-ell_E(π/4, m)  # → SymPy elliptic_e(π/4, m)
+ell_K(m), ell_E(π/4, m)     # K(m) and the incomplete E(π/4, m), as SymPy expressions
 ```
 
 With `Symbolics`, the extension `MeanFieldHomogenizationSymbolicsExt`, loaded
 with it, keeps the complete and incomplete integrals as unexpanded calls, which
 evaluate once numbers are substituted:
 
-```julia
+```@example elliptic_symbolics
 using MeanFieldHomogenization, Symbolics
 
 @variables m φ
@@ -121,7 +120,7 @@ Symbolics.value(Symbolics.substitute(expr, Dict(m => 0.5, φ => 0.3); fold = Val
 Adding a new backend for a user-defined `Number` type amounts to
 adding methods on the public API:
 
-```julia
+```@example elliptic_symbolics
 struct MyScalar <: Number
     x::Float64
 end
@@ -131,6 +130,8 @@ Base.float(s::MyScalar) = s.x
 # Send K and E through the fast Float64 path
 MeanFieldHomogenization.Elliptic.ell_K(s::MyScalar) = ell_K(s.x)
 MeanFieldHomogenization.Elliptic.ell_E(s::MyScalar) = ell_E(s.x)
+
+ell_K(MyScalar(0.5)) == ell_K(0.5)
 ```
 
 Downstream code that calls `ell_K`, `ell_E`, `ell_F`, `ell_RF`,

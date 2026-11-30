@@ -43,7 +43,7 @@ for symbol:
 | ``\mathbb{P}``, ``\mathbb{A}``, ``\mathbb{T}^{ab}``, ``\mathbb{G}^0`` | ``\boldsymbol{P}``, ``\boldsymbol{A}``, ``\boldsymbol{T}^{ab}``, ``\boldsymbol{G}^0`` |
 | ``\boldsymbol{\varepsilon} = -\mathbb{P}:\boldsymbol{\tau}`` | ``\underline{\operatorname{grad}}\,T = -\boldsymbol{P}\cdot\underline{\tau}_q`` |
 
-Two consequences worth keeping in mind while reading the code:
+Two consequences follow for the code:
 
 - the concentration tensors named `flux_gradient_concentration`, `flux_flux_concentration`,
   `gradient_flux_concentration` carry ``\boldsymbol{\sigma} = -\underline{q}``, not

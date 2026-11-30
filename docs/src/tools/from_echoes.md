@@ -101,7 +101,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr()  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 const ks, mus = 72.0, 32.0
 const kp, mup = 1.0e-6, 1.0e-6
@@ -255,7 +255,7 @@ end
 
 | Scheme | Agreement | Source of the residual |
 | :--- | :--- | :--- |
-| `Mori-Tanaka` | ``\sim 10^{-8}`` | floating-point floor; closed form on both sides |
+| `Mori–Tanaka` | ``\sim 10^{-8}`` | floating-point floor; closed form on both sides |
 | `Differential` | sub-percent to ``\varphi \approx 0.8``, a few percent beyond | independent step counts and quadrature on the same ODE |
 | `SelfConsistent` | close to ``\varphi \approx 0.4`` | past percolation both sides sit at solver tolerance (``\sim 10^{-6}``), so the relative error stops being meaningful |
 

@@ -231,7 +231,7 @@ c = 0.2
 
 schemes = [
     "no interaction (resistivity)" => DiluteDual(),
-    "Mori-Tanaka" => MoriTanaka(),
+    "Mori–Tanaka" => MoriTanaka(),
     "differential" => DifferentialScheme(; nsteps = 400),
     "self-consistent" => SelfConsistent(),
 ]
@@ -245,7 +245,7 @@ for (name, scheme) in schemes
 end
 plt
 
-# The shape of the torus matters little: at ``c = 0.3`` the Mori-Tanaka
+# The shape of the torus matters little: at ``c = 0.3`` the Mori–Tanaka
 # estimate for three ratios, and for spherical pores,
 
 for λ in (0.25, 0.5, 0.75)
@@ -264,3 +264,7 @@ add_phase!(aligned, :pores, torus(0.5), Dict(:K => void); fraction = 0.3)
 diag(canonical_components(homogenize(aligned, MoriTanaka(), :K)))
 
 # lower along the axis of the rings than across it.
+
+# ## Where to go next
+#
+# Next in this chapter: [Prismatic pores with corners](@ref app-conformal-holes) — pores whose section is given by a conformal map, polygons included, against published compressibilities and shear compliances; perforated plates.

@@ -238,7 +238,7 @@ p_eff
 
 ## The equivalent particle itself
 
-``\boldsymbol{k}^{\mathrm{eq}}`` is a genuinely **size-dependent** quantity, unlike a
+``\boldsymbol{k}^{\mathrm{eq}}`` is a **size-dependent** quantity, unlike a
 perfect-interface homogeneous inclusion whose concentration depends on shape
 only: the interface enters through a surface-to-volume ratio, so
 ``\boldsymbol{k}^{\mathrm{eq}}`` interpolates between the perfect-interface limit (large

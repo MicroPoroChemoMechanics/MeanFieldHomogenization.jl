@@ -47,8 +47,10 @@ elasticity carries over to the transform domain with no bookkeeping factor: a
 stiffness stays a stiffness, a Hill tensor stays a Hill tensor, a volume
 fraction stays a volume fraction.
 
-Two elementary pairs generate most of what the
-[model catalog](@ref man-rheological-models) needs:
+The pairs that the [model catalog](@ref man-rheological-models) needs are the
+following, ``\operatorname{E}_{a,1}`` being the Mittag-Leffler function and
+``\operatorname{E}_1(x)=\int_x^{\infty}\mathrm{e}^{-u}/u\,\mathrm{d}u`` the
+exponential integral:
 
 | ``f(t)`` | ``f^{*}(p)`` | appears in |
 |:---|:---|:---|
@@ -57,8 +59,8 @@ Two elementary pairs generate most of what the
 | ``1 - e^{-t/\tau}`` | ``\dfrac{1}{1+p\tau}`` | a Kelvin branch |
 | ``t`` | ``\dfrac{1}{p}`` | a series dashpot |
 | ``\dfrac{t^{a}}{\Gamma(a+1)}`` | ``p^{-a}`` | a parabolic (springpot) element |
-| ``E_{a,1}(-\beta t^{a})`` | ``\dfrac{p^{a}}{p^{a}+\beta}`` | the fractional Zener and Rabotnov kernels |
-| ``\ln(1+t/\tau)`` | ``e^{p\tau}E_1(p\tau)`` | logarithmic creep |
+| ``\operatorname{E}_{a,1}(-\beta t^{a})`` | ``\dfrac{p^{a}}{p^{a}+\beta}`` | the fractional Zener and Rabotnov kernels |
+| ``\ln(1+t/\tau)`` | ``e^{p\tau}\operatorname{E}_1(p\tau)`` | logarithmic creep |
 
 The fifth line is the one that does the most work: it is why
 [`ScottBlair`](@ref), [`HuetSayegh`](@ref) and [`Model2S2P1D`](@ref) are
@@ -103,7 +105,7 @@ unchanged, and the only requirement is that they be generic in the scalar type
     factorization, and no amount of care with the transform recovers it. For
     those materials, [`homogenize_alv`](@ref) is the answer, not this page.
 
-## 3. Creep and relaxation: a product here, a convolution there
+## [3. Creep and relaxation: a product here, a convolution there](@id th-lc-creep-relaxation)
 
 The single most useful consequence of the transform is that creep and
 relaxation, which are related by a convolution in time,
@@ -130,7 +132,7 @@ not divide, it deconvolves. [`YoungPoisson`](@ref) carries that caveat.
 
 ## [4. Interlacing: why Kelvin ⇄ Maxwell is exact](@id th-interlacing)
 
-![The two chains the conversion moves between: the generalized Maxwell chain, which carries the relaxation function ``R(t)`` on its face, and the generalized Kelvin chain, which carries the creep function ``J(t)``. The retardation times ``\sigma_j`` interlace the relaxation times ``\tau_j``, which is what isolates every root before any arithmetic is done.](../assets/rheology/kelvin_maxwell_conversion.svg)
+![The two chains the conversion moves between: the generalized Maxwell chain, which carries the relaxation function R(t) on its face, and the generalized Kelvin chain, which carries the creep function J(t). The retardation times σⱼ interlace the relaxation times τⱼ, which is what isolates every root before any arithmetic is done.](../assets/rheology/kelvin_maxwell_conversion.svg)
 
 A generalized Maxwell chain and a generalized Kelvin chain describe the same
 material. Since
@@ -148,7 +150,7 @@ branches over six to ten decades, and such a polynomial cannot be formed in
 floating point without losing its roots.
 
 There is far more structure available than "the roots of a polynomial". Write
-``\sigma = -1/p``. Then
+``\sigma = -1/p``, a variable of the transform and not a stress. Then
 
 ```math
 \Phi(\sigma) \;:=\; R^{*}(-1/\sigma)
@@ -157,7 +159,10 @@ There is far more structure available than "the roots of a polynomial". Write
 \Phi'(\sigma) = \sum_j \frac{E_j\tau_j}{(\sigma-\tau_j)^{2}} \;>\; 0
 ```
 
-for a positive spectrum. ``\Phi`` is a Stieltjes function: strictly increasing
+for a positive spectrum. The poles ``\tau_j`` are the relaxation times of the
+Maxwell chain; the zeros ``\sigma_j`` of ``\Phi``, the poles of
+``J^{*} = 1/R^{*}``, will be the retardation times of the Kelvin chain.
+``\Phi`` is a Stieltjes function: strictly increasing
 between consecutive poles, running from ``-\infty`` to ``+\infty`` across every gap. Counting
 sign changes gives the zeros exactly, and they **interlace** the poles:
 
@@ -178,8 +183,10 @@ implementation must not assume it is. With
 \qquad \Psi' < 0 ,
 ```
 
-``\Psi(0^{+}) = J_0 > 0`` while ``\Psi(\tau_1^{-}) = -\infty``, so there **is** a zero below the first
-pole:
+In this direction the roles are exchanged: the poles ``\tau_j`` are the
+retardation times of the Kelvin chain and the zeros ``\sigma_j`` the relaxation
+times of the Maxwell chain. ``\Psi(0^{+}) = J_0 > 0`` while
+``\Psi(\tau_1^{-}) = -\infty``, so there **is** a zero below the first pole:
 
 ```math
 0 < \sigma_1 < \tau_1 < \sigma_2 < \tau_2 < \dots < \tau_n < [\sigma_{n+1}]
@@ -310,7 +317,7 @@ is ``W = \tfrac12\varepsilon_0^2M'``, and their ratio is the loss factor:
 
 When the stress is imposed instead of the strain, the same steps with the
 creep function give the complex compliance ``J^{*}(\mathrm{i}\omega) = 1/M^{*}(\omega)``,
-by the product rule of [section 3](@ref th-laplace-carson). The meaning of
+by the product rule of [section 3](@ref th-lc-creep-relaxation). The meaning of
 these quantities for a system that vibrates, gain, phase, resonance and
 attenuation, is set out in the appendix
 [The harmonic oscillator](@ref th-harmonic-oscillator).
@@ -385,7 +392,7 @@ trade-offs, and `MeanFieldHomogenization` ships four of them — see
 [the manual page](@ref man-laplace-inversion) for how to choose and
 [the tutorial](@ref tut-laplace-inversion) for the measurements.
 
-Three properties are worth knowing before reading any of them.
+Three properties hold for all of them.
 
 **Accuracy is absolute, not relative.** Every method controls its error against
 the *scale* of `f`, not against `f(t)` at the point asked for. Once a

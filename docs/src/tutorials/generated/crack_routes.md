@@ -102,7 +102,7 @@ computation removes it at the source, with no flatness to choose.
 
 ## In an isotropic matrix, exactly
 
-With ``\mathbb{C}`` of Young's modulus ``E`` and Poisson's ratio ``\nu``, both
+With ``\mathbb{C}`` of Young modulus ``E`` and Poisson ratio ``\nu``, both
 approaches are closed forms, and SymPy carries them exactly. The COD tensor of a
 penny-shaped crack of radius ``b`` is Sneddon's:
 

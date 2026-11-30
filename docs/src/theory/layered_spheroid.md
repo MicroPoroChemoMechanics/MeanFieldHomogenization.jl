@@ -25,7 +25,7 @@ transfer per mode therefore becomes a truncated series with a
     say the opposite, that they imported the transfer-matrix formalism *from*
     elasticity, following [herve1993](@citet) and [herveLuanco2014](@citet).
 
-    What genuinely does not carry over is geometric, and it changes the shape
+    What does not carry over is geometric, and it changes the shape
     of the answer. Concentric spheres are homothetic, so one harmonic degree
     never talks to another; confocal spheroids are not, and the metric
     ``h^2 = 1/(c^2(q^2-p^2))`` leaves factors ``p, p^2`` behind once the
@@ -53,7 +53,7 @@ with ``-1\le p\le 1`` and ``q\ge 1``. Surfaces of constant ``q`` are **confocal*
 spheroids — they share the same focal ring, which is what makes the layer
 geometry consistent — with axial and transverse semi-axes
 
-![The N-layer confocal geometry: domains ``\Omega_1 \dots \Omega_{N+1}`` separated by interfaces ``\mathcal I_1 \dots \mathcal I_N``](../assets/geometry/layered_ellipsoid.svg)
+![The N-layer confocal geometry: domains Ω₁ … Ω_{N+1} separated by interfaces 𝓘₁ … 𝓘_N](../assets/geometry/layered_ellipsoid.svg)
 
 Confocality is a real constraint, and it has a visible consequence: since
 ``\rho_a^2 - \rho_t^2 = c^2`` is the same for every layer, the **inner shells are

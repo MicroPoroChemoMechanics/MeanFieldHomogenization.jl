@@ -245,7 +245,8 @@ Both crack populations are worked out, numbers included, in
 ## Where to go next
 
 The pages that follow take the families of this gallery one at a time, with
-their constructors and the tensors computed from them, starting with
+their constructors and the tensors computed from them, starting, after the
+comparison of the approaches, with
 [Ellipsoidal inclusions](@ref man-ellipsoidal-inclusions) and the redirection of
 its degenerate limits. The figure helpers used above live in
 `scripts/common/docviz.jl` and can be reused in any script.
@@ -256,3 +257,5 @@ its degenerate limits. The figure helpers used above live in
   [Finite-element inclusions](@ref man-fe-inclusions) and
   [Neural-surrogate inclusions](@ref man-neural-inclusions) — the morphologies
   with no closed form
+
+Next in this chapter: [Choosing an inclusion](@ref man-choosing-inclusion) — the approaches to an inclusion compared: the reference medium each accepts, its derivatives, its accuracy and its cost.

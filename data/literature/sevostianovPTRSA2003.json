@@ -4,14 +4,54 @@
   "key": "sevostianovPTRSA2003",
   "doi": "10.1098/rsta.2003.1176",
   "citation": "Sevostianov, Igor (2003). Explicit relations between elastic and conductive properties of materials containing annular cracks. Philosophical Transactions of the Royal Society of London A 361(1806), 987-999.",
-  "location": "Table 1, p. 995"
+  "location": "Table 1 (p. 995), Fig. 4(a) (p. 993), Fig. 6(b) (p. 996), Eq. (3.8) (p. 994)"
  },
  "transcription": {
-  "from": "the scanned article, read on rendered page images",
+  "from": "the scanned article, read on rendered page images; the curves of Figs. 4(a) and 6(b) read from pixel positions",
   "checked_against_source": true,
-  "note": "Relative change of the resistivity normal to an annular crack of outer radius a and radial width c, lambda = c/a (inner radius a - c; lambda = 1 is the circular crack of radius a), computed by the author with the finite-element code PDEase in an axisymmetric cell: the quantity (k0 - k3)/(a^3 k0 k3) as printed. The volume it refers to is not stated, so that the values are compared through their ratio to the value at lambda = 1."
+  "note": "Relative change of the resistivity normal to an annular crack of outer radius a and radial width c, lambda = c/a (inner radius a - c; lambda = 1 is the circular crack of radius a), computed by the author with the finite-element code PDEase in an axisymmetric cell: the quantity (k0 - k3)/(a^3 k0 k3) as printed. The volume it refers to is not stated, so that the values are compared through their ratio to the value at lambda = 1. Figures: Parameter: lambda, introduced after Eq. (3.1) as lambda = c/a with a the outer radius; the text (p. 993) calls lambda << 1 the narrow ring and says B_nn should tend to that of the circular crack of radius a as lambda -> 1, and Fig. 5 / Eq. (3.8) treat the ring of inner radius a/2 and outer radius a. Either reading (inner radius over a, or ring width over a) gives lambda = 0.5 for the ring whose width is half the outer radius, so that case is read at lambda = 0.5. The panel labels of Figure 4 are interchanged with respect to its caption: panel (a) plots R_eff/a against lambda for nu0 = 0.10 (solid), 0.25 (dashed) and 0.50 (dash-dot), panel (b) plots 3(2-nu0)B_nn/(8 B_nn^eff) against (a-c)^2/a^2; the text (p. 993) agrees with the drawing ('Figure 4a gives the radius Reff of the equivalent circular crack'). Axes: the figures have no tick marks; the frames were taken as [0,1]x[0,1] (corner labels 0 and 1.00) and checked against the centers of the labels 0.25, 0.50, 0.75: within 0.007 for Fig. 4a and within 0.004 (vertical) and 0.015 (horizontal, at 0.25; 0.009 at 0.50) for Fig. 6b, which bounds the calibration error. Fig. 4a: the solid curve (nu0 = 0.10) is the upper one; the dashed curve (nu0 = 0.25) runs just under it, overlapping it except for bulges 0.003 to 0.012 below; the dash-dot curve (nu0 = 0.50) is separate from lambda = 0.35 on. Below lambda = 0.15 the three curves overlap and only the midline of the merged stroke is given. Values are stroke centers; strokes are about 17 px (0.015) thick. Fig. 6b: single curve, traced column by column (stroke center). Check against Table 1 (p. 995): the curve coincides, to within 0.005 over the whole range (0.003 or better at most tabulated points), with (3 T)^(1/3) where T is the tabulated (k0-k3)/(a^3 k0 k3), e.g. 0.476 at lambda = 0.5 against 0.478 read; the tabulated value at lambda = 1.00 (0.1129) gives 0.697, the foot of the vertical segment drawn at lambda = 1. Eq. (3.8) uses R_eff = 0.522a for the ring of inner radius a/2 (the preceding sentence quotes 0.6a 'according to figure 3a'); the curves of Fig. 4a read 0.542 (nu0 = 0.10), 0.537 (nu0 = 0.25) and 0.510 (nu0 = 0.50) at lambda = 0.5. For information only (computed by the transcriber, not a figure reading): inserting Eq. (3.6) as printed into B_nn = 16(1-nu0^2)R_eff^3/(3E0 V) gives (R_eff/a)^3 = (3 pi/8)[...], independent of nu0, i.e. R_eff/a = 0.577 at lambda = 0.5."
  },
- "quantities": {},
+ "quantities": {
+  "Reff_elastic_lambda0p5_nu0p10": {
+   "value": 0.542,
+   "unit": "a",
+   "kind": "read on a figure",
+   "uncertainty": 0.008,
+   "location": "Fig. 4(a), p. 993",
+   "description": "Radius of the circular crack with the same normal compliance B_nn as the annular crack with lambda = 0.5 (ring width a/2), matrix Poisson ratio 0.10 (solid curve)."
+  },
+  "Reff_elastic_lambda0p5_nu0p25": {
+   "value": 0.537,
+   "unit": "a",
+   "kind": "read on a figure",
+   "uncertainty": 0.01,
+   "location": "Fig. 4(a), p. 993",
+   "description": "Same, Poisson ratio 0.25 (dashed curve, partly hidden by the solid one)."
+  },
+  "Reff_elastic_lambda0p5_nu0p50": {
+   "value": 0.51,
+   "unit": "a",
+   "kind": "read on a figure",
+   "uncertainty": 0.01,
+   "location": "Fig. 4(a), p. 993",
+   "description": "Same, Poisson ratio 0.50 (dash-dot curve)."
+  },
+  "Reff_conductive_lambda0p5": {
+   "value": 0.478,
+   "unit": "a",
+   "kind": "read on a figure",
+   "uncertainty": 0.008,
+   "location": "Fig. 6(b), p. 996",
+   "description": "Radius of the circular crack with the same resistivity contribution as the annular crack with lambda = 0.5."
+  },
+  "Reff_elastic_text_eq3p8": {
+   "value": 0.522,
+   "unit": "a",
+   "kind": "published",
+   "location": "Eq. (3.8), p. 994",
+   "description": "Value used in Eq. (3.8) for the annular crack of inner radius a/2 and outer radius a (the sentence before it quotes 0.6a)."
+  }
+ },
  "tables": {
   "table_1": [
    {
@@ -85,6 +125,254 @@
    {
     "lambda": 0.02,
     "resistivity_change": 0.0001
+   }
+  ],
+  "figure_4a_elastic_Reff": [
+   {
+    "lambda": 0.0,
+    "R_eff_over_a_nu0p10": 0.0,
+    "note": "curve origin (all three curves)"
+   },
+   {
+    "lambda": 0.016,
+    "R_eff_over_a_all_nu": 0.05,
+    "note": "steep start, the three curves overlap; midline of the merged stroke, uncertainty 0.01 in lambda"
+   },
+   {
+    "lambda": 0.037,
+    "R_eff_over_a_all_nu": 0.1,
+    "note": "steep start, the three curves overlap; midline of the merged stroke, uncertainty 0.01 in lambda"
+   },
+   {
+    "lambda": 0.069,
+    "R_eff_over_a_all_nu": 0.15,
+    "note": "steep start, the three curves overlap; midline of the merged stroke, uncertainty 0.01 in lambda"
+   },
+   {
+    "lambda": 0.106,
+    "R_eff_over_a_all_nu": 0.2,
+    "note": "steep start, the three curves overlap; midline of the merged stroke, uncertainty 0.01 in lambda"
+   },
+   {
+    "lambda": 0.15,
+    "R_eff_over_a_nu0p10": 0.253,
+    "R_eff_over_a_nu0p25": 0.242,
+    "R_eff_over_a_nu0p50": null
+   },
+   {
+    "lambda": 0.2,
+    "R_eff_over_a_nu0p10": 0.302,
+    "R_eff_over_a_nu0p25": 0.296,
+    "R_eff_over_a_nu0p50": null
+   },
+   {
+    "lambda": 0.25,
+    "R_eff_over_a_nu0p10": 0.35,
+    "R_eff_over_a_nu0p25": 0.338,
+    "R_eff_over_a_nu0p50": null
+   },
+   {
+    "lambda": 0.3,
+    "R_eff_over_a_nu0p10": 0.393,
+    "R_eff_over_a_nu0p25": 0.379,
+    "R_eff_over_a_nu0p50": null
+   },
+   {
+    "lambda": 0.35,
+    "R_eff_over_a_nu0p10": 0.436,
+    "R_eff_over_a_nu0p25": 0.432,
+    "R_eff_over_a_nu0p50": 0.408
+   },
+   {
+    "lambda": 0.4,
+    "R_eff_over_a_nu0p10": 0.471,
+    "R_eff_over_a_nu0p25": 0.467,
+    "R_eff_over_a_nu0p50": 0.444
+   },
+   {
+    "lambda": 0.45,
+    "R_eff_over_a_nu0p10": 0.507,
+    "R_eff_over_a_nu0p25": 0.503,
+    "R_eff_over_a_nu0p50": 0.478
+   },
+   {
+    "lambda": 0.5,
+    "R_eff_over_a_nu0p10": 0.542,
+    "R_eff_over_a_nu0p25": 0.537,
+    "R_eff_over_a_nu0p50": 0.51
+   },
+   {
+    "lambda": 0.55,
+    "R_eff_over_a_nu0p10": 0.574,
+    "R_eff_over_a_nu0p25": 0.568,
+    "R_eff_over_a_nu0p50": 0.54
+   },
+   {
+    "lambda": 0.6,
+    "R_eff_over_a_nu0p10": 0.603,
+    "R_eff_over_a_nu0p25": 0.6,
+    "R_eff_over_a_nu0p50": 0.569
+   },
+   {
+    "lambda": 0.65,
+    "R_eff_over_a_nu0p10": 0.634,
+    "R_eff_over_a_nu0p25": 0.628,
+    "R_eff_over_a_nu0p50": 0.596
+   },
+   {
+    "lambda": 0.7,
+    "R_eff_over_a_nu0p10": 0.662,
+    "R_eff_over_a_nu0p25": 0.658,
+    "R_eff_over_a_nu0p50": 0.622
+   },
+   {
+    "lambda": 0.75,
+    "R_eff_over_a_nu0p10": 0.689,
+    "R_eff_over_a_nu0p25": 0.682,
+    "R_eff_over_a_nu0p50": 0.648
+   },
+   {
+    "lambda": 0.8,
+    "R_eff_over_a_nu0p10": 0.715,
+    "R_eff_over_a_nu0p25": 0.708,
+    "R_eff_over_a_nu0p50": 0.673
+   },
+   {
+    "lambda": 0.85,
+    "R_eff_over_a_nu0p10": 0.741,
+    "R_eff_over_a_nu0p25": 0.731,
+    "R_eff_over_a_nu0p50": 0.693
+   },
+   {
+    "lambda": 0.9,
+    "R_eff_over_a_nu0p10": 0.761,
+    "R_eff_over_a_nu0p25": 0.757,
+    "R_eff_over_a_nu0p50": 0.717
+   },
+   {
+    "lambda": 0.95,
+    "R_eff_over_a_nu0p10": 0.783,
+    "R_eff_over_a_nu0p25": 0.78,
+    "R_eff_over_a_nu0p50": 0.745
+   },
+   {
+    "lambda": 0.98,
+    "R_eff_over_a_nu0p10": 0.796,
+    "R_eff_over_a_nu0p25": 0.793,
+    "R_eff_over_a_nu0p50": 0.759
+   },
+   {
+    "lambda": 1.0,
+    "R_eff_over_a_nu0p10": 1.0,
+    "note": "the curves end with a vertical segment from about 0.80 (nu0 = 0.10) or 0.76 (nu0 = 0.50) up to 1 at lambda = 1"
+   }
+  ],
+  "figure_6b_conductive_Reff": [
+   {
+    "lambda": 0.0,
+    "R_eff_over_a": 0.0,
+    "note": "curve origin"
+   },
+   {
+    "lambda": 0.0064,
+    "R_eff_over_a": 0.02,
+    "note": "steep start, read row by row"
+   },
+   {
+    "lambda": 0.0167,
+    "R_eff_over_a": 0.05,
+    "note": "steep start, read row by row"
+   },
+   {
+    "lambda": 0.0474,
+    "R_eff_over_a": 0.1,
+    "note": "steep start, read row by row"
+   },
+   {
+    "lambda": 0.0819,
+    "R_eff_over_a": 0.15,
+    "note": "steep start, read row by row"
+   },
+   {
+    "lambda": 0.1,
+    "R_eff_over_a": 0.173
+   },
+   {
+    "lambda": 0.15,
+    "R_eff_over_a": 0.221
+   },
+   {
+    "lambda": 0.2,
+    "R_eff_over_a": 0.268
+   },
+   {
+    "lambda": 0.25,
+    "R_eff_over_a": 0.306
+   },
+   {
+    "lambda": 0.3,
+    "R_eff_over_a": 0.344
+   },
+   {
+    "lambda": 0.35,
+    "R_eff_over_a": 0.382
+   },
+   {
+    "lambda": 0.4,
+    "R_eff_over_a": 0.419
+   },
+   {
+    "lambda": 0.45,
+    "R_eff_over_a": 0.449
+   },
+   {
+    "lambda": 0.5,
+    "R_eff_over_a": 0.478
+   },
+   {
+    "lambda": 0.55,
+    "R_eff_over_a": 0.504
+   },
+   {
+    "lambda": 0.6,
+    "R_eff_over_a": 0.529
+   },
+   {
+    "lambda": 0.65,
+    "R_eff_over_a": 0.554
+   },
+   {
+    "lambda": 0.7,
+    "R_eff_over_a": 0.579
+   },
+   {
+    "lambda": 0.75,
+    "R_eff_over_a": 0.6
+   },
+   {
+    "lambda": 0.8,
+    "R_eff_over_a": 0.621
+   },
+   {
+    "lambda": 0.85,
+    "R_eff_over_a": 0.637
+   },
+   {
+    "lambda": 0.9,
+    "R_eff_over_a": 0.655
+   },
+   {
+    "lambda": 0.95,
+    "R_eff_over_a": 0.676
+   },
+   {
+    "lambda": 0.98,
+    "R_eff_over_a": 0.69
+   },
+   {
+    "lambda": 1.0,
+    "R_eff_over_a": 1.0,
+    "note": "vertical segment from 0.70 up to 1 at lambda = 1"
    }
   ]
  },

@@ -143,7 +143,7 @@ end
         -> Vector{KineticReaction}
 
 Congruent dissolution of each anhydrous phase into the primary aqueous species,
-with a Parrot–Killoh rate scaled by a per-phase calibration factor.
+with a Parrott–Killoh rate scaled by a per-phase calibration factor.
 
 The reactions are **balanced by ChemistryLab** from the phase and the primaries,
 and come out in the expected acid-driven form, e.g.
@@ -208,7 +208,7 @@ end
 The dormant period of the clinker silicates, as a factor
 `β(t) = 1 - exp(-(t/τ)^m)` on their dissolution rate. **On by default.**
 
-Parrot–Killoh has no induction period: `parrot_killoh_avrami` floors its Avrami
+Parrott–Killoh has no induction period: `parrot_killoh_avrami` floors its Avrami
 argument at `PK_AVRAMI_SEED` so the ODE can leave `ξ = 0` at all, which means the
 clinker starts hydrating the instant the water does. Measured against a real CEM I
 isothermal-calorimetry record in ChemistryLab's `scripts/hydration_calibration.jl`,
@@ -241,7 +241,7 @@ const IONIC_INDUCTION_PHASES = ("C3S", "C2S")
     ionic_induction(τ = IONIC_INDUCTION_TAU, m = IONIC_INDUCTION_M) -> Function
 
 The default dormant-period factor. Pass `induction = nothing` to
-[`run_ionic_hydration`](@ref) for the published Parrot–Killoh behavior.
+[`run_ionic_hydration`](@ref) for the published Parrott–Killoh behavior.
 """
 ionic_induction(τ = IONIC_INDUCTION_TAU, m = IONIC_INDUCTION_M) =
     t -> -expm1(-(max(t, zero(t)) / τ)^m)
@@ -252,7 +252,7 @@ ionic_induction(τ = IONIC_INDUCTION_TAU, m = IONIC_INDUCTION_M) =
 Per-phase multipliers on the dissolution rates, adjusted so that the degrees of
 hydration of the ionic model follow those of the stoichiometric one.
 
-They are close to 1 by construction: the same Parrot–Killoh laws drive both, and
+They are close to 1 by construction: the same Parrott–Killoh laws drive both, and
 the factors only absorb the fact that here a phase dissolves congruently into
 ions instead of being consumed by a specific reaction.
 """

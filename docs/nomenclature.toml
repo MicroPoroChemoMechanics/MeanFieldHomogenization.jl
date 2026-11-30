@@ -1167,6 +1167,22 @@ unit = "1"
 pages = ["theory/cod_tensors.md", "tutorials/generated/crack_routes.md"]
 
 [[symbol]]
+group = "Cracks"
+tex = '\boldsymbol{\alpha}'
+label = "<b>α</b>"
+name = "second-rank crack density tensor of Kachanov, the sum over families of ε n⊗n"
+unit = "1"
+pages = ["theory/cod_tensors.md", "theory/fracture_compliance.md", "theory/cross_property.md", "manual/cracks.md", "applications/generated/squirt_dispersion.md"]
+
+[[symbol]]
+group = "Cracks"
+tex = '\boldsymbol{\beta}'
+label = "<b>β</b>"
+name = "fourth-rank crack density tensor of Kachanov, the sum over families of ε n⊗n⊗n⊗n (order 4, in bold since Greek)"
+unit = "1"
+pages = ["theory/cod_tensors.md", "theory/fracture_compliance.md", "manual/cracks.md", "applications/generated/squirt_dispersion.md"]
+
+[[symbol]]
 group = "Shape and Walpole coefficients"
 tex = '\Delta'
 label = "Δ"

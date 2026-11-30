@@ -15,7 +15,7 @@
 # This page reproduces the reference results of their §4 on simple-cubic arrays
 # of stiff spheres: the convergence in cluster radius (their Fig. 3), the
 # comparison with the other schemes of the package (their Fig. 5) and with
-# Mori-Tanaka in particular (their Fig. 6).
+# Mori–Tanaka in particular (their Fig. 6).
 #
 # The scheme rests on the two-inclusion interaction tensor
 #
@@ -63,7 +63,7 @@ C_void = TensISO{3}(3 * 1.0e-9, 2 * 1.0e-9)
 # ## §1 Convergence in the cluster radius
 #
 # Their Fig. 3. Below one period the cluster contains no neighbor at all and the
-# scheme degenerates **exactly** onto Mori-Tanaka — the identity proved in their
+# scheme degenerates **exactly** onto Mori–Tanaka — the identity proved in their
 # Appendix C. Beyond `R_c ≈ 2` periods the estimate is flat; the residual
 # wobble is the discrete shell structure of a spherical cutoff, visible in their
 # own figure too.
@@ -84,7 +84,7 @@ for f in (0.2, 0.5)
 end
 
 for f in (0.2, 0.5)
-    @printf "f = %.1f :  Mori-Tanaka %.4f   cluster(R_c=0) %.4f   cluster(R_c=3) %.4f\n" f (μ_of(homogenize(cubic_lattice(:sc, Dict(:C => C_m), Dict(:C => C_rigid); fraction = f), MoriTanaka(), :C)) / μ_m) conv[f][1] conv[f][13]
+    @printf "f = %.1f :  Mori–Tanaka %.4f   cluster(R_c=0) %.4f   cluster(R_c=3) %.4f\n" f (μ_of(homogenize(cubic_lattice(:sc, Dict(:C => C_m), Dict(:C => C_rigid); fraction = f), MoriTanaka(), :C)) / μ_m) conv[f][1] conv[f][13]
 end
 
 p1 = plot(;
@@ -96,7 +96,7 @@ for f in (0.2, 0.5)
     plot!(p1, cutoffs, conv[f]; marker = :circle, ms = 3, label = "cluster, f = $f")
     hline!(
         p1, [μ_of(homogenize(cubic_lattice(:sc, Dict(:C => C_m), Dict(:C => C_rigid); fraction = f), MoriTanaka(), :C)) / μ_m];
-        ls = :dash, label = "Mori-Tanaka, f = $f"
+        ls = :dash, label = "Mori–Tanaka, f = $f"
     )
 end
 p1
@@ -106,7 +106,7 @@ p1
 # Their Fig. 5 and Fig. 6. The one-site self-consistent scheme is unsuited to a
 # matrix-inclusion morphology — it does not see the connectivity of the matrix —
 # while the three-phase and differential schemes, which do, sit much closer to
-# the cluster estimate. Mori-Tanaka **overestimates** the shear modulus here: for
+# the cluster estimate. Mori–Tanaka **overestimates** the shear modulus here: for
 # a simple-cubic (i.e. non-isotropic) distribution of stiff spheres it is not a
 # bound.
 
@@ -131,7 +131,7 @@ p2 = plot(
     xlabel = "f", ylabel = "μ_eff / μ_m",
     title = "Simple-cubic array of rigid spheres", legend = :topleft
 )
-plot!(p2, fracs, mt; marker = :square, ms = 3, ls = :dash, label = "Mori-Tanaka")
+plot!(p2, fracs, mt; marker = :square, ms = 3, ls = :dash, label = "Mori–Tanaka")
 plot!(p2, fracs, sc; marker = :diamond, ms = 3, ls = :dot, label = "self-consistent")
 plot!(p2, fracs, diff_; marker = :utriangle, ms = 3, ls = :dashdot, label = "differential")
 p2
@@ -140,7 +140,7 @@ p2
 #
 # The interaction tensor has a strictly vanishing isotropic part, so summing it
 # over a cluster cannot alter the spherical part of the problem. The effective
-# **bulk** modulus of a cubic array is therefore exactly the Mori-Tanaka one, at
+# **bulk** modulus of a cubic array is therefore exactly the Mori–Tanaka one, at
 # every volume fraction — only the shear response sees the arrangement.
 
 println("\n  f      κ_cluster / κ_MT      μ_cluster / μ_MT")
@@ -197,15 +197,15 @@ plot!(
             )
         ) / μ_m for f in fs
     ];
-    ls = :dash, color = :black, label = "Mori-Tanaka"
+    ls = :dash, color = :black, label = "Mori–Tanaka"
 )
 p3
 
 # ## §5 The equivalent inclusion method gives the same answer
 #
 # On a periodic assembly the two N-body schemes of the package are the *same*
-# linear system — the identity [brisard2014; §3.1](@citet) state, their
-# order-zero influence pseudotensors being the interaction tensors of
+# linear system, the order-zero influence pseudotensors of
+# [brisard2014; §3.1](@citet) being the interaction tensors of
 # [molinari1996](@citet). They agree to machine precision, which is the acceptance criterion of
 # both implementations.
 
@@ -230,7 +230,7 @@ display(p_full)                                                      #jl
 
 # The last figure gathers the panels of §1, §2 and §4 in one row. Read with the
 # bulk-modulus table of §3, they show the cluster estimate departing from
-# Mori-Tanaka through the shear modulus alone, by an amount that depends on the
+# Mori–Tanaka through the shear modulus alone, by an amount that depends on the
 # arrangement of the inclusions.
 #
 # ## Where to go next

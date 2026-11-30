@@ -8,7 +8,7 @@
 #    * iso inclusion with similar Dirichlet chain + aging prefactor
 #    * spherical (ω = 1) and prolate spheroidal (ω = 0.1) inclusions
 #    * fraction φ = 0.2
-#    * schemes : Mori-Tanaka, Dilute, Maxwell
+#    * schemes : Mori–Tanaka, Dilute, Maxwell
 #
 #  In Julia, `homogenize_alv(rve, scheme, prop; times)` automatically
 #  switches to the order-2 calculation when the matrix law samples to a

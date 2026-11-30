@@ -252,8 +252,9 @@ MultipoleExpansion(; kwargs...) = MultipoleExpansion(NamedTuple(kwargs))
 """
     AndersonDefault()
 
-Marker selecting the built-in Anderson-accelerated fixed-point solver
-(default for [`SelfConsistent`](@ref)).  Pure Julia, Dual-safe.
+Marker selecting the built-in fixed-point solver: Picard iterations, relaxed
+by the keyword `damping` (default for [`SelfConsistent`](@ref)).  Pure Julia,
+Dual-safe.
 """
 struct AndersonDefault end
 
@@ -508,7 +509,7 @@ along the chosen `trajectory`.
   and inverts the result, so both return the same declared property.
   The two agree analytically (``\\mathbb{H} = -\\mathbb{S}:\\mathbb{N}:\\mathbb{S}``) and differ only in
   which variable carries the solver's error control: prefer
-  `:compliance` for a medium softening towards percolation (porous,
+  `:compliance` for a medium softening toward percolation (porous,
   cracked), `:stiffness` for a stiffening one.
 - `nsteps` — density of save points along `τ` (passed as `saveat` to
   the SciML ODE solver).  The integration step is controlled by

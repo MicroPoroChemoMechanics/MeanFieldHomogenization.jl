@@ -48,7 +48,7 @@ is a plain quadrature. Evaluated at ``p = i\omega`` it is exactly what the
 frequency approach computes directly, and §4 compares the two that way.
 
 The reverse direction — inverting the frequency answer back into the time
-domain — is genuinely ill-posed. §6 runs it with
+domain — is ill-posed. §6 runs it with
 [`inverse_carson`](@ref) and reaches the curve of the time-domain approach, so the
 comparison closes in both directions.
 
@@ -59,7 +59,7 @@ using LinearAlgebra
 using QuadGK
 using Printf
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" before Literate runs
+gr();
 nothing #hide
 ````
 
@@ -103,7 +103,7 @@ const F_INCL = 0.3
 ## §2 The frequency approach
 
 Nothing viscoelastic happens here: an RVE of `ComplexF64` moduli goes through
-the ordinary Mori-Tanaka scheme, and the effective shear modulus is read off
+the ordinary Mori–Tanaka scheme, and the effective shear modulus is read off
 the result.
 
 ````@example freq_vs_time
@@ -202,7 +202,7 @@ end
 p1 = plot(
     ωs, real.(μ_freq); xscale = :log10, lw = 2, color = :blue,
     label = "Re — frequency approach", xlabel = "ω", ylabel = "μ*_hom(ω)",
-    title = "Mori-Tanaka, f = $F_INCL", legend = :right,
+    title = "Mori–Tanaka, f = $F_INCL", legend = :right,
 )
 plot!(p1, ωs, imag.(μ_freq); lw = 2, color = :red, label = "Im — frequency approach")
 scatter!(
@@ -252,7 +252,7 @@ continuum limit.
 ## §6 The third approach: inverting the frequency answer
 
 Everything so far ran the transform the *easy* way. The reverse direction is
-now available too: [`homogenize_lc`](@ref) evaluates the same Mori-Tanaka
+now available too: [`homogenize_lc`](@ref) evaluates the same Mori–Tanaka
 estimate at the Carson variables an inversion algorithm asks for, and hands
 back ``\mu^{\mathrm{hom}}(t)`` directly.
 

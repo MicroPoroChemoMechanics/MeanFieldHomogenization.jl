@@ -2,7 +2,7 @@
 EditURL = "../../../../scripts/77_supersphere_pore_routes.jl"
 ```
 
-# [A concave pore through every route](@id app-pore-routes)
+# [A concave pore through every approach](@id app-pore-routes)
 
 !!! tip "The whole page as one script"
     Every block of this page, in order, is [`scripts/77_supersphere_pore_routes.jl`](https://github.com/MicroPoroChemoMechanics/MeanFieldHomogenization.jl/blob/main/scripts/77_supersphere_pore_routes.jl).
@@ -11,18 +11,18 @@ EditURL = "../../../../scripts/77_supersphere_pore_routes.jl"
 
 !!! info "Before this page"
     [Choosing an inclusion](@ref man-choosing-inclusion), which compares the
-    routes on paper, and
+    approaches on paper, and
     [Concave pores: superspheres and superspheroids](@ref app-concave-pores),
     which details the finite-element cell used here.
 
 A superspherical pore has no closed form. This page computes its compliance
-contribution by the four routes the package offers for such a shape: a
+contribution by the four approaches the package offers for such a shape: a
 published table entered as a custom inclusion, a finite-element cell, a
 network trained on that cell, and the integral equation solved on a grid of
 Gaussians. The published values are those of
 [Chen, Sevostianov, Giraud and Grgic](@cite chenIJSS2018). The sphere, where
-the answer is exact, measures the error of each route; the concave shapes
-show where the routes part.
+the answer is exact, measures the error of each approach; the concave shapes
+show where the approaches part.
 
 ````@example pore_routes
 using MeanFieldHomogenization
@@ -84,7 +84,7 @@ Hill tensor of the [`Ellipsoid`](@ref):
 exact_sphere = contribution(Ellipsoid(1.0))
 ````
 
-## Route 1: published values, as a custom inclusion
+## Approach 1: published values, as a custom inclusion
 
 The article tabulates the six components of ``E_0\,\mathbb H`` of the pore
 ``|x_1|^{2p} + |x_2|^{2p} + |x_3/\gamma|^{2p} \le 1`` for sixteen values of
@@ -144,7 +144,7 @@ young(C) = first(E_nu(C))
 With randomly oriented pores at a porosity of 0.1, the Young modulus falls
 further for the concave pore than for the spherical one.
 
-## Route 2: a finite-element cell
+## Approach 2: a finite-element cell
 
 [`FESupershapePore`](@ref MeanFieldHomogenization.FESupershapePore) solves one
 pore in a finite cell with a corrected boundary condition
@@ -187,10 +187,10 @@ At ``p = 0.4`` the last refinement raises ``H_{1111}`` by 7 %, and the value
 of the finest mesh is 2.4 % below the published one; at ``p = 0.7`` the two
 differ by 0.4 %, and for a convex pore by 0.1 %.
 
-## Route 3: a network trained on the cell
+## Approach 3: a network trained on the cell
 
 A shipped network returns the strain concentration of the pore as a function
-of ``p`` and ``\nu_0`` ([The models shipped today](@ref man-neural-models)).
+of ``p`` and ``\nu_0`` ([The models shipped with the package](@ref man-neural-models)).
 The same type receives it in place of a mesh; its evaluation needs no
 extension and costs nothing.
 
@@ -203,7 +203,7 @@ contribution(network_pore(1.0)), exact_sphere
 The network was trained on cells of the fourth level, in a cell of radius
 ``4a``: it follows the cell, with its error in the concave range.
 
-## Route 4: a grid of Gaussians
+## Approach 4: a grid of Gaussians
 
 [`GaussianInclusion`](@ref) solves the integral equation of the heterogeneity
 on a regular grid of `n` nodes per side, with no mesh
@@ -218,7 +218,7 @@ end
 gaussian(1.0; n = 16), exact_sphere
 ````
 
-## The four routes side by side
+## The four approaches side by side
 
 ``E_0 H_{1111}`` along the family, from the concave pore to the cube-like
 one. The network is drawn as a curve over its domain of training.
@@ -252,7 +252,7 @@ end
 
 Three observations.
 
-- **For a convex pore the routes agree.** From the sphere to ``p = 2.5`` the
+- **For a convex pore the approaches agree.** From the sphere to ``p = 2.5`` the
   cell is within 0.2 % of the published values and the network within 0.3 %.
   The grid of Gaussians is within 4 %.
 - **A concave pore separates them.** At ``p = 0.4`` the finest cell is 2 %
@@ -274,9 +274,9 @@ for n in (16, 24)
 end
 ````
 
-## Which route, then
+## Which approach, then
 
-| Need | Route | What it costs |
+| Need | Approach | What it costs |
 | :--- | :--- | :--- |
 | a shape and a matrix that a published table covers | the table, as a custom inclusion at level C | nothing; limited to the tabulated cases and to the schemes that level C serves |
 | another exponent, another Poisson ratio, in a single computation | the finite-element cell | a mesh and a factorization; refine until the result settles |
@@ -290,6 +290,8 @@ end
 - [Custom inclusions](@ref man-custom-inclusions): the three levels of entry.
 - [Concave pores: superspheres and superspheroids](@ref app-concave-pores):
   the cell, its octant and the axisymmetric family.
+
+Next in this chapter: [Ring-shaped pores in a conducting matrix](@ref app-insulating-torus) — the toroidal pore in conduction, by a series of toroidal harmonics, against a published study and spheroids of the same volume.
 
 ---
 

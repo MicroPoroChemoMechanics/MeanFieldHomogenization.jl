@@ -1,7 +1,7 @@
 # =============================================================================
 #  21_dilute_vs_mori_tanaka.jl
 #
-#  Demonstrates the convergence of Dilute and Mori-Tanaka schemes in the
+#  Demonstrates the convergence of Dilute and Mori–Tanaka schemes in the
 #  dilute limit (small f) and their divergence at finite f.
 # =============================================================================
 
@@ -30,7 +30,7 @@ y_mt = [get_array(homogenize(build(f), MoriTanaka()))[1, 1, 1, 1] for f in fs]
 p = plot(
     fs, y_dil; xscale = :log10, label = "Dilute", lw = 2, color = :blue,
     xlabel = "f", ylabel = "C[1111]",
-    title = "Dilute vs Mori-Tanaka — iso 2-phase"
+    title = "Dilute vs Mori–Tanaka — iso 2-phase"
 )
 plot!(p, fs, y_mt; label = "MoriTanaka", lw = 2, color = :green)
 plot!(p, fs, fill(y_dil[1], length(fs)); label = "matrix", lw = 1, color = :gray, ls = :dash)

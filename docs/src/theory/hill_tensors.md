@@ -17,10 +17,10 @@ which depends on the reference moduli alone. The geometric part is a set of
 Newton-potential integrals; every shape — triaxial ellipsoid, spheroid, sphere,
 infinite cylinder — is one column of the same two tables.
 
-This page follows the appendix *Hill polarization tensors* of the
-[Echoes manual](https://jfbarthelemy.github.io/echoes/); expressions,
-conventions and bibliography are aligned on it. Extensions specific to
-`MeanFieldHomogenization` are flagged as such.
+This page follows the order and the notation of the appendix *Hill
+polarization tensors* of the [Echoes manual](https://jfbarthelemy.github.io/echoes/),
+by the same author. Extensions specific to `MeanFieldHomogenization` are
+flagged as such.
 
 Those columns are the shapes below — meridian sections, drawn to scale from the
 semi-axes each closed form is written in. Every one of them is a limit of the
@@ -28,7 +28,7 @@ same triaxial ellipsoid, reached by sending an aspect ratio to `1`, `0` or `∞`
 
 ```@example hillshapes
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 θ = range(0, 2π; length = 240)
 const LIM = 1.45      # half-width of every panel, so the shapes compare directly
@@ -79,7 +79,7 @@ principal section — the case where no two semi-axes coincide, and the only one
 that needs the general cubature.
 
 The **ribbon crack** is deliberately absent: it is the ``a\to\infty`` limit of
-the penny crack, so in a meridian section it draws exactly the same flat
+an elliptic crack of fixed half-width ``b``, so in a meridian section it draws exactly the same flat
 segment. What distinguishes it lies *in* the crack plane, which this view cannot
 show — hence the separate `RibbonCrack` type, and the ``\eta\to 0`` column of
 every table below.
@@ -265,10 +265,10 @@ and ``I_{22}^{\boldsymbol{A}}=I_{33}^{\boldsymbol{A}}=I_{23}^{\boldsymbol{A}}
 
 !!! warning "Normalization differs from the classical references"
     For writing convenience the coefficients tabulated above are **rescaled**
-    relative to [kellogg1929](@citet) and [eshelby1957](@citet): they differ by a
-    factor ``4\pi/3`` for ``I_{ij}^{\boldsymbol{A}}`` with ``i\ne j``, and by
-    ``4\pi`` for all the others. The normalization used here is the one that
-    makes ``\sum_i I_i^{\boldsymbol{A}} = 1``.
+    relative to [eshelby1957](@citet): every one of them is his divided by
+    ``4\pi`` — for the sphere, ``1/3`` and ``1/(5a^2)`` here against
+    ``4\pi/3`` and ``4\pi/(5a^2)`` — which makes
+    ``\sum_i I_i^{\boldsymbol{A}} = 1``.
 
     Internally, `newton_potential_3d` and `newton_potential_3d_cylinder` return
     the **raw** kernel — the values above multiplied by ``4\pi`` — and the
@@ -1085,9 +1085,9 @@ scatter(max.(checks, 1.0e-9), max.(gap, 1.0e-17); xscale = :log10, yscale = :log
     legend = :topright, size = (640, 340), left_margin = 4Plots.mm, bottom_margin = 4Plots.mm)
 ```
 
-Symbolic coefficients have no such route: the roots are found numerically and
+Symbolic coefficients have no such approach: the roots are found numerically and
 sorted by comparisons, and `method = :residues` refuses them. The closed forms
-and the quadratures remain the symbolic and the generic routes (section 4,
+and the quadratures remain the symbolic and the generic approaches (section 4,
 Dispatch).
 
 All three honor the `abstol` (default ``10^{-8}``), `reltol` (``10^{-6}``) and

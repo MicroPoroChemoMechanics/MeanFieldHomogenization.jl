@@ -126,7 +126,7 @@ catch err
 end
 ```
 
-The tutorial [One derivative, several routes](@ref tut-derivative-routes)
+The tutorial [One derivative, several approaches](@ref tut-derivative-routes)
 computes the same derivative through each class and checks them against one
 another by the chain rule.
 
@@ -252,12 +252,12 @@ crossing every scale; [Multiscale models](@ref man-multiscale) does it with
 
 ## Where to go next
 
-[One derivative, several routes](@ref tut-derivative-routes) checks the
+[One derivative, several approaches](@ref tut-derivative-routes) checks the
 parameters of every symmetry class against one another;
 [Derivatives and sensitivities](@ref tut-sensitivities) puts them to work;
 [Quasi-brittle strength of cement paste and mortar](@ref app-strength)
 differentiates a three-scale model with respect to the modulus of one family
 of hydrate needles, the derivative from which [pichler2011](@citet) obtain a
-strength. The manual closes with an appendix,
-[Elliptic integrals — examples](@ref man-elliptic-examples), on the special
-functions behind the closed-form Hill tensors.
+strength.
+
+Next in this chapter: [Conductivity](@ref man-conductivity) — the same calls for conduction, with tensors of order two.

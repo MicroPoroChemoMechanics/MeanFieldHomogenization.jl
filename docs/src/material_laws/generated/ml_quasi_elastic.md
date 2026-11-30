@@ -108,6 +108,10 @@ Both start from the elastic response of the Mori–Tanaka estimate and creep
 at nearly the same rate; the quasi-elastic formulation solves one composite
 per iteration instead of one per collocation point.
 
+## Where to go next
+
+Next in this chapter: [Damage by the growth of microcracks](@ref ml-theory-crack-damage) — crack densities as internal variables, Griffith's resistance, stability and viscous regularization.
+
 ---
 
 *This page was generated using [Literate.jl](https://github.com/fredrikekre/Literate.jl).*

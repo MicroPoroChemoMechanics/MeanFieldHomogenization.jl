@@ -1,0 +1,138 @@
+{
+ "schema": "mfh-literature/1",
+ "source": {
+  "key": "pichler2011",
+  "doi": "10.1016/j.cemconres.2011.01.010",
+  "citation": "Pichler, Bernhard, Hellmich, Christian (2011). Upscaling quasi-brittle strength of cement paste and mortar: A multi-scale engineering mechanics model. Cement and Concrete Research 41(5), 467-476.",
+  "location": "Eq. (24) and Table 1 (p. 471), Eq. (26) (p. 471), section 3.3 (p. 471), Eq. (31) (p. 475)"
+ },
+ "transcription": {
+  "from": "the published article (PDF), from its text layer, each value compared with the printed page",
+  "checked_against_source": true,
+  "note": "Mass densities of Eq. (24) and (26), the Powers-Acker coefficients 0.42 and 1.42 of Eq. (24), the bulk and shear moduli of Table 1, the Poisson ratio and Young modulus of the hydrates identified in section 3.3, and the strength values of Eq. (31). Table 1 gives zero moduli to water and air; the application regularizes them to a small positive stiffness, as it states."
+ },
+ "quantities": {
+  "rho_clin": {
+   "value": 3.15,
+   "unit": "kg/dm^3",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (24), p. 471",
+   "description": "Mass density of clinker."
+  },
+  "rho_hyd": {
+   "value": 2.073,
+   "unit": "kg/dm^3",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (24), p. 471",
+   "description": "Mass density of the hydration products."
+  },
+  "rho_san": {
+   "value": 2.648,
+   "unit": "kg/dm^3",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (26), p. 471",
+   "description": "Mass density of quartz (sand)."
+  },
+  "water_per_cement_full": {
+   "value": 0.42,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (24), p. 471",
+   "description": "Water-to-cement mass ratio consumed at complete hydration in the Powers-Acker model (the coefficient of xi in f_H2O)."
+  },
+  "hydrate_mass_factor": {
+   "value": 1.42,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (24), p. 471",
+   "description": "Mass of hydrates formed per unit mass of clinker (the coefficient of xi in f_hyd)."
+  },
+  "k_clin": {
+   "value": 116.7,
+   "unit": "GPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1, p. 471",
+   "description": "Bulk modulus of clinker."
+  },
+  "mu_clin": {
+   "value": 53.8,
+   "unit": "GPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1, p. 471",
+   "description": "Shear modulus of clinker."
+  },
+  "k_hyd": {
+   "value": 18.7,
+   "unit": "GPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1, p. 471",
+   "description": "Bulk modulus of the hydration products."
+  },
+  "mu_hyd": {
+   "value": 11.8,
+   "unit": "GPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1, p. 471",
+   "description": "Shear modulus of the hydration products."
+  },
+  "k_san": {
+   "value": 37.8,
+   "unit": "GPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1, p. 471",
+   "description": "Bulk modulus of quartz (sand)."
+  },
+  "mu_san": {
+   "value": 44.3,
+   "unit": "GPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 1, p. 471",
+   "description": "Shear modulus of quartz (sand)."
+  },
+  "nu_hyd": {
+   "value": 0.24,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.3, p. 471",
+   "description": "Poisson ratio of the hydrates (that of C-S-H)."
+  },
+  "E_hyd": {
+   "value": 29.158,
+   "unit": "GPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.3, p. 471",
+   "description": "Young modulus of the hydrates identified from 25 GPa for a fully hydrated paste of w/c = 0.42."
+  },
+  "fcu_paste_wc050": {
+   "value": 54.1,
+   "unit": "MPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5, p. 475 (their ref. [51])",
+   "description": "Uniaxial compressive strength of a cement paste of w/c = 0.50, used to identify the hydrate strength."
+  },
+  "sigma_dev_hyd_crit": {
+   "value": 50.0,
+   "unit": "MPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (31), p. 475",
+   "description": "Deviatoric strength of the hydrates (approximately)."
+  }
+ },
+ "tables": {},
+ "notes": []
+}

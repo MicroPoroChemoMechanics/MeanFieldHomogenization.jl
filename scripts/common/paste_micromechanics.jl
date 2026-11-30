@@ -20,9 +20,9 @@
 #    1. Hydrates      — Self-Consistent, all phases SPHERICAL.
 #    2. Hydrate foam  — Self-Consistent, hydrates as spheroids of aspect ratio
 #                       ω = 7 over NTHETA orientations, plus capillary porosity.
-#    3. Cement paste  — Mori-Tanaka, foam matrix + spherical unreacted grains
+#    3. Cement paste  — Mori–Tanaka, foam matrix + spherical unreacted grains
 #                       and inert fillers.
-#    4. Concrete      — Mori-Tanaka, paste matrix + aggregates + entrapped air.
+#    4. Concrete      — Mori–Tanaka, paste matrix + aggregates + entrapped air.
 #
 #  Scale 1 is what distinguishes this model from `quasibrittle_strength.jl`, which
 #  collapses every hydrate into a single stiffness. Here the hydrate species are
@@ -74,10 +74,10 @@ const ω_hyd = 7.0
 # a percent of hydration degree.
 const NTHETA_PASTE = 20
 
-# Bulk modulus of the capillary water, GPa. Zero for a STATIC Young's modulus —
+# Bulk modulus of the capillary water, GPa. Zero for a STATIC Young modulus —
 # the pore fluid does not carry load in a drained measurement — and 2.2 GPa for
 # a dynamic (ultrasonic) one, where it does. The paper is explicit that this
-# choice dominates the estimated Poisson's ratio.
+# choice dominates the estimated Poisson ratio.
 const K_WATER_STATIC = 0.0
 const K_WATER_DYNAMIC = 2.2
 
@@ -205,7 +205,7 @@ function build_foam(f, C_hyd; N::Int = NTHETA_PASTE, ω::Real = ω_hyd, K_water 
     )
 end
 
-# ── Scale 3: the cement paste, Mori-Tanaka on the foam ──────────────────────
+# ── Scale 3: the cement paste, Mori–Tanaka on the foam ──────────────────────
 function build_paste(f, C_foam)
     T = promote_type(_fT(f), eltype(C_foam))
     rve = RVE(; T = T)
@@ -220,7 +220,7 @@ function build_paste(f, C_foam)
     return homogenize(rve, MoriTanaka(), :C)
 end
 
-# ── Scale 4: concrete, Mori-Tanaka on the paste ─────────────────────────────
+# ── Scale 4: concrete, Mori–Tanaka on the paste ─────────────────────────────
 function build_concrete(C_paste, f_aggregate, f_air)
     T = eltype(C_paste)
     rve = RVE(; T = T)

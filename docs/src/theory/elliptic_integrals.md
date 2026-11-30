@@ -146,7 +146,7 @@ the integrals as unexpanded calls.
 The submodule is exercised on numerical, automatic-differentiation, arbitrary
 precision and symbolic inputs in
 [Elliptic integrals — examples](@ref man-elliptic-examples), and its entry
-points are listed in [Elliptic integrals — API](@ref api-elliptic). The last
+points are listed in [Elliptic integrals — API](@ref api-elliptic). The next
 two appendices concern the plane:
 [Holomorphic functions and conformal maps](@ref th-holomorphic-functions)
 gives the complex variable and its maps, on which

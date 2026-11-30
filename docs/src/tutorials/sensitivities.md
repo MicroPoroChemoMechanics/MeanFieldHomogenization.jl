@@ -171,3 +171,5 @@ same lenses differentiate a time-domain calculation in
 [Derivatives through the aging-viscoelastic calculation](@ref tut-alv-sensitivities),
 and the full list of lenses and indexers is given in
 [Sensitivities — autodiff via ForwardDiff](@ref man-sensitivities).
+
+Next in this chapter: [One derivative, several approaches](@ref tut-derivative-routes) — the coefficient of a tensor in each symmetry class that contains it, and the chain rule that relates the derivatives taken in two classes.

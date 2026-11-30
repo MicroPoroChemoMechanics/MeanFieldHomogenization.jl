@@ -19,10 +19,10 @@ displacement jumps, at two scales.
   cracks, the contacts and the voids of its plane) is not described: the plane
   is a *linear-slip interface*, across which the jump of displacement is
   proportional to the traction it transmits,
-  ``[\![\underline u]\!] = \boldsymbol K\cdot(\boldsymbol\sigma\cdot\underline n)``,
-  ``\boldsymbol K`` its compliance, a symmetric second-rank tensor (a length per
+  ``[\![\underline u]\!] = \boldsymbol S_{\mathrm f}\cdot(\boldsymbol\sigma\cdot\underline n)``,
+  ``\boldsymbol S_{\mathrm f}`` its compliance, a symmetric second-rank tensor (a length per
   unit stress). Seismology describes a set of parallel fractures, one every
-  length ``L``, by ``\boldsymbol Z = \boldsymbol K/L`` and its normal and
+  length ``L``, by ``\boldsymbol Z = \boldsymbol S_{\mathrm f}/L`` and its normal and
   tangential parts ``Z_N``, ``Z_T`` (§2).
 
 Both change the compliance of the solid in the same way: a family of parallel
@@ -57,9 +57,9 @@ body of each scheme, at its own estimate.
   matrix, ``\mathbb S^{\mathrm{hom}} = \mathbb S_0 + \sum_j \Delta\mathbb S_j``, and the
   same ``\mathbb H_i`` comes out.
 - **Dilute, Maxwell, Ponte Castañeda–Willis**: these schemes read
-  ``\mathbb C^{\mathrm{hom}} = \mathbb C_0 + \boldsymbol\Sigma:\mathbb R`` with
-  ``\boldsymbol\Sigma = \sum_j \mathbb N_j`` the contributions of the phases per unit
-  volume and ``\mathbb R = (\mathbb I - \mathbb P_d:\boldsymbol\Sigma)^{-1}``
+  ``\mathbb C^{\mathrm{hom}} = \mathbb C_0 + \mathbb N_\Sigma:\mathbb R`` with
+  ``\mathbb N_\Sigma = \sum_j \mathbb N_j`` the contributions of the phases per unit
+  volume and ``\mathbb R = (\mathbb I - \mathbb P_d:\mathbb N_\Sigma)^{-1}``
   (``\mathbb P_d = \mathbb 0`` for the dilute scheme). Since
   ``\mathbb S^{\mathrm{hom}} - \mathbb S_0 = \mathbb S^{\mathrm{hom}}:(\mathbb C_0 - \mathbb C^{\mathrm{hom}}):\mathbb S_0``,
 
@@ -78,7 +78,7 @@ body of each scheme, at its own estimate.
   ([The differential scheme](@ref th-differential-scheme)). The mean strain under a
   stress ``\boldsymbol\Sigma`` splits over the phases,
   ``\mathbb S^{\mathrm{hom}}:\boldsymbol\Sigma=\sum_rf_r\,\mathbb A_r:\mathbb S^{\mathrm{hom}}:\boldsymbol\Sigma+\sum_i\varepsilon_i\,\mathbb G_i:\mathbb S^{\mathrm{hom}}:\boldsymbol\Sigma``,
-  hence ``\mathbb S_i=\mathbb G_i:\mathbb S^{\mathrm{hom}}/\kappa_i``, ``\kappa_i=4\pi/3`` the
+  hence ``\mathbb S_i=\mathbb G_i:\mathbb S^{\mathrm{hom}}/c_i``, ``c_i=4\pi/3`` the
   factor of the density of a crack bounded in its plane. With
   cracks alone, ``\frac{\mathrm d}{\mathrm d\tau}\bigl(\sum_i\varepsilon_i\,\mathbb G_i:\mathbb S\bigr)``
   is the increment of ``\mathbb S`` along the path, so that the solid part is the
@@ -88,20 +88,20 @@ body of each scheme, at its own estimate.
 ## 2. The compliance of a fracture set
 
 A set of parallel fractures of normal ``\underline n``, one every length ``L``,
-each of compliance ``\boldsymbol K`` (the jump of displacement per unit traction across
+each of compliance ``\boldsymbol S_{\mathrm f}`` (the jump of displacement per unit traction across
 it), changes the compliance by [schoenberg1995](@cite)
 
 ```math
 \Delta\mathbb S = \underline n\stackrel{s}{\otimes}\boldsymbol Z\stackrel{s}{\otimes}\underline n,
 \qquad
-\boldsymbol Z = \boldsymbol K/L ,
+\boldsymbol Z = \boldsymbol S_{\mathrm f}/L ,
 ```
 
 the symmetrized product ``\stackrel{s}{\otimes}`` making the tensor symmetric in its first
 two and in its last two indices:
 ``\Delta S_{ijkl} = \tfrac14(n_i Z_{jk} n_l + n_j Z_{ik} n_l + n_i Z_{jl} n_k + n_j Z_{il} n_k)``.
 One set is exactly the periodic laminate of layers of thickness ``L`` with a
-spring interface of compliance ``\boldsymbol K`` ([Laminates](@ref th-laminate)).
+spring interface of compliance ``\boldsymbol S_{\mathrm f}`` ([Laminates](@ref th-laminate)).
 
 Conversely, ``\boldsymbol Z`` is read on ``\Delta\mathbb S``. With
 ``\boldsymbol M = \underline n\cdot\Delta\mathbb S\cdot\underline n``
@@ -170,7 +170,7 @@ by two coefficients ``a_P`` and ``b_S`` ([third-order elasticity in
 TensND](@extref TensND th-third-order)). This section computes the same
 coefficients for the closure of cracks.
 
-**The model.** The matrix is isotropic, of Young's modulus ``E_0`` and Poisson's
+**The model.** The matrix is isotropic, of Young modulus ``E_0`` and Poisson's
 ratio ``\nu_0``. Circular cracks of every orientation, with every crack open,
 have the density ``\varepsilon_0`` evenly spread over the unit sphere of normals
 ``\underline n``. Under an effective stress ``\boldsymbol\Sigma'``, the cracks of normal
@@ -184,9 +184,9 @@ is that of [the density tensors](@ref th-cod-density-tensors),
 ```math
 \begin{aligned}
 \mathbb S &= \mathbb S_0 + h\Bigl[\tfrac12\bigl(\boldsymbol 1\stackrel{s}{\boxtimes}\boldsymbol\alpha
-  + \boldsymbol\alpha\stackrel{s}{\boxtimes}\boldsymbol 1\bigr) - \frac{\nu_0}{2}\,\mathbb\beta\Bigr],\\
+  + \boldsymbol\alpha\stackrel{s}{\boxtimes}\boldsymbol 1\bigr) - \frac{\nu_0}{2}\,\boldsymbol\beta\Bigr],\\
 \boldsymbol\alpha &= \varepsilon_0\bigl\langle f(\sigma_n)\,\underline n\otimes\underline n\bigr\rangle ,\\
-\mathbb\beta &= \varepsilon_0\bigl\langle f(\sigma_n)\,\underline n\otimes\underline n\otimes\underline n\otimes\underline n\bigr\rangle ,
+\boldsymbol\beta &= \varepsilon_0\bigl\langle f(\sigma_n)\,\underline n\otimes\underline n\otimes\underline n\otimes\underline n\bigr\rangle ,
 \end{aligned}
 ```
 
@@ -283,7 +283,7 @@ on these,
 \frac{a_P}{b_S} = \frac{\lambda(2 - \nu_0) + \mu\,(2 - 6\nu_0/7)}{15\,(\lambda + 2\mu)\,(1/30 - \nu_0/105)} ,
 ```
 
-but only on the moduli of the reference and on the Poisson's ratio of the
+but only on the moduli of the reference and on the Poisson ratio of the
 matrix. One more consequence of a tangent stiffness with the major and minor
 symmetries: the shear wave along the stress, polarized across it, and the shear
 wave across the stress, polarized along it, have the same modulus
@@ -315,7 +315,7 @@ families and any scheme. Their syntax is in
 
 ## Where to go next
 
-The last page of the chapter, [Levin's theorem](@ref th-levin), draws from the
+The next page, [Levin's theorem](@ref th-levin), draws from the
 concentration tensors of the same schemes the response to free strains and
 prestresses, among which the pressure of a fluid in the cracks. The cracks of a
 plane interact explicitly, through the tractions each sends onto the others, in

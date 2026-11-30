@@ -61,7 +61,6 @@ pages = [
             "theory/cod_tensors.md",
             "theory/thermal_cracks.md",
             "theory/rice_crack_contributions.md",
-            "theory/interacting_cracks.md",
             "theory/degenerate_shapes.md",
         ],
         # A layered sphere or a confocal spheroid is not an inclusion with a
@@ -100,8 +99,7 @@ pages = [
         # One page per family of schemes, each with its figure, its assumption
         # and its equations, in the order of the overview's table. The laminate
         # is solved exactly by periodic homogenization rather than estimated,
-        # and the cluster model and the equivalent inclusion method need the
-        # positions; they are schemes all the same, and sit with the others.
+        # and sits with the schemes all the same.
         "Homogenization schemes" => [
             "theory/homogenization.md",
             "theory/scheme_bounds.md",
@@ -112,15 +110,24 @@ pages = [
             "theory/scheme_self_consistent.md",
             "theory/differential_scheme.md",
             "theory/laminate.md",
+        ],
+        # The schemes that resolve the interaction between inclusions instead of
+        # averaging it, and therefore need their positions: the cluster model,
+        # the equivalent inclusion method, the multipole expansion, then the
+        # cracks of a plane that load one another.
+        "Interactions between inclusions" => [
             "theory/cluster_model.md",
             "theory/eim.md",
             "theory/multipole_expansion.md",
             "theory/multipole_expansion_spheroids.md",
             "theory/multipole_expansion_anisotropic.md",
             "theory/multipole_expansion_cracks.md",
-            # Not schemes: what the estimate of every scheme gives beyond the
-            # effective stiffness, the share of each crack family in the
-            # compliance, then the response to free strains and prestresses.
+            "theory/interacting_cracks.md",
+        ],
+        # What the estimate of every scheme gives beyond the effective
+        # stiffness: the share of each crack family in the compliance, then the
+        # response to free strains and prestresses.
+        "Beyond the effective stiffness" => [
             "theory/fracture_compliance.md",
             "theory/levin.md",
         ],
@@ -168,52 +175,63 @@ pages = [
     # schemes that consume them, then what goes beyond elasticity.
     "Manual" => [
         "manual/index.md",
-        "Inclusions" => [
+        # The sections of Theory, in the same order, so that the syntax of a
+        # notion is found where its theory is. The gallery and the comparison
+        # of the approaches open the inclusions.
+        "The Eshelby problem: inclusions" => [
             "manual/inclusion_gallery.md",
-            # The routes compared (closed form, layered pattern, custom, grid,
-            # mesh, network) before the page of each.
             "manual/choosing_an_inclusion.md",
             "manual/ellipsoidal_inclusions.md",
             "manual/cylindrical_inclusions.md",
+            "manual/custom_inclusions.md",
+        ],
+        "Cracks" => [
             "manual/cracks.md",
             "manual/planar_cracks.md",
+        ],
+        "Morphological patterns" => [
             "manual/layered_inclusions.md",
-            "manual/custom_inclusions.md",
-            "manual/brinkman_inclusions.md",
+        ],
+        "Inclusions beyond the ellipsoid" => [
             "manual/toroidal_inclusions.md",
             "manual/conformal_holes.md",
-            # Three treatments of a shape with no closed form, all through the
-            # custom-inclusion interface: a grid of Gaussians, a mesh, a
-            # trained network.
-            "Shapes with no closed form" => [
-                "manual/gaussian_inclusions.md",
-                "manual/fe_inclusions.md",
-                "manual/neural_inclusions.md",
-            ],
         ],
-        "Cells and schemes" => [
+        # Three treatments of a shape with no closed form, all through the
+        # custom-inclusion interface: a grid of Gaussians, a mesh, a
+        # trained network.
+        "Shapes with no closed form" => [
+            "manual/gaussian_inclusions.md",
+            "manual/fe_inclusions.md",
+            "manual/neural_inclusions.md",
+        ],
+        # The cells and the schemes, the plane, the exact laminate, then the
+        # cells nested in cells.
+        "Homogenization schemes" => [
             "manual/schemes.md",
-            # Two-dimensional media through the same schemes.
             "manual/plane_problems.md",
-            "manual/particle_assemblies.md",
+            "manual/laminates.md",
             "manual/multiscale.md",
         ],
-        # Separated from the schemes for the same reason as in Theory: a
-        # laminate is the closed form of a periodic problem, not a cell
-        # holding inclusions.
-        "Periodic homogenization" => [
-            "manual/laminates.md",
+        "Interactions between inclusions" => [
+            "manual/particle_assemblies.md",
         ],
-        "Beyond elasticity" => [
+        "Beyond the effective stiffness" => [
+            "manual/seismic.md",
+        ],
+        "Derivatives" => [
+            "manual/sensitivities.md",
+        ],
+        "Extension to conductivity" => [
             "manual/conductivity.md",
+            "manual/brinkman_inclusions.md",
+        ],
+        "Extension to viscoelasticity" => [
             "manual/rheological_models.md",
             "manual/nonaging_viscoelasticity.md",
             "manual/aging_viscoelasticity.md",
-            "manual/poromechanics.md",
-            "manual/seismic.md",
         ],
-        "Differentiation" => [
-            "manual/sensitivities.md",
+        "Poromechanics" => [
+            "manual/poromechanics.md",
         ],
         "Performance" => [
             "manual/parallelism.md",
@@ -280,7 +298,11 @@ pages = [
             "tutorials/generated/laminate.md",
             "tutorials/generated/laminate_interfaces.md",
             "tutorials/generated/laminate_multiscale.md",
+        ],
+        "Interactions between inclusions" => [
             "tutorials/generated/multiscale_assemblies.md",
+        ],
+        "Beyond the effective stiffness" => [
             "tutorials/levin.md",
         ],
         "Extension to conductivity" => [
@@ -339,7 +361,7 @@ pages = [
             "applications/generated/elliptic_hole.md",
             "applications/generated/elliptical_holes_anisotropic.md",
         ],
-        "Interactions between particles" => [
+        "Interactions between inclusions" => [
             "applications/generated/cluster_model.md",
             "applications/generated/eim_assembly.md",
             "applications/generated/multipole_spheres.md",
@@ -381,7 +403,7 @@ pages = [
         ],
         # Particles in contact through interfaces: sliding platelets, then
         # frictional contacts between rigid grains, then deformable grains.
-        "Geomaterials" => [
+        "Geomaterials: contacts and strength" => [
             "applications/lamellar_clay.md",
             "applications/granular_friction.md",
             "applications/sandstone_strength.md",
@@ -390,7 +412,7 @@ pages = [
         # pressure in sealed pores, the dispersion when the fluid flows between
         # cracks, then the cracks read back on measured velocities, and the
         # anisotropy that a stress induces by closing them.
-        "Cracked and saturated rocks" => [
+        "Rocks: cracks, fluids and waves" => [
             "applications/generated/fluid_filled_pores.md",
             "applications/generated/squirt_dispersion.md",
             "applications/generated/ktb_cracks.md",
@@ -469,6 +491,7 @@ pages = [
         ],
     ],
     "Developer" => [
+        "developer/index.md",
         "developer/architecture.md",
         "developer/adding_inclusion.md",
         "developer/adding_algorithm.md",

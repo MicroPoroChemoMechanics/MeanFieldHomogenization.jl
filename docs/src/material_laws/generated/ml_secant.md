@@ -329,7 +329,7 @@ E = Mandel{Float64}(1e-3, 2e-4, -3e-4, 1e-4, 0, 2e-4)
 𝕂 ≈ mandel(homogenize(rve_lin, MoriTanaka(), :C))
 ````
 
-**The tangent is consistent.** The contract checker compares the tangent from
+**The tangent is consistent.** The interface check ([`check_material_interface`](@ref)) compares the tangent from
 the implicit-function theorem with the derivative of the stress:
 
 ````@example ml_secant
@@ -344,6 +344,10 @@ check_material_interface(modified; verbose = false)
 - The composite is a law like any other. It runs at the quadrature points of a
   structure in the same way as the law of the
   [finite-element quickstart](@ref fe-quickstart).
+
+## Where to go next
+
+Next in this chapter: [Uniform fields: Voigt–Taylor and Reuss–Sachs](@ref ml-theory-uniform-fields) — every phase at the macroscopic strain or at the macroscopic stress, for any phase laws; a steel and an alloy.
 
 ---
 

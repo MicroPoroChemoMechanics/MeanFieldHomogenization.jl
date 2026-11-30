@@ -24,7 +24,7 @@ nothing # hide
 ```
 
 [`LinearElasticity`](@ref) takes any stiffness tensor (TensND, any symmetry,
-written in any basis) or, isotropic, Young's modulus ``E`` and Poisson's ratio
+written in any basis) or, isotropic, Young modulus ``E`` and Poisson ratio
 ``\nu``. It has no internal variable and its tangent is ``\mathbb{C}`` itself.
 In uniaxial stress the axial slope is ``E`` and the lateral strain
 ``-\nu\,\varepsilon_{11}``, for an aluminum alloy here:
@@ -292,3 +292,7 @@ factor, ``1/\sqrt6 \approx 0.41``, and the crystal yields at the same axial
 stress; along ``[111]`` it is ``0.27``, and the crystal yields about 1.5 times
 higher. The elastic slopes differ too: a cubic crystal is stiffer along
 ``[111]`` than along ``[001]``.
+
+## Where to go next
+
+Next in this chapter: [Driving a point](@ref ml-driving) — loading paths, mixed control, reading the response.

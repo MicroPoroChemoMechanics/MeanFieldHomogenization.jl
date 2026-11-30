@@ -20,10 +20,10 @@
 #    2. Hydrate foam  — the foam born at step i, self-consistent: needles of
 #                       aspect ratio 7, randomly oriented, of the hydrates
 #                       precipitated at each step j ≥ i, plus its porosity.
-#    3. Cement paste  — Mori-Tanaka on the foam born first: each grain consumed
+#    3. Cement paste  — Mori–Tanaka on the foam born first: each grain consumed
 #                       at step i is a phase that dissolves at tᵢ while the foam
 #                       born at tᵢ precipitates in its place.
-#    4. Concrete      — Mori-Tanaka on the paste, with elastic aggregates.
+#    4. Concrete      — Mori–Tanaka on the paste, with elastic aggregates.
 #
 #  Times are in days, moduli in GPa.
 # =============================================================================

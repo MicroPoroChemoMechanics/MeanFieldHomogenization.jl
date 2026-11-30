@@ -15,7 +15,7 @@ EditURL = "../../../../scripts/92_multiscale_assemblies.jl"
     and the theory page [The cluster model](@ref th-cluster), whose estimate is
     chained across scales below.
 
-The declarative multiscale seam of the package — a property whose value is
+The declarative multiscale mechanism of the package — a property whose value is
 `Homogenized(cell, scheme)` — is generic over cells. This page shows that a
 [`ParticleAssembly`](@ref) plugs into it from **both** sides: as the inner
 cell whose effective property feeds an outer one, and as the outer cell one of
@@ -63,7 +63,7 @@ nothing #hide
 
 A composite whose *matrix* is itself a particulate material: the inner scale
 is a simple-cubic array solved by the cluster model, the outer one an ordinary
-`RVE` solved by Mori-Tanaka. Writing `Homogenized(inner, ClusterModel())` as
+`RVE` solved by Mori–Tanaka. Writing `Homogenized(inner, ClusterModel())` as
 the matrix property is all it takes — the inner cell is resolved lazily, and
 memoized for the duration of the outer call.
 
@@ -76,7 +76,7 @@ add_phase!(outer, :F, Ellipsoid(1.0), Dict(:C => C_f); fraction = 0.2)
 
 C_two_scale = homogenize(outer, MoriTanaka(), :C)
 
-# The same thing by hand, to show the seam introduces nothing of its own.
+# The same thing by hand, to show the mechanism introduces nothing of its own.
 ref = RVE()
 add_phase!(ref, :M, Ellipsoid(1.0), Dict(:C => homogenize(inner, ClusterModel(), :C)); fraction = :rest)
 add_phase!(ref, :F, Ellipsoid(1.0), Dict(:C => C_f); fraction = 0.2)
@@ -125,7 +125,7 @@ end
 
 The last column is the invariant behind all of this: the interaction tensor
 has a vanishing isotropic part, so the effective **bulk** modulus of a cubic
-array is *exactly* the Mori-Tanaka one, at every fraction. Only the shear
+array is *exactly* the Mori–Tanaka one, at every fraction. Only the shear
 response sees the arrangement.
 
 ## §4 Three scales
@@ -151,7 +151,7 @@ C3 = homogenize(lvl3, MoriTanaka(), :C)
 
 @printf "\nlevel 1 (cubic array, cluster)          : C1111 = %.5f   type %s\n" canonical_components(C1)[1, 1, 1, 1] string(nameof(typeof(C1)))
 @printf "level 2 (assembly in that medium)       : C1111 = %.5f\n" canonical_components(C2)[1, 1, 1, 1]
-@printf "level 3 (porosity added, Mori-Tanaka)   : C1111 = %.5f\n" canonical_components(C3)[1, 1, 1, 1]
+@printf "level 3 (porosity added, Mori–Tanaka)   : C1111 = %.5f\n" canonical_components(C3)[1, 1, 1, 1]
 
 p1 = bar(
     ["matrix", "level 1", "level 2", "level 3"],
@@ -234,7 +234,7 @@ closes the tutorials on schemes with what those tensors give beyond the
 stiffness, through Levin's theorem. The two N-body schemes are taken to published results
 in [The cluster model on cubic arrays](@ref app-cluster-model) and
 [The equivalent inclusion method, against a published table](@ref app-eim-assembly),
-and the `Homogenized` seam used throughout this page is described in
+and the `Homogenized` mechanism used throughout this page is described in
 [Multiscale models](@ref man-multiscale).
 
 ---

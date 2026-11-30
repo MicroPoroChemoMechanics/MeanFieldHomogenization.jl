@@ -63,7 +63,7 @@ end
 
 """
 Triangulation of the upper lip, seen from `+z`. Shows the graded refinement:
-elements shrink towards the elliptical front, where the displacement field has
+elements shrink toward the elliptical front, where the displacement field has
 a square-root singularity.
 """
 function figure_crack_plane(crack; kw...)

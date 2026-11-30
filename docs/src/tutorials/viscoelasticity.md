@@ -36,7 +36,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 ## One model per phase: an elastic bulk channel, a standard-solid shear one.
 PHASE_M = iso_rheology(Spring(30.0), zener_maxwell(10.0, 5.0, 1.0))
@@ -118,16 +118,17 @@ C_eff = homogenize_alv(rve, MoriTanaka(), :C; times = times)
 size(C_eff)
 ```
 
-The result is a discretized Volterra operator (a dense block matrix,
-here `40×40` since each of the 20 time steps carries a `2×2` iso
-block), not a single tensor — reading effective moduli back out of it,
+The result is a discretized Volterra operator, not a single tensor: as a
+matrix it is `120×120`, the six Kelvin–Mandel components at each of the 20
+instants, of which an isotropic medium stores only two `20×20` kernels, one per
+isotropic projector. Reading effective moduli back out of it,
 handling cracks in ALV, and differentiating through the whole calculation
 are covered in full in the
 [Viscoelasticity manual](@ref man-viscoelasticity).
 
 ## …and back to the time domain
 
-The frequency approach above stops at ``E^*(\omega)``. For a **non-aging**
+The frequency approach above stops at the complex shear modulus ``\mu^*(\omega)``. For a **non-aging**
 material the answer can be brought back into the time domain without the
 Volterra machinery at all, by inverting the transform numerically:
 

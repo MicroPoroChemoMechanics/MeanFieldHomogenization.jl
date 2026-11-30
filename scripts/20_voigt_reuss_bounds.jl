@@ -3,7 +3,7 @@
 #
 #  Plots the Voigt and Reuss bulk-modulus bounds of an iso 2-phase composite
 #  versus the inclusion volume fraction, on the same axes as the dilute,
-#  Mori-Tanaka, self-consistent and differential schemes.
+#  Mori–Tanaka, self-consistent and differential schemes.
 # =============================================================================
 
 import Pkg

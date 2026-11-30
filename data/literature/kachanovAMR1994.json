@@ -1,0 +1,51 @@
+{
+ "schema": "mfh-literature/1",
+ "source": {
+  "key": "kachanovAMR1994",
+  "doi": "10.1115/1.3122810",
+  "citation": "Kachanov, Mark, Tsukrov, Igor, Shafiro, Boris (1994). Effective Moduli of Solids With Cavities of Various Shapes. Applied Mechanics Reviews 47(1S), S151-S174.",
+  "location": "Fig. 8 (p. S162), Eqs. (5.9), (5.11), (5.14), (7.13)-(7.17) (pp. S161-S170)"
+ },
+ "transcription": {
+  "from": "the published article (scanned PDF), read on rendered page images",
+  "checked_against_source": true,
+  "note": "Fig. 8a draws the compressibility of ellipsoidal cavities of fixed sqrt(a1 a2) = a against lambda = a3/a, for a1 = a2, a1 = a2/2 and a1 = a2/4, with the sphere of the same volume dotted; Fig. 8b the prolate limit against lambda = a1/a3 at fixed volume. The Poisson ratio of the matrix is not stated: the dotted line, the sphere of eq. (5.9), coincides with the line lambda for nu0 = 1/3, the value taken. Eq. (7.17) prints the coefficient of the pores in G13 as 15(1 - nu0)/(2(7 - 5 nu0)); the potential (7.16) of the same section gives 15(1 - nu0)/(7 - 5 nu0), the classical value for spherical pores, which the application uses."
+ },
+ "quantities": {
+  "nu0": {
+   "value": 0.3333333333333333,
+   "unit": "1",
+   "kind": "inferred",
+   "uncertainty": null,
+   "location": "Fig. 8a, p. S162 (dotted line)",
+   "description": "Poisson ratio of the matrix, inferred from the dotted sphere line of Fig. 8a coinciding with lambda."
+  }
+ },
+ "tables": {
+  "figure_8a": [
+   {
+    "a1_over_a2": 1.0,
+    "lambda_min": 0.0,
+    "lambda_max": 2.0
+   },
+   {
+    "a1_over_a2": 0.5,
+    "lambda_min": 0.0,
+    "lambda_max": 2.0
+   },
+   {
+    "a1_over_a2": 0.25,
+    "lambda_min": 0.0,
+    "lambda_max": 2.0
+   }
+  ],
+  "figure_8b": [
+   {
+    "quantity": "lambda = a1/a3, prolate at fixed volume",
+    "lambda_min": 0.0,
+    "lambda_max": 0.6
+   }
+  ]
+ },
+ "notes": []
+}

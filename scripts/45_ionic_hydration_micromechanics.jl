@@ -33,7 +33,7 @@
 #  The chain, end to end:
 #
 #    binder composition
-#      → Parrot-Killoh dissolution rates into the ions      [ChemistryLab]
+#      → Parrott-Killoh dissolution rates into the ions      [ChemistryLab]
 #      → Gibbs minimization φ(bₑ) at every step             [ChemistryLab]
 #      → volume fractions + chemical-shrinkage void         [ChemistryLab]
 #      → four-scale SC/SC/MT/MT homogenization              [MeanFieldHomogenization]
@@ -211,7 +211,7 @@ end
 
 p_E45 = plot(
     td, E45; xscale = :log10, lw = 2, label = "ionic (45)",
-    xlabel = "time [days]", ylabel = "E [GPa]", title = "Young's modulus", legend = :topleft,
+    xlabel = "time [days]", ylabel = "E [GPa]", title = "Young modulus", legend = :topleft,
 )
 plot!(p_E45, td, E44; lw = 2, ls = :dash, label = "stoichiometric (44)")
 

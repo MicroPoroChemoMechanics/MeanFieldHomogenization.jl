@@ -250,8 +250,15 @@ l₁ = cbrt(3 * 0.5 / (4π))
 lattice = ParticleAssembly(; boundary = PeriodicBox((1.0, 1.0, 1 / 3)))
 add_matrix!(lattice, Dict(:K => K₀))
 add_particle!(lattice, :p, (0.0, 0.0, 0.0), Ellipsoid(l₁, l₁, l₁ / 3), Dict(:K => TensISO{3}(1000.0)))
-[round.(diag(canonical_components(homogenize(lattice, MultipoleExpansion(; nmax), :K)))[[1, 3]]; digits = 3)
-    for nmax in (1, 3)]
+using JSON
+table = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "kushch2015.json"))["tables"]["convergence_sp"]
+(computed = [round.(diag(canonical_components(homogenize(lattice, MultipoleExpansion(; nmax), :K)))[[1, 3]]; digits = 3)
+        for nmax in (1, 3)],
+    published = [(r["k11_hc_infinity"], r["k33_hc_infinity"]) for r in table if r["tmax"] in (1, 3)])
+```
+
+```@example mem_sph
+Main.show_literature("kushch2015") # hide
 ```
 
 The application [Spheroids and ellipsoids by the multipole expansion](@ref app-mem-spheroids)
@@ -332,7 +339,7 @@ largest semi-axis; the solution gives ``b = \mathbf{Z}\,a``. With
 ``n_{\max} = 2`` it is exact under a uniform remote strain, which the example
 checks against [`MoriTanaka`](@ref). With springs it is no longer exact, and
 converges with ``n_{\max}`` to the response of the
-[layered spheroid](@ref th-spheroid-elasticity) obtained by its own route, the
+[layered spheroid](@ref th-spheroid-elasticity) obtained by its own approach, the
 transfer of the Papkovich–Neuber potentials: to ``3\cdot 10^{-7}`` at
 ``n_{\max} = 8``.
 

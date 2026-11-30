@@ -331,6 +331,10 @@ The same loading modes are written as systems of the first order, crossed by
 the power of a matrix, in
 [Layered sphere: the systems of the first order, symbolically](@ref tut-layered-sphere-first-order-symbolic).
 
+## Where to go next
+
+Next in this chapter: [Layered sphere: the systems of the first order, symbolically](@ref tut-layered-sphere-first-order-symbolic) — the systems of the three loading modes of an isotropic layer built from the field equations, their eigenvalues and eigenvectors, and the transfer matrices of the modes found again as powers of a matrix.
+
 ---
 
 *This page was generated using [Literate.jl](https://github.com/fredrikekre/Literate.jl).*

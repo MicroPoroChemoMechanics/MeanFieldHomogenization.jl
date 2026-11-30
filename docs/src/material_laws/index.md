@@ -9,7 +9,7 @@ history, and that may couple several fields. With it you can
 - **test it** along any loading path, a tensile test, a creep test, a cycle, an
   undrained compression, before using it anywhere else;
 - **plug it** into a finite-element computation, exactly where a homogenized
-  material plugs in today;
+  material plugs in;
 - **homogenize** a composite of nonlinear phases into a law of the same kind.
 
 The consistent tangent, the coupling blocks between fields and the derivatives
@@ -107,4 +107,4 @@ runs it: the blocks of a page, in order, form a script of
 !!! note "Small strain"
     The laws are written in infinitesimal strain. The kinematics is a trait of
     the law ([`kinematics`](@ref)), so that finite strain can be added later
-    without changing the laws written today.
+    without changing the laws written so far.

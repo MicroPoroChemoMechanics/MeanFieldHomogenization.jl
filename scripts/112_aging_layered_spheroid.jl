@@ -9,8 +9,8 @@
 #
 # A confocal spheroid made of aging layers has a concentration kernel computed
 # from the elastic solution of the spheroid, with the Poisson kernel of each layer
-# in place of its Poisson's ratio. This page compares it with three independent
-# routes: the elastic spheroid when nothing ages, the Eshelby solution of a
+# in place of its Poisson ratio. This page compares it with three independent
+# approaches: the elastic spheroid when nothing ages, the Eshelby solution of a
 # homogeneous spheroid in an aging matrix, and, for laws that do not age, the
 # correspondence principle with a numerical inversion of the Laplace–Carson
 # transform. It ends with what aging changes.
@@ -39,7 +39,7 @@ nothing #hide
 
 # A relaxation law of the aging viscoelastic module is any function of the
 # current time ``t`` and of the time of loading ``t'``. Each modulus here relaxes
-# towards a long-term value with a characteristic time that grows with the age
+# toward a long-term value with a characteristic time that grows with the age
 # at loading:
 
 aging(k₀, k₁, τk, m₀, m₁, τm) = ViscoLaw(
@@ -76,7 +76,7 @@ maximum(abs, gradient_gradient_concentration_alv(elastic, heaviside_law(C₀), f
 # [`hill_kernel`](@ref), and the dilute concentration
 # ``(H\,\mathbb I+\mathbb P\circ\Delta\mathbb C)^{-1^\circ}`` of
 # [`dilute_concentration_alv`](@ref), with no Papkovich–Neuber potential. The
-# two routes agree for a prolate and for an oblate spheroid:
+# two approaches agree for a prolate and for an oblate spheroid:
 
 matrix_of(law) = Matrix(VolterraOperator(law, TimeGrid(times)))
 eshelby(a, b) = dilute_concentration_alv(matrix_of(law_core), matrix_of(law_M), hill_kernel(Ellipsoid(b, b, a), law_M, times))

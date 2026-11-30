@@ -29,7 +29,7 @@ using ForwardDiff
 using SpecialFunctions
 using Printf
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" before Literate runs
+gr();
 
 METHODS = [
     ("Gaver-Stehfest (16)", GaverStehfest(16), :seagreen),

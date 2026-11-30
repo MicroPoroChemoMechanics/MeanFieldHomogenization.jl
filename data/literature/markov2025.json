@@ -1,0 +1,245 @@
+{
+ "schema": "mfh-literature/1",
+ "source": {
+  "key": "markov2025",
+  "doi": "10.1016/j.ijengsci.2025.104235",
+  "citation": "A. Markov, S. Kanaun, M. Kachanov (2025). Compliances and resistances of cracks with multiple contacts between faces: An overview. International Journal of Engineering Science 211, 104235.",
+  "location": "Section 5 (Eqs. (65)-(68)) and Section 5.1, Figs. 8 and 9 (p. 11)"
+ },
+ "transcription": {
+  "from": "raster figure, pixel positions (Figs. 8 and 9 are embedded JPEG images, 1651x570 and 1650x588 px, read at their native resolution)",
+  "checked_against_source": true,
+  "note": "Contact density parameters as defined in Section 5: p = (1/a) sum_k l_k (Eq. (65)), which for N identical circular contacts of radius l is p = N l / a (Eq. (67)); more generally p = (1/sqrt(A)) sum_k S_k Q_k (Eq. (66)); the relative contact area is p̃ = N l^2 / a^2 (Eq. (68)). For N = 61, p = 4.7 gives l = 0.0770a and p̃ = 0.362 (the paper writes p̃ = 0.36 for the case of Fig. 8); p = 2.35 gives l = 0.0385a and p̃ = 0.0905. Computations of the paper are for Poisson's ratio 0.3 (Section 4, p. 8), grid step h/a = 0.001 (Section 5.1). Fig. 9 (left): axes calibrated on the gray grid lines (p = 0, 2, 4, 6; lambda = 0 to 1 by 0.2), linear fit residuals below 0.008 in p and 0.002 in lambda. The N = 61 curve is the outermost one (it ends at p = 6.77) and was traced column by column (stroke center, continuity tracking) from its end leftwards; the trace was overlaid on the image and checked visually. Independent check on Fig. 9 (right), the same curve plotted against p̃ = p^2/61 and traced separately: lambda = 0.0782 at p̃ = 0.3621 and 0.2724 at p̃ = 0.0905, against 0.0781 and 0.2716 read on the left panel. Fig. 8 (right): x1/a calibrated on the crack tips (x1 = -1 and 1 at the feet of the dashed free-crack profile, columns 786 and 1540, i.e. 377 px per a, center on the vertical axis) and checked against the ±0.5 tick marks; b3/a calibrated on the tick labels 0.5 to 2.0 (189 px per unit). The dashed free-crack center opening reads 2.317, equal to 8(1-nu^2)/pi with nu = 0.3, which indicates (inference of the transcriber) that b3/a is plotted in units of sigma33/E. Arch heights are stroke centers, uncertain by about 0.01; widths are measured between the centers of the arch legs, about 0.007 uncertain."
+ },
+ "quantities": {
+  "lambda_61_p4p7": {
+   "value": 0.078,
+   "unit": "1",
+   "kind": "read on a figure",
+   "uncertainty": 0.003,
+   "location": "Fig. 9 (left), p. 11",
+   "description": "Compliance reduction factor of a circular crack with 61 identical circular contacts on a hexagonal pattern, at p = N l/a = 4.7 (l = 0.077a, p̃ = 0.36)."
+  },
+  "lambda_61_p2p35": {
+   "value": 0.272,
+   "unit": "1",
+   "kind": "read on a figure",
+   "uncertainty": 0.004,
+   "location": "Fig. 9 (left), p. 11",
+   "description": "Compliance reduction factor of a circular crack with 61 identical circular contacts on a hexagonal pattern, at p = 2.35 (l = 0.0385a, p̃ = 0.0905)."
+  },
+  "lambda_61_p4p7_from_ptilde_panel": {
+   "value": 0.078,
+   "unit": "1",
+   "kind": "read on a figure",
+   "uncertainty": 0.003,
+   "location": "Fig. 9 (right), p. 11",
+   "description": "Same quantity read on the p̃ panel at p̃ = 4.7^2/61 = 0.362, as a check."
+  },
+  "lambda_61_p2p35_from_ptilde_panel": {
+   "value": 0.272,
+   "unit": "1",
+   "kind": "read on a figure",
+   "uncertainty": 0.004,
+   "location": "Fig. 9 (right), p. 11",
+   "description": "Same quantity read on the p̃ panel at p̃ = 2.35^2/61 = 0.0905, as a check."
+  },
+  "fig8_free_center_opening": {
+   "value": 2.317,
+   "unit": "1",
+   "kind": "read on a figure",
+   "uncertainty": 0.01,
+   "location": "Fig. 8 (right), p. 11",
+   "description": "Center opening b3(0,0)/a of the crack without contacts (dashed line), in the normalization of the figure; equals 8(1-nu^2)/pi = 2.317 at nu = 0.3."
+  },
+  "fig8_midway_opening_ratio_central": {
+   "value": 0.244,
+   "unit": "1",
+   "kind": "read on a figure",
+   "uncertainty": 0.005,
+   "location": "Fig. 8 (right), p. 11",
+   "description": "Opening midway between two contacts, for the two arches next to the center (peaks b3/a = 0.567 and 0.562), divided by the center opening of the free crack (2.317)."
+  },
+  "fig8_arch_width": {
+   "value": 0.143,
+   "unit": "a",
+   "kind": "read on a figure",
+   "uncertainty": 0.007,
+   "location": "Fig. 8 (right), p. 11",
+   "description": "Length along x1 of each interior open interval (zero to zero opening), 0.138a to 0.146a; arch centers are 0.2235a apart."
+  },
+  "fig8_zero_opening_interval": {
+   "value": 0.079,
+   "unit": "a",
+   "kind": "read on a figure",
+   "uncertainty": 0.007,
+   "location": "Fig. 8 (right), p. 11",
+   "description": "Length along x1 of the intervals of zero opening between arches (0.074a to 0.082a), centered at x1 = 0, ±0.224a, ±0.447a, ±0.67a, ±0.89a. For comparison the contact diameter is 2l = 2(4.7/61)a = 0.154a; the open intervals (0.143a) are thus about 0.93 times the contact diameter and the zero-opening intervals about 0.51 times. A chord of length 0.079a of a disc of radius 0.077a lies at 0.066a from its center (plain geometry, stated only for comparison)."
+  }
+ },
+ "tables": {
+  "figure_9_61_contacts": [
+   {
+    "p": 0.0,
+    "lambda": 1.0,
+    "note": "curve origin, lambda = 1 by definition"
+   },
+   {
+    "p": 0.6,
+    "lambda": 0.715,
+    "note": "curves for N = 19, 37 and 61 lie within a few pixels of each other below p = 0.8 and the tracking keeps only part of the stroke there; uncertainty about 0.01"
+   },
+   {
+    "p": 0.8,
+    "lambda": 0.638
+   },
+   {
+    "p": 1.0,
+    "lambda": 0.57
+   },
+   {
+    "p": 1.25,
+    "lambda": 0.495
+   },
+   {
+    "p": 1.5,
+    "lambda": 0.429
+   },
+   {
+    "p": 1.75,
+    "lambda": 0.376
+   },
+   {
+    "p": 2.0,
+    "lambda": 0.328
+   },
+   {
+    "p": 2.35,
+    "lambda": 0.272
+   },
+   {
+    "p": 2.5,
+    "lambda": 0.251
+   },
+   {
+    "p": 3.0,
+    "lambda": 0.194
+   },
+   {
+    "p": 3.5,
+    "lambda": 0.151
+   },
+   {
+    "p": 4.0,
+    "lambda": 0.116
+   },
+   {
+    "p": 4.5,
+    "lambda": 0.088
+   },
+   {
+    "p": 4.7,
+    "lambda": 0.078
+   },
+   {
+    "p": 5.0,
+    "lambda": 0.066
+   },
+   {
+    "p": 5.5,
+    "lambda": 0.048
+   },
+   {
+    "p": 6.0,
+    "lambda": 0.033
+   },
+   {
+    "p": 6.5,
+    "lambda": 0.024
+   },
+   {
+    "p": 6.7,
+    "lambda": 0.021
+   }
+  ],
+  "figure_8_profile_arches": [
+   {
+    "x1_over_a_peak": -0.957,
+    "b3_over_a": 0.23,
+    "zero_to_zero_width_over_a": 0.069,
+    "note": "edge arch",
+    "ratio_to_free_center_opening": 0.099,
+    "ratio_to_free_opening_at_same_x1": 0.342
+   },
+   {
+    "x1_over_a_peak": -0.774,
+    "b3_over_a": 0.491,
+    "zero_to_zero_width_over_a": 0.146,
+    "ratio_to_free_center_opening": 0.212,
+    "ratio_to_free_opening_at_same_x1": 0.335
+   },
+   {
+    "x1_over_a_peak": -0.548,
+    "b3_over_a": 0.539,
+    "zero_to_zero_width_over_a": 0.143,
+    "ratio_to_free_center_opening": 0.233,
+    "ratio_to_free_opening_at_same_x1": 0.278
+   },
+   {
+    "x1_over_a_peak": -0.333,
+    "b3_over_a": 0.561,
+    "zero_to_zero_width_over_a": 0.142,
+    "ratio_to_free_center_opening": 0.242,
+    "ratio_to_free_opening_at_same_x1": 0.257
+   },
+   {
+    "x1_over_a_peak": -0.108,
+    "b3_over_a": 0.567,
+    "zero_to_zero_width_over_a": 0.143,
+    "ratio_to_free_center_opening": 0.245,
+    "ratio_to_free_opening_at_same_x1": 0.246
+   },
+   {
+    "x1_over_a_peak": 0.12,
+    "b3_over_a": 0.562,
+    "zero_to_zero_width_over_a": 0.138,
+    "ratio_to_free_center_opening": 0.243,
+    "ratio_to_free_opening_at_same_x1": 0.244
+   },
+   {
+    "x1_over_a_peak": 0.332,
+    "b3_over_a": 0.561,
+    "zero_to_zero_width_over_a": 0.143,
+    "ratio_to_free_center_opening": 0.242,
+    "ratio_to_free_opening_at_same_x1": 0.257
+   },
+   {
+    "x1_over_a_peak": 0.555,
+    "b3_over_a": 0.539,
+    "zero_to_zero_width_over_a": 0.141,
+    "ratio_to_free_center_opening": 0.233,
+    "ratio_to_free_opening_at_same_x1": 0.28
+   },
+   {
+    "x1_over_a_peak": 0.773,
+    "b3_over_a": 0.491,
+    "zero_to_zero_width_over_a": 0.146,
+    "ratio_to_free_center_opening": 0.212,
+    "ratio_to_free_opening_at_same_x1": 0.334
+   },
+   {
+    "x1_over_a_peak": 0.964,
+    "b3_over_a": 0.23,
+    "zero_to_zero_width_over_a": 0.067,
+    "note": "edge arch",
+    "ratio_to_free_center_opening": 0.099,
+    "ratio_to_free_opening_at_same_x1": 0.373
+   }
+  ]
+ },
+ "notes": [
+  "Fig. 8: The crack opening for a circular crack with 61 contacts under normal tension (left); cross-section profile along the x1-axis (right); the dashed line is the crack opening without contacts.",
+  "Fig. 9: Dependencies of the compliance reduction factor λ on the contact density parameters p (left) and p̃ (right) for the periodic systems of contacts shown.",
+  "Fig. 8, opening midway between two contacts over the free-crack center opening, over all the arches but those at the crack front: 0.212 to 0.245. Range of the same ratio over the eight interior arches along x1 (0.245 near the center, 0.233 at |x1| = 0.55a, 0.212 at |x1| = 0.77a); the two edge arches next to the crack front peak at 0.230, i.e. 0.099 of the free center opening."
+ ]
+}

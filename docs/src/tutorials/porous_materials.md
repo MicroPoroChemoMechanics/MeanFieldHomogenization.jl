@@ -25,7 +25,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 C_solid = iso_stiffness(90.0, 30.0)
 C_void = iso_stiffness(0.01, 0.005)   # soft, not exactly zero
@@ -100,7 +100,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 const k_s, μ_s = 72.0, 32.0        # solid moduli
 const k_p, μ_p = 1.0e-6, 1.0e-6    # pore moduli (numerical regularization)
@@ -165,7 +165,7 @@ end
 const SCHEMES = [
     (Voigt(), "Voigt", :red, :dash),
     (Reuss(), "Reuss", :blue, :dash),
-    (MoriTanaka(), "Mori-Tanaka", :black, :solid),
+    (MoriTanaka(), "Mori–Tanaka", :black, :solid),
     (SelfConsistent(; abstol = 1.0e-10, maxiters = 300, select_best = true), "Self-Consistent", :red, :solid),
     (AsymmetricSelfConsistent(; abstol = 1.0e-10, maxiters = 300, select_best = true), "Asym. SC", :purple, :solid),
     (DifferentialScheme(; nsteps = 100), "Differential", :gold, :solid),
@@ -209,12 +209,12 @@ All schemes start at the solid's moduli and part ways in between:
 
 | Scheme | ``\varphi \to 1`` | Percolation |
 | :--- | :--- | :--- |
-| `Voigt` / `Reuss` | ``\ne 0`` / ``0`` | bracket the whole family |
-| `Mori-Tanaka`, `Maxwell`, `PCW` | ``0`` | none — pores stay isolated inclusions |
+| `Voigt` / `Reuss` | ``0``, linearly in ``1-\varphi`` / ``0`` at any ``\varphi > 0`` | bracket the whole family |
+| `Mori–Tanaka`, `Maxwell`, `PCW` | ``0`` | none — pores stay isolated inclusions |
 | `Self-Consistent`, `Asym. SC` | ``0`` | ``\varphi \approx 0.5``, then collapse |
-| `Differential` | ``0`` | gradual |
+| `Differential` | ``0`` | none — the moduli vanish only at ``\varphi = 1`` |
 
-`select_best = true` (see the [previous tutorial](@ref tut-porous-materials)) is what
+`select_best = true` (introduced at the beginning of this page) is what
 keeps the SC/ASC curves smooth through the crossover rather than jumping
 between branches under Picard noise.
 

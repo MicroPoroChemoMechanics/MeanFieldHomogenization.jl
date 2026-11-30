@@ -18,7 +18,7 @@ variables.
 ## The model
 
 The material is linear elastic, of stiffness ``\mathbb{C}``, degraded by a
-scalar damage ``d \in [0, 1)``:
+scalar damage ``0 \le d < 1``:
 
 ```math
 \boldsymbol{\sigma} = (1 - d)\,\mathbb{C}:\boldsymbol{\varepsilon}.
@@ -68,7 +68,7 @@ Each line is one piece of the model:
 
 The derivative of the stress with respect to the strain, the consistent
 tangent of a damaging step, is not written: it comes from the
-implicit-function theorem applied to the residual. The contract checker
+implicit-function theorem applied to the residual. The interface check ([`check_material_interface`](@ref))
 confirms it against a finite difference:
 
 ````@example ml_damage
@@ -104,6 +104,10 @@ maximum(abs, r[:d] - d_ref), maximum(abs, r[:σ11] - (1 .- d_ref) .* C11 .* r[:�
 ````
 
 Both differences are at the rounding of the numbers.
+
+## Where to go next
+
+Next in this chapter: [Drained and undrained poroelasticity](@ref ml-ex-biot) — a coupled law, the same sample in two tests.
 
 ---
 

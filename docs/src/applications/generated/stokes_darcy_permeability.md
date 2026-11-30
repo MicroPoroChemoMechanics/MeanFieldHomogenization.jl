@@ -14,7 +14,7 @@ EditURL = "../../../../scripts/71_brinkman_permeability.jl"
     inhomogeneity problem and the schemes built on it, and
     [Brinkman inclusions](@ref man-brinkman) for their syntax.
 
-The previous page showed that the shape chosen for the pores governs the
+[Concave pores](@ref app-concave-pores) showed that the shape chosen for the pores governs the
 percolation of a self-consistent estimate in elasticity and conduction. The
 permeability is more sensitive still to the pore structure, and it cannot be
 obtained by Darcy–Darcy homogenization once the pores themselves are resolved:
@@ -737,12 +737,12 @@ in every medium, and no stress jump between a clear fluid and a porous medium.
 The available patterns are those with a separable solution (sphere, cylinder,
 layer, coated sphere). The percolation threshold of a self-consistent estimate
 follows from the shapes chosen for the pores, as on the
-[previous page](@ref app-concave-pores), and is not a prediction for a real
+[concave pores](@ref app-concave-pores), and is not a prediction for a real
 material.
 
 ## Where to go next
 
-The general concepts end here. The applications that follow are organized by
+After the cross-property connections, the applications are organized by
 material, starting with
 [Multiscale elasticity of a hydrating cement paste](@ref app-cement-paste); the
 transport properties of the paste are estimated by the same schemes in
@@ -753,6 +753,8 @@ transport properties of the paste are estimated by the same schemes in
 - [Brinkman inclusions](@ref man-brinkman) gives their syntax.
 - [Fractured permeability](@ref fe-permeability) treats Darcy flow through
   flowing cracks, the Darcy–Darcy counterpart.
+
+Next in this chapter: [Elastic and conductive properties of porous and cracked materials](@ref app-cross-property) — the stiffness inferred from the conductivity through the contributions of the same pores and cracks: dry cracks, a closed-cell aluminum foam, plasma-sprayed coatings, annular cracks, a polymer with short glass fibers.
 
 ---
 

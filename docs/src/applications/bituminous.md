@@ -15,8 +15,8 @@ complex-valued stiffnesses.
 
 | Scale | RVE | Phases | Scheme |
 |:-----:|:----|:-------|:------:|
-| 1 | Mastic | bitumen matrix + fillers | Mori-Tanaka |
-| 2 | Mortar | mastic matrix + sand | Mori-Tanaka |
+| 1 | Mastic | bitumen matrix + fillers | Mori–Tanaka |
+| 2 | Mortar | mastic matrix + sand | Mori–Tanaka |
 | 3 | Full mix | mortar matrix + coated coarse aggregates + pores | Self-Consistent |
 
 The three scales are drawn below after [someCBM2022](@citet), as reproduced in
@@ -32,7 +32,7 @@ support introduced for the cement-paste chapters, here with complex moduli).
 
 ## 2S2P1D binder model
 
-The bitumen complex Young's modulus in the Laplace-Carson domain
+The bitumen complex Young modulus in the Laplace-Carson domain
 (``p = i\omega``):
 
 ```math
@@ -44,20 +44,22 @@ with ``E_{00}`` the static modulus and ``E_0`` the glassy one. This is
 [`Model2S2P1D`](@ref) from the
 [rheological model library](@ref man-rheological-models).
 
-![The 2S2P1D network, with the symbols of the formula above. The denominator is a sum of compliances, so it reads directly as a chain in series: the spring ``E_0 - E_{00}``, two parabolic elements of orders ``k`` and ``h`` weighted by ``\delta``, and the linear dashpot ``\beta`` — that last one being the "1D" of the name and the reason the binder is a fluid. The whole branch sits in parallel with the static spring ``E_{00}``, whose Huet-Sayegh form (same network, no dashpot) is drawn above it.](../assets/rheology/huet_sayegh_2s2p1d.svg)
+![The 2S2P1D network, with the symbols of the formula above. The denominator is a sum of compliances, so it reads directly as a chain in series: the spring E₀ − E₀₀, two parabolic elements of orders k and h weighted by δ, and the linear dashpot β — that last one being the "1D" of the name and the reason the binder is a fluid. The whole branch sits in parallel with the static spring E₀₀, whose Huet-Sayegh form (same network, no dashpot) is drawn above it.](../assets/rheology/huet_sayegh_2s2p1d.svg)
 
 !!! note "Parameter sets"
-    The twelve calibrated sets below are given in the positional order of
-    [`Model2S2P1D`](@ref), which is the literature's. A genuinely fluid binder
-    is represented by `E00 = 0`, the fluid branch being handled exactly by
-    [`kelvin_to_maxwell`](@ref).
+    The twelve sets below are those of the Echoes example this page is ported
+    from [echoes](@cite), given in the positional order of [`Model2S2P1D`](@ref).
+    They differ from the sets of Table 5 of [someCBM2022](@citet), fitted at
+    ``T_{\mathrm{ref}} = 10`` °C, which the literature file shown below holds. A
+    fluid binder has a vanishing static modulus, here ``10^{-7}`` MPa, the fluid
+    branch being handled exactly by [`kelvin_to_maxwell`](@ref).
 
 ```@example bitumen
 using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 # Hot-mix asphalt (HMA) — binders and experimental mix curves, aging H0/H3/H9
 E_BH0 = Model2S2P1D(1e-7, 1000.0, 2.2, 1.94507827e-3, 0.22, 0.63, 50.0)
@@ -75,6 +77,13 @@ E_EW0 = Model2S2P1D(100.0, 21071.0, 2.4, 0.95, 0.207, 0.62, 9.45)
 E_EW3 = Model2S2P1D(57.0, 20974.0, 2.6, 7.3168, 0.199, 0.59, 900.0)
 E_EW6 = Model2S2P1D(100.0, 22290.0, 2.6, 89.095, 0.199, 0.59, 900.0)
 nothing # hide
+```
+
+```@example bitumen
+using JSON
+paper = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "someCBM2022.json"))
+q(name) = paper["quantities"][name]["value"]
+Main.show_literature("someCBM2022") # hide
 ```
 
 ## Composition and volume fractions
@@ -101,11 +110,24 @@ end
 Dict(a => round(f, digits = 4) for (a, f) in fvol0)
 ```
 
+The mass fractions and the aggregate density (2670 kg/m³) are those of the
+Echoes example; the paper gives 2700 kg/m³ and the mix formula by size classes
+(its Table 2). The volume fractions they give, against those of Table 7 of
+[someCBM2022](@citet), in percent:
+
+```@example bitumen
+table7 = only(paper["tables"]["mix_volume_fractions_percent"])
+names7 = ("bitume" => "bitumen", "fines" => "fines", "sand" => "sand", "2/4" => "2/4",
+    "4/6" => "4/6.3", "6/10" => "6.3/10", "pore" => "voids")
+[(phase = b, here = round(100 * fvol0[a]; digits = 1), Table_7 = table7[b]) for (a, b) in names7]
+```
+
 ## Three-scale complex homogenization
 
 The contact parameters ``(\alpha, \chi, k_t)`` set the mastic-film thickness
-(Duriez law), the mixing between pure mastic and a contact-stiffened film, and
-the film out-of-plane stiffness. Given a binder model, the function returns
+(the law fitted by [someCBM2022](@citet), their Eqs. (3) and (11)), the mixing
+between pure mastic and a contact-stiffened film, and the film out-of-plane
+stiffness. Given a binder model, the function returns
 ``p \mapsto E^*(p)``. The coated aggregates are the complex two-layer
 `LayeredSphere`; the mix is closed with the self-consistent scheme.
 
@@ -113,12 +135,15 @@ the film out-of-plane stiffness. Given a binder model, the function returns
 const mod_agg, nu_agg, β0 = 9.5e4, 0.17, 0.51
 const un = 1.0 + 0.0im
 
+# Mastic film on the grains of size class `a` (mm), for the coating share α.
+film_thickness(α, a) = α * 61.3e-3 * (size_agg[a] * 0.5)^β0
+
 function Ehom(X, E_b)
     α, χ, kt = X
     Cagg = un * iso_stiffness_E_nu(mod_agg, nu_agg)
     fl = copy(fvol0)
     fmastic = fl["bitume"] + fl["fines"]
-    e_film = Dict(a => α * 61.3e-3 * (size_agg[a] * 0.5)^β0 for a in keys(size_agg))
+    e_film = Dict(a => film_thickness(α, a) for a in keys(size_agg))
     ffilm = sum(fl[a] * ((1 + e_film[a] / (size_agg[a] * 0.5))^3 - 1) for a in keys(size_agg))
     fl["mastic_rest"] = fmastic - ffilm
     for a in keys(size_agg)
@@ -188,15 +213,44 @@ J(\alpha,\chi,k_t) = \sum_\omega
   \left|1 - \frac{E_{\mathrm{mod}}(i\omega)}{E_\mathrm{2S2P1D}(i\omega)}\right|^2,
 ```
 
-subject to inequality constraints keeping the fit acceptable for the more-aged
-states. [someCBM2022](@citet) minimize it with a derivative-free `COBYLA`
-routine; their parameters are used directly here rather than re-calibrated:
+which [someCBM2022](@citet) minimize with the derivative-free `COBYLA` routine,
+the parameters being taken independent of aging. The parameters of the Echoes
+calibration are used here rather than re-calibrated:
 
 ```@example bitumen
-x_HMA = (5.866e-3, 0.9760, 6366.1)   # J = 4.10e-1
-x_WMA = (4.165e-2, 0.9791, 3277.7)   # J = 2.39e-1
+x_HMA = (5.866e-3, 0.9760, 6366.1)
+x_WMA = (4.165e-2, 0.9791, 3277.7)
 nothing # hide
 ```
+
+They give the share of the mastic that coats the coarse aggregates, the other
+part making the mortar, which the paper reports in its section 5.2.1:
+
+```@example bitumen
+# Share of the mastic coating the coarse aggregates, and the mortar and coated-
+# aggregate fractions of the mix it leaves, in percent.
+function coating(x)
+    f_coat = sum(fvol0[a] * ((1 + film_thickness(x[1], a) / (size_agg[a] * 0.5))^3 - 1) for a in keys(size_agg))
+    f_mastic = fvol0["bitume"] + fvol0["fines"]
+    coated = sum(fvol0[a] for a in keys(size_agg)) + f_coat
+    return (share = 100 * f_coat / f_mastic, mortar = 100 * (f_mastic - f_coat + fvol0["sand"]), coated = 100 * coated)
+end
+round3(t) = map(v -> round(v; digits = 2), t)
+(HMA = (here = round3(coating(x_HMA)),
+        paper = (share = 100 * q("f_mastic_coat_HMA"), mortar = 100 * q("f_mortar_mix_HMA"), coated = 100 * q("f_coated_ag_mix_HMA"))),
+    WMA = (here = round3(coating(x_WMA)),
+        paper = (share = 100 * q("f_mastic_coat_WMA"), mortar = 100 * q("f_mortar_mix_WMA"), coated = 100 * q("f_coated_ag_mix_WMA"))))
+```
+
+The three published numbers of each mix are recovered. The film thickness is
+written here on the grain radius,
+``\alpha \times 61.3\ \mu\mathrm{m} \times (d/2)^{0.51}`` in millimeters, as in
+the Echoes example; Eq. (11) of the paper writes it on the diameter with the
+exponent 0.513, which gives shares of 0.24 % and 1.70 % with the same ``\alpha``,
+and mortar and coated-aggregate fractions of 45.5 % and 48.5 % for the warm mix:
+the fractions of section 5.2.1 follow the radius. The warm-mix value of
+``\alpha`` is ``4.165\times10^{-2}``; the ``4.16\times10^{-3}`` printed in
+section 5.2.2 gives a share between 0.12 and 0.17 % whatever the reading.
 
 ## Master curves: binder amplification across aging states
 
@@ -248,9 +302,10 @@ Everything above lives in the frequency domain, which is where the material is
 transient, not a sinusoid — so what a structural calculation needs is the
 relaxation modulus ``E^{\mathrm{hom}}(t)``.
 
-That is one call. [`homogenize_lc`](@ref) takes the same three-scale cell
-builder used above, evaluates it at whatever Carson variables the inversion
-algorithm asks for, and returns the time-domain answer directly:
+That is one call. `Ehom(x, E_b)` above returns the Laplace-Carson transform of
+the effective Young modulus as a function of ``p``, and
+[`inverse_carson`](@ref) evaluates it at the Carson variables the inversion
+algorithm asks for and returns the time-domain answer directly:
 
 ```@example bitumen
 E_of_t(x_opt, E_b, times; method = FixedTalbot(24)) =
@@ -280,7 +335,7 @@ gap widens as the load becomes slower.
 
 !!! tip "Which inversion, and why it matters here"
     Every point costs `N` full three-scale homogenizations — a
-    self-consistent scheme nested inside two Mori-Tanaka estimates — so the
+    self-consistent scheme nested inside two Mori–Tanaka estimates — so the
     choice is a real one:
 
     * [`FixedTalbot`](@ref)`(24)`, used above, is the most accurate;
@@ -288,8 +343,11 @@ gap widens as the load becomes slower.
       keeps them all at **real** `p`, so the whole chain runs in real rather
       than complex arithmetic. It costs about five significant digits, which
       is well inside the uncertainty on any calibrated binder;
-    * [`DeHoog`](@ref) shares one node set across a block of times, which is
-      worthwhile precisely on a ten-decade grid like this one.
+    * [`DeHoog`](@ref) groups the times into windows spanning at most a
+      factor ``10/3`` and shares one node set of ``2N+1`` points within each:
+      on the 60 times of this grid, spread over ten decades, 15 windows of 33
+      nodes with the default ``N = 16``, 495 evaluations of the chain against
+      1 440 for `FixedTalbot(24)`.
 
     See [the inversion manual](@ref man-laplace-inversion). The 2S2P1D
     transform has a branch cut at the origin, from its ``(p\tau)^{-k}`` terms;

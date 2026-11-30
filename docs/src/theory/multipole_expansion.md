@@ -352,7 +352,14 @@ simple cubic array of fraction 0.3 and contrast 10, the value tabulated by
 [kushch2014](@citet) is 1.888:
 
 ```@example mem
-[(nmax, round(k(MultipoleExpansion(; nmax)); digits = 5)) for nmax in (1, 3, 5, 9)]
+using JSON
+literature(key) = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", key * ".json"))
+published = only(r["contrast_10"] for r in literature("kushch2014")["tables"]["conductivity_sc"] if r["c"] == 0.3)
+(computed = [(nmax, round(k(MultipoleExpansion(; nmax)); digits = 5)) for nmax in (1, 3, 5, 9)], published = published)
+```
+
+```@example mem
+Main.show_literature("kushch2014") # hide
 ```
 
 The degree needed grows with the fraction and with the contrast, the spheres
@@ -720,7 +727,14 @@ function block(N, c, C₁)
 end
 M = mandel(homogenize(block(3, 0.2, C(1e6, 0.3)), MultipoleExpansion(; nmax = 4), :C), CanonicalBasis{3, Float64}())
 k₀ = 2 * 1.3 / (3 * 0.4)
-round.(((M[1, 1] + 2M[1, 2]) / 3k₀, (M[1, 1] - M[1, 2]) / 2, M[4, 4] / 2); digits = 4)
+using JSON
+published = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "kushch2013.json"))["quantities"]
+(computed = round.(((M[1, 1] + 2M[1, 2]) / 3k₀, (M[1, 1] - M[1, 2]) / 2, M[4, 4] / 2); digits = 4),
+    published = (published["fcm_bulk_modulus"]["value"], published["fcm_shear_modulus_1"]["value"], published["fcm_shear_modulus_2"]["value"]))
+```
+
+```@example mem_el
+Main.show_literature("kushch2013") # hide
 ```
 
 The degree 4 gives the bulk modulus and misses the last digits of the two shear
@@ -831,6 +845,7 @@ for nmax in (4, 8, 12)
     local M = mandel(homogenize(asm, MultipoleExpansion(; nmax), :C), CanonicalBasis{3, Float64}())
     println("nmax = ", nmax, ": ", round.((M[1, 3] / 2, M[3, 3] / 2, M[6, 6] / 2); digits = 5))
 end
+println("published, degree 20: ", (published["ruc_c1133"]["value"], published["ruc_c3333"]["value"], published["ruc_c1212"]["value"]))
 ```
 
 The fields of each sphere in elasticity are listed in the

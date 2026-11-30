@@ -87,7 +87,7 @@ err_off = maximum(
 @printf "                max |off-diagonal block| = %.2e   (no memory)\n" err_off
 ````
 
-## A genuinely creeping stack
+## A creeping stack
 
 The binder is a Maxwell chain that loses half its stiffness with a
 relaxation time of 3; the reinforcement stays elastic.

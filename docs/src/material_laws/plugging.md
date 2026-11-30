@@ -100,3 +100,7 @@ to ``H``: the numbers above.
     A law reads its parameters from its `p`; a number captured elsewhere (in a
     closure) still carries its derivative, but keeping them in `p` makes
     [`law_parameters`](@ref) list them and is what the shipped laws do.
+
+## Where to go next
+
+Next in this chapter: [Elastoplastic bar under cycles](@ref ml-ex-plasticity) — J2 plasticity against the closed form, isotropic and kinematic hardening.

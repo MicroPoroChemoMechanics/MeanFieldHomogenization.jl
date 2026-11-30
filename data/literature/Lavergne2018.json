@@ -1,0 +1,90 @@
+{
+ "schema": "mfh-literature/1",
+ "source": {
+  "key": "Lavergne2018",
+  "doi": "10.1016/j.cemconres.2017.10.018",
+  "citation": "Lavergne, F., Ben Fraj, A., Bayane, I., Barthélémy, J.-F. (2018). Estimating the mechanical properties of hydrating blended cementitious materials: An investigation based on micromechanics. Cement and Concrete Research 104, 37-60.",
+  "location": "Table 9, p. 55"
+ },
+ "transcription": {
+  "from": "the published article (PDF), from its text layer, compared with the printed table",
+  "checked_against_source": true,
+  "note": "The Bogue composition of the clinker and the composition of the CEM I 52.5 N cement of the experimental campaign: clinker 96 %, of which the four Bogue phases; calcium carbonate 3.5 % and gypsum 4.6 % of the cement; Blaine fineness and density."
+ },
+ "quantities": {
+  "C3S": {
+   "value": 0.65,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 9, p. 55",
+   "description": "Mass fraction of C3S in the clinker (Bogue)."
+  },
+  "C2S": {
+   "value": 0.11,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 9, p. 55",
+   "description": "Mass fraction of C2S in the clinker (Bogue)."
+  },
+  "C3A": {
+   "value": 0.11,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 9, p. 55",
+   "description": "Mass fraction of C3A in the clinker (Bogue)."
+  },
+  "C4AF": {
+   "value": 0.08,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 9, p. 55",
+   "description": "Mass fraction of C4AF in the clinker (Bogue)."
+  },
+  "clinker": {
+   "value": 0.96,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 9, p. 55",
+   "description": "Mass fraction of clinker in the cement."
+  },
+  "calcite": {
+   "value": 0.035,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 9, p. 55",
+   "description": "Mass fraction of calcium carbonate in the cement."
+  },
+  "gypsum": {
+   "value": 0.046,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 9, p. 55",
+   "description": "Mass fraction of gypsum in the cement."
+  },
+  "blaine": {
+   "value": 380.0,
+   "unit": "m^2/kg",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 9, p. 55",
+   "description": "Blaine fineness of the cement."
+  },
+  "density": {
+   "value": 3.12,
+   "unit": "g/cm^3",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 9, p. 55",
+   "description": "Density of the cement."
+  }
+ },
+ "tables": {},
+ "notes": []
+}

@@ -137,7 +137,7 @@ components(hole_H(disk, C_iso)), circle_closed_form(1.0, 1.0, 2.0)
 The article states the isotropic case in words below Eq. (27) with
 ``H_{1122} = \pi a^2/(AE_0)``; Eq. (27) itself, its Eq. (33) for
 ``\nu_{12}``, and the computation give the negative sign: the hole raises the
-Poisson ratio over Young's modulus, ``\nu_{12}/E_1``.
+Poisson ratio over Young modulus, ``\nu_{12}/E_1``.
 
 ### The crack
 
@@ -413,6 +413,8 @@ and much faster below:
   tensors ``\boldsymbol{B}`` and ``\mathbb{H}`` of a crack.
 - [Elastic and conductive properties of porous and cracked materials](@ref app-cross-property):
   the same contributions of pores and cracks, set against those of conduction.
+
+Next in this chapter: [The cluster model on cubic arrays](@ref app-cluster-model) — inclusions that see where their neighbors are: the pairwise interactions within a cluster, on periodic arrays.
 
 ---
 

@@ -9,7 +9,7 @@
 #  `scripts/common/quasibrittle_strength.jl` and is built entirely on the public
 #  MeanFieldHomogenization API : a multi-bin Self-Consistent hydrate foam whose several
 #  non-coaxial `TISymmetrize` needle families are averaged EXACTLY about the
-#  global axis (`TensTI{4,T,8}`), then two Mori-Tanaka stages (CP, MO).  The
+#  global axis (`TensTI{4,T,8}`), then two Mori–Tanaka stages (CP, MO).  The
 #  strength sensitivity is one ForwardDiff pass through the whole chain —
 #  reproducing Fig. 4 of the paper.  Cross-validated against echoes in
 #  `scripts/bench_echoes/benchmark_strength.jl` (moduli 1 %, fc 2 %).

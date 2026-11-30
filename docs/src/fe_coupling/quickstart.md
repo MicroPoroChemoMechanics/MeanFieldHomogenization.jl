@@ -77,3 +77,7 @@ Every step converged in a handful of global Newton iterations, the mark of a
 consistent tangent. The VTK file holds the displacement and, cell by cell, the
 stress (`σ11`, …), the strain (`ε11`, …) and the internal variables of the law
 (`p`, `εᵖ11`, …), to open in ParaView.
+
+## Where to go next
+
+Next in this chapter: [Step by step](@ref fe-step-by-step) — the same script piece by piece, what goes wrong without each piece, troubleshooting.

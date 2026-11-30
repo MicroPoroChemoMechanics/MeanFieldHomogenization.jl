@@ -1,0 +1,712 @@
+{
+ "schema": "mfh-literature/1",
+ "source": {
+  "key": "achourCBM2020",
+  "doi": "10.1016/j.conbuildmat.2019.117124",
+  "citation": "Achour, M., Bignonnet, F., Barthélémy, J.-F., Rozière, E., Amiri, O. (2020). Multi-scale modeling of the chloride diffusivity and the elasticity of Portland cement paste. Construction and Building Materials 234, 117124.",
+  "location": "Sections 3-4 (pp. 4-12), Table 1 (p. 5), Table 2 (p. 14), Section 5.2 (pp. 13-14)"
+ },
+ "transcription": {
+  "from": "the published article (PDF), text layer read and checked on rendered pages",
+  "checked_against_source": true,
+  "note": "Table 1 (p. 5) and Table 2 (p. 14) checked on 200 dpi renderings; the values quoted in the text of Sections 4.1-4.4 read from the text layer and checked on renderings of pp. 8, 10 and 12. Diffusivities of Table 1 are given relative to D_bulk."
+ },
+ "quantities": {
+  "rho_a": {
+   "value": 3.13,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 4.1.1, p. 8",
+   "description": "Density of anhydrous clinker (relative to water) in Powers' model"
+  },
+  "kappa_w": {
+   "value": 1.31,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 4.1.1, p. 8",
+   "description": "Volume of water consumed per unit volume of clinker hydrated"
+  },
+  "kappa_h": {
+   "value": 2.13,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 4.1.1, p. 8",
+   "description": "Volume of hydrates produced per unit volume of clinker hydrated (gel pores included)"
+  },
+  "gel_porosity_hydrates": {
+   "value": 0.28,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 4.1.1, p. 8",
+   "description": "Gel porosity classically assumed in the hydration products of Powers' model"
+  },
+  "wc_crit_sealed": {
+   "value": 0.42,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (10), p. 8",
+   "description": "kappa_w/rho_a: w/c below which water depletion stops hydration (sealed curing); printed as approximate"
+  },
+  "wc_crit_saturated": {
+   "value": 0.36,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (11), p. 8",
+   "description": "(kappa_h-1)/rho_a: w/c below which space filling stops hydration (external water); printed as approximate"
+  },
+  "phi_hdcsh": {
+   "value": 0.24,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (5), p. 5",
+   "description": "Gel porosity of HD-C-S-H"
+  },
+  "phi_ldcsh": {
+   "value": 0.37,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (5), p. 5",
+   "description": "Gel porosity of LD-C-S-H"
+  },
+  "Mr_a0": {
+   "value": 0.538,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Eq. (13), p. 9",
+   "description": "Tennis-Jennings mass ratio Mr = 0.538 + alpha (3.017 w/c - 1.347): constant term"
+  },
+  "Mr_a_wc": {
+   "value": 3.017,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Eq. (13), p. 9",
+   "description": "Tennis-Jennings: coefficient of alpha w/c"
+  },
+  "Mr_a_1": {
+   "value": -1.347,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Eq. (13), p. 9",
+   "description": "Tennis-Jennings: coefficient of alpha"
+  },
+  "eta": {
+   "value": 0.2,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 4.1.2, after Eq. (16), p. 9",
+   "description": "Volume fraction of crystalline hydrates among inner (resp. outer) hydration products"
+  },
+  "phi_od_init": {
+   "value": 0.63,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Eq. (17) and Fig. 7, p. 9",
+   "description": "Initial porosity of small capillary pores in the outer domain, fitted to nitrogen adsorption data of Ma and Li"
+  },
+  "omega_s_csh": {
+   "value": 0.12,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.1.2, p. 5; Table 1",
+   "description": "Aspect ratio of oblate C-S-H bricks, 5/sqrt(30 x 60)"
+  },
+  "omega_gp": {
+   "value": 8.333333333333334,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.1.2, p. 6; Table 1 (1/0.12)",
+   "description": "Aspect ratio of prolate gel pores, 1/omega_s_csh (printed as approximately 8.3)"
+  },
+  "omega_gp_min": {
+   "value": 5.8,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 3.1.2, p. 6",
+   "description": "Minimum gel-pore aspect ratio ensuring pore percolation at both gel porosities"
+  },
+  "omega_ldcsh": {
+   "value": 0.138,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 4.2, p. 10 (rounded to 0.14 in Table 1)",
+   "description": "Aspect ratio of LD-C-S-H particles in the outer C-S-H layer, calibrated on setting"
+  },
+  "omega_h_spherical_pores": {
+   "value": 0.014,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 4.2, p. 11",
+   "description": "Hydrate aspect ratio of the engineering model when capillary pores are spherical (printed as approximate)"
+  },
+  "omega_h": {
+   "value": 0.013,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 4.2, p. 11; Table 1",
+   "description": "Aspect ratio of hydrates in the engineering hydrate foam"
+  },
+  "omega_cp": {
+   "value": 6.0,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 4.2, p. 11; Section 5.2, p. 13; Table 1",
+   "description": "Aspect ratio of capillary pores in the engineering hydrate foam, calibrated on diffusion data"
+  },
+  "E_clinker": {
+   "value": 135.0,
+   "unit": "GPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 4.3, p. 11; Table 1",
+   "description": "Young modulus of anhydrous clinker"
+  },
+  "nu_clinker": {
+   "value": 0.3,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 4.3, p. 11; Table 1",
+   "description": "Poisson ratio of anhydrous clinker"
+  },
+  "E_portlandite": {
+   "value": 42.3,
+   "unit": "GPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 4.3, p. 11; Table 1",
+   "description": "Young modulus of crystalline hydrates (portlandite)"
+  },
+  "nu_portlandite": {
+   "value": 0.324,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 4.3, p. 11; Table 1",
+   "description": "Poisson ratio of crystalline hydrates (portlandite)"
+  },
+  "E_csh_brick": {
+   "value": 63.0,
+   "unit": "GPa",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 4.3, p. 11; Table 1",
+   "description": "Young modulus of elementary C-S-H bricks (inverse analysis)"
+  },
+  "nu_csh_brick": {
+   "value": 0.27,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 4.3, p. 11; Table 1",
+   "description": "Poisson ratio of elementary C-S-H bricks (inverse analysis)"
+  },
+  "nu_csh_gel_indentation": {
+   "value": 0.24,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 4.3, p. 11",
+   "description": "Poisson ratio assumed for LD- and HD-C-S-H gels in the indentation inverse analysis"
+  },
+  "E_hydrates_eng": {
+   "value": 25.3,
+   "unit": "GPa",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 4.3, p. 11; Table 1",
+   "description": "Young modulus of hydration products, engineering model (inverse analysis on Helmuth and Turk)"
+  },
+  "nu_hydrates_eng": {
+   "value": 0.29,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 4.3, p. 11; Table 1",
+   "description": "Poisson ratio of hydration products, engineering model"
+  },
+  "k_hydrates_eng": {
+   "value": 20.1,
+   "unit": "GPa",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 4.3, p. 11",
+   "description": "Bulk modulus of hydration products, engineering model"
+  },
+  "mu_hydrates_eng": {
+   "value": 9.81,
+   "unit": "GPa",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 4.3, p. 11",
+   "description": "Shear modulus of hydration products, engineering model"
+  },
+  "E_HT_wc04": {
+   "value": 22.5,
+   "unit": "GPa",
+   "kind": "measured",
+   "uncertainty": null,
+   "location": "Section 4.3, p. 11",
+   "description": "Young modulus of Helmuth and Turk's paste at w/c = 0.4 used for calibration"
+  },
+  "mu_HT_wc04": {
+   "value": 8.69,
+   "unit": "GPa",
+   "kind": "measured",
+   "uncertainty": null,
+   "location": "Section 4.3, p. 11",
+   "description": "Shear modulus of Helmuth and Turk's paste at w/c = 0.4 used for calibration"
+  },
+  "k_water": {
+   "value": 2.3,
+   "unit": "GPa",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 4.3, p. 11; Eq. (20), p. 13",
+   "description": "Bulk modulus of water used for undrained moduli"
+  },
+  "D_bulk": {
+   "value": 2.1e-09,
+   "unit": "m^2/s",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 4.4, p. 12; Section 5.2, p. 13",
+   "description": "Diffusion coefficient of chloride in bulk water at 25 C"
+  },
+  "D_hydrates_eng": {
+   "value": 0.000504,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 4.4, p. 12; Table 1",
+   "description": "Hydrate diffusivity of the engineering model, relative to D_bulk (1.05e-12 m^2/s)"
+  },
+  "D_gel_pores": {
+   "value": 0.0246,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 4.4, p. 12; Table 1 (2.46e-2 D_bulk)",
+   "description": "Diffusivity in gel pores, detailed model, relative to D_bulk"
+  },
+  "D_hdcsh": {
+   "value": 0.00044,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 4.4, p. 12",
+   "description": "HD-C-S-H diffusivity upscaled from level 0, relative to D_bulk"
+  },
+  "D_ldcsh": {
+   "value": 0.0016,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 4.4, p. 12",
+   "description": "LD-C-S-H diffusivity upscaled from level 0, relative to D_bulk"
+  },
+  "D_Y91_wc035": {
+   "value": 1e-12,
+   "unit": "m^2/s",
+   "kind": "measured",
+   "uncertainty": null,
+   "location": "Section 4.4, p. 12; Table 2",
+   "description": "Chloride diffusivity of Yu and Page's paste at w/c = 0.35, used for the inverse analyses"
+  },
+  "D_Care_wc045": {
+   "value": 5.65e-12,
+   "unit": "m^2/s",
+   "kind": "measured",
+   "uncertainty": null,
+   "location": "Section 5.2, p. 13",
+   "description": "Chloride diffusivity measured by Caré at w/c = 0.45, hydration degree 0.81"
+  },
+  "alpha_Care": {
+   "value": 0.81,
+   "unit": "1",
+   "kind": "measured",
+   "uncertainty": null,
+   "location": "Section 5.2, p. 13",
+   "description": "Hydration degree of Caré's paste"
+  },
+  "D_Care_detailed": {
+   "value": 5.59e-12,
+   "unit": "m^2/s",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.2, p. 13",
+   "description": "Detailed-model prediction at w/c = 0.45, alpha = 0.81"
+  },
+  "D_Care_engineering": {
+   "value": 6.78e-12,
+   "unit": "m^2/s",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 5.2, p. 13",
+   "description": "Engineering-model prediction at w/c = 0.45, alpha = 0.81"
+  }
+ },
+ "tables": {
+  "table1_phases": [
+   {
+    "model": "detailed",
+    "level": "II",
+    "phase": "anhydrous clinker",
+    "E_GPa": 135,
+    "nu": 0.3,
+    "D_over_Dbulk": 0,
+    "omega": 1
+   },
+   {
+    "model": "detailed",
+    "level": "II",
+    "phase": "micro crystal hydrates",
+    "E_GPa": 42.3,
+    "nu": 0.324,
+    "D_over_Dbulk": 0,
+    "omega": 1
+   },
+   {
+    "model": "detailed",
+    "level": "II",
+    "phase": "large capillary pores",
+    "E_GPa": 0,
+    "nu": null,
+    "D_over_Dbulk": 1,
+    "omega": 1
+   },
+   {
+    "model": "detailed",
+    "level": "I",
+    "phase": "nano crystal hydrates",
+    "E_GPa": 42.3,
+    "nu": 0.324,
+    "D_over_Dbulk": 0,
+    "omega": 1
+   },
+   {
+    "model": "detailed",
+    "level": "I",
+    "phase": "LD- and HD-C-S-H particles",
+    "E_GPa": null,
+    "nu": null,
+    "D_over_Dbulk": null,
+    "omega": 0.14
+   },
+   {
+    "model": "detailed",
+    "level": "I",
+    "phase": "small capillary pores",
+    "E_GPa": 0,
+    "nu": null,
+    "D_over_Dbulk": 1,
+    "omega": 1
+   },
+   {
+    "model": "detailed",
+    "level": "0",
+    "phase": "C-S-H brick",
+    "E_GPa": 63,
+    "nu": 0.27,
+    "D_over_Dbulk": 0,
+    "omega": 0.12
+   },
+   {
+    "model": "detailed",
+    "level": "0",
+    "phase": "gel pores",
+    "E_GPa": 0,
+    "nu": null,
+    "D_over_Dbulk": 0.0246,
+    "omega": 8.333333333333334
+   },
+   {
+    "model": "engineering",
+    "level": "II",
+    "phase": "anhydrous clinker",
+    "E_GPa": 135,
+    "nu": 0.3,
+    "D_over_Dbulk": 0,
+    "omega": 1
+   },
+   {
+    "model": "engineering",
+    "level": "I",
+    "phase": "hydration products",
+    "E_GPa": 25.3,
+    "nu": 0.29,
+    "D_over_Dbulk": 0.000504,
+    "omega": 0.013
+   },
+   {
+    "model": "engineering",
+    "level": "I",
+    "phase": "capillary pores",
+    "E_GPa": 0,
+    "nu": null,
+    "D_over_Dbulk": 1,
+    "omega": 6
+   }
+  ],
+  "table2_chloride_diffusivity": [
+   {
+    "ref": "P81",
+    "wc": 0.4,
+    "D_1e-12_m2_s": 2.6,
+    "D_min": 1.99,
+    "D_max": 2.96
+   },
+   {
+    "ref": "P81",
+    "wc": 0.5,
+    "D_1e-12_m2_s": 4.47,
+    "D_min": 4.06,
+    "D_max": 4.82
+   },
+   {
+    "ref": "P81",
+    "wc": 0.6,
+    "D_1e-12_m2_s": 12.4,
+    "D_min": 11.0,
+    "D_max": 15.6
+   },
+   {
+    "ref": "Y91",
+    "wc": 0.35,
+    "D_1e-12_m2_s": 1.0,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "Y91",
+    "wc": 0.5,
+    "D_1e-12_m2_s": 5.45,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "Y91",
+    "wc": 0.6,
+    "D_1e-12_m2_s": 7.28,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "N95",
+    "wc": 0.4,
+    "D_1e-12_m2_s": 3.95,
+    "D_min": 3.65,
+    "D_max": 4.35
+   },
+   {
+    "ref": "N95",
+    "wc": 0.5,
+    "D_1e-12_m2_s": 7.8,
+    "D_min": 7.16,
+    "D_max": 8.06
+   },
+   {
+    "ref": "N95",
+    "wc": 0.6,
+    "D_1e-12_m2_s": 12.6,
+    "D_min": 10.4,
+    "D_max": 13.8
+   },
+   {
+    "ref": "N95",
+    "wc": 0.7,
+    "D_1e-12_m2_s": 21.5,
+    "D_min": 19.7,
+    "D_max": 24.4
+   },
+   {
+    "ref": "N97",
+    "wc": 0.4,
+    "D_1e-12_m2_s": 4.06,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "N97",
+    "wc": 0.5,
+    "D_1e-12_m2_s": 7.84,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "N97",
+    "wc": 0.6,
+    "D_1e-12_m2_s": 12.7,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "N97",
+    "wc": 0.7,
+    "D_1e-12_m2_s": 21.4,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "T93",
+    "wc": 0.4,
+    "D_1e-12_m2_s": 2.9,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "T93",
+    "wc": 0.6,
+    "D_1e-12_m2_s": 9.4,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "T93",
+    "wc": 0.8,
+    "D_1e-12_m2_s": 21,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "Mc95",
+    "wc": 0.4,
+    "D_1e-12_m2_s": 2.56,
+    "D_min": 2.35,
+    "D_max": 2.78
+   },
+   {
+    "ref": "Mc95",
+    "wc": 0.5,
+    "D_1e-12_m2_s": 6.81,
+    "D_min": 6.41,
+    "D_max": 7.28
+   },
+   {
+    "ref": "Mc95",
+    "wc": 0.6,
+    "D_1e-12_m2_s": 12.9,
+    "D_min": 12.3,
+    "D_max": 13.8
+   },
+   {
+    "ref": "Mc95",
+    "wc": 0.7,
+    "D_1e-12_m2_s": 20.4,
+    "D_min": 17.7,
+    "D_max": 21.9
+   },
+   {
+    "ref": "C01",
+    "wc": 0.4,
+    "D_1e-12_m2_s": 3.65,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "H95",
+    "wc": 0.55,
+    "D_1e-12_m2_s": 11.3,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "C03",
+    "wc": 0.45,
+    "D_1e-12_m2_s": 5.65,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "H10",
+    "wc": 0.4,
+    "D_1e-12_m2_s": 5.42,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "H10",
+    "wc": 0.5,
+    "D_1e-12_m2_s": 8.24,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "H10",
+    "wc": 0.6,
+    "D_1e-12_m2_s": 12.0,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "S11",
+    "wc": 0.23,
+    "D_1e-12_m2_s": 1.03,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "S11",
+    "wc": 0.35,
+    "D_1e-12_m2_s": 4.12,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "S11",
+    "wc": 0.53,
+    "D_1e-12_m2_s": 10.6,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "P12",
+    "wc": 0.27,
+    "D_1e-12_m2_s": 0.95,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "P12",
+    "wc": 0.3,
+    "D_1e-12_m2_s": 1.38,
+    "D_min": null,
+    "D_max": null
+   },
+   {
+    "ref": "P12",
+    "wc": 0.33,
+    "D_1e-12_m2_s": 1.51,
+    "D_min": null,
+    "D_max": null
+   }
+  ]
+ },
+ "notes": [
+  "Table 1 prints the LD-C-S-H aspect ratio as 0.14; the text of Section 4.2 (p. 10) gives the calibrated value 0.138.",
+  "Table 1 prints the gel-pore aspect ratio as 1/0.12; Section 3.1.2 writes it as approximately 8.3.",
+  "Section 5.3 (p. 15) quotes the gel-pore chloride diffusivity as 5.3e-11 m^2/s; 0.0246 x 2.1e-9 m^2/s gives 5.17e-11 m^2/s, and 0.025 x 2.1e-9 m^2/s gives 5.25e-11 m^2/s.",
+  "Table 2 gathers 70 data points according to Section 5.2; the rows transcribed here are those of the table as printed (average values, with [min-max] where given). Temperatures and curing conditions are in the published table.",
+  "The elastic moduli compared with experiments in Figs. 10 and 11 are undrained moduli (Eqs. (19)-(20)); E_hydrates_eng and nu_hydrates_eng were identified through that undrained homogenization.",
+  "In the detailed model, the micro-crystal hydrates are a separate spherical phase of the level-II generalized self-consistent scheme (Section 3.1.4), not part of the outer C-S-H layer."
+ ]
+}

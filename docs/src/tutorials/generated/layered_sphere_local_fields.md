@@ -203,7 +203,7 @@ fig1 = plot(
 ## Figure 2 — a meridian map of the norm of the stress deviator
 
 The deviatoric part of the uniaxial loading breaks the spherical symmetry,
-so the field is genuinely two-dimensional. A meridian slice ``(x, z)`` of
+so the field is two-dimensional. A meridian slice ``(x, z)`` of
 ``\sigma_d = \sqrt{\boldsymbol\sigma^d:\boldsymbol\sigma^d}``, with no factor (see
 [Conventions](@ref th-notation-deviatoric)), shows the ITZ concentrating the
 shear and the core shielding.
@@ -264,6 +264,8 @@ core, shell and matrix used above form the three-phase model of an aggregate
 and its interfacial transition zone, whose effect on the stiffness of a
 concrete is measured in
 [The interfacial transition zone in concrete](@ref app-itz-concrete).
+
+Next in this chapter: [Layered sphere: modes and transfer matrices, symbolically](@ref tut-layered-sphere-symbolic) — the modes of a layer, what an interface transmits and the chaining of the layers, derived with symbols; two closed forms.
 
 ---
 

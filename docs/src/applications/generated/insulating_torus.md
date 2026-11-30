@@ -262,7 +262,7 @@ vanishes at a finite fraction of pores.
 ````@example insulating_torus
 schemes = [
     "no interaction (resistivity)" => DiluteDual(),
-    "Mori-Tanaka" => MoriTanaka(),
+    "Mori–Tanaka" => MoriTanaka(),
     "differential" => DifferentialScheme(; nsteps = 400),
     "self-consistent" => SelfConsistent(),
 ]
@@ -277,7 +277,7 @@ end
 plt
 ````
 
-The shape of the torus matters little: at ``c = 0.3`` the Mori-Tanaka
+The shape of the torus matters little: at ``c = 0.3`` the Mori–Tanaka
 estimate for three ratios, and for spherical pores,
 
 ````@example insulating_torus
@@ -300,6 +300,10 @@ diag(canonical_components(homogenize(aligned, MoriTanaka(), :K)))
 ````
 
 lower along the axis of the rings than across it.
+
+## Where to go next
+
+Next in this chapter: [Prismatic pores with corners](@ref app-conformal-holes) — pores whose section is given by a conformal map, polygons included, against published compressibilities and shear compliances; perforated plates.
 
 ---
 

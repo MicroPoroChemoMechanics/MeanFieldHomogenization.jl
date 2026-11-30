@@ -48,6 +48,11 @@ readable at a glance: an order-4 tensor ``\mathbb{H}`` is built from an order-2
 tensor ``\boldsymbol{B}`` and a unit vector ``\underline{n}``. The identity of
 order 2 is ``\boldsymbol{1}`` and that of order 4 is ``\mathbb{I}``.
 
+Greek letters have no blackboard form: the few tensors of order 4 that the
+literature names by a Greek letter, such as the fourth-rank crack density tensor
+``\boldsymbol{\beta}`` of Kachanov, are set in bold, and the page that defines
+them states their order.
+
 The decorations follow four rules, so that a quantity is written one way on
 every page and in every docstring:
 

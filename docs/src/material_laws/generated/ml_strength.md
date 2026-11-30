@@ -84,7 +84,7 @@ with ``\Sigma_m`` the mean stress, ``\Sigma_d`` the norm of the macroscopic stre
 deviator and ``\varphi`` the porosity. For spherical pores and the Mori–Tanaka
 scheme it becomes the ellipse
 ``\tfrac32\,\varphi\,\Sigma_m^2 + (1 + \tfrac23\varphi)\,\Sigma_d^2 = (1-\varphi)^2\sigma_o^2``.
-The two routes compute the same domain by different means: the tutorial from two
+The two approaches compute the same domain by different means: the tutorial from two
 derivatives of the linear moduli, `NonlinearHomogenized` by solving the secant
 fixed point at a given strain. Running the phase law brings what the closed
 construction does not: the direction of flow at each point of the domain, the
@@ -222,7 +222,7 @@ plot(a_sc * cos.(θ), b_sc * sin.(θ); lw = 2, label = "derivative construction"
 scatter!(Σm_sc, Σd_sc; ms = 3, label = "NonlinearHomogenized, m = 0")
 ````
 
-The two routes agree here too. The tolerance of the local Newton iteration is
+The two approaches agree here too. The tolerance of the local Newton iteration is
 looser still, so as to stay above that of the self-consistent fixed point it
 contains.
 
@@ -233,6 +233,10 @@ contains.
   quadrature points of a [finite-element computation](@ref fe-quickstart).
 - The solid can carry a second phase, rigid or elastic, given as a phase
   without a law: the domain then accounts for it through the scheme.
+
+## Where to go next
+
+Next in this chapter: [Strength of a frictional matrix with a non-associated flow rule](@ref ml-theory-frictional-strength) — a Drucker–Prager matrix with a non-associated flow rule, limit states around pores or rigid inclusions.
 
 ---
 

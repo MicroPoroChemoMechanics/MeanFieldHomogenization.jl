@@ -15,7 +15,7 @@
     product, and the whole problem reduces to an elastic one at each Carson
     variable — see [the Laplace-Carson approach](@ref th-laplace-carson).
 
-    The two algebras are worth contrasting explicitly. Creep and relaxation are
+    The two algebras differ. Creep and relaxation are
     related by ``\int_0^t \mathbb{C}(t-s):\mathrm{d}\mathbb{L}(s) =
     \mathbb{I}`` here, with ``\mathbb{C}`` the relaxation kernel and
     ``\mathbb{L}`` the creep kernel — a convolution, discretized below into the inverse of a
@@ -49,7 +49,8 @@ essentially unchanged, provided two substitutions are made systematically:
 This page follows that substitution from the constitutive law to the
 homogenization schemes. The derivations are those of [barthelemyIJSS2016](@citet)
 (the Eshelby problem and the Hill kernel) and [barthelemyIJES2019](@citet)
-(the schemes); the time discretization is that of [sanahuja2013](@citet).
+(the schemes); the time discretization is the trapezoidal rule of
+[bazant1972](@citet), as [sanahuja2013](@citet) applies it to homogenization.
 
 !!! note "Notation used on this page"
     A kernel is a function of two times ``(t, t')`` — observation time and
@@ -63,7 +64,7 @@ homogenization schemes. The derivations are those of [barthelemyIJSS2016](@citet
     In `MeanFieldHomogenization` these operations are
     [`volterra_product`](@ref) and [`volterra_inverse`](@ref).
 
-## 1. The aging linear viscoelastic behavior
+## [1. The aging linear viscoelastic behavior](@id th-visco-behavior)
 
 The strain and stress histories are related by a **Stieltjes integral**
 [barthelemyIJSS2016](@cite):
@@ -122,10 +123,11 @@ kernels are Volterra inverses of one another, ``\mathbb{C} =
 ### Discretization: kernels become block matrices
 
 On a time grid ``t_0 < t_1 < \dots < t_n`` the Stieltjes integral is
-approximated by the trapezoidal rule of [sanahuja2013](@citet). Strain and stress
+approximated by the trapezoidal rule of [bazant1972](@citet). Strain and stress
 histories become block column vectors, and each kernel a **lower
 block-triangular** matrix ``\widetilde{\mathbb{C}}`` of size
-``6(n+1)\times 6(n+1)`` whose blocks are
+``6(n+1)\times 6(n+1)``, that is ``6n\times 6n`` when ``n`` counts the
+instants, as in the rest of this page, whose blocks are
 
 ```math
 \bigl[\widetilde{\mathbb{C}}\bigr]_{ik} =
@@ -136,6 +138,10 @@ block-triangular** matrix ``\widetilde{\mathbb{C}}`` of size
 \tfrac{1}{2}\bigl[\mathbb{C}(t_i,t_{k-1}) - \mathbb{C}(t_i,t_{k+1})\bigr], & i > k > 0.
 \end{cases}
 ```
+
+The history is null before ``t_0``, the first instant of the grid;
+[sanahuja2013](@citet), Eq. (51), writes the same rule for a history that starts
+at ``t = 0``, which is the case ``t_0 = 0``.
 
 !!! warning "A block is not a kernel value"
     ``[\widetilde{\mathbb{C}}]_{ik}`` is a *weighted combination* of kernel
@@ -269,7 +275,7 @@ Momentum balance and the decay condition at infinity give
 
 where ``\delta_{\partial\mathcal{E}}`` is the surface Dirac distribution on the
 boundary of ``\mathcal{E}`` and ``\underline{n}`` its outward normal. **This is
-literally the elastic problem** with ``:`` replaced by ``\stackrel{\circ}{:}``.
+the elastic problem** with ``:`` replaced by ``\stackrel{\circ}{:}``.
 
 Solving it through the ALV Green kernel yields the central result: the strain is
 **uniform inside the ellipsoid**, exactly as in elasticity, and
@@ -278,8 +284,10 @@ Solving it through the ALV Green kernel yields the central result: the strain is
 \forall\,\underline{x}\in\mathcal{E}\quad
 \boldsymbol{\varepsilon}(\underline{x}) = -\,\mathbb{P}\stackrel{\circ}{:}\boldsymbol{\tau},
 \qquad
-\boldsymbol{\sigma}(\underline{x}) = -\,\mathbb{C}\stackrel{\circ}{:}\mathbb{P}\stackrel{\circ}{:}\boldsymbol{\tau}.
+\boldsymbol{\sigma}(\underline{x}) = \boldsymbol{\tau} - \mathbb{C}\stackrel{\circ}{:}\mathbb{P}\stackrel{\circ}{:}\boldsymbol{\tau},
 ```
+
+the second following from the constitutive law above with ``\chi_{\mathcal{E}} = 1``.
 
 ## 3. The Hill polarization kernel
 
@@ -634,8 +642,8 @@ Papkovich–Neuber potentials, whose aging form is that of
 Its layers are isotropic, its interfaces perfect, and its axis is
 ``\underline{e}_3``.
 
-**How Poisson's ratio enters a mode.** With ``2\mu=1``, the displacement of a
-mode is ``\underline u=-\operatorname{grad}(\varphi+\underline x\cdot\underline\psi)+4(1-\nu)\,\underline\psi``,
+**How Poisson ratio enters a mode.** With ``2\mu=1``, the displacement of a
+mode is ``\underline u=-\underline{\operatorname{grad}}(\varphi+\underline x\cdot\underline\psi)+4(1-\nu)\,\underline\psi``,
 affine in ``\nu``, and its stress
 ``\boldsymbol\sigma=\boldsymbol\varepsilon+\frac{\nu}{1-2\nu}\,(\operatorname{tr}\boldsymbol\varepsilon)\,\boldsymbol 1``,
 so that ``(1-2\nu)\,\boldsymbol\sigma`` is a polynomial of degree two in
@@ -703,10 +711,10 @@ layer and of the whole spheroid, and its stiffness contribution is
 ``\sum_kf_k\,(\mathbb C_k-\mathbb C_0)\circ\mathbb A_k``.
 
 **What checks it.** Constant kernels return the elastic spheroid at every
-instant; one aging layer returns the Eshelby route of §2 and §3 for a
+instant; one aging layer returns the Eshelby approach of §2 and §3 for a
 homogeneous spheroid, prolate or oblate, to rounding; a coating equal to the
 matrix leaves its core with the dilute concentration of its own shape; and the
-derivatives by dual numbers agree with those of the Eshelby route. The syntax
+derivatives by dual numbers agree with those of the Eshelby approach. The syntax
 is in [Viscoelastic homogenization](@ref man-viscoelasticity).
 
 ## [7. Symmetry classes and structured storage](@id th-visco-classes)
@@ -897,7 +905,10 @@ its contribution, ``\tfrac{4\pi}{3}\varepsilon\,\widetilde{\mathbb{H}}`` to the
 compliance or ``-\tfrac{4\pi}{3}\varepsilon\,\mathbb{C}_0\stackrel{\circ}{:}\widetilde{\mathbb{H}}\stackrel{\circ}{:}\mathbb{C}_0``
 to the stiffness, and so do Maxwell and Ponte Castañeda–Willis, as one more
 contribution in ``\mathbb{N}_\Sigma``. Mori–Tanaka and the self-consistent
-scheme take the form ``\mathbb{B}\stackrel{\circ}{:}\mathbb{A}^{-1^{\circ}}`` of Echoes, in which
+scheme take the form
+``\bigl(\sum_r f_r\,\mathbb{C}_r\stackrel{\circ}{:}\mathbb{A}_r^{\mathrm{dil}}\bigr)\stackrel{\circ}{:}\bigl(\sum_r f_r\,\mathbb{A}_r^{\mathrm{dil}}\bigr)^{-1^{\circ}}``
+of Echoes (for Mori–Tanaka the matrix counts among the phases, with the dilute
+kernel ``H\,\mathbb{I}``), in which
 the crack also enters the average strain: with
 ``\Delta\widetilde{\mathbb{H}} = \tfrac{4\pi}{3}\varepsilon\,\widetilde{\mathbb{H}}`` evaluated
 in the reference ``\mathbb{C}_r`` (the matrix for Mori–Tanaka, the estimate for
@@ -915,7 +926,7 @@ kernels require.
 | Reference | What it checks |
 | :-------- | :------------- |
 | constant kernels | every kernel, compliance, resistivity and scheme against its elastic counterpart, at every instant |
-| void ellipsoids ``(a, b, \omega b)`` and elliptic cylinders ``(b, \omega b)`` | the closed forms, the order of the factors and the rotations, in an aging matrix: the error falls by ten at each decade of ``\omega`` |
+| void ellipsoids ``(a, b, \omega b)`` and elliptic cylinders ``(b, \omega b)`` of flatness ``\omega\to 0`` | the closed forms, the order of the factors and the rotations, in an aging matrix: the error falls by ten at each decade of ``\omega`` |
 | ``\eta \to 0`` | the ribbon against ``3\pi/8`` times the ellipse, in an aging matrix |
 | Echoes | tilted elliptic cracks with the dilute, Mori–Tanaka and self-consistent schemes in aging matrices (`scripts/bench_echoes/alv_harness`) |
 
@@ -998,21 +1009,24 @@ into ``\sigma_{\alpha\beta}=\lambda\circ(\varepsilon_{\gamma\gamma}+\varepsilon_
 the kernel of the plane ``2(\lambda^{*}+\mu)\,\mathbb{J}_2+2\mu\,\mathbb{K}_2``:
 plane stress keeps ``\mu`` and replaces ``\lambda`` by ``\lambda^{*}``.
 
-**The order of the factors.** No step above has exchanged two kernels. If
-``\lambda`` and ``\mu`` commuted, as non-aging kernels do, ``\lambda^{*}`` could be
-rearranged as
-``\lambda\circ(\lambda+2\mu)^{-1^{\circ}}\circ\bigl((\lambda+2\mu)-\lambda\bigr)=\lambda\circ(\lambda+2\mu)^{-1^{\circ}}\circ2\mu``,
-whose Laplace–Carson transform is the elastic
-``2\lambda\mu/(\lambda+2\mu)`` of the transformed moduli: the correspondence
-principle. For an aging material they do not commute, and ``\lambda^{*}`` is
-neither that expression nor the elastic formula applied to
-``\lambda(t,t')`` and ``\mu(t,t')`` at each pair of instants. For constant moduli,
+**The order of the factors.** No step above has exchanged two kernels. Since
+``\lambda = \lambda\circ(\lambda+2\mu)^{-1^{\circ}}\circ(\lambda+2\mu)`` in the
+Volterra algebra, which is associative, ``\lambda^{*}`` is also, without any
+commutation,
+``\lambda^{*}=\lambda\circ(\lambda+2\mu)^{-1^{\circ}}\circ\bigl((\lambda+2\mu)-\lambda\bigr)=\lambda\circ(\lambda+2\mu)^{-1^{\circ}}\circ2\mu``.
+Exchanging the two outer factors, ``2\mu\circ(\lambda+2\mu)^{-1^{\circ}}\circ\lambda``,
+needs the kernels to commute, as non-aging kernels do; the Laplace–Carson
+transform of either form is then the elastic ``2\lambda\mu/(\lambda+2\mu)`` of the
+transformed moduli: the correspondence principle. For an aging material the
+kernels do not commute, the order written above must be kept, and
+``\lambda^{*}`` is not the elastic formula applied to ``\lambda(t,t')`` and
+``\mu(t,t')`` at each pair of instants. For constant moduli,
 ``\lambda\circ\mu=\lambda\mu\,H``, and ``\lambda^{*}`` is the elastic
 ``2\lambda\mu/(\lambda+2\mu)``.
 
 On the grid of instants every kernel is a lower-triangular matrix and the
 Volterra product and inverse are those of these matrices
-([section 1](@ref th-viscoelasticity)), so that ``\lambda^{*}`` is computed as
+([section 1](@ref th-visco-behavior)), so that ``\lambda^{*}`` is computed as
 ``\Lambda-\Lambda\,(\Lambda+2M)^{-1}\,\Lambda``. [`plane_strain_stiffness`](@ref MeanFieldHomogenization.Viscoelasticity.plane_strain_stiffness)
 and [`plane_stress_stiffness`](@ref MeanFieldHomogenization.Viscoelasticity.plane_stress_stiffness) return the two operators of the plane; the
 [manual](@ref man-visco-plane) builds a cell with them.

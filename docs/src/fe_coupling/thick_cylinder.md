@@ -93,7 +93,7 @@ cracked run: 4 scheme solves for 2304 quadrature points
 The homogenized stiffness depends on the state only through the *discrete*
 open/closed set — for a flat crack ``\mathbb{H}`` is the ``\omega \to 0`` limit
 and carries no aperture — so a [`MaterialCache`](@ref) reduces 12 load steps ×
-Newton iterations × 2304 points to **four** Mori-Tanaka solves.
+Newton iterations × 2304 points to **four** Mori–Tanaka solves.
 
 The tangent is exact on every branch, so Newton keeps quadratic convergence
 without any algorithmic tangent being derived: see

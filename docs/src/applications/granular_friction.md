@@ -39,7 +39,7 @@ coefficient ``T`` is what this page computes.
 
 ```@example granular
 using MeanFieldHomogenization, TensND, ForwardDiff, JSON, Printf, Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 grain(ρ) = LayeredSphere(
     (1.0,), (iso_stiffness(Inf, 1.0e20),);       # a = 1, rigid core

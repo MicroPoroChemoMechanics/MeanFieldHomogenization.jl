@@ -37,7 +37,7 @@ iso(k, μ) = TensISO{3}(3k, 2μ);
 #
 # Three scales, mixing both cell types on purpose:
 #
-# 1. **micro** — a porous solid, an `RVE` closed by Mori-Tanaka;
+# 1. **micro** — a porous solid, an `RVE` closed by Mori–Tanaka;
 # 2. **meso** — a `Laminate` alternating that porous solid with a stiff layer,
 #    solved exactly;
 # 3. **macro** — an `RVE` embedding the laminated material as spherical
@@ -187,7 +187,7 @@ println("                        K = ", K_eff)
 
 t_mt = @elapsed homogenize(declarative_model(), MoriTanaka(), :C)
 t_sc = @elapsed homogenize(declarative_model(), SelfConsistent(), :C)
-@printf "\nMori-Tanaka      : %.4f s\n" t_mt
+@printf "\nMori–Tanaka      : %.4f s\n" t_mt
 @printf "self-consistent  : %.4f s   (the nested cells are solved ONCE, not once per iteration)\n" t_sc
 
 C_sc_d = homogenize(declarative_model(), SelfConsistent(), :C)
@@ -215,7 +215,7 @@ end
 # ## Where to go next
 #
 # The three-scale model above chains a laminate and a porous cell through
-# Mori-Tanaka. [Chaining scales through an N-body scheme](@ref tut-multiscale-assemblies)
-# puts a particle assembly on either side of the same seam, and the
+# Mori–Tanaka. [Chaining scales through an N-body scheme](@ref tut-multiscale-assemblies)
+# puts a particle assembly on either side of the same mechanism, and the
 # applications chain scales on real materials, the first being
 # [Multiscale elasticity of a hydrating cement paste](@ref app-cement-paste).

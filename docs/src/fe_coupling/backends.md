@@ -76,7 +76,7 @@ end
 
 ## Other codes
 
-Only Ferrite has an adapter today. Another code needs the same small piece of
+Only Ferrite has an adapter. Another code needs the same small piece of
 glue, written with the functions of the package: at each quadrature point,
 [`mandel_strain`](@ref) turns the strain of the element into the strain of the
 material, [`point_update`](@ref) (or [`material_response`](@ref) for any
@@ -93,3 +93,5 @@ the assembly in a function `system!(u, t, Δt) -> (K, r)` then gives
 The two examples that follow use these helpers:
 [Thick-walled cylinder](@ref fe-thick-cylinder) with the mechanical element,
 and [A fractured-reservoir well test](@ref fe-arma2011) with the coupled one.
+
+Next in this chapter: [FEniCSx backend](@ref fe-fenicsx) — the same materials as the stress of a FEniCSx problem, through the Python package `mfh_fenicsx`.

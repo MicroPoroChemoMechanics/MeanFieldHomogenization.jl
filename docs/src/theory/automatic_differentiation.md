@@ -81,7 +81,7 @@ ForwardDiff.derivative(x -> ForwardDiff.derivative(h, x), 2.0), 52 / 27   # h″
 
 ## 3. An explicit estimate
 
-The bounds, the dilute, Mori-Tanaka, Maxwell and Ponte Castañeda-Willis
+The bounds, the dilute, Mori–Tanaka, Maxwell and Ponte Castañeda–Willis
 estimates, the laminate and the layered patterns are given by a chain of
 formulas ([the chain, in one picture](@ref th-index)): a Hill tensor, a
 concentration tensor, a contribution, an average. Dual numbers go through
@@ -100,7 +100,7 @@ every link, provided the code does not stop them:
 - a Hill tensor obtained by a quadrature is differentiated under the integral
   sign: the points are fixed and the integrand is dual.
 
-The bulk modulus of a Mori-Tanaka estimate of spheres has a closed form,
+The bulk modulus of a Mori–Tanaka estimate of spheres has a closed form,
 with ``D = 3k_0 + 4\mu_0``,
 
 ```math
@@ -287,7 +287,7 @@ class, is obtained in the same way:
 
 The names of the coefficients of each class are listed in
 [Sensitivities](@ref man-sensitivities-lenses), and
-[One derivative, several routes](@ref tut-derivative-routes) computes one
+[One derivative, several approaches](@ref tut-derivative-routes) computes one
 derivative in several classes.
 
 ## 7. Symbols in place of dual numbers
@@ -317,7 +317,7 @@ of a quadratic form of the strain over that phase.
 - [Sensitivities](@ref man-sensitivities): the parameters and the functions
   that differentiate.
 - [Derivatives and sensitivities](@ref tut-sensitivities) and
-  [One derivative, several routes](@ref tut-derivative-routes): the
+  [One derivative, several approaches](@ref tut-derivative-routes): the
   derivatives at work.
 - [Nonlinear solvers for the self-consistent fixed point](@ref tut-nonlinear-solvers):
   the solvers of section 4, compared.

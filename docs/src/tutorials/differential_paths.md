@@ -56,7 +56,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 C_m = iso_stiffness(30.0, 10.0)
 C_stiff = iso_stiffness(60.0, 20.0)
@@ -138,7 +138,7 @@ through ``\tau \in [0, 1]``, shows *how* it matters.
 ### A two-phase RVE with a strong contrast
 
 To make the divergence between trajectories visible at a glance, the
-inclusions here are a genuinely stiff and a genuinely soft phase — a
+inclusions here are a stiff and a soft phase — a
 5× contrast on each side of the matrix, rather than the milder pair used
 in the sections above:
 
@@ -146,7 +146,7 @@ in the sections above:
 using MeanFieldHomogenization
 using TensND
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 C_M = TensISO{3}(3 * 5.0, 2 * 2.0)          # matrix   : k = 5,  μ = 2
 C_I1 = TensISO{3}(3 * 30.0, 2 * 12.0)       # phase I1 : stiff, 6× the matrix
@@ -289,7 +289,7 @@ plot(εs, ks ./ k_mu(C_m)[1];
 )
 ```
 
-The differential scheme drives the stiffness towards zero without ever
+The differential scheme drives the stiffness toward zero without ever
 reaching it at finite density — no percolation threshold, unlike the
 self-consistent scheme, because each infinitesimal crack increment is
 introduced into an already-degraded medium.

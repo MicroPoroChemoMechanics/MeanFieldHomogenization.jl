@@ -304,3 +304,7 @@ n_μ(0.0) * (r_out / a)^3, (μ_i - μ_m) * (μ_m + μ_star) / (μ_i + μ_star)
 for D in Ds
     @printf "D = %+.2f   f = %.4f   g = %.4f\n" D extrapolated(n -> f_layers(D, n)) n_μ(D) * (r_out / a)^3 / (μ_m + μ_star)
 end
+
+# ## Where to go next
+#
+# Next in this chapter: [Coated inclusions: closures on the mean strains, and the exact solution](@ref app-coated-estimates) — the published closures of the coated ellipsoid, each with its assumption, set beside the layered sphere and the confocal spheroid.

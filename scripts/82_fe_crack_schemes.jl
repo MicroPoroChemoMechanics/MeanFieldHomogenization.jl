@@ -160,4 +160,4 @@ homogenize(cracked(fe, 0.05; symmetrize = IsoSymmetrize()), SelfConsistent(), :C
 n_sc = fe_assembly_count(fe)
 
 println("\n", "="^78)
-@printf "assemblies — Mori-Tanaka: %d    self-consistent: %d\n" n_mt n_sc
+@printf "assemblies — Mori–Tanaka: %d    self-consistent: %d\n" n_mt n_sc

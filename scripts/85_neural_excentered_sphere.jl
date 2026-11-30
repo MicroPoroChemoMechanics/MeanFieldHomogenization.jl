@@ -193,7 +193,7 @@ end
 iso(C) = MeanFieldHomogenization.Core.isotropify(C)
 
 println("\n  Recycled-aggregate mortar, f = 0.4, w = 0.5, E₁/E₀ = 3.5, ν = 0.2")
-println("  Mori-Tanaka, effective Young modulus E_eff/E₀\n")
+println("  Mori–Tanaka, effective Young modulus E_eff/E₀\n")
 @printf "  %8s %10s %10s %10s\n" "E₂/E₀" "α = 0" "α = 0.4" "α = 0.8"
 for e2 in (0.1, 0.25, 0.5, 1.0, 2.0)
     vals = map((0.0, 0.4, 0.8)) do α
@@ -237,7 +237,7 @@ println("  the finite-element figure it replaces is in the table of §4.")
 
 idx = C -> canonical_components(C)[1, 1, 1, 1]
 
-println("\n  ∂C₁₁₁₁/∂α through a Mori-Tanaka estimate, f = 0.4, w = 0.5, E₂/E₀ = 0.4")
+println("\n  ∂C₁₁₁₁/∂α through a Mori–Tanaka estimate, f = 0.4, w = 0.5, E₂/E₀ = 0.4")
 println("  ", "-"^58)
 @printf "  %8s %16s %16s\n" "α" "AD" "finite differences"
 for α in (0.1, 0.3, 0.5, 0.7)

@@ -263,6 +263,10 @@ E = Mandel{Float64}(1e-3, -5e-4, -5e-4, 0, 0, 0)
 point_update(c, E, initial_state(c), 1.0)[2] ≈ mandel(homogenize(lin, MoriTanaka(), :C))
 ````
 
+## Where to go next
+
+Next in this chapter: [The affine formulation for elasto-viscoplastic composites](@ref ml-theory-affine-evp) — phases with a history, linearized in time at each step and turned by the Laplace–Carson transform into a thermoelastic composite.
+
 ---
 
 *This page was generated using [Literate.jl](https://github.com/fredrikekre/Literate.jl).*

@@ -39,7 +39,7 @@ self-consistent polycrystal with spherical pores of volume fraction ``\varphi``.
 
 ```@example sandstone
 using MeanFieldHomogenization, TensND, ForwardDiff, Printf, Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 brick(μs, kt) = LayeredSphere(
     (1.0,), (iso_stiffness(Inf, μs),);        # R = 1, incompressible grain

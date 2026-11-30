@@ -23,7 +23,7 @@ using MeanFieldHomogenization
 using TensND
 using SymPyPythonCall
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 @syms k0::positive μ0::positive ki::positive μi::positive f::positive ν0::real
 
@@ -231,7 +231,7 @@ end
 Both vanish for every `(k₀,μ₀)` tried — the percolation threshold does not
 depend on the matrix's own stiffness, only on the geometry (spheres).
 
-For a genuinely numeric cross-check, [`AsymmetricSelfConsistent`](@ref) is
+For a numeric cross-check, [`AsymmetricSelfConsistent`](@ref) is
 run on a plain `Float64` RVE and compared with the symbolic solution after
 substituting numbers:
 

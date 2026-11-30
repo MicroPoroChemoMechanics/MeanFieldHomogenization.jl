@@ -114,4 +114,6 @@ ForwardDiff.derivative(axial, 0.35)
   tensor against the ratio of the radii, published values, and the
   conductivity of a matrix with such pores.
 - [Choosing an inclusion](@ref man-choosing-inclusion): the torus among the
-  other routes.
+  other approaches.
+
+Next in this chapter: [Conformal holes](@ref man-conformal-holes) — a prismatic hole whose section is given by a conformal map.

@@ -34,6 +34,7 @@ using TensND
 using LinearAlgebra
 using Printf
 using Random
+using JSON
 using Plots
 gr();
 
@@ -239,12 +240,28 @@ plt
 ````
 
 The contacts, of diameter ``0.154\,a``, are ``0.222\,a`` apart: the faces
-open over ``0.068\,a`` between two of them. The figure of the paper for this
-case (its Fig. 8) shows, along the same diameter, openings about twice as wide
-as the contacts, and about a quarter as high as the opening of the free crack
-at its center; these values are read on the figure. Contacts of half the
-radius, ``l = 0.0385\,a`` (``p = 2.35``, ``\tilde p = 0.09``), on the same
-lattice, give such a profile:
+open over ``0.068\,a`` between two of them. The values read on the figures of
+the paper (its Figs. 8 and 9) are stored in the package's literature file:
+
+````@example crack_contacts
+markov = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "markov2025.json"))
+read_on_figure(name) = markov["quantities"][name]["value"]
+(
+    open_width = read_on_figure("fig8_arch_width"), closed_width = read_on_figure("fig8_zero_opening_interval"),
+    midway_opening_ratio = read_on_figure("fig8_midway_opening_ratio_central"),
+)
+````
+
+````@example crack_contacts
+Main.show_literature("markov2025") # hide
+````
+
+Along the section drawn in its Fig. 8, the faces of the crack of the paper
+open over about ``0.14\,a`` and stay closed over about ``0.08\,a``, half the
+diameter of a contact; midway between two contacts they open about a quarter
+as much as the free crack at its center. Contacts of half the radius,
+``l = 0.0385\,a`` (``p = 2.35``, ``\tilde p = 0.09``), on the same lattice,
+give such a profile:
 
 ````@example crack_contacts
 half61 = crack_with(hexagon(k, d), 4.7 / 2N; n = 320)
@@ -268,8 +285,19 @@ between(x, y, Z) = Z[argmin(abs.(x .- d / 2)), row(y)] / maximum(Z⁰)
 @printf("l = 0.0385 a:  opening ratio %.3f,  λ = %.3f\n", between(x½, y½, Z½), λ(half61))
 ````
 
-Both reduction factors lie on the curve of the paper for 61 contacts (its
-Fig. 9), within what can be read on it.
+The two reduction factors, against those read on the curve of the paper for
+61 contacts (its Fig. 9, ``\pm 0.003`` and ``\pm 0.004``):
+
+````@example crack_contacts
+(
+    p_47 = (package = λ(crack61), paper = read_on_figure("lambda_61_p4p7")),
+    p_235 = (package = λ(half61), paper = read_on_figure("lambda_61_p2p35")),
+)
+````
+
+The package lies 5 % and 2 % below the curve of the paper, more than the
+reading uncertainty in both cases; its own values are converged in the grid
+step to the third digit, as the next section shows.
 
 ### [Sensitivity to the grid step](@id app-contacts-grid)
 
@@ -443,6 +471,8 @@ behaves as a solid with free cracks of the density ``\lambda\,\varepsilon``.
   a disk.
 - [Cracks from their intensity factors](@ref tut-rice-cracks): the annular
   crack and its intensity factors.
+
+Next in this chapter: [Narrow cracks: rings, rectangles, bands](@ref app-narrow-cracks) — the plane strain model of a narrow crack and its end effects, on rings, rectangles, ellipses and curved bands, against published fits, the annular crack and the closed form of the ellipse.
 
 ---
 

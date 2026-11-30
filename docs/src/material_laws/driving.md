@@ -120,3 +120,7 @@ add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 90.0, 2 * 60.0)); 
 homogenized = HomogenizedElastic(rve, MoriTanaka())
 point_response(homogenized, LoadingPath(0:0.5:1; ε11 = t -> 1e-3 * t))[:σ11]
 ```
+
+## Where to go next
+
+Next in this chapter: [Plugging a law into a computation](@ref ml-plugging) — the Gauss-point interface, the flat interface for speed, differentiating with respect to parameters.

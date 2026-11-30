@@ -123,12 +123,11 @@ end
         -> ParticleAssembly
 
 Build a `ParticleAssembly` of `n` equal, non-overlapping spheres (`dim = 3`) or
-disks (`dim = 2`) by the hard-particle Metropolis algorithm used by
-[brisard2014](@cite), §5.
+disks (`dim = 2`) by a hard-particle Metropolis algorithm.
 
 The particles start on a regular lattice and are then shuffled by `cycles`
 sweeps of trial moves, the move amplitude being re-tuned every 50 sweeps to
-hold the acceptance ratio near 0.3 — the procedure of the paper. Overlap is
+hold the acceptance ratio near 0.3. Overlap is
 tested in the *periodic* metric, so the resulting microstructure tiles space
 whatever boundary treatment is then applied.
 

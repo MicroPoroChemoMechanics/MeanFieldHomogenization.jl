@@ -69,7 +69,7 @@ err_off = maximum(
 @printf "elastic limit : max |diag block − ℂ_hom| = %.2e\n" err_diag
 @printf "                max |off-diagonal block| = %.2e   (no memory)\n" err_off
 
-# ## A genuinely creeping stack
+# ## A creeping stack
 #
 # The binder is a Maxwell chain that loses half its stiffness with a
 # relaxation time of 3; the reinforcement stays elastic.

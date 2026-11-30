@@ -25,7 +25,7 @@
 #  related term by term by `ℍ = −𝕊 : 𝐍 : 𝕊`), so both integrate the same
 #  trajectory — they differ only in which variable carries the solver's
 #  error control.  The compliance form is the better-conditioned one when
-#  the effective medium softens towards percolation (`C → 0`), the
+#  the effective medium softens toward percolation (`C → 0`), the
 #  stiffness form when it stiffens.  Whichever is integrated, the value
 #  returned to the caller is the same quantity as the declared property.
 # =============================================================================

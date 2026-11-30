@@ -270,7 +270,7 @@ function plotly_surface(
 end
 
 # The shared container + drawing call.  Every emitter above funnels here so that
-# the contract with the VitePress theme is written exactly once.
+# the interface with the VitePress theme is written exactly once.
 #
 # The writer wraps `text/html` output containing a `<script>` in
 # `<ClientOnly v-exec-scripts v-html=…>`; because `v-html` assigns `innerHTML`,

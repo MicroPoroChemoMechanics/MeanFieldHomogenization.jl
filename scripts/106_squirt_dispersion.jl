@@ -166,7 +166,7 @@ C_hf, C_lf = high(random), low(random)
 #
 # The article writes the extra compliance of the sealed cracks with the crack
 # density tensors ``\boldsymbol\alpha = \varepsilon\langle\underline{n}\otimes\underline{n}\rangle``
-# and ``\mathbb{\beta} = \varepsilon\langle\underline{n}\otimes\underline{n}\otimes\underline{n}\otimes\underline{n}\rangle``
+# and ``\boldsymbol{\beta} = \varepsilon\langle\underline{n}\otimes\underline{n}\otimes\underline{n}\otimes\underline{n}\rangle``
 # (eqs. (3), (4), (9)):
 #
 # ```math
@@ -184,7 +184,7 @@ C_hf, C_lf = high(random), low(random)
 # from it by eq. (10),
 # ``S^{hf}_{ijkl} - S^{lf}_{ijkl} = h\,(1 - \nu_0/2)/(1 + \delta_f)\,(\alpha_{ij}\alpha_{kl}/\operatorname{tr}\boldsymbol\alpha - \beta_{ijkl})``.
 # With the moments of eq. (16), ``\boldsymbol\alpha = (\varepsilon/3)\,\boldsymbol 1``
-# and ``\mathbb{\beta} = (\varepsilon/15)(\boldsymbol 1\otimes\boldsymbol 1 + 2\,\mathbb I) = \varepsilon(\mathbb J/3 + 2\mathbb K/15)``.
+# and ``\boldsymbol{\beta} = (\varepsilon/15)(\boldsymbol 1\otimes\boldsymbol 1 + 2\,\mathbb I) = \varepsilon(\mathbb J/3 + 2\mathbb K/15)``.
 # The bracket of the first term is ``(\varepsilon/3)\,\mathbb I``, and with
 # ``\mathbb S_0 = \mathbb J/(3k_0) + \mathbb K/(2\mu_0)``,
 #
@@ -200,7 +200,7 @@ C_hf, C_lf = high(random), low(random)
 # \frac1{\mu^{lf}} = \frac1{\mu^{hf}} + \frac{4h\,\varepsilon\,(1 - \nu_0/2)}{15\,(1 + \delta_f)} ,
 # ```
 #
-# since ``\boldsymbol\alpha\otimes\boldsymbol\alpha/\operatorname{tr}\boldsymbol\alpha - \mathbb\beta = -2\varepsilon\,\mathbb K/15``
+# since ``\boldsymbol\alpha\otimes\boldsymbol\alpha/\operatorname{tr}\boldsymbol\alpha - \boldsymbol\beta = -2\varepsilon\,\mathbb K/15``
 # has no spherical part. With ``\psi = -\nu_0/2`` the first line is eq. (5),
 # and ``\mu^{lf}`` is the shear modulus of the dry rock: a pressure uniform in
 # all the cracks does not resist a shear.
@@ -242,11 +242,13 @@ function dispersion(normals, ε, ξ, n = e₃)
     return (velocities(high(cell), ρ, n) - velocities(low(cell), ρ, n)) ./ V_solid
 end
 ΔV = dispersion(icosahedron, 0.3, 1.0e-3)
-(ΔV_P = ΔV[1], ΔV_S = ΔV[2], ratio = ΔV[1] / ΔV[2])
+(computed = (ΔV_S = ΔV[2], ratio_PS = ΔV[1] / ΔV[2]),
+    published = (ΔV_S = quantity("dispersion_S_random"), ratio_PS = quantity("dispersion_ratio_PS_random")))
 
 # The article quotes an S-wave dispersion close to ``5\times10^{-2}`` at
 # ``\xi = 10^{-3}`` and ``\varepsilon = 0.3``, and
-# ``\Delta V_P \simeq 0.4\,\Delta V_S``: the two numbers above. The same from the
+# ``\Delta V_P \simeq 0.4\,\Delta V_S``, both approximate, beside the computed
+# values above. The same from the
 # closed forms, with the velocities ``V_P = \sqrt{(k + 4\mu/3)/\rho_s}`` and
 # ``V_S = \sqrt{\mu/\rho_s}`` of eq. (17):
 
@@ -485,3 +487,5 @@ plot(
 #   relaxed and the exchanging limits.
 # - [Seismic signatures](@ref man-seismic): the density, the waves and the
 #   compliance of the fractures of a cell.
+#
+# Next in this chapter: [Cracks of the KTB gneiss read on its velocities](@ref app-ktb-cracks) — three orthogonal sets of cracks read on the stiffness of a gneiss measured at two pressures, after Rasolofosaon et al..

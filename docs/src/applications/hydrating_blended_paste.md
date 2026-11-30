@@ -1,4 +1,4 @@
-# [A hydrating blended cement paste, coupled to its chemistry](@id app-blended-hydration)
+# [A hydrating blended paste of CEM I 52.5 N, coupled to its chemistry](@id app-blended-hydration)
 
 !!! info "Before this page"
     [Multiscale elasticity of a hydrating cement paste](@ref app-cement-paste),
@@ -17,7 +17,7 @@ through the molar volumes of a thermodynamic database.
 The model is that of [Lavergne2018](@citet), whose micromechanical part is close
 to that of [pichler2011](@citet) — see [Quasi-brittle strength of cement paste and
 mortar](@ref app-strength) — but whose volume fractions come from an extended
-Parrot & Killoh hydration model rather than from Powers.
+Parrott & Killoh hydration model rather than from Powers.
 
 The chemistry is carried by
 [ChemistryLab.jl](https://github.com/MicroPoroChemoMechanics/ChemistryLab.jl),
@@ -31,7 +31,7 @@ flowchart TB
     subgraph CL["ChemistryLab.jl"]
         direction TB
         B["binder<br/>Bogue composition, w/b, Blaine"]
-        K["Parrot & Killoh + Waller<br/>α_r(t)"]
+        K["Parrott & Killoh + Waller<br/>α_r(t)"]
         M["reaction stoichiometry<br/>n(t) = n₀ + νᵀξ(t)"]
         V["molar volumes V⁰<br/>+ chemical-shrinkage void"]
         B --> K --> M --> V
@@ -68,7 +68,7 @@ using OrdinaryDiffEq
 using ForwardDiff
 using Printf
 using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+gr();
 
 const SCRIPTS = joinpath(pkgdir(MeanFieldHomogenization), "scripts")
 include(joinpath(SCRIPTS, "common", "paste_micromechanics.jl"))
@@ -109,8 +109,12 @@ follow the paper's naming — `C85L15` substitutes 15 % limestone filler for
 cement, `C95SF05` 5 % silica fume.
 
 ```@example blended
-const CLINKER = (C3S = 0.65, C2S = 0.11, C3A = 0.11, C4AF = 0.08)
-const BLAINE  = 380.0u"m^2/kg"
+using JSON
+const PAPER = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "Lavergne2018.json"))["quantities"]
+published(name) = PAPER[name]["value"]
+const CLINKER = (C3S = published("C3S"), C2S = published("C2S"), C3A = published("C3A"), C4AF = published("C4AF"))
+const BLAINE  = published("blaine") * u"m^2/kg"
+const GYPSUM, CALCITE = published("gypsum"), published("calcite")    # mass fractions of the cement
 
 # Orientation bins for the hydrate-foam self-consistent scheme — the 20 of the
 # paper. This costs almost nothing: a four-scale homogenization at this size runs
@@ -118,8 +122,8 @@ const BLAINE  = 380.0u"m^2/kg"
 # ODE (about 40 s per mix), not by the micromechanics.
 const NTHETA = 20
 
-hydrate(; wb, filler = 0.035, silica = 0.0) = run_hydration(;
-    wb, clinker = CLINKER, gypsum = 0.046, filler, silica,
+hydrate(; wb, filler = CALCITE, silica = 0.0) = run_hydration(;
+    wb, clinker = CLINKER, gypsum = GYPSUM, filler, silica,
     blaine = BLAINE, tend = 90 * 86400.0,
 )
 
@@ -128,16 +132,20 @@ run0 = hydrate(; wb = 0.5)
 nothing # hide
 ```
 
+```@example blended
+Main.show_literature("Lavergne2018") # hide
+```
+
 ## Hydration kinetics
 
-Each clinker phase follows Parrot & Killoh in its canonical form
+Each clinker phase follows Parrott & Killoh in its canonical form
 [ParrottKilloh1984](@cite), `α̇ = min(α̇₁, α̇₂, α̇₃)` — an Avrami nucleation-growth
 term, a Jander diffusion term and a power law — scaled by the Blaine fineness and
 capped by the Powers water-availability limit `α_max = min(1, w/b / 0.42)`. The
-silica fume does not follow Parrot & Killoh at all: its pozzolanic reaction
+silica fume does not follow Parrott & Killoh at all: its pozzolanic reaction
 follows the sigmoid of Waller, far more thermo-activated than the clinker. It
 consumes portlandite, so its rate is gated on the portlandite present, as the
-routes of C₃A and C₄AF are on their co-reactants: it waits for the silicates to
+approaches of C₃A and C₄AF are on their co-reactants: it waits for the silicates to
 produce portlandite and stops when there is none left.
 
 A signature of the 1984 parameter set, and a useful check that it has been
@@ -152,7 +160,7 @@ p_alpha = plot(
     TIMES ./ 86400, [α[k] for k in ("C3S", "C2S", "C3A", "C4AF")];
     xscale = :log10, xlabel = "age [days]", ylabel = "degree of hydration α",
     label = ["C₃S" "C₂S" "C₃A" "C₄AF"], lw = 2, legend = :topleft,
-    size = (760, 460), title = "Parrot & Killoh kinetics, w/b = 0.50",
+    size = (760, 460), title = "Parrott & Killoh kinetics, w/b = 0.50",
 )
 plot!(p_alpha, TIMES ./ 86400, ᾱ; lw = 3, color = :black, ls = :dash, label = "ᾱ (mass-weighted)")
 ```
@@ -192,8 +200,8 @@ taken in a fixed order of priority — thirteen reactions in all:
 | C₄AF | **C₃S then C₂S → siliceous hydrogarnet**, then gypsum → AFt, then calcite, then ettringite, then C₃AH₆ |
 
 Two of those orderings are easy to get wrong. Monocarboaluminate comes **before**
-monosulfoaluminate, and the *dominant* route for C₄AF is the siliceous hydrogarnet
-consuming the silicates — not the sulfate route. The deduction of the C₃S and C₂S
+monosulfoaluminate, and the *dominant* approach for C₄AF is the siliceous hydrogarnet
+consuming the silicates — not the sulfate approach. The deduction of the C₃S and C₂S
 eaten there, which the reference performs by hand on the silicate targets, is
 automatic here: C₃S is a kinetic species, so that consumption enters its own
 degree of reaction and hence its own rate.
@@ -202,11 +210,11 @@ The reference realizes the cascade by calling every reaction at each step with t
 *remainder* of the phase's increment, each taking what its scarcest co-reactant
 allows. The continuous analog is a partition of unity, `wᵢ` built from smooth
 availability factors `gᵢ = xᵢ/(xᵢ+ε)`, with `Σ wᵢ = 1` so the phase's total rate is
-conserved whichever routes are open.
+conserved whichever approaches are open.
 
 !!! note "No callbacks, and that is deliberate"
     Because each rate is proportional to `x` as the co-reactant runs out, the
-    stock decays exponentially towards zero and cannot cross it — measured worst
+    stock decays exponentially toward zero and cannot cross it — measured worst
     excursion over a 90-day run, refined around depletion, −1.7×10⁻¹⁶ mol. A
     `ContinuousCallback` on "gypsum exhausted" would be rooted on a quantity that
     never reaches zero, and would switch the rate discontinuously, which is what a
@@ -214,9 +222,9 @@ conserved whichever routes are open.
 
     The one thing the smooth form does not encode is the reference's *absolute*
     priority of C₃A over C₄AF for the shared sulfate. It does not matter here:
-    C₃A's rate is far faster early on and C₄AF's silicate routes are open ahead of
-    its sulfate route, so C₃A takes 3 × 0.0891 = 0.267 of the 0.2672 mol of
-    gypsum available and the C₄AF sulfate route stays at zero. The priority
+    C₃A's rate is far faster early on and C₄AF's silicate approaches are open ahead of
+    its sulfate approach, so C₃A takes 3 × 0.0891 = 0.267 of the 0.2672 mol of
+    gypsum available and the C₄AF sulfate approach stays at zero. The priority
     *emerges from the kinetics*. Worth re-checking for a clinker in which C₄AF
     outpaces C₃A.
 
@@ -302,8 +310,8 @@ the fibrillar morphology at the foam scale.
 flowchart TB
     S1["<b>1. Hydrates</b><br/>self-consistent"]
     S2["<b>2. Hydrate foam</b><br/>self-consistent"]
-    S3["<b>3. Cement paste</b><br/>Mori-Tanaka"]
-    S4["<b>4. Concrete</b><br/>Mori-Tanaka"]
+    S3["<b>3. Cement paste</b><br/>Mori–Tanaka"]
+    S4["<b>4. Concrete</b><br/>Mori–Tanaka"]
     S1 -- "C_hyd" --> S2
     S2 -- "C_foam" --> S3
     S3 -- "C_paste" --> S4
@@ -351,19 +359,19 @@ The curve leaves zero at a finite hydration degree: that is the percolation
 threshold of the hydrate foam, and it is a *prediction* of the self-consistent
 scheme, not a fitted setting time.
 
-## Effective Young's modulus
+## Effective Young modulus
 
 ```@example blended
 mixes = [
-    ("C100, w/b = 0.50",    (wb = 0.5,  filler = 0.035, silica = 0.0)),
+    ("C100, w/b = 0.50",    (wb = 0.5,  filler = CALCITE, silica = 0.0)),
     ("C85L15, w/b = 0.50",  (wb = 0.5,  filler = 0.185, silica = 0.0)),
-    ("C95SF05, w/b = 0.50", (wb = 0.5,  filler = 0.035, silica = 0.05)),
-    ("C100, w/b = 0.32",    (wb = 0.32, filler = 0.035, silica = 0.0)),
+    ("C95SF05, w/b = 0.50", (wb = 0.5,  filler = CALCITE, silica = 0.05)),
+    ("C100, w/b = 0.32",    (wb = 0.32, filler = CALCITE, silica = 0.0)),
 ]
 
 p_E = plot(;
     xscale = :log10, xlabel = "age [days]", ylabel = "E [GPa]",
-    legend = :topleft, size = (760, 460), title = "Effective Young's modulus",
+    legend = :topleft, size = (760, 460), title = "Effective Young modulus",
 )
 E_table = String[]
 for (i, (name, m)) in enumerate(mixes)
@@ -466,7 +474,7 @@ julia scripts/44_stoichiometric_hydration_micromechanics.jl
 ## Where to go next
 
 The reaction set of this page states its products and orders them by hand.
-[Hydration through the pore solution](@ref app-ionic-hydration) keeps the
+[Hydration of a CEM I 52.5 N paste through the pore solution](@ref app-ionic-hydration) keeps the
 binder, the kinetics and the four-scale micromechanics, lets the clinker
 dissolve into ions, and leaves the choice of the hydrates to a Gibbs energy
 minimization, so that the two pages can be compared term by term. The

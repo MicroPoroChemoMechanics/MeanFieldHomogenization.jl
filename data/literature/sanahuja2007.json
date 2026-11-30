@@ -1,0 +1,225 @@
+{
+ "schema": "mfh-literature/1",
+ "source": {
+  "key": "sanahuja2007",
+  "doi": "10.1016/j.cemconres.2007.07.003",
+  "citation": "Sanahuja, J., Dormieux, L., Chanvillard, G. (2007). Modelling elasticity of a hydrating cement paste. Cement and Concrete Research 37(10), 1427-1439.",
+  "location": "Section 2.2.1 (p. 1430); Section 2.3.1, Eqs. (11)-(21) (pp. 1432-1434); Section 2.3.2 and Table 2 (pp. 1433-1434); Section 3.1 and Table 3 (p. 1434); Section 3.4.1, Eqs. (22)-(24) (pp. 1435-1436)"
+ },
+ "transcription": {
+  "from": "the published article (PDF), text layer read and checked on rendered pages",
+  "checked_against_source": true,
+  "note": "Values copied as printed in Table 3 and in Eqs. (12), (13), (15). The aspect ratios r_i^s, r_o^s of the paper are the axis-to-diameter ratios of oblate spheroids."
+ },
+ "quantities": {
+  "E_anhydrous": {
+   "value": 135,
+   "unit": "GPa",
+   "kind": "measured",
+   "uncertainty": null,
+   "location": "Section 2.3.2 and Table 3, pp. 1433-1434",
+   "description": "Young modulus of the anhydrous phase (nanoindentation on C3S)"
+  },
+  "nu_anhydrous": {
+   "value": 0.3,
+   "unit": "1",
+   "kind": "measured",
+   "uncertainty": null,
+   "location": "Section 2.3.2 and Table 3, pp. 1433-1434",
+   "description": "Poisson ratio of the anhydrous phase"
+  },
+  "E_inner": {
+   "value": 31,
+   "unit": "GPa",
+   "kind": "measured",
+   "uncertainty": null,
+   "location": "Section 2.3.2 and Table 3, pp. 1433-1434",
+   "description": "Young modulus of the inner (high-density) hydrates, nanoindentation"
+  },
+  "nu_inner": {
+   "value": 0.24,
+   "unit": "1",
+   "kind": "measured",
+   "uncertainty": null,
+   "location": "Section 2.3.2 and Table 3, pp. 1433-1434",
+   "description": "Poisson ratio of the inner hydrates"
+  },
+  "E_solid": {
+   "value": 71.6,
+   "unit": "GPa",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 2.3.2 (p. 1434) and Table 3",
+   "description": "Young modulus of the C-S-H solid bricks, from inverse analysis of the inner stiffness"
+  },
+  "nu_solid": {
+   "value": 0.27,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 2.3.2 (p. 1434) and Table 3",
+   "description": "Poisson ratio of the C-S-H solid bricks, from inverse analysis"
+  },
+  "r_inner": {
+   "value": 0.12,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 2.2.1 (p. 1430) and Table 3",
+   "description": "aspect ratio of the elementary bricks, 5/sqrt(30*60)"
+  },
+  "r_outer": {
+   "value": 0.033,
+   "unit": "1",
+   "kind": "fitted",
+   "uncertainty": null,
+   "location": "Section 3.1 (p. 1434) and Table 3",
+   "description": "aspect ratio of the outer platelets, calibrated on the setting degree of hydration"
+  },
+  "phi_inner": {
+   "value": 0.3,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 2.3.2 (p. 1434) and Table 3",
+   "description": "porosity of the inner hydrates"
+  },
+  "rho_a": {
+   "value": 3.13,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 2.3.1.1, p. 1432",
+   "description": "density of anhydrous cement in Eq. (11)"
+  },
+  "kappa_h": {
+   "value": 2.13,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 2.3.1.1, p. 1432",
+   "description": "volume of hydrates per unit volume of hydrated clinker"
+  },
+  "kappa_w": {
+   "value": 1.31,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 2.3.1.1, p. 1432",
+   "description": "volume of water consumed per unit volume of hydrated clinker"
+  },
+  "powers_a": {
+   "value": 0.32,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eqs. (12), (13), (19), p. 1432-1433",
+   "description": "constant of the Powers fractions, f_a = 0.32(1-alpha)/(w/c+0.32)"
+  },
+  "powers_h": {
+   "value": 0.68,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (12), p. 1432",
+   "description": "hydrate coefficient, f_h = 0.68 alpha/(w/c+0.32)"
+  },
+  "powers_w": {
+   "value": 0.4175,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (12), p. 1432",
+   "description": "water coefficient, f_w = (w/c - 0.4175 alpha)/(w/c+0.32)"
+  },
+  "powers_p": {
+   "value": 0.17,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (13), p. 1432",
+   "description": "porosity coefficient, f_p = (w/c - 0.17 alpha)/(w/c+0.32)"
+  },
+  "mLD_a": {
+   "value": 3.017,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (15), p. 1433",
+   "description": "Tennis-Jennings: m_LD = 3.017 alpha w/c - 1.347 alpha + 0.538"
+  },
+  "mLD_b": {
+   "value": -1.347,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (15), p. 1433",
+   "description": "Tennis-Jennings coefficient of alpha"
+  },
+  "mLD_c": {
+   "value": 0.538,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Eq. (15), p. 1433",
+   "description": "Tennis-Jennings constant term"
+  },
+  "E_LD_nanoindentation": {
+   "value": 20,
+   "unit": "GPa",
+   "kind": "measured",
+   "uncertainty": 2,
+   "location": "Section 3.2, p. 1435",
+   "description": "nanoindentation modulus of low-density hydrates quoted from ref. [30] (20 +/- 2 GPa)"
+  }
+ },
+ "tables": {
+  "setting_threshold_Table2": [
+   {
+    "w_c": 0.157,
+    "alpha0_exp": 0.07
+   },
+   {
+    "w_c": 0.25,
+    "alpha0_exp": 0.16
+   },
+   {
+    "w_c": 0.35,
+    "alpha0_exp": 0.24
+   },
+   {
+    "w_c": 0.5,
+    "alpha0_exp": 0.25
+   }
+  ],
+  "outer_aspect_ratio_opt_Table4": [
+   {
+    "w_c": 0.3,
+    "r_o_opt": 0.015,
+    "rms_GPa": 1.56
+   },
+   {
+    "w_c": 0.4,
+    "r_o_opt": 0.028,
+    "rms_GPa": 1.31
+   },
+   {
+    "w_c": 0.5,
+    "r_o_opt": 0.033,
+    "rms_GPa": 1.28
+   },
+   {
+    "w_c": 0.6,
+    "r_o_opt": 0.035,
+    "rms_GPa": 0.96
+   }
+  ]
+ },
+ "notes": [
+  "Eq. (14) puts the end of hydration at w/c = kappa_w/rho_a = 1.31/3.13 = 0.4185 (Section 3.3 writes approximately 0.42), while Eq. (12) prints the water coefficient 0.4175; alpha_max = w/c/0.4175 follows from f_w = 0 in Eq. (12).",
+  "Eq. (15) is the Tennis-Jennings mass ratio in dried conditions; Section 3.4.3 restricts m_LD to [0, 1].",
+  "Eq. (24) is written for an incompressible pore fluid: M = k_s/(b - phi).",
+  "Table 2 (setting threshold from strength data, ref. [1]) is the target on which r_outer = 0.033 was calibrated; Table 4 lists the per-w/c recalibration on ultrasonic data. Neither table is used by the page at present.",
+  "The undrained RMS error with r_o = 0.033 against the ultrasonic data of ref. [34] is 2.36 GPa (Section 3.4.2)."
+ ]
+}

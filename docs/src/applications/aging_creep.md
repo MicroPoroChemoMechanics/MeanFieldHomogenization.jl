@@ -8,8 +8,8 @@
     [Aging creep: loading age against inclusion shape](@ref tut-aging-ages-aspect)
     on the effect of the loading age.
 
-The aging-creep model of [sanahuja2013](@citet): one phase **solidifies
-progressively** — as C-S-H does during hydration — so the effective relaxation kernel ``\mathbb C^{\mathrm{hom}}(t,
+The aging-creep model of [sanahujaCONCREEP2013](@citet): one phase **solidifies
+progressively** — a fictitious precipitation, as of C-S-H during hydration — so the effective relaxation kernel ``\mathbb C^{\mathrm{hom}}(t,
 t')`` depends on the observation time ``t`` and the loading time ``t'``
 *independently*. Laplace–Carson no longer applies; the homogenization runs
 directly in the time domain, through [`homogenize_alv`](@ref).
@@ -29,17 +29,20 @@ shear characteristic times.
 using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
-using Plots
-gr();  # headless backend; GKSwstype is set to "100" in make.jl
+using Plots, JSON
+gr();
 
-# Matrix
-const E0, ν0, f0 = 1.0, 0.2, 0.6
+paper = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "sanahujaCONCREEP2013.json"))
+q(name) = paper["quantities"][name]["value"]
+
+# Matrix (Table 1 of the paper)
+const E0, ν0, f0 = q("E_matrix"), q("nu_matrix"), q("f_matrix")
 const k0, μ0 = E0 / (3(1 - 2ν0)), E0 / (2(1 + ν0))
-const η0, γ0 = 0.2, 0.133          # bulk / shear relaxation times
+const η0, γ0 = q("tau_bulk_matrix"), q("tau_shear_matrix")   # bulk / shear relaxation times
 # Solidifying phase
-const E1, ν1, finf = 5.0, 0.3, 0.3
+const E1, ν1, finf = q("E_precipitate"), q("nu_precipitate"), q("f_precipitate_final")
 const k1, μ1 = E1 / (3(1 - 2ν1)), E1 / (2(1 + ν1))
-const η1, γ1 = 1.0, 1.67
+const η1, γ1 = q("tau_bulk_precipitate"), q("tau_shear_precipitate")
 # Pore (elastic, near-zero)
 const Ep, νp = 1.0e-8, 0.2
 const kp, μp = Ep / (3(1 - 2νp)), Ep / (2(1 + νp))
@@ -49,6 +52,10 @@ const C_p = TensISO{3}(3kp, 2μp)
 make_R0() = maxwell_iso(k0, μ0, η0, γ0)
 make_R1() = maxwell_iso(k1, μ1, η1, γ1)
 nothing # hide
+```
+
+```@example creep
+Main.show_literature("sanahujaCONCREEP2013") # hide
 ```
 
 ## Solidification kinetics
@@ -92,10 +99,11 @@ nothing # hide
 
 ## Two equivalent RVE topologies
 
-The key contribution of [sanahuja2013](@citet) is that the ``N`` solidifying shells and
-the pore can be packed into a **single composite sphere** instead of ``N+1``
-separate inclusions — reducing ``N+1`` Eshelby problems to one. `MeanFieldHomogenization`
-supports both: `:whole_pores` (``N`` separate spherical inclusions) and `:layers`
+[sanahujaCONCREEP2013](@citet) considers two precipitation mechanisms: in the
+first, each solidifying fraction forms inclusions of its own; in the second, it
+forms layers growing from the boundary of the pores inwards, so that the pore
+and the ``N`` shells make one composite sphere. These are two morphologies, and
+they do not give the same creep. `MeanFieldHomogenization` supports both: `:whole_pores` (``N`` separate spherical inclusions) and `:layers`
 (one [`LayeredSphere`](@ref) whose per-layer moduli are aging relaxation laws).
 
 ![The `:layers` composite sphere at three ages: a pore wrapped in shells that set from the outside in; a shell creeps from its setting time on, and is still a pore before](../assets/applications/solidifying_sphere.svg)
@@ -156,9 +164,9 @@ nothing # hide
 
 ## Results
 
-Following [sanahuja2013](@citet), the effective creep is computed for five loading
-ages ``t_0`` (history-dependent, solid `+`; frozen, dashed) with both RVE
-topologies, side by side as in the Echoes book. `N = 100` layers are used.
+Following [sanahujaCONCREEP2013](@citet), Fig. 4, the effective creep is computed
+for five loading ages ``t_0`` (history-dependent, solid `+`; frozen, dashed) with
+both RVE topologies, one above the other. `N = 100` layers are used.
 
 The **elastic reference** ``1/E^{\mathrm{hom}}(t)`` (black dotted) is the
 instantaneous (glassy) compliance of the microstructure frozen at time ``t``:
@@ -169,7 +177,7 @@ Volterra algebra anywhere — so its agreement with the start of each creep curv
 is an independent cross-check of `homogenize_alv`, not a restatement of it.
 
 ```@example creep
-const N, α_solid, t_max = 100, 4.0, 10 / 3
+const N, α_solid, t_max = q("N_fictitious_phases"), Float64(q("alpha_fig4")), 10 / 3   # Fig. 4
 loading_ages = (1 / 3, 2 / 3, 4 / 3, 2.0, 8 / 3)
 cmap = palette(:viridis, length(loading_ages))
 const C_0_el, C_1_el = TensISO{3}(3k0, 2μ0), TensISO{3}(3k1, 2μ1)
@@ -203,6 +211,8 @@ function elastic_ref(t, model)
     return E0 / max(9K_hom * μ_hom / (3K_hom + μ_hom), 1.0e-12)
 end
 
+const curves = Dict{Tuple{Symbol, Float64}, Vector{Float64}}()   # E₀ J, for the comparison below
+
 function creep_panel(model, title)
     p = plot(; xlabel = "t", ylabel = "E₀ · J^E_eff(t, t₀)", legend = :topleft,
         framestyle = :box, xlims = (0, t_max), ylims = (0, 20), title = title)
@@ -210,6 +220,7 @@ function creep_panel(model, title)
         T = collect(range(t0, t_max; length = 31))
         Jh = creep_curve(N, α_solid, t0, T, model; fixed = false)
         Jf = creep_curve(N, α_solid, t0, T, model; fixed = true)
+        curves[(model, t0)] = E0 .* Jh
         plot!(p, T, E0 .* Jh; lw = 2, color = cmap[k], marker = :+, ms = 2,
             label = "history t₀=$(round(t0, digits = 2))")
         plot!(p, T, E0 .* Jf; lw = 1.5, color = cmap[k], ls = :dash, label = "")
@@ -229,13 +240,29 @@ plot(creep_panel(:layers, "model = :layers"),
     layout = (2, 1), left_margin = 8Plots.mm, bottom_margin = 8Plots.mm, size = (860, 880))
 ```
 
-Three observations, all reproducing [sanahuja2013](@cite):
+The creep of each panel against the curves of Fig. 4 of the paper, read on its
+vector graphics to about ``\pm 0.01`` and stored in the package's literature
+file: the
+value at loading and the value at ``t = t_{\max}`` (`nothing` where the
+published curve has left its frame, at ``E_0J = 15``):
+
+```@example creep
+nearest_age(t) = loading_ages[argmin(abs.(collect(loading_ages) .- t))]
+[(model = r["model"], t₀ = r["t_load"],
+        start = round(curves[(Symbol(r["model"]), nearest_age(r["t_load"]))][1]; digits = 3),
+        start_paper = r["E0J_history_start"],
+        at_t_max = round(curves[(Symbol(r["model"]), nearest_age(r["t_load"]))][end]; digits = 2),
+        at_t_max_paper = r["E0J_history_end"])
+    for r in paper["tables"]["fig4_fig6_creep_curves"] if startswith(r["figure"], "Fig. 4")]
+```
+
+Three observations, as in Fig. 4 of [sanahujaCONCREEP2013](@citet):
 
 1. **Aging** — early loading ages (``t_0`` small) give much larger creep because
    many layers have not yet solidified; the compliance decreases toward the
    elastic limit as ``t_0`` grows.
 2. **History vs frozen** — the frozen approach overestimates creep at early ages
-   (it ignores solidification before ``t_0``) and converges with the
+   (it ignores the solidification that goes on after ``t_0``) and converges with the
    history-dependent result at late ages. Each curve starts on the dotted elastic
    reference of its own panel.
 3. **Morphology** — the two panels do **not** coincide: `:whole_pores` is
@@ -267,15 +294,13 @@ separate inclusions are **different morphologies** — the first packs the pore 
 the solidifying shells concentrically (as hydrates deposit around a pore), the
 second scatters them independently in the matrix.
 
-!!! note "Reproducing Echoes: the two topologies genuinely differ"
-    `MeanFieldHomogenization` reproduces Echoes for **both** topologies to better than 1 %
-    (`:layers` ``E_0 J`` ≈ 1.60 → 11.06; `:whole_pores` ≈ 1.96 → 17.54 at
-    ``t_0 = 2/3``), and the two differ by ``\approx 6.5`` in ``E_0 J``.
-
-    That gap is a modeling result, not a discrepancy: the composite-sphere
-    packing of [sanahuja2013](@citet) is an efficient model — one Eshelby problem
-    instead of ``N+1`` — not an exact reformulation of the separate-inclusion
-    RVE. Choosing between them is choosing a morphology.
+!!! note "The two topologies differ"
+    The two panels, and the table that sets them against Fig. 4 of
+    [sanahujaCONCREEP2013](@citet), do not coincide: at ``t_0 = 2/3`` the
+    `:whole_pores` compliance at ``t_{\max}`` exceeds that of `:layers` by more than
+    half. That gap is a modeling result, not a discrepancy: the two are different
+    morphologies, as the paper observes, and choosing between them is choosing a
+    morphology.
 
 ## Where to go next
 
@@ -284,6 +309,7 @@ one composite in [Aging viscoelastic schemes side by side](@ref tut-alv-schemes)
 A non-aging material, for which the correspondence principle holds and the
 homogenization runs in the frequency domain with complex moduli, is treated in
 [Viscoelastic complex modulus of a bituminous mixture](@ref app-bituminous).
-The next application,
-[Quasi-brittle strength of cement paste and mortar](@ref app-strength),
-returns to the elastic paste and derives its compressive strength.
+[Quasi-brittle strength of cement paste and mortar](@ref app-strength), after
+the creep pages, returns to the elastic paste and derives its compressive strength.
+
+Next in this chapter: [Aging basic creep of concrete: a CEM I cement, with and without silica fume](@ref app-aging-basic-creep) — the creep of a hydrating concrete from its composition, over four aging scales, against creep tests at several loading ages.

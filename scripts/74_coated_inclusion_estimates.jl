@@ -528,3 +528,7 @@ end
 # page are not part of it: they are written here in a few lines on its Hill
 # tensors, as any closure of the kind can be, and entered through the
 # [custom-inclusion interface](@ref man-custom-inclusions).
+
+# ## Where to go next
+#
+# Next in this chapter: [Coated spheres in an aging viscoelastic matrix](@ref app-aging-coated-spheres) — elastic spheres, coated or not, in a matrix that creeps and ages, by the Mori–Tanaka and generalized self-consistent schemes.

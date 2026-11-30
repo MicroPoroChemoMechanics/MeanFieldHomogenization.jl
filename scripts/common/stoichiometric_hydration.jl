@@ -110,7 +110,7 @@ stoich_induction(τ = 5.0 * 3600.0, m = 2.5) =
     hydration_reactions(cs; wb, blaine, humidity, c4af_priority, induction,
                         induction_phases) -> Vector{Reaction}
 
-The reaction set, with a Parrot–Killoh rate on each clinker phase and a Waller
+The reaction set, with a Parrott–Killoh rate on each clinker phase and a Waller
 rate on the silica.
 
 Every reaction is **balanced by ChemistryLab** from its reactants and products
@@ -131,7 +131,7 @@ expressed in moles of anhydrous phase that co-reactant can support,
 
     w₁ = g₁,   w₂ = (1-w₁)g₂,   w₃ = (1-w₁-w₂)g₃,   …,   w_last = 1 - Σ wᵢ
 
-so `Σ wᵢ = 1` and the phase's total Parrot–Killoh rate is conserved exactly,
+so `Σ wᵢ = 1` and the phase's total Parrott–Killoh rate is conserved exactly,
 whichever routes are open. The last route needs no co-reactant and takes the
 remainder, exactly as in the reference.
 
@@ -140,7 +140,7 @@ Priority orders, from `iter()` of the reference:
   - **C₃A** — gypsum → calcite → ettringite → water only.
   - **C₄AF** — C₃S → C₂S → gypsum → calcite → ettringite → water only.
 
-### The C₄AF ordering is genuinely ambiguous in the sources
+### The C₄AF ordering is ambiguous in the sources
 
 `c4af_priority` selects between two readings, because the sources do not agree:
 
@@ -174,7 +174,7 @@ rates (ChemistryLab ≥ 0.40).
 ### Why smooth factors and not callbacks
 
 The `x/(x+ε)` form makes each consumer's rate proportional to `x` as the
-co-reactant runs out, so the stock decays **exponentially towards zero and cannot
+co-reactant runs out, so the stock decays **exponentially toward zero and cannot
 cross it**. That is a structural property of the factor, not luck: measured over a
 90-day run refined around depletion, the most negative value reached by any
 species is −1.7e-16 mol, i.e. rounding.
@@ -189,7 +189,7 @@ both a Jacobian and a time gradient of the residual. Nothing here needs an event
 The reference consumes gypsum from a **shared, sequentially mutated** dictionary,
 so C₃A has absolute priority over C₄AF. Here both aluminates read the same
 `n["Gp"]` and draw simultaneously. That turns out not to matter: C₃A's
-Parrot–Killoh rate is far faster early on (k₁ = 1.0 against 0.37 d⁻¹) and C₄AF's
+Parrott–Killoh rate is far faster early on (k₁ = 1.0 against 0.37 d⁻¹) and C₄AF's
 two silicate routes are open ahead of its sulfate route, so C₃A takes essentially
 all the sulfate anyway — 3 × 0.0891 = 0.267 mol against 0.2672 mol available, with
 the C₄AF sulfate route left at zero. The priority *emerges from the kinetics*

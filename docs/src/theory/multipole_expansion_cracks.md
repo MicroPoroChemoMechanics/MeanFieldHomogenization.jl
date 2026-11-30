@@ -157,9 +157,11 @@ The tables are recomputed in the application
 
 ## Where to go next
 
-Every scheme of this chapter estimates the concentration tensors of the phases
-along with the effective property. The next page,
-[Cracks seen as fractures](@ref th-fracture-compliance), reads on the estimate
-of each scheme the share of each crack family in the compliance; the last
-page, [Levin's theorem](@ref th-levin), draws from the concentration tensors the
+Every scheme estimates the concentration tensors of the phases along with the
+effective property. After the interacting cracks that close this section,
+[Cracks seen as fractures](@ref th-fracture-compliance) reads on the estimate
+of each scheme the share of each crack family in the compliance, and
+[Levin's theorem](@ref th-levin) draws from the concentration tensors the
 response to free strains and prestresses.
+
+Next in this chapter: [Interacting cracks](@ref th-interacting-cracks) — the intensity factors of cracks of a plane that load each other, by the method of average tractions, in an isotropic or anisotropic plane.

@@ -1,12 +1,12 @@
-# [Hydration through the pore solution](@id app-ionic-hydration)
+# [Hydration of a CEM I 52.5 N paste through the pore solution](@id app-ionic-hydration)
 
 !!! info "Before this page"
-    [A hydrating blended cement paste, coupled to its chemistry](@ref app-blended-hydration),
+    [A hydrating blended paste of CEM I 52.5 N, coupled to its chemistry](@ref app-blended-hydration),
     whose binder, kinetics and four-scale micromechanics are reused here
     unchanged, and against whose stoichiometric approach every result of this page
     is compared.
 
-The previous chapter, [A hydrating blended cement paste, coupled to its chemistry](@ref app-blended-hydration), computes the elastic
+The previous chapter, [A hydrating blended paste of CEM I 52.5 N, coupled to its chemistry](@ref app-blended-hydration), computes the elastic
 properties of a cement paste from aggregated solid → solid reactions: each
 reaction *states* its products, and a hand-written priority cascade decides
 which one forms when the co-reactants run short.
@@ -166,15 +166,23 @@ C₃S 65 / C₂S 11 / C₃A 11 / C₄AF 8, gypsum 4.6 %, calcite 3.5 %, Blaine
 380 m²/kg, w/b = 0.50.
 
 ```@example ionic
-const CLINKER = (C3S = 0.65, C2S = 0.11, C3A = 0.11, C4AF = 0.08)
+using JSON
+const PAPER = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "Lavergne2018.json"))["quantities"]
+published(name) = PAPER[name]["value"]
+const CLINKER = (C3S = published("C3S"), C2S = published("C2S"), C3A = published("C3A"), C4AF = published("C4AF"))
+const GYPSUM, CALCITE = published("gypsum"), published("calcite")    # mass fractions of the cement
 const TEND = 28 * 86400.0
 const TIMES = 10 .^ range(log10(0.05 * 86400), log10(TEND); length = 40)
 
 run_calcite = run_ionic_hydration(;
-    wb = 0.5, clinker = CLINKER, gypsum = 0.046, filler = 0.035,
+    wb = 0.5, clinker = CLINKER, gypsum = GYPSUM, filler = CALCITE,
     tend = TEND, system = :opc,
 )
 @printf "%d accepted steps, retcode = %s\n" length(run_calcite.sol.t) run_calcite.sol.retcode
+```
+
+```@example ionic
+Main.show_literature("Lavergne2018") # hide
 ```
 
 One Gibbs minimization is solved per accepted step, so this is the expensive
@@ -225,7 +233,7 @@ same gypsum, same water, same code path.
 
 ```@example ionic
 run_nolime = run_ionic_hydration(;
-    wb = 0.5, clinker = CLINKER, gypsum = 0.046, filler = 0.0,
+    wb = 0.5, clinker = CLINKER, gypsum = GYPSUM, filler = 0.0,
     tend = TEND, system = :opc,
 )
 _, fracs_nl, _, _ = ionic_fraction_history(run_nolime, TIMES)
@@ -454,7 +462,7 @@ to do.
 
 !!! warning "One approximation, and it is in the direction you would expect"
     The heat rate above is the one measured at 20 °C. The temperature reached in
-    the cell accelerates the reactions — Parrot–Killoh carries an Arrhenius
+    the cell accelerates the reactions — Parrott–Killoh carries an Arrhenius
     factor with `Ea` of 42, 21, 54 and 32 kJ/mol for C₃S, C₂S, C₃A and C₄AF — and
     that feedback is **not** included here, so the peak is reached later and is
     lower than a fully coupled calculation would give. The reference close the
@@ -495,7 +503,7 @@ unchanged.
 E_ionic = [paste_moduli(f; N = NTHETA_PASTE).E for f in fracs]
 
 run_stoich = run_hydration(;
-    wb = 0.5, clinker = CLINKER, gypsum = 0.046, filler = 0.035,
+    wb = 0.5, clinker = CLINKER, gypsum = GYPSUM, filler = CALCITE,
     silica = 0.0, tend = TEND,
 )
 _, fracs_stoich = fraction_history(run_stoich, TIMES)
@@ -503,7 +511,7 @@ E_stoich = [paste_moduli(f; N = NTHETA_PASTE).E for f in fracs_stoich]
 
 p_E = plot(
     td, E_ionic; xscale = :log10, lw = 2, label = "ionic (this chapter)",
-    xlabel = "time [days]", ylabel = "E [GPa]", title = "Young's modulus of the paste",
+    xlabel = "time [days]", ylabel = "E [GPa]", title = "Young modulus of the paste",
     legend = :topleft, size = (760, 420),
 )
 plot!(p_E, td, E_stoich; lw = 2, ls = :dash, label = "stoichiometric (previous chapter)")
@@ -560,7 +568,7 @@ powers = (0.5 - 0.36 * ᾱ_28) / (0.5 + 0.32)
   integration, not to the trajectory used here, which is recomputed with the
   guard rails of §3 and whose sulfate and aluminum budgets close on the last
   digit. It is a real diagnostic to tighten, not a silent one to ignore.
-- Kinetics are Parrot–Killoh rates applied to the dissolution reactions, with a
+- Kinetics are Parrott–Killoh rates applied to the dissolution reactions, with a
   per-phase calibration factor, because no Palandri–Kharaka parameter set is
   published for clinker phases. Inventing one would be a fabrication.
 

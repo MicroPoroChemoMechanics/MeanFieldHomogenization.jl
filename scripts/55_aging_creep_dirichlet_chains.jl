@@ -13,7 +13,7 @@
 #    * iso inhomogeneity : `(E, ν) = (10, 0.15)`, `(j₁,τ₁) = (0.5, 0.1)`,
 #      `(j₂,τ₂) = (0.7, 7)`, aging `exp(-(tp/15)²)`.
 #    * spheroidal inclusions, ω ∈ {1, 0.1}, fractions φ ∈ {0.05, 0.1, 0.2}.
-#    * schemes : Maxwell, Dilute, Mori-Tanaka.
+#    * schemes : Maxwell, Dilute, Mori–Tanaka.
 #
 #  Plot : two figures.
 #    (1) `ω = 0.1`, several fractions.

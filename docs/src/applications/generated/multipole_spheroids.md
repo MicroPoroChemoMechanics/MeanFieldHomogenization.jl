@@ -138,10 +138,10 @@ under a uniform gradient is odd about it.
 ````@example multipole_spheroids
 k₁ = quantity("contrast_lc")
 perfect = l₁ -> PerfectInterface{Float64}()
-columns = (("perfect", "hc_infinity", perfect), ("``\\tilde h_c = 10``", "hc_10", kapitza(10.0)), ("``\\tilde h_c = 1``", "hc_1", kapitza(1.0)))
+columns = (("perfect", "hc_infinity", perfect), ("h̃_c = 10", "hc_10", kapitza(10.0)), ("h̃_c = 1", "hc_1", kapitza(1.0)))
 function convergence_table(rows)
     io = IOBuffer()
-    println(io, "| ``n_{\\\\max}`` | ", join(first.(columns), " | "), " |")
+    println(io, "| n_max | ", join(first.(columns), " | "), " |")
     println(io, "| :-- | ", join(fill(":--", length(columns)), " | "), " |")
     for row in rows
         cells = map(columns) do (_, key, interface)
@@ -168,7 +168,7 @@ parentheses, published.
 ````@example multipole_spheroids
 function lattices_table(table, k₁, interface; cs = (0.1, 0.2), nmax = 7)
     io = IOBuffer()
-    println(io, "| ``c`` | SP | BCP | FCP |")
+    println(io, "| c | SP | BCP | FCP |")
     println(io, "| :-- | :-- | :-- | :-- |")
     for row in paper["tables"][table]
         row["c"] in cs || continue
@@ -220,7 +220,7 @@ recovers:
 ````@example multipole_spheroids
 function maxwell_table()
     io = IOBuffer()
-    println(io, "| ``\\\\tilde h_c`` | ``(k_{11}, k_{33})/k_0`` at ``c = 0.5`` | published |")
+    println(io, "| h̃_c | (k₁₁, k₃₃)/k₀ at c = 0.5 | published |")
     println(io, "| :-- | :-- | :-- |")
     row = only(r for r in paper["tables"]["maxwell_lc"] if r["c"] == 0.5)
     for (label, key, interface) in (("1", "hc_1", kapitza(1.0)), ("10", "hc_10", kapitza(10.0)), ("∞", "hc_infinity", perfect))
@@ -285,7 +285,7 @@ function spring_estimate(e, D̃)
 end
 function spring_table()
     io = IOBuffer()
-    println(io, "| ``\\\\tilde D`` | ``e = 1/3`` | ``e = 3`` |")
+    println(io, "| D̃ | e = 1/3 | e = 3 |")
     println(io, "| :-- | :-- | :-- |")
     rows = elastic["tables"]["maxwell_aligned"]
     for D̃ in (1.0e-6, 1.0, 10.0, 1.0e6)
@@ -328,7 +328,7 @@ end
 function ellipsoid_table()
     io = IOBuffer()
     hcs = (("hc_1e-2", 1.0e-2), ("hc_1", 1.0), ("hc_1e2", 1.0e2))
-    println(io, "| ``n_{\\\\max}`` | ", join(("``h_c = $(h)``" for (_, h) in hcs), " | "), " |")
+    println(io, "| n_max | ", join(("h_c = $(h)" for (_, h) in hcs), " | "), " |")
     println(io, "| :-- | :-- | :-- | :-- |")
     for row in ellipsoids["tables"]["maxwell_kapitza"]
         row["nmax"] ≤ 5 || continue
@@ -370,7 +370,7 @@ end
 function anisotropy_table(nmax)
     io = IOBuffer()
     fractions = ("0.15", "0.30", "0.40")
-    println(io, "| ``e`` | ``\\\\kappa`` | ", join(("``c = $(c)``" for c in fractions), " | "), " |")
+    println(io, "| e | κ | ", join(("c = $(c)" for c in fractions), " | "), " |")
     println(io, "| :-- | :-- | :-- | :-- | :-- |")
     for row in anisotropy["tables"]["anisotropy_ti"]
         cells = map(fractions) do c
@@ -425,7 +425,7 @@ function lattice_stiffness(ε, μ₁, c, nmax)
 end
 function lattice_table()
     io = IOBuffer()
-    println(io, "| ``\\\\varepsilon`` | ``\\\\mu_1/\\\\mu_0`` | ``c = 0.1`` | ``c = 0.3`` |")
+    println(io, "| ε | μ₁/μ₀ | c = 0.1 | c = 0.3 |")
     println(io, "| :-- | :-- | :-- | :-- |")
     for row in book["tables"]["stiffness_spheroids"]
         ε, μ₁ = row["aspect_ratio"], row["contrast"]
@@ -473,7 +473,7 @@ end
 function ellipsoid_spring_table()
     io = IOBuffer()
     entries = (("C1111", 1, 1), ("C3333", 3, 3), ("C2233", 2, 3), ("C1212", 6, 6))
-    println(io, "| ``D`` | ", join(("``C_{$(k[2:end])}/\\\\mu_0``" for (k, _, _) in entries), " | "), " |")
+    println(io, "| D | ", join(("C$(k[2:end])/μ₀" for (k, _, _) in entries), " | "), " |")
     println(io, "| :-- | :-- | :-- | :-- | :-- |")
     for row in springs["tables"]["maxwell_spring"]
         D = row["D"] == "Infinity" ? Inf : row["D"]
@@ -519,14 +519,14 @@ end
 function crack_tables()
     io = IOBuffer()
     lit = book["tables"]
-    println(io, "| ``a`` | ``a_3/a`` | ``\\lambda^*_{33}/\\lambda_0`` |")
+    println(io, "| a | a₃/a | λ*₃₃/λ₀ |")
     println(io, "| :-- | :-- | :-- |")
     for row in lit["conductivity_cracks_so"], (r, key) in ((1.0, "1"), (0.5, "1_2"), (0.25, "1_4"))
         row["a1"] in (5.0, 3.0, 2.5) || continue
         println(io, "| ", row["a1"], " | ", r, " | ", @sprintf("%.3f (%.3f)", crack_k33(row["a1"], r * row["a1"]), row["a3_over_a1_" * key]), " |")
     end
     println(io)
-    println(io, "| ``a`` | ``a/a_3`` | ``E^*_{33}/E_0`` | ``\\mu^*_{13}/\\mu_0`` |")
+    println(io, "| a | a/a₃ | E*₃₃/E₀ | μ*₁₃/μ₀ |")
     println(io, "| :-- | :-- | :-- | :-- |")
     for a in (5.0, 3.0), (ā, key) in ((1.0, "1"), (2.0, "2"))
         E, μ = crack_moduli(a, a / ā)
@@ -575,6 +575,10 @@ Main.show_source("scripts/common/docviz.jl")
 ```@raw html
 </details>
 ```
+
+## Where to go next
+
+Next in this chapter: [Cracks with contacts between their faces](@ref app-crack-contacts) — a circular crack whose faces touch on islands: one contact, regular patterns, clusters and random sets, by the Gaussian approximation of the crack equation, against a published study.
 
 ---
 

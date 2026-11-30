@@ -143,3 +143,7 @@ add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness_young_poisson(70e3,
 add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness_young_poisson(400e3, 0.2)); fraction = 0.3)
 E = Mandel{Float64}(1e-3, 0, 0, 0, 0, 0)
 point_update(elastic, E, initial_state(elastic), 1.0)[2] ≈ mandel(homogenize(rve, MoriTanaka(), :C))
+
+# ## Where to go next
+#
+# Next in this chapter: [The affine formulation](@ref ml-theory-affine) — phases replaced by their tangents and prestresses at their average strains, Levin's theorem, exact for laminates; against the secant estimates.
