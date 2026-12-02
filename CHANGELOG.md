@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.32.1 — TensND 0.19
+
+### Compatibility
+
+- TensND 0.19 is accepted (`TensND = "0.18.1, 0.19"`), so that the curl, the
+  skew parts of tensors and the cross product in any basis it adds can be used
+  alongside this package. Nothing in MeanFieldHomogenization changes: the one
+  cross product of TensND vectors it computes, the tangent of a crack front,
+  gives the same vector under both versions.
+
 ## v0.32.0 — aging layered spheroids, interacting circular cracks, stress-induced anisotropy
 
 A minor release of new capabilities. The confocal layered spheroid, solved in
