@@ -83,3 +83,27 @@ bcase(
     setup = () -> alv_setup(50),
     body = ctx -> homogenize_alv(ctx.rve, Voigt(), :C; times = ctx.times),
 )
+
+# ── Self-consistent scheme and layered spheres ───────────────────────────────
+
+let times = () -> collect(range(0.0, 1.0; length = 9)), law = () -> maxwell_iso(10.0, 4.0, 1.0, 0.5)
+    sphere = () -> LayeredSphere((0.5, 1.0), (TensISO{3}(60.0, 16.0), TensISO{3}(90.0, 24.0)))
+    cell = inclusion -> begin
+        rve = RVE()
+        add_phase!(rve, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => law()); fraction = :rest)
+        add_phase!(rve, :I, inclusion, Dict(:C => heaviside_law(TensISO{3}(60.0, 16.0))); fraction = 0.2)
+        rve
+    end
+    bcase(
+        "alv/sc.n9"; group = :alv, tags = [:scheme, :sc],
+        setup = () -> (cell(Ellipsoid(1.0, 1.0, 1.0)), times()), body = ctx -> homogenize_alv(ctx[1], SelfConsistent(), :C; times = ctx[2], abstol = 1.0e-9),
+    )
+    bcase(
+        "alv/layered_sphere.contribution.n9"; group = :alv, tags = [:layered],
+        setup = () -> (sphere(), law(), times()), body = ctx -> property_contribution_alv(ctx...),
+    )
+    bcase(
+        "alv/layered_sphere.mt.n9"; group = :alv, tags = [:layered, :scheme],
+        setup = () -> (cell(sphere()), times()), body = ctx -> homogenize_alv(ctx[1], MoriTanaka(), :C; times = ctx[2]),
+    )
+end

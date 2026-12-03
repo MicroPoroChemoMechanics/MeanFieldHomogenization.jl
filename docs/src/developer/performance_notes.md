@@ -35,8 +35,8 @@ cost is measured, and which path dominates a computation.
 - `scripts/bench_echoes/` — timings against Echoes:
   [Performance vs Echoes](@ref dev-benchmarks); accuracy:
   [Cross-validation](@ref dev-validation).
-- `scripts/bench/` — Julia-only regression suite: 77 cases, committed
-  baseline, bitwise checksum check (`bench_suite.jl --help`).
+- `scripts/bench/` — Julia-only regression suite: 112 cases, a history of
+  entries per machine, bitwise check of the results (its `README.md`).
 
 !!! warning "The Echoes benchmark needs its extension imports"
     `scripts/bench_echoes/benchmark.jl` exercises `jl_method = :decuhr`, which
