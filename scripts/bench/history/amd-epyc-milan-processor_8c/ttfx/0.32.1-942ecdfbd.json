@@ -1,0 +1,16 @@
+{
+  "median_s": {
+    "asc.spheres": 0.3164818286895752,
+    "conduction.mt.spheroids": 1.0951228141784668,
+    "differential.spheres": 2.09948992729187,
+    "hill.ellipsoid.ortho": 3.146541118621826,
+    "hill.sphere.iso": 0.005819082260131836,
+    "hill.spheroid.iso": 0.32155799865722656,
+    "load": 2.6206798553466797,
+    "mt.crack.iso": 0.4834871292114258,
+    "mt.crack.ortho": 3.2296841144561768,
+    "mt.spheres": 1.4093091487884521,
+    "sc.spheres": 0.2998189926147461
+  },
+  "runs": 3
+}
