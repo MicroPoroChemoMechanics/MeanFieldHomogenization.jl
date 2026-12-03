@@ -130,8 +130,10 @@ get_param(asm::ParticleAssembly, p::RadiusParameter) =
 function set_param(asm::ParticleAssembly, p::CenterParameter, value)
     return _rebuild_assembly(asm) do name, part
         name === p.name || return part
-        c = collect(part.center)
-        c = [i == p.component ? value : c[i] for i in eachindex(c)]
+        # One element type for the whole center: a value that carries a
+        # derivative beside plain coordinates would give a `Vector{Real}`.
+        T = promote_type(eltype(part.center), typeof(value))
+        c = T[i == p.component ? value : part.center[i] for i in eachindex(part.center)]
         return Particle(c, part.geometry, part.properties)
     end
 end

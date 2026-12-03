@@ -125,3 +125,14 @@ end
     @test_throws ArgumentError LayeredSpheroid((3.0, 2.0), (1.0, 0.5), (K1, K1))  # not ascending
     @test_throws ArgumentError LayeredSpheroid((2.0, 3.0), (0.9, 1.0), (K1, K1))  # not confocal
 end
+
+@testset "equality and hash read the truncation of the series" begin
+    K = TensISO{3}(5.0)
+    s5 = LayeredSpheroid((3.0,), (1.0,), (K,); Nseries = 5)
+    s9 = LayeredSpheroid((3.0,), (1.0,), (K,); Nseries = 9)
+    @test s5 == LayeredSpheroid((3.0,), (1.0,), (K,); Nseries = 5)
+    @test hash(s5) == hash(LayeredSpheroid((3.0,), (1.0,), (K,); Nseries = 5))
+    # Two truncations are two inclusions: a cache keyed by the inclusion must
+    # not return the result of one for the other.
+    @test s5 != s9 && hash(s5) != hash(s9)
+end

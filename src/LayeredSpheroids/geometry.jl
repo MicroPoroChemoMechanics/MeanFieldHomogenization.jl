@@ -428,13 +428,14 @@ end
 # ── Equality / hashing ──────────────────────────────────────────────────────
 
 Base.:(==)(a::T, b::T) where {T <: LayeredSpheroid} =
-    a.q == b.q && a.moduli == b.moduli && a.interfaces == b.interfaces && a.axis == b.axis
+    a.q == b.q && a.moduli == b.moduli && a.interfaces == b.interfaces && a.Nseries == b.Nseries && a.axis == b.axis
 
 function Base.hash(s::LayeredSpheroid, h::UInt)
     h = hash(typeof(s), h)
     h = hash(s.q, h)
     h = hash(s.moduli, h)
     h = hash(s.interfaces, h)
+    h = hash(s.Nseries, h)
     return hash(s.axis, h)
 end
 

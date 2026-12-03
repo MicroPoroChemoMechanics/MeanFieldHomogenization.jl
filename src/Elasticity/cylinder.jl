@@ -211,3 +211,5 @@ MFH_Core._resolve_algo(::Val{:residues}, ::Cylinder, ::TensND.AbstractTens{4, 3}
     MFH_Core.CylinderQuadrature()
 MFH_Core._resolve_algo(::Val{:decuhr}, ::Cylinder, ::TensND.AbstractTens{4, 3}) =
     MFH_Core.CylinderQuadrature()
+MFH_Core._resolve_algo(::Val{:nestedquadgk}, ::Cylinder, ::TensND.AbstractTens{4, 3}) =
+    MFH_Core.CylinderQuadrature()

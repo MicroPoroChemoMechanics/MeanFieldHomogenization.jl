@@ -29,20 +29,20 @@ biot_tensor(
 )
 
 """
-    poroelastic_parameters(rve::RVE, C_hom, φ; solid = nothing, property = :C) -> NamedTuple
+    poroelastic_parameters(rve::RVE, C_hom, φ; solid = nothing, property = :C, k_f = nothing) -> NamedTuple
 
 [`poroelastic_parameters`](@ref) with the skeleton stiffness read from the
 phase that plays the homogeneous solid — see [`biot_tensor`](@ref) for `solid`.
 """
 poroelastic_parameters(
     rve::Schemes.RVE, C_hom::TensND.AbstractTens{4}, φ::Number;
-    solid::Union{Nothing, Symbol} = nothing, property::Symbol = :C
+    solid::Union{Nothing, Symbol} = nothing, property::Symbol = :C, k_f = nothing
 ) = poroelastic_parameters(
     C_hom,
     Schemes.phase_property(
         rve, Schemes.host_phase_name(rve, solid, "poroelastic_parameters"), property
     ),
-    φ
+    φ; k_f
 )
 
 """

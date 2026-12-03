@@ -6,11 +6,12 @@ function _ell_K_agm(m::T) where {T <: Number}
     a = one(T)
     b = sqrt(one(T) - m)
     tol = _agm_tol(T)
+    left = _agm_extra_steps(T)
     for _ in 1:60
         a_new = (a + b) / 2
         b_new = sqrt(a * b)
         a, b = a_new, b_new
-        _agm_converged(T, a, b, tol) && break
+        (left = _agm_steps_left(T, a, b, tol, left)) < 0 && break
     end
     return T(π) / (2 * a)
 end
@@ -18,22 +19,43 @@ end
 function _ell_E_agm(m::T) where {T <: Number}
     a = one(T)
     b = sqrt(one(T) - m)
-    c = sqrt(m)
-    s = c^2 / 2                              # (1/2) · 2⁰ · c₀²
+    # (1/2) · 2⁰ · c₀², with c₀² = m itself: the square of √m has no
+    # derivative at m = 0.
+    s = m / 2
     p = one(T)                               # running 2ⁿ
     tol = _agm_tol(T)
+    left = _agm_extra_steps(T)
     for _ in 1:60
         a_new = (a + b) / 2
         b_new = sqrt(a * b)
         c_new = (a - b) / 2
         p *= 2
         s += p * c_new^2 / 2
-        a, b, c = a_new, b_new, c_new
-        _agm_converged(T, a, b, tol) && break
+        a, b = a_new, b_new
+        (left = _agm_steps_left(T, a, b, tol, left)) < 0 && break
     end
     K_val = T(π) / (2 * a)
     return K_val * (one(T) - s)
 end
+
+# ─── Steps owed after the value has converged ────────────────────────────────
+#
+# The stopping test reads the value. With cₙ₊₁ = cₙ²/(4aₙ₊₁), a derivative of
+# order k of cₙ₊₁ is a sum of products of derivatives of cₙ whose orders add up
+# to k: each further step brings one more order of derivative to the precision
+# of the value (at m = 0, c₁ vanishes while c₁′ = 1/4). One step is therefore
+# run per level of nested dual.
+_agm_extra_steps(::Type{<:Number}) = 0
+_agm_extra_steps(::Type{<:ForwardDiff.Dual{<:Any, V}}) where {V} = 1 + _agm_extra_steps(V)
+
+"""
+    _agm_steps_left(::Type{T}, a, b, tol, left) -> Int
+
+The number of steps still owed after this one, given `left` before it; negative
+when the iteration stops (the value has converged and the steps of
+`_agm_extra_steps(T)` have run).
+"""
+_agm_steps_left(::Type{T}, a, b, tol, left) where {T <: Number} = _agm_converged(T, a, b, tol) ? left - 1 : left
 
 # ─── Which scalar types can be *compared* ────────────────────────────────────
 #

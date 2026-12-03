@@ -671,3 +671,13 @@ end
     A_imp = concentration_tensors(rve, DifferentialScheme(; alg = ODE.Rodas5P(), abstol = 1.0e-10, reltol = 1.0e-10), :C)
     @test norm(A_imp.strain[:I] - A_ref.strain[:I]) < 1.0e-8 * norm(A_ref.strain[:I])
 end
+
+@testset "a path that returns NaN is refused as such" begin
+    rve = RVE()
+    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = 0.3)
+    for path in (τ -> τ == 0 ? NaN : τ, τ -> τ == 1 ? NaN : τ)
+        scheme = DifferentialScheme(; trajectory = Path(:I => path), nsteps = 50)
+        @test_throws "returned NaN" homogenize(rve, scheme)
+    end
+end

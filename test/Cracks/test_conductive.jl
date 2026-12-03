@@ -191,3 +191,16 @@ end
     add_phase!(rve_plain, :F, PennyCrack(1.0), Dict(:C => C₀, :K => TensISO{3}(ks)); density = 0.05)
     @test_throws ArgumentError fracture_permeability(rve_plain)
 end
+
+@testset "a fracture conductivity that carries a derivative" begin
+    K₀ = TensISO{3}(1.0e-3)
+    k(c) = TensND.canonical_components(property_contribution(ConductiveCrack(1.0; conductivity = c, euler_angles = (0.4, 0.9)), K₀))
+    c₀, h = 2.0e-2, 1.0e-6
+    dk = ForwardDiff.derivative(k, c₀)
+    @test all(isfinite, dk) && maximum(abs, dk) > 0
+    # Independent reference of the derivative: a centered difference.
+    @test dk ≈ (k(c₀ + h) - k(c₀ - h)) / 2h rtol = 1.0e-7
+    crack = ConductiveCrack(1.0; conductivity = ForwardDiff.Dual(c₀, 1.0))
+    @test fracture_conductivity(crack) isa ForwardDiff.Dual
+    @test semi_major(crack) === 1.0                       # the geometry keeps its type
+end

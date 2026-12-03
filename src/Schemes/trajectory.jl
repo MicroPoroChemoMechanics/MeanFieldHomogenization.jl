@@ -145,7 +145,7 @@ function _validate_functional_path(name::Symbol, f::Function)
     # Endpoints
     f0 = f(0.0)
     f1 = f(1.0)
-    isnan(f0) || isnan(f1) &&
+    (isnan(f0) || isnan(f1)) &&
         throw(ArgumentError("Path[:$(name)] returned NaN at τ ∈ {0, 1}"))
     isapprox(f0, 0.0; atol = 1.0e-10) ||
         throw(ArgumentError("Path[:$(name)](0) = $f0, expected 0"))

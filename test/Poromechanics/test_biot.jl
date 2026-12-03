@@ -239,3 +239,15 @@ end
     end
     @test ForwardDiff.derivative(b_of_φ, φ) > 0
 end
+
+@testset "poroelastic parameters of a cell: the fluid modulus goes through" begin
+    C_s = TensISO{3}(3 * 40.0, 2 * 25.0)
+    rve = RVE()
+    add_phase!(rve, :S, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
+    add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => 0 * C_s); fraction = 0.2)
+    C_hom = homogenize(rve, MoriTanaka(), :C)
+    direct = poroelastic_parameters(C_hom, C_s, 0.2; k_f = 2.2)
+    from_cell = poroelastic_parameters(rve, C_hom, 0.2; k_f = 2.2)
+    @test from_cell.inverse_modulus == direct.inverse_modulus
+    @test from_cell.inverse_modulus > poroelastic_parameters(rve, C_hom, 0.2).inverse_modulus
+end

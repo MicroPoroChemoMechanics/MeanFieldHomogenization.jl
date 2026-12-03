@@ -127,3 +127,14 @@ using ForwardDiff
         @test UA2 isa TensND.TensTI{4}
     end
 end
+
+@testset "cylinder in an anisotropic reference: one quadrature, whatever the symbol" begin
+    # The cylinder has its own 1-D quadrature in an anisotropic reference; every
+    # symbol of a cubature leads to it (`:nestedquadgk` had no rule).
+    C = TensND.TensTI{4}(20.0, 30.0, 4.0, 5.0, 8.0, (0.3, 0.4, sqrt(0.75)))
+    cyl = Cylinder(1.0, 0.5)
+    P = hill_tensor(cyl, C)
+    for method in (:nestedquadgk, :decuhr, :residues)
+        @test TensND.canonical_components(hill_tensor(cyl, C; method)) == TensND.canonical_components(P)
+    end
+end

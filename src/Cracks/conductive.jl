@@ -53,13 +53,16 @@ property_contribution(cr, TensISO{3}(1.0e-18))     # 𝕂, POSITIVE, in-plane
     The closed form above is derived for a circular crack. An elliptical one has
     a different in-plane structure and is rejected rather than approximated.
 """
-struct ConductiveCrack{T <: Number, C <: EllipticCrack{T}} <: MFH_Core.AbstractCrack{T}
+struct ConductiveCrack{T <: Number, C <: EllipticCrack} <: MFH_Core.AbstractCrack{T}
     crack::C
     conductivity::T
 
     # Inner constructor only: it validates, and it keeps the default
     # field-typed one from being ambiguous with the convenience method below.
-    function ConductiveCrack(crack::EllipticCrack{T}, conductivity::Real) where {T}
+    # `T` holds the geometry and the conductivity: the latter may carry a
+    # derivative that the semi-axes do not.
+    function ConductiveCrack(crack::EllipticCrack{Tc}, conductivity::Real) where {Tc}
+        T = promote_type(Tc, typeof(conductivity))
         crack.a ≈ crack.b || throw(
             ArgumentError(
                 "ConductiveCrack is derived for a circular (penny) crack; got " *
