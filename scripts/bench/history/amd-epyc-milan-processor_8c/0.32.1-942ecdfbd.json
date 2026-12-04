@@ -1,13 +1,16 @@
 {
   "schema_version": 2,
   "label": "",
-  "created": "2026-12-03T23:44:23.986",
+  "created": "2026-12-04T17:04:49.632",
   "package": {
     "name": "MeanFieldHomogenization",
     "version": "0.32.1",
     "commit": "942ecdfbdb2aea84a3e9b2726c0d86bb867caac3",
-    "clean": true,
-    "dirty_files": []
+    "clean": false,
+    "dirty_files": [
+      "M scripts/bench/Manifest.toml",
+      " M scripts/bench/Project.toml"
+    ]
   },
   "machine": {
     "id": "amd-epyc-milan-processor_8c",
@@ -50,10 +53,8 @@
     "TensND": {
       "source": {
         "commit": "e74245e30652771506aa5e9dc6ac164d511d8d80",
-        "clean": false,
-        "dirty_files": [
-          "?? benchmark/history/"
-        ]
+        "clean": true,
+        "dirty_files": []
       },
       "version": "0.19.0"
     },
@@ -66,7 +67,7 @@
     "samples": 7,
     "seconds": 1.0
   },
-  "noise": 0.02411279823596601,
+  "noise": 0.018991248887057974,
   "cases": {
     "alv/layered_sphere.contribution.n9": {
       "group": "alv",
@@ -74,10 +75,10 @@
         "layered"
       ],
       "control": false,
-      "time_ns_min": 340605.0,
-      "time_ns_median": 756310.0,
+      "time_ns_min": 355962.0,
+      "time_ns_median": 393852.0,
       "bm_evals": 1,
-      "bm_samples": 1303,
+      "bm_samples": 65,
       "alloc_bytes_min": 1392960,
       "alloc_bytes_max": 1392960,
       "counters": {
@@ -105,7 +106,7 @@
           -0.19088848038334114
         ]
       },
-      "spread": 0.003708107632007751
+      "spread": 0.010144323016601318
     },
     "alv/layered_sphere.mt.n9": {
       "group": "alv",
@@ -114,10 +115,10 @@
         "scheme"
       ],
       "control": false,
-      "time_ns_min": 711565.0,
-      "time_ns_median": 1.501327e6,
+      "time_ns_min": 752603.0,
+      "time_ns_median": 852282.0,
       "bm_evals": 1,
-      "bm_samples": 675,
+      "bm_samples": 34,
       "alloc_bytes_min": 2863552,
       "alloc_bytes_max": 2863552,
       "counters": {
@@ -145,7 +146,7 @@
           -0.329773313435333
         ]
       },
-      "spread": 0.007512368348743499
+      "spread": 0.006646965111352504
     },
     "alv/mt.n100": {
       "group": "alv",
@@ -154,10 +155,10 @@
         "mt"
       ],
       "control": false,
-      "time_ns_min": 4.64943e6,
-      "time_ns_median": 4.836919e6,
+      "time_ns_min": 4840785.0,
+      "time_ns_median": 321560962.0,
       "bm_evals": 1,
-      "bm_samples": 161,
+      "bm_samples": 4,
       "alloc_bytes_min": 23455096,
       "alloc_bytes_max": 23455096,
       "counters": {
@@ -185,7 +186,7 @@
           -0.059121135858809876
         ]
       },
-      "spread": 0.0012476798231181026
+      "spread": 0.02752652720581476
     },
     "alv/mt.n50": {
       "group": "alv",
@@ -194,10 +195,10 @@
         "mt"
       ],
       "control": false,
-      "time_ns_min": 1.181065e6,
-      "time_ns_median": 1.2758335e6,
+      "time_ns_min": 1227403.0,
+      "time_ns_median": 1347981.0,
       "bm_evals": 1,
-      "bm_samples": 578,
+      "bm_samples": 15,
       "alloc_bytes_min": 5912040,
       "alloc_bytes_max": 5912040,
       "counters": {
@@ -225,7 +226,7 @@
           -0.11879246365427548
         ]
       },
-      "spread": 0.004165731775981847
+      "spread": 0.01896053551803377
     },
     "alv/mt.ti.n50": {
       "group": "alv",
@@ -235,10 +236,10 @@
         "symmetrize"
       ],
       "control": false,
-      "time_ns_min": 2.061936e6,
-      "time_ns_median": 2.2188955e6,
+      "time_ns_min": 2136634.0,
+      "time_ns_median": 2352475.5,
       "bm_evals": 1,
-      "bm_samples": 342,
+      "bm_samples": 10,
       "alloc_bytes_min": 9152392,
       "alloc_bytes_max": 9152392,
       "counters": {
@@ -266,7 +267,7 @@
           -0.12770865859561584
         ]
       },
-      "spread": 0.0014126913635014212
+      "spread": 0.02499978324546789
     },
     "alv/sc.n9": {
       "group": "alv",
@@ -275,10 +276,10 @@
         "sc"
       ],
       "control": false,
-      "time_ns_min": 116899.0,
-      "time_ns_median": 318016.5,
+      "time_ns_min": 120088.0,
+      "time_ns_median": 126927.5,
       "bm_evals": 1,
-      "bm_samples": 2630,
+      "bm_samples": 208,
       "alloc_bytes_min": 427352,
       "alloc_bytes_max": 427352,
       "counters": {
@@ -306,7 +307,7 @@
           -0.2958659738518936
         ]
       },
-      "spread": 0.007416658825139651
+      "spread": 0.010782803528917518
     },
     "alv/trapezoidal.n100": {
       "group": "alv",
@@ -315,10 +316,10 @@
         "trapezoidal"
       ],
       "control": false,
-      "time_ns_min": 2.458849e6,
-      "time_ns_median": 5.268188e6,
+      "time_ns_min": 2546298.0,
+      "time_ns_median": 2601146.0,
       "bm_evals": 1,
-      "bm_samples": 188,
+      "bm_samples": 10,
       "alloc_bytes_min": 8567008,
       "alloc_bytes_max": 8567008,
       "counters": {
@@ -346,7 +347,7 @@
           -0.05046369735377354
         ]
       },
-      "spread": 0.0021802884195003436
+      "spread": 0.06093748650000903
     },
     "alv/trapezoidal.n50": {
       "group": "alv",
@@ -355,10 +356,10 @@
         "trapezoidal"
       ],
       "control": false,
-      "time_ns_min": 602612.0,
-      "time_ns_median": 686591.0,
+      "time_ns_min": 645697.0,
+      "time_ns_median": 686384.0,
       "bm_evals": 1,
-      "bm_samples": 884,
+      "bm_samples": 45,
       "alloc_bytes_min": 2164160,
       "alloc_bytes_max": 2164160,
       "counters": {
@@ -386,7 +387,7 @@
           -0.10171251462967135
         ]
       },
-      "spread": 0.013317026544443191
+      "spread": 0.014685932542982751
     },
     "alv/volterra_inverse.n100": {
       "group": "alv",
@@ -395,10 +396,10 @@
         "volterra"
       ],
       "control": false,
-      "time_ns_min": 3.880739e6,
-      "time_ns_median": 3.9721605e6,
+      "time_ns_min": 4004995.0,
+      "time_ns_median": 4195900.5,
       "bm_evals": 1,
-      "bm_samples": 226,
+      "bm_samples": 6,
       "alloc_bytes_min": 8993112,
       "alloc_bytes_max": 8993112,
       "counters": {
@@ -426,7 +427,7 @@
           -0.002668008867036586
         ]
       },
-      "spread": 0.009090122177880924
+      "spread": 0.021267959327706778
     },
     "alv/volterra_inverse.n50": {
       "group": "alv",
@@ -435,10 +436,10 @@
         "volterra"
       ],
       "control": false,
-      "time_ns_min": 733962.0,
-      "time_ns_median": 774171.0,
+      "time_ns_min": 752244.0,
+      "time_ns_median": 806442.0,
       "bm_evals": 1,
-      "bm_samples": 1059,
+      "bm_samples": 33,
       "alloc_bytes_min": 2336424,
       "alloc_bytes_max": 2336424,
       "counters": {
@@ -466,7 +467,7 @@
           -0.0053008463065694345
         ]
       },
-      "spread": 0.0007202266603675198
+      "spread": 0.014391505552731294
     },
     "assemblies/cluster.lattice.C": {
       "group": "assemblies",
@@ -475,10 +476,10 @@
         "periodic"
       ],
       "control": false,
-      "time_ns_min": 1.713334e6,
-      "time_ns_median": 1.777142e6,
+      "time_ns_min": 1558155.0,
+      "time_ns_median": 1613822.5,
       "bm_evals": 1,
-      "bm_samples": 559,
+      "bm_samples": 274,
       "alloc_bytes_min": 627232,
       "alloc_bytes_max": 627232,
       "counters": {
@@ -506,7 +507,7 @@
           0.0
         ]
       },
-      "spread": 0.015210961272515545
+      "spread": 0.0026831427333364483
     },
     "assemblies/cluster.lattice.K": {
       "group": "assemblies",
@@ -516,10 +517,10 @@
         "periodic"
       ],
       "control": false,
-      "time_ns_min": 1.561352e6,
-      "time_ns_median": 1.763143e6,
+      "time_ns_min": 1544458.0,
+      "time_ns_median": 1601551.0,
       "bm_evals": 1,
-      "bm_samples": 565,
+      "bm_samples": 298,
       "alloc_bytes_min": 605680,
       "alloc_bytes_max": 605680,
       "counters": {
@@ -547,7 +548,7 @@
           0.0
         ]
       },
-      "spread": 0.09322306562051723
+      "spread": 0.004990100086891324
     },
     "assemblies/eim.lattice.K": {
       "group": "assemblies",
@@ -557,10 +558,10 @@
         "periodic"
       ],
       "control": false,
-      "time_ns_min": 1.712083e6,
-      "time_ns_median": 1.768162e6,
+      "time_ns_min": 1544817.0,
+      "time_ns_median": 1594466.0,
       "bm_evals": 1,
-      "bm_samples": 561,
+      "bm_samples": 299,
       "alloc_bytes_min": 603696,
       "alloc_bytes_max": 603696,
       "counters": {
@@ -588,7 +589,7 @@
           0.0
         ]
       },
-      "spread": 0.0007908077210847431
+      "spread": 0.0003087744373605417
     },
     "assemblies/eim.pair.C": {
       "group": "assemblies",
@@ -596,10 +597,10 @@
         "eim"
       ],
       "control": false,
-      "time_ns_min": 2.282297e6,
-      "time_ns_median": 2.593163e6,
+      "time_ns_min": 2286578.0,
+      "time_ns_median": 2362185.0,
       "bm_evals": 1,
-      "bm_samples": 382,
+      "bm_samples": 197,
       "alloc_bytes_min": 940320,
       "alloc_bytes_max": 940320,
       "counters": {
@@ -627,7 +628,7 @@
           0.0
         ]
       },
-      "spread": 0.00010646034680662771
+      "spread": 0.004927107358892902
     },
     "assemblies/eim.pair.C.concentrations": {
       "group": "assemblies",
@@ -636,10 +637,10 @@
         "concentration"
       ],
       "control": false,
-      "time_ns_min": 5.066112e6,
-      "time_ns_median": 5.188986e6,
+      "time_ns_min": 4580137.0,
+      "time_ns_median": 4701012.5,
       "bm_evals": 1,
-      "bm_samples": 191,
+      "bm_samples": 98,
       "alloc_bytes_min": 1843184,
       "alloc_bytes_max": 1843184,
       "counters": {
@@ -667,7 +668,7 @@
           0.0
         ]
       },
-      "spread": 0.0036372533093026282
+      "spread": 0.0007692537605840569
     },
     "assemblies/mem.periodic.K.concentrations": {
       "group": "assemblies",
@@ -677,10 +678,10 @@
         "concentration"
       ],
       "control": false,
-      "time_ns_min": 440341.0,
-      "time_ns_median": 808535.0,
+      "time_ns_min": 447765.0,
+      "time_ns_median": 466390.0,
       "bm_evals": 1,
-      "bm_samples": 1124,
+      "bm_samples": 128,
       "alloc_bytes_min": 823792,
       "alloc_bytes_max": 823792,
       "counters": {
@@ -708,7 +709,7 @@
           4.028219081171642e-20
         ]
       },
-      "spread": 0.008919568583672441
+      "spread": 0.006199680636047927
     },
     "assemblies/mem.periodic.K.nmax2": {
       "group": "assemblies",
@@ -718,10 +719,10 @@
         "periodic"
       ],
       "control": false,
-      "time_ns_min": 431475.0,
-      "time_ns_median": 796965.0,
+      "time_ns_min": 438135.0,
+      "time_ns_median": 452544.5,
       "bm_evals": 1,
-      "bm_samples": 1140,
+      "bm_samples": 128,
       "alloc_bytes_min": 813120,
       "alloc_bytes_max": 813120,
       "counters": {
@@ -749,7 +750,7 @@
           4.028219081171642e-20
         ]
       },
-      "spread": 0.0022851845413986906
+      "spread": 0.003980508290823605
     },
     "assemblies/mem.three.C.nmax2": {
       "group": "assemblies",
@@ -757,10 +758,10 @@
         "mem"
       ],
       "control": false,
-      "time_ns_min": 278956.0,
-      "time_ns_median": 300127.0,
+      "time_ns_min": 290844.0,
+      "time_ns_median": 304362.0,
       "bm_evals": 1,
-      "bm_samples": 2815,
+      "bm_samples": 211,
       "alloc_bytes_min": 564088,
       "alloc_bytes_max": 564088,
       "counters": {
@@ -788,7 +789,7 @@
           0.0004107704917652822
         ]
       },
-      "spread": 0.005919099698165115
+      "spread": 0.0034777067008384187
     },
     "common/asc.spheres": {
       "group": "common",
@@ -798,10 +799,10 @@
         "sc"
       ],
       "control": false,
-      "time_ns_min": 7162.0,
-      "time_ns_median": 8389.7,
+      "time_ns_min": 6046.0,
+      "time_ns_median": 6711.8,
       "bm_evals": 5,
-      "bm_samples": 10000,
+      "bm_samples": 7170,
       "alloc_bytes_min": 6320,
       "alloc_bytes_max": 6320,
       "counters": {
@@ -829,7 +830,7 @@
           0.0
         ]
       },
-      "spread": 0.004719352136274809
+      "spread": 0.003936486933509789
     },
     "common/asc.spheroids5": {
       "group": "common",
@@ -839,9 +840,9 @@
         "sc"
       ],
       "control": false,
-      "time_ns_min": 9933.333333333334,
-      "time_ns_median": 11719.666666666666,
-      "bm_evals": 3,
+      "time_ns_min": 8550.0,
+      "time_ns_median": 9530.0,
+      "bm_evals": 1,
       "bm_samples": 10000,
       "alloc_bytes_min": 7408,
       "alloc_bytes_max": 7408,
@@ -870,7 +871,7 @@
           0.0
         ]
       },
-      "spread": 0.005335570469798657
+      "spread": 0.005813953488372093
     },
     "common/ctor.spheroid5": {
       "group": "common",
@@ -879,10 +880,10 @@
         "ctor"
       ],
       "control": false,
-      "time_ns_min": 531.0913461538462,
-      "time_ns_median": 632.9110576923076,
-      "bm_evals": 208,
-      "bm_samples": 6848,
+      "time_ns_min": 373.27450980392155,
+      "time_ns_median": 405.23039215686276,
+      "bm_evals": 204,
+      "bm_samples": 1703,
       "alloc_bytes_min": 592,
       "alloc_bytes_max": 592,
       "counters": {
@@ -910,7 +911,7 @@
           0.0
         ]
       },
-      "spread": 0.008989046281925787
+      "spread": 0.0021657439876389723
     },
     "common/hill.ellipsoid.iso": {
       "group": "common",
@@ -919,9 +920,9 @@
         "hill"
       ],
       "control": false,
-      "time_ns_min": 389.1930693069307,
-      "time_ns_median": 397.11386138613864,
-      "bm_evals": 202,
+      "time_ns_min": 389.18905472636817,
+      "time_ns_median": 397.0547263681592,
+      "bm_evals": 201,
       "bm_samples": 10000,
       "alloc_bytes_min": 0,
       "alloc_bytes_max": 0,
@@ -950,7 +951,7 @@
           0.0
         ]
       },
-      "spread": 2.5439143209700078e-5
+      "spread": 1.2783310110347579e-05
     },
     "common/hill.ellipsoid.ortho": {
       "group": "common",
@@ -960,10 +961,10 @@
         "quadrature"
       ],
       "control": false,
-      "time_ns_min": 342006.0,
-      "time_ns_median": 351966.0,
+      "time_ns_min": 317222.0,
+      "time_ns_median": 322078.5,
       "bm_evals": 1,
-      "bm_samples": 2823,
+      "bm_samples": 944,
       "alloc_bytes_min": 101848,
       "alloc_bytes_max": 101848,
       "counters": {
@@ -991,7 +992,7 @@
           -6.15147727663849e-17
         ]
       },
-      "spread": 0.000678350672210429
+      "spread": 0.0019443745280644349
     },
     "common/hill.sphere.iso": {
       "group": "common",
@@ -1000,8 +1001,8 @@
         "hill"
       ],
       "control": false,
-      "time_ns_min": 9.62962962962963,
-      "time_ns_median": 9.77977977977978,
+      "time_ns_min": 9.77877877877878,
+      "time_ns_median": 9.91891891891892,
       "bm_evals": 999,
       "bm_samples": 10000,
       "alloc_bytes_min": 0,
@@ -1031,7 +1032,7 @@
           0.0
         ]
       },
-      "spread": 0.0010395010395010391
+      "spread": 0.0
     },
     "common/hill.spheroid5.iso": {
       "group": "common",
@@ -1040,10 +1041,10 @@
         "hill"
       ],
       "control": false,
-      "time_ns_min": 703.8917525773196,
-      "time_ns_median": 815.0515463917525,
-      "bm_evals": 194,
-      "bm_samples": 6136,
+      "time_ns_min": 514.2331606217616,
+      "time_ns_median": 556.7720207253886,
+      "bm_evals": 193,
+      "bm_samples": 1644,
       "alloc_bytes_min": 704,
       "alloc_bytes_max": 704,
       "counters": {
@@ -1071,7 +1072,7 @@
           0.0
         ]
       },
-      "spread": 0.010754483809400195
+      "spread": 0.003496642215885707
     },
     "common/mt.spheres": {
       "group": "common",
@@ -1080,10 +1081,10 @@
         "schemes"
       ],
       "control": false,
-      "time_ns_min": 1648.0,
-      "time_ns_median": 3355.8,
+      "time_ns_min": 1598.0,
+      "time_ns_median": 1897.05,
       "bm_evals": 10,
-      "bm_samples": 10000,
+      "bm_samples": 4614,
       "alloc_bytes_min": 4512,
       "alloc_bytes_max": 4512,
       "counters": {
@@ -1111,7 +1112,7 @@
           0.0
         ]
       },
-      "spread": 0.38804307463795024
+      "spread": 0.012360939431396786
     },
     "common/mt.spheroids5": {
       "group": "common",
@@ -1120,10 +1121,10 @@
         "schemes"
       ],
       "control": false,
-      "time_ns_min": 2387.777777777778,
-      "time_ns_median": 4166.055555555556,
+      "time_ns_min": 2492.222222222222,
+      "time_ns_median": 2886.5555555555557,
       "bm_evals": 9,
-      "bm_samples": 10000,
+      "bm_samples": 4596,
       "alloc_bytes_min": 5504,
       "alloc_bytes_max": 5504,
       "counters": {
@@ -1151,7 +1152,7 @@
           0.0
         ]
       },
-      "spread": 0.02419730107026526
+      "spread": 0.003566651805617578
     },
     "common/rve.build": {
       "group": "common",
@@ -1160,10 +1161,10 @@
         "rve"
       ],
       "control": false,
-      "time_ns_min": 466.26633165829145,
-      "time_ns_median": 2027.7688442211056,
-      "bm_evals": 199,
-      "bm_samples": 2165,
+      "time_ns_min": 491.1185567010309,
+      "time_ns_median": 579.8298969072165,
+      "bm_evals": 194,
+      "bm_samples": 260,
       "alloc_bytes_min": 3408,
       "alloc_bytes_max": 3408,
       "counters": {
@@ -1182,7 +1183,7 @@
         "maxabs": 0.0,
         "head": []
       },
-      "spread": 0.0002478181230471191
+      "spread": 0.008407065713656061
     },
     "control/alv.voigt.n50": {
       "group": "control",
@@ -1190,10 +1191,10 @@
         "alv"
       ],
       "control": true,
-      "time_ns_min": 534691.0,
-      "time_ns_median": 565819.5,
+      "time_ns_min": 553945.0,
+      "time_ns_median": 601359.0,
       "bm_evals": 1,
-      "bm_samples": 1372,
+      "bm_samples": 26,
       "alloc_bytes_min": 2692408,
       "alloc_bytes_max": 2692408,
       "counters": {
@@ -1221,7 +1222,7 @@
           -0.08137001170373726
         ]
       },
-      "spread": 0.006139473674427596
+      "spread": 0.00872649811804421
     },
     "control/differential.iso2": {
       "group": "control",
@@ -1229,10 +1230,10 @@
         "scheme"
       ],
       "control": true,
-      "time_ns_min": 172101.0,
-      "time_ns_median": 183880.0,
+      "time_ns_min": 139315.0,
+      "time_ns_median": 143874.0,
       "bm_evals": 1,
-      "bm_samples": 5337,
+      "bm_samples": 2795,
       "alloc_bytes_min": 72720,
       "alloc_bytes_max": 72720,
       "counters": {
@@ -1260,7 +1261,7 @@
           0.0
         ]
       },
-      "spread": 0.004954960163739174
+      "spread": 0.0023830886839177404
     },
     "control/dilute.iso2": {
       "group": "control",
@@ -1268,8 +1269,8 @@
         "scheme"
       ],
       "control": true,
-      "time_ns_min": 1172.0,
-      "time_ns_median": 1465.0,
+      "time_ns_min": 1197.9,
+      "time_ns_median": 1337.9,
       "bm_evals": 10,
       "bm_samples": 10000,
       "alloc_bytes_min": 816,
@@ -1299,7 +1300,7 @@
           0.0
         ]
       },
-      "spread": 0.00759385665529018
+      "spread": 0.008431421654562074
     },
     "control/dilute_dual.iso2": {
       "group": "control",
@@ -1307,8 +1308,8 @@
         "scheme"
       ],
       "control": true,
-      "time_ns_min": 1209.0,
-      "time_ns_median": 1715.9,
+      "time_ns_min": 1240.0,
+      "time_ns_median": 1367.0,
       "bm_evals": 10,
       "bm_samples": 10000,
       "alloc_bytes_min": 880,
@@ -1338,7 +1339,7 @@
           0.0
         ]
       },
-      "spread": 0.0024813895781637717
+      "spread": 0.006330635467585616
     },
     "control/elliptic.ellKE": {
       "group": "control",
@@ -1346,8 +1347,8 @@
         "elliptic"
       ],
       "control": true,
-      "time_ns_min": 297.55984555984554,
-      "time_ns_median": 298.2162162162162,
+      "time_ns_min": 297.5482625482625,
+      "time_ns_median": 298.25096525096524,
       "bm_evals": 259,
       "bm_samples": 10000,
       "alloc_bytes_min": 0,
@@ -1371,7 +1372,7 @@
           1.2416705679458224
         ]
       },
-      "spread": 0.0
+      "spread": 2.5952118341664066e-05
     },
     "control/hill.iso.oblate": {
       "group": "control",
@@ -1379,9 +1380,9 @@
         "hill"
       ],
       "control": true,
-      "time_ns_min": 72.3343621399177,
-      "time_ns_median": 74.690329218107,
-      "bm_evals": 972,
+      "time_ns_min": 72.58581706063721,
+      "time_ns_median": 72.60739979445016,
+      "bm_evals": 973,
       "bm_samples": 10000,
       "alloc_bytes_min": 0,
       "alloc_bytes_max": 0,
@@ -1410,7 +1411,7 @@
           0.0
         ]
       },
-      "spread": 0.0003930820310641544
+      "spread": 1.4159091552582756e-05
     },
     "control/hill.iso.sphere": {
       "group": "control",
@@ -1418,8 +1419,8 @@
         "hill"
       ],
       "control": true,
-      "time_ns_min": 9.63963963963964,
-      "time_ns_median": 9.76976976976977,
+      "time_ns_min": 9.67967967967968,
+      "time_ns_median": 9.77977977977978,
       "bm_evals": 999,
       "bm_samples": 10000,
       "alloc_bytes_min": 0,
@@ -1449,7 +1450,7 @@
           0.0
         ]
       },
-      "spread": 0.0009345794392523729
+      "spread": 0.0009307135470527768
     },
     "control/hill.ti_coaxial": {
       "group": "control",
@@ -1457,8 +1458,8 @@
         "hill"
       ],
       "control": true,
-      "time_ns_min": 1278.9,
-      "time_ns_median": 1312.0,
+      "time_ns_min": 1276.0,
+      "time_ns_median": 1281.0,
       "bm_evals": 10,
       "bm_samples": 10000,
       "alloc_bytes_min": 0,
@@ -1488,7 +1489,7 @@
           0.0
         ]
       },
-      "spread": 0.0008601141606067003
+      "spread": 0.0014868143047187502
     },
     "control/maxwell.iso2": {
       "group": "control",
@@ -1496,8 +1497,8 @@
         "scheme"
       ],
       "control": true,
-      "time_ns_min": 1206.0,
-      "time_ns_median": 1731.9,
+      "time_ns_min": 1247.0,
+      "time_ns_median": 1373.0,
       "bm_evals": 10,
       "bm_samples": 10000,
       "alloc_bytes_min": 912,
@@ -1527,7 +1528,7 @@
           0.0
         ]
       },
-      "spread": 0.1659174216750813
+      "spread": 0.004788507581803671
     },
     "control/reuss.iso2": {
       "group": "control",
@@ -1535,10 +1536,10 @@
         "scheme"
       ],
       "control": true,
-      "time_ns_min": 981.2105263157895,
-      "time_ns_median": 1253.140350877193,
-      "bm_evals": 114,
-      "bm_samples": 6033,
+      "time_ns_min": 814.5520833333334,
+      "time_ns_median": 890.7916666666666,
+      "bm_evals": 96,
+      "bm_samples": 3523,
       "alloc_bytes_min": 864,
       "alloc_bytes_max": 864,
       "counters": {
@@ -1566,7 +1567,7 @@
           0.0
         ]
       },
-      "spread": 0.018291047578179447
+      "spread": 0.03478820585614962
     },
     "control/voigt.iso2": {
       "group": "control",
@@ -1574,10 +1575,10 @@
         "scheme"
       ],
       "control": true,
-      "time_ns_min": 928.2957746478874,
-      "time_ns_median": 1131.8169014084508,
-      "bm_evals": 142,
-      "bm_samples": 5954,
+      "time_ns_min": 759.6507936507936,
+      "time_ns_median": 825.5238095238095,
+      "bm_evals": 126,
+      "bm_samples": 2683,
       "alloc_bytes_min": 768,
       "alloc_bytes_max": 768,
       "counters": {
@@ -1605,7 +1606,7 @@
           0.0
         ]
       },
-      "spread": 0.008665883600452496
+      "spread": 0.015088656091474974
     },
     "cracks/annular.opening": {
       "group": "cracks",
@@ -1613,10 +1614,10 @@
         "annular"
       ],
       "control": false,
-      "time_ns_min": 2.1918005e7,
-      "time_ns_median": 2.51797785e7,
+      "time_ns_min": 22088590.0,
+      "time_ns_median": 22174934.0,
       "bm_evals": 1,
-      "bm_samples": 38,
+      "bm_samples": 8,
       "alloc_bytes_min": 10245584,
       "alloc_bytes_max": 10245584,
       "counters": {
@@ -1644,7 +1645,7 @@
           0.0
         ]
       },
-      "spread": 0.0009785102860036792
+      "spread": 0.001365490422556059
     },
     "cracks/annular.rice": {
       "group": "cracks",
@@ -1653,10 +1654,10 @@
         "annular"
       ],
       "control": false,
-      "time_ns_min": 3.2401607e8,
-      "time_ns_median": 3.24982597e8,
+      "time_ns_min": 1539960058.0,
+      "time_ns_median": 1539960058.0,
       "bm_evals": 1,
-      "bm_samples": 3,
+      "bm_samples": 1,
       "alloc_bytes_min": 126702048,
       "alloc_bytes_max": 126702048,
       "counters": {
@@ -1684,7 +1685,7 @@
           0.0
         ]
       },
-      "spread": 0.0013855022684523023
+      "spread": 0.01899466148361622
     },
     "cracks/arc.closed_form.C": {
       "group": "cracks",
@@ -1692,9 +1693,9 @@
         "arc"
       ],
       "control": false,
-      "time_ns_min": 45.9258883248731,
-      "time_ns_median": 46.648730964467006,
-      "bm_evals": 985,
+      "time_ns_min": 50.01820020222447,
+      "time_ns_median": 51.78766430738119,
+      "bm_evals": 989,
       "bm_samples": 10000,
       "alloc_bytes_min": 0,
       "alloc_bytes_max": 0,
@@ -1723,7 +1724,7 @@
           0.000881580115622921
         ]
       },
-      "spread": 0.0013686836354002505
+      "spread": 0.0
     },
     "cracks/arc.rice.C": {
       "group": "cracks",
@@ -1732,8 +1733,8 @@
         "arc"
       ],
       "control": false,
-      "time_ns_min": 24419.0,
-      "time_ns_median": 25569.0,
+      "time_ns_min": 18129.0,
+      "time_ns_median": 18810.0,
       "bm_evals": 1,
       "bm_samples": 10000,
       "alloc_bytes_min": 13920,
@@ -1763,7 +1764,7 @@
           0.000881580115622919
         ]
       },
-      "spread": 0.004119086460032627
+      "spread": 0.0005512983075141959
     },
     "cracks/arc.rice.K": {
       "group": "cracks",
@@ -1773,10 +1774,10 @@
         "conduction"
       ],
       "control": false,
-      "time_ns_min": 5586.333333333333,
-      "time_ns_median": 7953.0,
+      "time_ns_min": 5539.833333333333,
+      "time_ns_median": 5683.166666666667,
       "bm_evals": 6,
-      "bm_samples": 10000,
+      "bm_samples": 5796,
       "alloc_bytes_min": 5280,
       "alloc_bytes_max": 5280,
       "counters": {
@@ -1804,7 +1805,7 @@
           0.05849371298790778
         ]
       },
-      "spread": 2.983382559150986e-5
+      "spread": 0.0011719454294128254
     },
     "cracks/arc.sif": {
       "group": "cracks",
@@ -1813,8 +1814,8 @@
         "sif"
       ],
       "control": false,
-      "time_ns_min": 64.3585291113381,
-      "time_ns_median": 65.82941777323799,
+      "time_ns_min": 64.34933605720123,
+      "time_ns_median": 65.70786516853933,
       "bm_evals": 979,
       "bm_samples": 10000,
       "alloc_bytes_min": 0,
@@ -1842,7 +1843,7 @@
           0.01772498158559121
         ]
       },
-      "spread": 0.004141048538778829
+      "spread": 0.004285850344455417
     },
     "cracks/conductive.contribution": {
       "group": "cracks",
@@ -1850,8 +1851,8 @@
         "conduction"
       ],
       "control": false,
-      "time_ns_min": 7.856856856856857,
-      "time_ns_median": 7.867867867867868,
+      "time_ns_min": 7.586586586586587,
+      "time_ns_median": 7.597597597597598,
       "bm_evals": 999,
       "bm_samples": 10000,
       "alloc_bytes_min": 0,
@@ -1881,7 +1882,7 @@
           0.0
         ]
       },
-      "spread": 0.0
+      "spread": 0.0001319435281698964
     },
     "cracks/density_tensors.three_families": {
       "group": "cracks",
@@ -1889,10 +1890,10 @@
         "seismic"
       ],
       "control": false,
-      "time_ns_min": 3559.875,
-      "time_ns_median": 7952.25,
+      "time_ns_min": 3581.125,
+      "time_ns_median": 3964.875,
       "bm_evals": 8,
-      "bm_samples": 10000,
+      "bm_samples": 1569,
       "alloc_bytes_min": 8720,
       "alloc_bytes_max": 8720,
       "counters": {
@@ -1914,13 +1915,13 @@
           0.000794611937325022,
           0.0021693940378809816,
           0.000794611937325022,
-          -8.075968724888155e-5,
-          -7.932595619056304e-5,
+          -8.075968724888155e-05,
+          -7.932595619056304e-05,
           0.0021693940378809816,
-          -7.932595619056304e-5
+          -7.932595619056304e-05
         ]
       },
-      "spread": 0.003882476390346275
+      "spread": 0.007748961569339244
     },
     "cracks/differential.three_families": {
       "group": "cracks",
@@ -1929,10 +1930,10 @@
         "differential"
       ],
       "control": false,
-      "time_ns_min": 6.0578791e7,
-      "time_ns_median": 6.0719109e7,
+      "time_ns_min": 57583300.0,
+      "time_ns_median": 57695231.0,
       "bm_evals": 1,
-      "bm_samples": 17,
+      "bm_samples": 8,
       "alloc_bytes_min": 9116392,
       "alloc_bytes_max": 9116392,
       "counters": {
@@ -1960,7 +1961,7 @@
           -7.234292834482464e-17
         ]
       },
-      "spread": 0.0020482250958095216
+      "spread": 0.00031358049990188127
     },
     "cracks/elliptic.sif": {
       "group": "cracks",
@@ -1968,10 +1969,10 @@
         "sif"
       ],
       "control": false,
-      "time_ns_min": 2641.1111111111113,
-      "time_ns_median": 4402.111111111111,
+      "time_ns_min": 2747.6666666666665,
+      "time_ns_median": 3326.5555555555557,
       "bm_evals": 9,
-      "bm_samples": 10000,
+      "bm_samples": 8309,
       "alloc_bytes_min": 3440,
       "alloc_bytes_max": 3440,
       "counters": {
@@ -1997,7 +1998,7 @@
           0.0
         ]
       },
-      "spread": 0.0003786285233487589
+      "spread": 0.010150026284928719
     },
     "cracks/fracture_compliance.mt": {
       "group": "cracks",
@@ -2005,10 +2006,10 @@
         "seismic"
       ],
       "control": false,
-      "time_ns_min": 6311.8,
-      "time_ns_median": 11723.6,
+      "time_ns_min": 6455.8,
+      "time_ns_median": 7012.700000000001,
       "bm_evals": 5,
-      "bm_samples": 10000,
+      "bm_samples": 2154,
       "alloc_bytes_min": 12112,
       "alloc_bytes_max": 12112,
       "counters": {
@@ -2029,14 +2030,14 @@
           0.008333333333333331,
           0.009523809523809523,
           0.009454052256038644,
-          -8.790519421533158e-5,
+          -8.790519421533158e-05,
           -0.00026542601006120277,
-          -8.790519421533158e-5,
+          -8.790519421533158e-05,
           0.009413035070953714,
           -0.0003344787677302234
         ]
       },
-      "spread": 0.013164477798624112
+      "spread": 0.007435174571702965
     },
     "cracks/fracture_permeability.two_families": {
       "group": "cracks",
@@ -2045,10 +2046,10 @@
         "scheme"
       ],
       "control": false,
-      "time_ns_min": 323135.0,
-      "time_ns_median": 529608.5,
+      "time_ns_min": 334443.0,
+      "time_ns_median": 357912.0,
       "bm_evals": 1,
-      "bm_samples": 1522,
+      "bm_samples": 370,
       "alloc_bytes_min": 492624,
       "alloc_bytes_max": 492624,
       "counters": {
@@ -2063,20 +2064,20 @@
       "checksum": {
         "n": 9,
         "sha256": "bce384aaf4ae9a2c0485de2513858349789dec1351c54ecfb485371a6c983fc1",
-        "sum": 4.573906539899818e-6,
-        "maxabs": 1.8137021642378281e-6,
+        "sum": 4.573906539899818e-06,
+        "maxabs": 1.8137021642378281e-06,
         "head": [
-          1.380102187830995e-6,
+          1.380102187830995e-06,
           -2.3274552350311437e-23,
           -2.8253379981605875e-23,
           -2.3274552350311437e-23,
-          1.3801021878309947e-6,
+          1.3801021878309947e-06,
           -4.6242603090815976e-24,
           -2.8253379981605875e-23,
           -4.6242603090815976e-24
         ]
       },
-      "spread": 0.013932257415631238
+      "spread": 0.006936299472354274
     },
     "cracks/fractured_stiffness.two_sets": {
       "group": "cracks",
@@ -2084,10 +2085,10 @@
         "seismic"
       ],
       "control": false,
-      "time_ns_min": 1185.121212121212,
-      "time_ns_median": 1299.3636363636363,
-      "bm_evals": 33,
-      "bm_samples": 10000,
+      "time_ns_min": 910.9756097560976,
+      "time_ns_median": 980.2439024390244,
+      "bm_evals": 41,
+      "bm_samples": 3342,
       "alloc_bytes_min": 832,
       "alloc_bytes_max": 832,
       "counters": {
@@ -2115,7 +2116,7 @@
           -0.03614194125545685
         ]
       },
-      "spread": 0.003497916080697618
+      "spread": 0.004559413031096579
     },
     "cracks/planar.disk.cod.n32": {
       "group": "cracks",
@@ -2124,10 +2125,10 @@
         "planar"
       ],
       "control": false,
-      "time_ns_min": 2.93333767e8,
-      "time_ns_median": 2.94108001e8,
+      "time_ns_min": 261606025.0,
+      "time_ns_median": 262806794.0,
       "bm_evals": 1,
-      "bm_samples": 4,
+      "bm_samples": 3,
       "alloc_bytes_min": 10616976,
       "alloc_bytes_max": 10616976,
       "counters": {
@@ -2155,7 +2156,7 @@
           0.0
         ]
       },
-      "spread": 0.01099866896674054
+      "spread": 0.0016734553418637815
     },
     "cracks/planar.ellipse.sif.n32": {
       "group": "cracks",
@@ -2165,10 +2166,10 @@
         "sif"
       ],
       "control": false,
-      "time_ns_min": 1.05183531e8,
-      "time_ns_median": 1.05367948e8,
+      "time_ns_min": 102415450.0,
+      "time_ns_median": 102788922.0,
       "bm_evals": 1,
-      "bm_samples": 10,
+      "bm_samples": 4,
       "alloc_bytes_min": 6513800,
       "alloc_bytes_max": 6513800,
       "counters": {
@@ -2194,7 +2195,7 @@
           -0.17109496753660852
         ]
       },
-      "spread": 0.00038382434603759404
+      "spread": 0.0026329148311851026
     },
     "cracks/plane.interacting.sif": {
       "group": "cracks",
@@ -2204,10 +2205,10 @@
         "interaction"
       ],
       "control": false,
-      "time_ns_min": 63529.0,
-      "time_ns_median": 64389.0,
+      "time_ns_min": 64499.0,
+      "time_ns_median": 66238.0,
       "bm_evals": 1,
-      "bm_samples": 10000,
+      "bm_samples": 8755,
       "alloc_bytes_min": 5728,
       "alloc_bytes_max": 5728,
       "counters": {
@@ -2235,7 +2236,7 @@
           0.0
         ]
       },
-      "spread": 0.0004564844401769271
+      "spread": 0.0009147428642304532
     },
     "cracks/plane.ribbon.sif": {
       "group": "cracks",
@@ -2244,8 +2245,8 @@
         "sif"
       ],
       "control": false,
-      "time_ns_min": 11.36936936936937,
-      "time_ns_median": 11.382382382382382,
+      "time_ns_min": 11.65065065065065,
+      "time_ns_median": 11.74074074074074,
       "bm_evals": 999,
       "bm_samples": 10000,
       "alloc_bytes_min": 0,
@@ -2271,7 +2272,7 @@
           0.7678058060281421
         ]
       },
-      "spread": 8.803591865477988e-5
+      "spread": 8.591803419534709e-05
     },
     "cracks/rice.point_grown": {
       "group": "cracks",
@@ -2279,10 +2280,10 @@
         "rice"
       ],
       "control": false,
-      "time_ns_min": 20540.0,
-      "time_ns_median": 22409.0,
+      "time_ns_min": 12390.0,
+      "time_ns_median": 13510.0,
       "bm_evals": 1,
-      "bm_samples": 10000,
+      "bm_samples": 5741,
       "alloc_bytes_min": 27840,
       "alloc_bytes_max": 27840,
       "counters": {
@@ -2310,7 +2311,7 @@
           0.0
         ]
       },
-      "spread": 0.0014584346135148275
+      "spread": 0.004842615012106538
     },
     "inclusions/gaussian.conduction.n10": {
       "group": "inclusions",
@@ -2319,8 +2320,8 @@
         "conduction"
       ],
       "control": false,
-      "time_ns_min": 8.935716e7,
-      "time_ns_median": 8.9563324e7,
+      "time_ns_min": 89468636.0,
+      "time_ns_median": 89707401.0,
       "bm_evals": 1,
       "bm_samples": 12,
       "alloc_bytes_min": 1688928,
@@ -2350,7 +2351,7 @@
           1.7687511960276044e-17
         ]
       },
-      "spread": 0.0004713907050415226
+      "spread": 0.0004931586305329809
     },
     "inclusions/gaussian.conduction.n10.dual": {
       "group": "inclusions",
@@ -2360,10 +2361,10 @@
         "sens"
       ],
       "control": false,
-      "time_ns_min": 2.91600113e8,
-      "time_ns_median": 2.922287905e8,
+      "time_ns_min": 292191933.0,
+      "time_ns_median": 600570432.5,
       "bm_evals": 1,
-      "bm_samples": 4,
+      "bm_samples": 2,
       "alloc_bytes_min": 7504384,
       "alloc_bytes_max": 7504384,
       "counters": {
@@ -2385,7 +2386,7 @@
           0.12373106079371506
         ]
       },
-      "spread": 0.0019040973416906736
+      "spread": 0.0005961389769100847
     },
     "inclusions/gaussian.elastic.n10": {
       "group": "inclusions",
@@ -2393,8 +2394,8 @@
         "gaussian"
       ],
       "control": false,
-      "time_ns_min": 9.49983572e8,
-      "time_ns_median": 9.50842936e8,
+      "time_ns_min": 950765684.0,
+      "time_ns_median": 952220819.0,
       "bm_evals": 1,
       "bm_samples": 2,
       "alloc_bytes_min": 7865592,
@@ -2424,7 +2425,7 @@
           1.0229516263662223e-18
         ]
       },
-      "spread": 0.0007126217967903975
+      "spread": 0.002371796612807867
     },
     "inclusions/layered_cylinder.contribution": {
       "group": "inclusions",
@@ -2433,10 +2434,10 @@
         "cylinder"
       ],
       "control": false,
-      "time_ns_min": 983.6363636363636,
-      "time_ns_median": 2280.318181818182,
-      "bm_evals": 11,
-      "bm_samples": 10000,
+      "time_ns_min": 980.0,
+      "time_ns_median": 1282.0,
+      "bm_evals": 10,
+      "bm_samples": 7616,
       "alloc_bytes_min": 3264,
       "alloc_bytes_max": 3264,
       "counters": {
@@ -2464,7 +2465,7 @@
           0.0
         ]
       },
-      "spread": 0.5304614236305487
+      "spread": 0.007996760805749547
     },
     "inclusions/layered_cylinder.mt.C": {
       "group": "inclusions",
@@ -2474,10 +2475,10 @@
         "scheme"
       ],
       "control": false,
-      "time_ns_min": 2835.4444444444443,
-      "time_ns_median": 4300.944444444444,
-      "bm_evals": 9,
-      "bm_samples": 10000,
+      "time_ns_min": 2854.875,
+      "time_ns_median": 3744.3125,
+      "bm_evals": 8,
+      "bm_samples": 6586,
       "alloc_bytes_min": 5984,
       "alloc_bytes_max": 5984,
       "counters": {
@@ -2505,7 +2506,7 @@
           0.0
         ]
       },
-      "spread": 0.0031640625
+      "spread": 0.009450055900381733
     },
     "inclusions/layered_sphere.contribution.n3": {
       "group": "inclusions",
@@ -2514,10 +2515,10 @@
         "sphere"
       ],
       "control": false,
-      "time_ns_min": 1943.9,
-      "time_ns_median": 5143.75,
-      "bm_evals": 10,
-      "bm_samples": 10000,
+      "time_ns_min": 2060.8888888888887,
+      "time_ns_median": 2692.666666666667,
+      "bm_evals": 9,
+      "bm_samples": 3826,
       "alloc_bytes_min": 7696,
       "alloc_bytes_max": 7696,
       "counters": {
@@ -2545,7 +2546,7 @@
           0.0
         ]
       },
-      "spread": 0.011241098677517757
+      "spread": 0.001186111710157601
     },
     "inclusions/layered_sphere.mt.C": {
       "group": "inclusions",
@@ -2555,10 +2556,10 @@
         "scheme"
       ],
       "control": false,
-      "time_ns_min": 2513.3333333333335,
-      "time_ns_median": 3635.5555555555557,
+      "time_ns_min": 2650.0,
+      "time_ns_median": 3235.9444444444443,
       "bm_evals": 9,
-      "bm_samples": 10000,
+      "bm_samples": 5632,
       "alloc_bytes_min": 6432,
       "alloc_bytes_max": 6432,
       "counters": {
@@ -2586,7 +2587,7 @@
           0.0
         ]
       },
-      "spread": 0.01808134394341287
+      "spread": 0.008343815513626911
     },
     "inclusions/layered_sphere.mt.K": {
       "group": "inclusions",
@@ -2597,8 +2598,8 @@
         "conduction"
       ],
       "control": false,
-      "time_ns_min": 1489.0,
-      "time_ns_median": 2849.4,
+      "time_ns_min": 1545.1,
+      "time_ns_median": 1943.0,
       "bm_evals": 10,
       "bm_samples": 10000,
       "alloc_bytes_min": 2688,
@@ -2628,7 +2629,7 @@
           0.0
         ]
       },
-      "spread": 0.016118200134318333
+      "spread": 0.0005824865704485736
     },
     "inclusions/layered_sphere.sc.C": {
       "group": "inclusions",
@@ -2638,10 +2639,10 @@
         "scheme"
       ],
       "control": false,
-      "time_ns_min": 17110.0,
-      "time_ns_median": 20709.0,
+      "time_ns_min": 18219.0,
+      "time_ns_median": 22069.0,
       "bm_evals": 1,
-      "bm_samples": 10000,
+      "bm_samples": 8238,
       "alloc_bytes_min": 39632,
       "alloc_bytes_max": 39632,
       "counters": {
@@ -2669,7 +2670,7 @@
           0.0
         ]
       },
-      "spread": 0.004595962534178835
+      "spread": 0.0006037652999615786
     },
     "inclusions/layered_spheroid.mt.C": {
       "group": "inclusions",
@@ -2679,10 +2680,10 @@
         "scheme"
       ],
       "control": false,
-      "time_ns_min": 2.44835871e8,
-      "time_ns_median": 2.45657743e8,
+      "time_ns_min": 241379585.0,
+      "time_ns_median": 549107213.0,
       "bm_evals": 1,
-      "bm_samples": 5,
+      "bm_samples": 2,
       "alloc_bytes_min": 25270848,
       "alloc_bytes_max": 25270848,
       "counters": {
@@ -2710,7 +2711,7 @@
           4.0906171987312464e-20
         ]
       },
-      "spread": 0.0029074591334319042
+      "spread": 0.0012678744144828983
     },
     "inclusions/layered_spheroid.mt.K": {
       "group": "inclusions",
@@ -2721,10 +2722,10 @@
         "conduction"
       ],
       "control": false,
-      "time_ns_min": 17509.0,
-      "time_ns_median": 33230.0,
+      "time_ns_min": 17488.0,
+      "time_ns_median": 19319.0,
       "bm_evals": 1,
-      "bm_samples": 10000,
+      "bm_samples": 3254,
       "alloc_bytes_min": 34688,
       "alloc_bytes_max": 34688,
       "counters": {
@@ -2752,7 +2753,7 @@
           0.0
         ]
       },
-      "spread": 0.4234960982516216
+      "spread": 0.014705053805848217
     },
     "inclusions/plane.hill.aniso": {
       "group": "inclusions",
@@ -2761,8 +2762,8 @@
         "hill"
       ],
       "control": false,
-      "time_ns_min": 9740.0,
-      "time_ns_median": 9919.0,
+      "time_ns_min": 9739.0,
+      "time_ns_median": 9900.0,
       "bm_evals": 1,
       "bm_samples": 10000,
       "alloc_bytes_min": 2224,
@@ -2792,7 +2793,7 @@
           -1.1043592643970545e-18
         ]
       },
-      "spread": 0.0
+      "spread": 0.0001026694045174538
     },
     "inclusions/plane.hill.iso": {
       "group": "inclusions",
@@ -2801,10 +2802,10 @@
         "hill"
       ],
       "control": false,
-      "time_ns_min": 59.19430315361139,
-      "time_ns_median": 162.86164801627672,
-      "bm_evals": 983,
-      "bm_samples": 5783,
+      "time_ns_min": 62.79938900203666,
+      "time_ns_median": 98.39918533604887,
+      "bm_evals": 982,
+      "bm_samples": 461,
       "alloc_bytes_min": 224,
       "alloc_bytes_max": 224,
       "counters": {
@@ -2832,7 +2833,7 @@
           0.0
         ]
       },
-      "spread": 0.000549639299209861
+      "spread": 0.012401820772040899
     },
     "inclusions/plane.mt.C": {
       "group": "inclusions",
@@ -2841,10 +2842,10 @@
         "scheme"
       ],
       "control": false,
-      "time_ns_min": 921.25,
-      "time_ns_median": 1531.125,
-      "bm_evals": 56,
-      "bm_samples": 10000,
+      "time_ns_min": 894.5897435897435,
+      "time_ns_median": 1006.3846153846154,
+      "bm_evals": 39,
+      "bm_samples": 8355,
       "alloc_bytes_min": 1104,
       "alloc_bytes_max": 1104,
       "counters": {
@@ -2872,7 +2873,7 @@
           0.0
         ]
       },
-      "spread": 0.45831271450235456
+      "spread": 0.01765599472613148
     },
     "inclusions/plane.mt.K": {
       "group": "inclusions",
@@ -2882,10 +2883,10 @@
         "conduction"
       ],
       "control": false,
-      "time_ns_min": 1134.6666666666667,
-      "time_ns_median": 1310.7916666666667,
-      "bm_evals": 36,
-      "bm_samples": 10000,
+      "time_ns_min": 877.6078431372549,
+      "time_ns_median": 963.8823529411765,
+      "bm_evals": 51,
+      "bm_samples": 4491,
       "alloc_bytes_min": 896,
       "alloc_bytes_max": 896,
       "counters": {
@@ -2909,7 +2910,7 @@
           1.3076923076923077
         ]
       },
-      "spread": 0.03532968071037208
+      "spread": 0.009394968497251893
     },
     "inclusions/plane.sc.C": {
       "group": "inclusions",
@@ -2918,10 +2919,10 @@
         "scheme"
       ],
       "control": false,
-      "time_ns_min": 7817.5,
-      "time_ns_median": 10107.25,
+      "time_ns_min": 7189.75,
+      "time_ns_median": 7732.0,
       "bm_evals": 4,
-      "bm_samples": 10000,
+      "bm_samples": 6791,
       "alloc_bytes_min": 5360,
       "alloc_bytes_max": 5360,
       "counters": {
@@ -2949,7 +2950,7 @@
           0.0
         ]
       },
-      "spread": 0.0031339942436840423
+      "spread": 0.004155268534229025
     },
     "kernels/H.compliance.penny.tri": {
       "group": "kernels",
@@ -2958,10 +2959,10 @@
         "residues"
       ],
       "control": false,
-      "time_ns_min": 1.384352e6,
-      "time_ns_median": 1.7327925e6,
+      "time_ns_min": 1395997.0,
+      "time_ns_median": 1491803.0,
       "bm_evals": 1,
-      "bm_samples": 462,
+      "bm_samples": 198,
       "alloc_bytes_min": 1618160,
       "alloc_bytes_max": 1618160,
       "counters": {
@@ -2989,7 +2990,7 @@
           0.0
         ]
       },
-      "spread": 0.006802818700074758
+      "spread": 0.01382309560837165
     },
     "kernels/cod.dual.nqgk.penny.tri": {
       "group": "kernels",
@@ -2998,10 +2999,10 @@
         "forwarddiff"
       ],
       "control": false,
-      "time_ns_min": 645173.0,
-      "time_ns_median": 664062.0,
+      "time_ns_min": 609705.0,
+      "time_ns_median": 628078.5,
       "bm_evals": 1,
-      "bm_samples": 1505,
+      "bm_samples": 686,
       "alloc_bytes_min": 83712,
       "alloc_bytes_max": 83712,
       "counters": {
@@ -3022,7 +3023,7 @@
           -0.012468629489687891
         ]
       },
-      "spread": 0.0018878657352369055
+      "spread": 0.0002918592582511728
     },
     "kernels/cod.dual.residues.penny.tri": {
       "group": "kernels",
@@ -3031,10 +3032,10 @@
         "forwarddiff"
       ],
       "control": false,
-      "time_ns_min": 3.050263e6,
-      "time_ns_median": 6.2281805e6,
+      "time_ns_min": 3298221.0,
+      "time_ns_median": 3426764.0,
       "bm_evals": 1,
-      "bm_samples": 146,
+      "bm_samples": 21,
       "alloc_bytes_min": 9164288,
       "alloc_bytes_max": 9164288,
       "counters": {
@@ -3055,7 +3056,7 @@
           -0.012468629489687622
         ]
       },
-      "spread": 0.015424243745539318
+      "spread": 0.04031294446309086
     },
     "kernels/cod.nqgk.ellipse03.tri": {
       "group": "kernels",
@@ -3064,10 +3065,10 @@
         "quadrature"
       ],
       "control": false,
-      "time_ns_min": 706382.0,
-      "time_ns_median": 721462.0,
+      "time_ns_min": 653360.0,
+      "time_ns_median": 666100.0,
       "bm_evals": 1,
-      "bm_samples": 1386,
+      "bm_samples": 557,
       "alloc_bytes_min": 110096,
       "alloc_bytes_max": 110096,
       "counters": {
@@ -3087,15 +3088,15 @@
         "head": [
           0.03315649211963991,
           -0.00027243851014971615,
-          3.522054194579259e-5,
+          3.522054194579259e-05,
           -0.00027243851014971615,
           0.020683151752398505,
-          4.375479126566429e-5,
-          3.522054194579259e-5,
-          4.375479126566429e-5
+          4.375479126566429e-05,
+          3.522054194579259e-05,
+          4.375479126566429e-05
         ]
       },
-      "spread": 0.0017129541805991659
+      "spread": 0.00032600710175094893
     },
     "kernels/cod.residues.penny.tri": {
       "group": "kernels",
@@ -3104,10 +3105,10 @@
         "residues"
       ],
       "control": false,
-      "time_ns_min": 1.372253e6,
-      "time_ns_median": 1.739068e6,
+      "time_ns_min": 1418935.0,
+      "time_ns_median": 1505811.0,
       "bm_evals": 1,
-      "bm_samples": 475,
+      "bm_samples": 199,
       "alloc_bytes_min": 1617760,
       "alloc_bytes_max": 1617760,
       "counters": {
@@ -3127,15 +3128,15 @@
         "head": [
           0.01641535201392353,
           -0.0002908879133686434,
-          -1.1603834823560321e-5,
+          -1.1603834823560321e-05,
           -0.0002908879133686434,
           0.017877887867184954,
-          3.0229719283130102e-5,
-          -1.1603834823560321e-5,
-          3.0229719283130102e-5
+          3.0229719283130102e-05,
+          -1.1603834823560321e-05,
+          3.0229719283130102e-05
         ]
       },
-      "spread": 0.004390178073922734
+      "spread": 0.00836401949349336
     },
     "kernels/hill.cubic.residues": {
       "group": "kernels",
@@ -3144,10 +3145,10 @@
         "residues"
       ],
       "control": false,
-      "time_ns_min": 2.55182e6,
-      "time_ns_median": 3.5410725e6,
+      "time_ns_min": 2684642.0,
+      "time_ns_median": 2870542.5,
       "bm_evals": 1,
-      "bm_samples": 242,
+      "bm_samples": 106,
       "alloc_bytes_min": 3933344,
       "alloc_bytes_max": 3933344,
       "counters": {
@@ -3175,7 +3176,7 @@
           -7.108339713544119e-20
         ]
       },
-      "spread": 0.0030119679287724057
+      "spread": 0.012656063639025241
     },
     "kernels/hill.decuhr.tri.321": {
       "group": "kernels",
@@ -3185,10 +3186,10 @@
         "decuhr"
       ],
       "control": false,
-      "time_ns_min": 2.617496e6,
-      "time_ns_median": 2.6833605e6,
+      "time_ns_min": 2701459.0,
+      "time_ns_median": 2803716.5,
       "bm_evals": 1,
-      "bm_samples": 338,
+      "bm_samples": 10,
       "alloc_bytes_min": 6984696,
       "alloc_bytes_max": 6984696,
       "counters": {
@@ -3207,16 +3208,16 @@
         "maxabs": 0.004374778010754306,
         "head": [
           0.002130431928972975,
-          -3.456892932295573e-5,
-          -5.100075413977744e-5,
-          -3.456892932295573e-5,
+          -3.456892932295573e-05,
+          -5.100075413977744e-05,
+          -3.456892932295573e-05,
           -0.0004814878679929001,
-          -5.189061897184104e-5,
-          -5.100075413977744e-5,
-          -5.189061897184104e-5
+          -5.189061897184104e-05,
+          -5.100075413977744e-05,
+          -5.189061897184104e-05
         ]
       },
-      "spread": 0.0012221930103380816
+      "spread": 0.009600222902907086
     },
     "kernels/hill.dual.nqgk.tri": {
       "group": "kernels",
@@ -3225,10 +3226,10 @@
         "forwarddiff"
       ],
       "control": false,
-      "time_ns_min": 2.635149e6,
-      "time_ns_median": 2.6580185e6,
+      "time_ns_min": 2556454.0,
+      "time_ns_median": 2579702.0,
       "bm_evals": 1,
-      "bm_samples": 376,
+      "bm_samples": 121,
       "alloc_bytes_min": 485632,
       "alloc_bytes_max": 485632,
       "counters": {
@@ -3249,7 +3250,7 @@
           -0.002130431934480679
         ]
       },
-      "spread": 0.0006587862773604073
+      "spread": 0.0008617795493655075
     },
     "kernels/hill.dual.residues.tri": {
       "group": "kernels",
@@ -3259,10 +3260,10 @@
         "forwarddiff"
       ],
       "control": false,
-      "time_ns_min": 6.957336e6,
-      "time_ns_median": 8.178413e6,
+      "time_ns_min": 7413188.0,
+      "time_ns_median": 9126234.0,
       "bm_evals": 1,
-      "bm_samples": 89,
+      "bm_samples": 27,
       "alloc_bytes_min": 15951776,
       "alloc_bytes_max": 15951776,
       "counters": {
@@ -3283,7 +3284,7 @@
           -0.0021304319344809543
         ]
       },
-      "spread": 0.019579476972220403
+      "spread": 0.006040833751439012
     },
     "kernels/hill.nqgk.oblate.tri": {
       "group": "kernels",
@@ -3292,10 +3293,10 @@
         "quadrature"
       ],
       "control": false,
-      "time_ns_min": 1.392692e6,
-      "time_ns_median": 1.407031e6,
+      "time_ns_min": 1300586.0,
+      "time_ns_median": 1312980.5,
       "bm_evals": 1,
-      "bm_samples": 711,
+      "bm_samples": 172,
       "alloc_bytes_min": 336656,
       "alloc_bytes_max": 336656,
       "counters": {
@@ -3314,16 +3315,16 @@
         "maxabs": 0.0074249236579966415,
         "head": [
           0.0005674384756123868,
-          -9.42808857491491e-6,
-          -2.3817458341739893e-5,
-          -9.42808857491491e-6,
-          -7.374866028011705e-5,
-          -1.621653646631569e-5,
-          -2.3817458341739893e-5,
-          -1.621653646631569e-5
+          -9.42808857491491e-06,
+          -2.3817458341739893e-05,
+          -9.42808857491491e-06,
+          -7.374866028011705e-05,
+          -1.621653646631569e-05,
+          -2.3817458341739893e-05,
+          -1.621653646631569e-05
         ]
       },
-      "spread": 0.0013702824388015802
+      "spread": 0.0006753927304998597
     },
     "kernels/hill.nqgk.tri.321": {
       "group": "kernels",
@@ -3333,10 +3334,10 @@
         "nestedquadgk"
       ],
       "control": false,
-      "time_ns_min": 837310.0,
-      "time_ns_median": 940639.0,
+      "time_ns_min": 796861.0,
+      "time_ns_median": 813510.0,
       "bm_evals": 1,
-      "bm_samples": 1061,
+      "bm_samples": 334,
       "alloc_bytes_min": 264384,
       "alloc_bytes_max": 264384,
       "counters": {
@@ -3355,16 +3356,16 @@
         "maxabs": 0.004374778031463633,
         "head": [
           0.002130431934480679,
-          -3.456892695121685e-5,
-          -5.1000723120216266e-5,
-          -3.456892695121685e-5,
+          -3.456892695121685e-05,
+          -5.1000723120216266e-05,
+          -3.456892695121685e-05,
           -0.00048148786861709324,
-          -5.189061620968796e-5,
-          -5.1000723120216266e-5,
-          -5.189061620968796e-5
+          -5.189061620968796e-05,
+          -5.1000723120216266e-05,
+          -5.189061620968796e-05
         ]
       },
-      "spread": 0.00015525910355782208
+      "spread": 2.1333708137303747e-05
     },
     "kernels/hill.residues.tri.321": {
       "group": "kernels",
@@ -3374,10 +3375,10 @@
         "residues"
       ],
       "control": false,
-      "time_ns_min": 2.480661e6,
-      "time_ns_median": 2.776062e6,
+      "time_ns_min": 2561122.0,
+      "time_ns_median": 2773461.5,
       "bm_evals": 1,
-      "bm_samples": 240,
+      "bm_samples": 110,
       "alloc_bytes_min": 3935200,
       "alloc_bytes_max": 3935200,
       "counters": {
@@ -3396,16 +3397,16 @@
         "maxabs": 0.004374778031463766,
         "head": [
           0.0021304319344808793,
-          -3.4568926950999355e-5,
-          -5.100072312022011e-5,
-          -3.4568926950999355e-5,
+          -3.4568926950999355e-05,
+          -5.100072312022011e-05,
+          -3.4568926950999355e-05,
           -0.00048148786861726086,
-          -5.1890616209498236e-5,
-          -5.100072312022011e-5,
-          -5.1890616209498236e-5
+          -5.1890616209498236e-05,
+          -5.100072312022011e-05,
+          -5.1890616209498236e-05
         ]
       },
-      "spread": 0.019687091464734602
+      "spread": 0.046072385462309094
     },
     "kernels/hill2.aniso": {
       "group": "kernels",
@@ -3414,10 +3415,10 @@
         "conductivity"
       ],
       "control": false,
-      "time_ns_min": 5270.0,
-      "time_ns_median": 7733.166666666667,
+      "time_ns_min": 5308.166666666667,
+      "time_ns_median": 5629.833333333333,
       "bm_evals": 6,
-      "bm_samples": 10000,
+      "bm_samples": 4622,
       "alloc_bytes_min": 5888,
       "alloc_bytes_max": 5888,
       "counters": {
@@ -3445,7 +3446,7 @@
           -0.009557026243689613
         ]
       },
-      "spread": 0.006609740670461675
+      "spread": 0.0031712141668497652
     },
     "kernels/sym3_inv_acoustic": {
       "group": "kernels",
@@ -3454,8 +3455,8 @@
         "quadrature"
       ],
       "control": false,
-      "time_ns_min": 23.826305220883533,
-      "time_ns_median": 24.879518072289155,
+      "time_ns_min": 23.823293172690764,
+      "time_ns_median": 24.88855421686747,
       "bm_evals": 996,
       "bm_samples": 10000,
       "alloc_bytes_min": 0,
@@ -3485,7 +3486,7 @@
           -0.005531824189777475
         ]
       },
-      "spread": 0.010492604610003793
+      "spread": 0.010578219824679592
     },
     "laws/concentrations.differential": {
       "group": "laws",
@@ -3494,10 +3495,10 @@
         "scheme"
       ],
       "control": false,
-      "time_ns_min": 613033.0,
-      "time_ns_median": 855938.5,
+      "time_ns_min": 629746.0,
+      "time_ns_median": 671676.0,
       "bm_evals": 1,
-      "bm_samples": 1020,
+      "bm_samples": 207,
       "alloc_bytes_min": 837744,
       "alloc_bytes_max": 837744,
       "counters": {
@@ -3525,7 +3526,7 @@
           0.0
         ]
       },
-      "spread": 0.000252841201044642
+      "spread": 0.005096591950354834
     },
     "laws/concentrations.mt": {
       "group": "laws",
@@ -3534,10 +3535,10 @@
         "scheme"
       ],
       "control": false,
-      "time_ns_min": 6658.0,
-      "time_ns_median": 9871.8,
-      "bm_evals": 5,
-      "bm_samples": 10000,
+      "time_ns_min": 6779.75,
+      "time_ns_median": 7342.25,
+      "bm_evals": 4,
+      "bm_samples": 6017,
       "alloc_bytes_min": 7984,
       "alloc_bytes_max": 7984,
       "counters": {
@@ -3565,7 +3566,7 @@
           0.0
         ]
       },
-      "spread": 0.012586362270952266
+      "spread": 0.0014728082771825178
     },
     "laws/concentrations.sc": {
       "group": "laws",
@@ -3574,10 +3575,10 @@
         "scheme"
       ],
       "control": false,
-      "time_ns_min": 79977.0,
-      "time_ns_median": 89357.0,
+      "time_ns_min": 71768.0,
+      "time_ns_median": 74448.0,
       "bm_evals": 1,
-      "bm_samples": 10000,
+      "bm_samples": 2891,
       "alloc_bytes_min": 34688,
       "alloc_bytes_max": 34688,
       "counters": {
@@ -3605,7 +3606,7 @@
           0.0
         ]
       },
-      "spread": 0.023348679309797407
+      "spread": 0.0011286367183145692
     },
     "laws/homogenized.step": {
       "group": "laws",
@@ -3613,10 +3614,10 @@
         "material_law"
       ],
       "control": false,
-      "time_ns_min": 144270.0,
-      "time_ns_median": 234947.0,
+      "time_ns_min": 153425.0,
+      "time_ns_median": 170130.0,
       "bm_evals": 1,
-      "bm_samples": 3713,
+      "bm_samples": 936,
       "alloc_bytes_min": 256432,
       "alloc_bytes_max": 256432,
       "counters": {
@@ -3644,7 +3645,7 @@
           41188.68182996934
         ]
       },
-      "spread": 0.018049490538573507
+      "spread": 0.015069252077562326
     },
     "laws/laminate.conductivity.kernel": {
       "group": "laws",
@@ -3653,8 +3654,8 @@
         "conduction"
       ],
       "control": false,
-      "time_ns_min": 53.551269035533,
-      "time_ns_median": 55.246700507614214,
+      "time_ns_min": 53.30862944162437,
+      "time_ns_median": 54.699492385786805,
       "bm_evals": 985,
       "bm_samples": 10000,
       "alloc_bytes_min": 0,
@@ -3684,7 +3685,7 @@
           0.0
         ]
       },
-      "spread": 3.791469194315544e-5
+      "spread": 0.0018818430656933312
     },
     "laws/laminate.homogenize": {
       "group": "laws",
@@ -3692,10 +3693,10 @@
         "laminate"
       ],
       "control": false,
-      "time_ns_min": 15299.0,
-      "time_ns_median": 22660.0,
+      "time_ns_min": 15430.0,
+      "time_ns_median": 16839.0,
       "bm_evals": 1,
-      "bm_samples": 10000,
+      "bm_samples": 6146,
       "alloc_bytes_min": 20272,
       "alloc_bytes_max": 20272,
       "counters": {
@@ -3723,7 +3724,7 @@
           0.0
         ]
       },
-      "spread": 0.0033335512124975488
+      "spread": 0.012832145171743357
     },
     "laws/laminate.stiffness.kernel": {
       "group": "laws",
@@ -3731,9 +3732,9 @@
         "laminate"
       ],
       "control": false,
-      "time_ns_min": 310.5131578947368,
-      "time_ns_median": 321.0,
-      "bm_evals": 228,
+      "time_ns_min": 311.5042016806723,
+      "time_ns_median": 321.3781512605042,
+      "bm_evals": 238,
       "bm_samples": 10000,
       "alloc_bytes_min": 0,
       "alloc_bytes_max": 0,
@@ -3762,7 +3763,7 @@
           1.3497522206638617
         ]
       },
-      "spread": 0.004918720414577155
+      "spread": 0.00021385715712920634
     },
     "laws/microcracked.step": {
       "group": "laws",
@@ -3771,10 +3772,10 @@
         "cracks"
       ],
       "control": false,
-      "time_ns_min": 17189.0,
-      "time_ns_median": 25779.0,
+      "time_ns_min": 17569.0,
+      "time_ns_median": 19400.0,
       "bm_evals": 1,
-      "bm_samples": 10000,
+      "bm_samples": 4330,
       "alloc_bytes_min": 30592,
       "alloc_bytes_max": 30592,
       "counters": {
@@ -3792,17 +3793,17 @@
         "sum": 402.9593017630814,
         "maxabs": 51.75,
         "head": [
-          -1.1250000000000001e-7,
+          -1.1250000000000001e-07,
           0.0,
           0.0,
           0.0,
-          -1.1250000000000001e-7,
+          -1.1250000000000001e-07,
           0.0,
           0.0,
           0.0
         ]
       },
-      "spread": 0.02335227272727273
+      "spread": 0.00461039330639194
     },
     "laws/polycrystal.step": {
       "group": "laws",
@@ -3811,10 +3812,10 @@
         "polycrystal"
       ],
       "control": false,
-      "time_ns_min": 1809.9,
-      "time_ns_median": 2553.9,
+      "time_ns_min": 1708.9,
+      "time_ns_median": 2007.0,
       "bm_evals": 10,
-      "bm_samples": 10000,
+      "bm_samples": 1973,
       "alloc_bytes_min": 4232,
       "alloc_bytes_max": 4232,
       "counters": {
@@ -3829,7 +3830,7 @@
       "checksum": {
         "n": 90,
         "sha256": "f182c719af1ea8e58f18bfed4df357b20817a20b5c62c5e659271cae98478c16",
-        "sum": 1.8607325912697143e6,
+        "sum": 1860732.5912697143,
         "maxabs": 221234.8352895869,
         "head": [
           2.0311764888017736,
@@ -3842,7 +3843,7 @@
           -0.05829200721810797
         ]
       },
-      "spread": 5.524861878448014e-5
+      "spread": 0.011053240740740688
     },
     "laws/poroelastic.step": {
       "group": "laws",
@@ -3852,10 +3853,10 @@
         "poro"
       ],
       "control": false,
-      "time_ns_min": 14519.0,
-      "time_ns_median": 21134.0,
+      "time_ns_min": 15090.0,
+      "time_ns_median": 17729.0,
       "bm_evals": 1,
-      "bm_samples": 10000,
+      "bm_samples": 5361,
       "alloc_bytes_min": 28280,
       "alloc_bytes_max": 28280,
       "counters": {
@@ -3883,7 +3884,7 @@
           0.0
         ]
       },
-      "spread": 0.028894388335228414
+      "spread": 0.0006622516556291391
     },
     "schemes/asc.stiffness": {
       "group": "schemes",
@@ -3892,8 +3893,8 @@
         "dedup"
       ],
       "control": false,
-      "time_ns_min": 5386.5,
-      "time_ns_median": 5949.833333333333,
+      "time_ns_min": 5119.833333333333,
+      "time_ns_median": 5774.666666666667,
       "bm_evals": 6,
       "bm_samples": 10000,
       "alloc_bytes_min": 2960,
@@ -3923,7 +3924,7 @@
           0.0
         ]
       },
-      "spread": 0.004619791185438418
+      "spread": 0.010058921188840783
     },
     "schemes/mt.aniso_matrix": {
       "group": "schemes",
@@ -3933,10 +3934,10 @@
         "quadrature"
       ],
       "control": false,
-      "time_ns_min": 850949.0,
-      "time_ns_median": 868899.0,
+      "time_ns_min": 797179.0,
+      "time_ns_median": 815959.5,
       "bm_evals": 1,
-      "bm_samples": 1147,
+      "bm_samples": 338,
       "alloc_bytes_min": 268176,
       "alloc_bytes_max": 268176,
       "counters": {
@@ -3964,7 +3965,7 @@
           2.9165168708973503
         ]
       },
-      "spread": 0.0028475038640510255
+      "spread": 0.0006218071269627354
     },
     "schemes/mt.conductivity.iso2": {
       "group": "schemes",
@@ -3974,10 +3975,10 @@
         "conductivity"
       ],
       "control": false,
-      "time_ns_min": 880.439393939394,
-      "time_ns_median": 1275.590909090909,
-      "bm_evals": 66,
-      "bm_samples": 9820,
+      "time_ns_min": 876.7936507936508,
+      "time_ns_median": 942.8253968253969,
+      "bm_evals": 63,
+      "bm_samples": 3643,
       "alloc_bytes_min": 896,
       "alloc_bytes_max": 896,
       "counters": {
@@ -4005,7 +4006,7 @@
           0.0
         ]
       },
-      "spread": 0.2993695385590705
+      "spread": 0.007855512787405669
     },
     "schemes/mt.crack.penny": {
       "group": "schemes",
@@ -4015,10 +4016,10 @@
         "cod"
       ],
       "control": false,
-      "time_ns_min": 2948.0,
-      "time_ns_median": 3492.0,
+      "time_ns_min": 1645.0,
+      "time_ns_median": 1803.9,
       "bm_evals": 10,
-      "bm_samples": 10000,
+      "bm_samples": 3093,
       "alloc_bytes_min": 3632,
       "alloc_bytes_max": 3632,
       "counters": {
@@ -4046,7 +4047,7 @@
           0.0
         ]
       },
-      "spread": 0.000982751025111014
+      "spread": 0.02492401215805471
     },
     "schemes/mt.crack.penny.tri": {
       "group": "schemes",
@@ -4056,10 +4057,10 @@
         "cod"
       ],
       "control": false,
-      "time_ns_min": 327615.0,
-      "time_ns_median": 341795.0,
+      "time_ns_min": 304317.0,
+      "time_ns_median": 308191.0,
       "bm_evals": 1,
-      "bm_samples": 2915,
+      "bm_samples": 1208,
       "alloc_bytes_min": 57408,
       "alloc_bytes_max": 57408,
       "counters": {
@@ -4087,7 +4088,7 @@
           2.912562498233145
         ]
       },
-      "spread": 0.0007960326464883066
+      "spread": 0.0005126233499935922
     },
     "schemes/mt.iso2.sphere": {
       "group": "schemes",
@@ -4096,10 +4097,10 @@
         "dedup"
       ],
       "control": false,
-      "time_ns_min": 895.1451612903226,
-      "time_ns_median": 1501.9193548387098,
-      "bm_evals": 62,
-      "bm_samples": 9503,
+      "time_ns_min": 895.8275862068965,
+      "time_ns_median": 989.2758620689655,
+      "bm_evals": 58,
+      "bm_samples": 5606,
       "alloc_bytes_min": 1104,
       "alloc_bytes_max": 1104,
       "counters": {
@@ -4127,7 +4128,7 @@
           0.0
         ]
       },
-      "spread": 0.5086795280672648
+      "spread": 0.020617484184211193
     },
     "schemes/mt.porous.oblate.isosym": {
       "group": "schemes",
@@ -4137,8 +4138,8 @@
         "symmetrize"
       ],
       "control": false,
-      "time_ns_min": 1266.0,
-      "time_ns_median": 1639.0,
+      "time_ns_min": 996.9,
+      "time_ns_median": 1127.9,
       "bm_evals": 10,
       "bm_samples": 10000,
       "alloc_bytes_min": 1104,
@@ -4168,7 +4169,7 @@
           0.0
         ]
       },
-      "spread": 0.03949447077409163
+      "spread": 0.014143845922359337
     },
     "schemes/mt.theta_binned_ti.n20": {
       "group": "schemes",
@@ -4178,10 +4179,10 @@
         "symmetrize"
       ],
       "control": false,
-      "time_ns_min": 36719.0,
-      "time_ns_median": 74469.0,
+      "time_ns_min": 37559.0,
+      "time_ns_median": 41749.0,
       "bm_evals": 1,
-      "bm_samples": 10000,
+      "bm_samples": 1763,
       "alloc_bytes_min": 72064,
       "alloc_bytes_max": 72064,
       "counters": {
@@ -4209,7 +4210,7 @@
           0.0
         ]
       },
-      "spread": 0.003554952510176391
+      "spread": 0.0034228401613245595
     },
     "schemes/sc.multi_axis_ti": {
       "group": "schemes",
@@ -4219,12 +4220,12 @@
         "symmetrize"
       ],
       "control": false,
-      "time_ns_min": 962408.0,
-      "time_ns_median": 992202.5,
+      "time_ns_min": 776207.0,
+      "time_ns_median": 800806.0,
       "bm_evals": 1,
-      "bm_samples": 992,
-      "alloc_bytes_min": 367792,
-      "alloc_bytes_max": 367792,
+      "bm_samples": 387,
+      "alloc_bytes_min": 358480,
+      "alloc_bytes_max": 358480,
       "counters": {
         "hill_calls": 32,
         "cod_calls": 0,
@@ -4250,7 +4251,7 @@
           -5.0182548284160194e-18
         ]
       },
-      "spread": 0.004429548252283566
+      "spread": 0.0066657476678257215
     },
     "schemes/sc.newton": {
       "group": "schemes",
@@ -4259,8 +4260,8 @@
         "newton"
       ],
       "control": false,
-      "time_ns_min": 25730.0,
-      "time_ns_median": 36130.0,
+      "time_ns_min": 26389.0,
+      "time_ns_median": 29909.0,
       "bm_evals": 1,
       "bm_samples": 10000,
       "alloc_bytes_min": 19296,
@@ -4290,7 +4291,7 @@
           0.0
         ]
       },
-      "spread": 0.01671200932763311
+      "spread": 0.0007578915457198075
     },
     "schemes/sc.porous.oblate.phi15": {
       "group": "schemes",
@@ -4299,10 +4300,10 @@
         "dedup"
       ],
       "control": false,
-      "time_ns_min": 238177.0,
-      "time_ns_median": 247417.0,
+      "time_ns_min": 200212.0,
+      "time_ns_median": 207312.0,
       "bm_evals": 1,
-      "bm_samples": 4009,
+      "bm_samples": 1039,
       "alloc_bytes_min": 89312,
       "alloc_bytes_max": 89312,
       "counters": {
@@ -4330,7 +4331,7 @@
           0.0
         ]
       },
-      "spread": 0.001721408868194662
+      "spread": 0.003761013325874573
     },
     "schemes/sc.porous.sphere.phi30": {
       "group": "schemes",
@@ -4339,8 +4340,8 @@
         "dedup"
       ],
       "control": false,
-      "time_ns_min": 24690.0,
-      "time_ns_median": 30110.0,
+      "time_ns_min": 19889.0,
+      "time_ns_median": 21339.0,
       "bm_evals": 1,
       "bm_samples": 10000,
       "alloc_bytes_min": 17008,
@@ -4370,7 +4371,7 @@
           0.0
         ]
       },
-      "spread": 0.0024706358849736734
+      "spread": 0.011111669767208005
     },
     "sens/mt.dC_df": {
       "group": "schemes",
@@ -4379,10 +4380,10 @@
         "mt"
       ],
       "control": false,
-      "time_ns_min": 1556.9,
-      "time_ns_median": 2576.0,
+      "time_ns_min": 1593.9,
+      "time_ns_median": 1889.9,
       "bm_evals": 10,
-      "bm_samples": 10000,
+      "bm_samples": 5965,
       "alloc_bytes_min": 3536,
       "alloc_bytes_max": 3536,
       "counters": {
@@ -4403,7 +4404,7 @@
           63.81832890092859
         ]
       },
-      "spread": 0.009038253452994601
+      "spread": 0.020766672940585925
     },
     "sens/sc.dC_dCi": {
       "group": "schemes",
@@ -4412,8 +4413,8 @@
         "sc"
       ],
       "control": false,
-      "time_ns_min": 18840.0,
-      "time_ns_median": 26459.0,
+      "time_ns_min": 17140.0,
+      "time_ns_median": 20019.0,
       "bm_evals": 1,
       "bm_samples": 10000,
       "alloc_bytes_min": 19488,
@@ -4436,7 +4437,7 @@
           0.11765597265775914
         ]
       },
-      "spread": 0.005254777070063694
+      "spread": 0.021633654888977682
     },
     "sens/sc.multi_axis_ti.dual": {
       "group": "schemes",
@@ -4446,12 +4447,12 @@
         "symmetrize"
       ],
       "control": false,
-      "time_ns_min": 2.491917e6,
-      "time_ns_median": 2.520452e6,
+      "time_ns_min": 2184322.0,
+      "time_ns_median": 2391683.0,
       "bm_evals": 1,
-      "bm_samples": 396,
-      "alloc_bytes_min": 667552,
-      "alloc_bytes_max": 667552,
+      "bm_samples": 105,
+      "alloc_bytes_min": 658240,
+      "alloc_bytes_max": 658240,
       "counters": {
         "hill_calls": 32,
         "cod_calls": 0,
@@ -4470,7 +4471,7 @@
           37.67852286945922
         ]
       },
-      "spread": 1.3242641305002107e-5
+      "spread": 0.004753877862329821
     }
   }
 }
