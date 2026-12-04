@@ -23,29 +23,14 @@ package.
 | `bench_suite.jl` | every case |
 
 ```bash
-JULIA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 julia --heap-size-hint=1G --project=scripts/bench scripts/bench/bench_suite.jl --quick --filter=schemes,alv
+JULIA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 julia --project=scripts/bench scripts/bench/bench_suite.jl --quick --filter=schemes,alv
 julia --project=scripts/bench scripts/bench/bench_suite.jl --history
-JULIA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 julia --heap-size-hint=1G --project=scripts/bench scripts/bench/bench_suite.jl --record
+julia --project=scripts/bench scripts/bench/bench_suite.jl --record
 julia --project=scripts/bench scripts/bench/bench_suite.jl --profile=kernels/hill.residues.tri.321
 ```
 
 Times are measured alone on the machine, with one thread. The reference is the
 latest entry of `history/<machine>/` recorded on the same machine sheet.
-
-## The heap target of a timed run
-
-A timed run is launched with `--heap-size-hint=1G`, and the suite refuses to
-time without it. A case that allocates is timed in the allocation regime of its
-process: under a large heap target the collector runs rarely, and each call
-writes to pages it has not touched yet. The same sources then give two times.
-
-| Case | Collector recycling | Collector rare or off |
-|---|---|---|
-| `schemes/mt.iso2.sphere` (1.08 KiB per call) | 0.90 µs | 1.08 to 1.43 µs |
-| `cracks/arc.rice.K` (5.16 KiB per call) | 5.5 µs | 7.5 µs |
-
-Which regime a process falls in depends on what it allocated before, not on the
-sources under test. One fixed target puts every timed run in the first one.
 
 ## The work channel
 
