@@ -18,6 +18,13 @@ thread), with results compared bit for bit.
   singleton no method received: the automatic choice is `method = :auto`.
 - `MeanFieldHomogenization.Cracks.BfromH` and `HfromB`, unexported aliases, are
   removed: call `cod_from_compliance` and `compliance_from_cod`.
+- A `method` symbol that is not one of `:auto`, `:analytical`, `:residues`,
+  `:decuhr`, `:nestedquadgk` (or, for a pair operator, `:auto`, `:analytical`,
+  `:multipole`, `:quadrature`) throws an `ArgumentError` that lists them. A
+  misspelled symbol was read as the closed form whenever one existed
+  (isotropic reference, conduction, plane elasticity, cylinder) and as the
+  multipole expansion for a pair, so `method = :residue` returned a result
+  that was not the one asked for.
 - `TensND = "0.19.1"` is required (it was `"0.18.1, 0.19"`).
 - Below 1.0 the resolver treats a minor release as breaking: a package whose
   compat bound is `MeanFieldHomogenization = "0.32"` must widen it to install
@@ -104,6 +111,9 @@ Results bit-identical.
   the Ponte Castañeda-Willis estimate with a single distribution shape calls
   Maxwell's closure; the two cubatures of the elliptic crack opening share
   their integrand. Unused internal helpers are removed.
+- No internal name of TensND is called any more: the canonical components of
+  an axis come from `TensND.canonical_vector`, a tensor of the same class from
+  `TensND.rebuild`.
 - `scripts/bench/`: 112 cases on TensND's harness, with a history per machine
   (`scripts/bench/README.md`).
 

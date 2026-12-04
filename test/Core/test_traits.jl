@@ -79,6 +79,25 @@ end
     @test all(isfinite, get_array(cod_tensor(PennyCrack(1.0), C_iso; method = :nestedquadgk)))
 end
 
+@testset "Core — an unknown method symbol is refused by name" begin
+    # A misspelled symbol was read as the closed form (isotropic reference,
+    # plane elasticity, conduction) or as the multipole expansion (a pair).
+    C_iso = TensISO{3}(30.0, 12.0)
+    K_iso = TensISO{3}(2.0)
+    C_plane = TensISO{2}(30.0, 12.0)
+    @test_throws "unknown method :residue;" hill_tensor(Ellipsoid(1.0, 0.6, 0.3), C_iso; method = :residue)
+    @test_throws ArgumentError hill_tensor(Ellipsoid(1.0, 0.6, 0.3), K_iso; method = :residue)
+    @test_throws ArgumentError hill_tensor(Ellipsoid(1.0, 0.6), C_plane; method = :residue)
+    @test_throws ArgumentError hill_tensor(Cylinder(1.0, 0.6), C_iso; method = :residue)
+    @test_throws ArgumentError cod_tensor(PennyCrack(1.0), C_iso; method = :residue)
+    @test_throws "unknown method :multipoles;" interaction_tensor(
+        Ellipsoid(1.0), Ellipsoid(0.7), [1.0, 2.0, 3.0], C_iso; method = :multipoles
+    )
+    # The closed form is what every known symbol selects there.
+    P = hill_tensor(Ellipsoid(1.0, 0.6, 0.3), K_iso)
+    @test all(hill_tensor(Ellipsoid(1.0, 0.6, 0.3), K_iso; method = m) == P for m in MeanFieldHomogenization.Core._KERNEL_METHODS)
+end
+
 @testset "DECUHR seam — the message a missing extension gives" begin
     # The extension's method takes vector bounds; any other call reaches the
     # core fallback, the one a session without `DECUHR` and `Integrals` meets.

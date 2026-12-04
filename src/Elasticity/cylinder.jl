@@ -182,7 +182,7 @@ MFH_Core.newton_potential_3d_cylinder(cyl::Cylinder) =
 # Isotropic matrix → closed-form `Analytical` (Mura 1987 §11.22).  These
 # explicit rules disambiguate against the generic
 # `AbstractEllipsoidalInclusion + TensISO` rule in Core/dispatch.jl.
-MFH_Core._resolve_algo(::Val, ::Cylinder, ::TensND.TensISO) = MFH_Core.Analytical()
+MFH_Core._resolve_algo(m::Val, ::Cylinder, ::TensND.TensISO) = MFH_Core._closed_form(m)
 MFH_Core._resolve_algo(::Val{:auto}, ::Cylinder, ::TensND.TensISO) = MFH_Core.Analytical()
 MFH_Core._resolve_algo(::Val{:residues}, ::Cylinder, ::TensND.TensISO) = MFH_Core.Analytical()
 MFH_Core._resolve_algo(::Val{:decuhr}, ::Cylinder, ::TensND.TensISO) = MFH_Core.Analytical()

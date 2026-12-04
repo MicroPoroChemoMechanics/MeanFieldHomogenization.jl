@@ -85,5 +85,6 @@ _resolve_pair_algo(::Val{:analytical}, _, _, ::TensND.AbstractTens) = Analytical
 _resolve_pair_algo(::Val{:multipole}, _, _, ::TensND.AbstractTens) = Multipole()
 _resolve_pair_algo(::Val{:quadrature}, _, _, ::TensND.AbstractTens) = NestedQuadGK()
 
-# Catch-all for an unknown method symbol on a supported reference.
-_resolve_pair_algo(::Val, _, _, ::TensND.AbstractTens) = Multipole()
+# Any other symbol is a mistake, refused by name.
+_resolve_pair_algo(::Val{M}, _, _, ::TensND.AbstractTens) where {M} =
+    _unknown_method(M, (:auto, :analytical, :multipole, :quadrature))
