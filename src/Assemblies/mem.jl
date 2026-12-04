@@ -230,6 +230,9 @@ function _mem_scalar_system(R::Vector{T}, ζ̂::Matrix{T}, X::Vector, boundary, 
     M = zeros(Complex{T}, N * n, N * n)
     B = zeros(Complex{T}, N * n, 3)
     norms = [solid_harmonic_norm(n, m) for n in 1:nmax for m in (-n):n]
+    # What a particle receives from its own images does not depend on where it
+    # stands: one table for every diagonal block.
+    Y_self = _mem_translation(boundary, zero(first(X)), true, 2 * nmax)
     for q in 1:N
         oq = (q - 1) * n
         for i in 1:n
@@ -237,7 +240,7 @@ function _mem_scalar_system(R::Vector{T}, ζ̂::Matrix{T}, X::Vector, boundary, 
         end
         _mem_remote_gradient!(B, oq, R[q])
         for p in 1:N
-            Y = _mem_translation(boundary, X[q] - X[p], p == q, 2 * nmax)
+            Y = p == q ? Y_self : _mem_translation(boundary, X[q] - X[p], false, 2 * nmax)
             Y === nothing && continue
             _mem_couple!(M, oq, (p - 1) * n, Y, R[q], R[p], view(ζ̂, p, :), norms, nmax)
             _mem_background!(M, oq, (p - 1) * n, boundary, ζ̂[p, 1] * R[q] * R[p]^2)
