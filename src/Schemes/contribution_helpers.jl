@@ -54,37 +54,16 @@ rotation, so the two orders coincide exactly).
 """
 function _phase_stress_strain_average(
         rve::RVE, name::Symbol, prop::Symbol,
-        P₀::TensND.AbstractTens{4},
-        A_dil::TensND.AbstractTens{4}; kw...
+        P₀::TensND.AbstractTens, A_dil::TensND.AbstractTens; kw...
     )
     geom = rve.phases[name].geometry
     P_i = phase_property(rve, name, prop)
     sym = phase_symmetrize(rve, name)
     if MFH_Core.is_homogeneous_inclusion(geom)
-        _average_commutes(sym, P_i) && return P_i ⊡ A_dil
+        _average_commutes(sym, P_i) && return _compose(P_i, A_dil)
         P₀_proj = _project_matrix(P₀, sym)
         A_raw = MFH_Core.gradient_gradient_concentration(geom, P_i, P₀_proj; kw...)
-        return _apply_symmetrize(P_i ⊡ A_raw, sym)
-    end
-    P₀_proj = _project_matrix(P₀, sym)
-    return _apply_symmetrize(
-        MFH_Core.flux_gradient_concentration(geom, P_i, P₀_proj; kw...), sym
-    )
-end
-
-function _phase_stress_strain_average(
-        rve::RVE, name::Symbol, prop::Symbol,
-        P₀::TensND.AbstractTens{2},
-        A_dil::TensND.AbstractTens{2}; kw...
-    )
-    geom = rve.phases[name].geometry
-    P_i = phase_property(rve, name, prop)
-    sym = phase_symmetrize(rve, name)
-    if MFH_Core.is_homogeneous_inclusion(geom)
-        _average_commutes(sym, P_i) && return P_i ⋅ A_dil
-        P₀_proj = _project_matrix(P₀, sym)
-        A_raw = MFH_Core.gradient_gradient_concentration(geom, P_i, P₀_proj; kw...)
-        return _apply_symmetrize(P_i ⋅ A_raw, sym)
+        return _apply_symmetrize(_compose(P_i, A_raw), sym)
     end
     P₀_proj = _project_matrix(P₀, sym)
     return _apply_symmetrize(
@@ -110,35 +89,15 @@ end
 
 # A phase with a volume: its contribution weighted by its fraction. A crack
 # family: its contribution per unit density, times the density.
-function _stiffness_contribution(
-        ::AbstractAmount, rve, name, prop, P₀::TensND.AbstractTens{4}, sym; kw...
-    )
+function _stiffness_contribution(::AbstractAmount, rve, name, prop, P₀::TensND.AbstractTens, sym; kw...)
     geom = rve.phases[name].geometry
     N = MFH_Core.property_contribution(geom, phase_property(rve, name, prop), P₀; kw...)
     return volume_fraction(rve, name) * _apply_symmetrize(N, sym)
 end
 
-function _stiffness_contribution(
-        a::CrackDensity, rve, name, prop, P₀::TensND.AbstractTens{4}, sym; kw...
-    )
+function _stiffness_contribution(a::CrackDensity, rve, name, prop, P₀::TensND.AbstractTens, sym; kw...)
     geom = rve.phases[name].geometry
-    N = MFH_Core.property_contribution(geom, P₀; K_interface = _crack_interface_K4(rve, name), kw...)
-    return _apply_symmetrize(MFH_Core.delta_property(geom, N, amount_value(a)), sym)
-end
-
-function _stiffness_contribution(
-        ::AbstractAmount, rve, name, prop, P₀::TensND.AbstractTens{2}, sym; kw...
-    )
-    geom = rve.phases[name].geometry
-    N = MFH_Core.property_contribution(geom, phase_property(rve, name, prop), P₀; kw...)
-    return volume_fraction(rve, name) * _apply_symmetrize(N, sym)
-end
-
-function _stiffness_contribution(
-        a::CrackDensity, rve, name, prop, P₀::TensND.AbstractTens{2}, sym; kw...
-    )
-    geom = rve.phases[name].geometry
-    N = MFH_Core.property_contribution(geom, P₀; α_interface = _crack_interface_α(rve, name), kw...)
+    N = MFH_Core.property_contribution(geom, P₀; _crack_interface_kw(rve, name, P₀)..., kw...)
     return _apply_symmetrize(MFH_Core.delta_property(geom, N, amount_value(a)), sym)
 end
 
@@ -160,6 +119,16 @@ function _crack_interface_α(rve::RVE, name::Symbol)
     props = rve.phases[name].properties
     return haskey(props, :α_interface) ? props[:α_interface] : nothing
 end
+
+# The interface keyword of the property's order, as the crack kernels take it.
+_crack_interface_kw(rve::RVE, name::Symbol, ::TensND.AbstractTens{4}) =
+    (; K_interface = _crack_interface_K4(rve, name))
+_crack_interface_kw(rve::RVE, name::Symbol, ::TensND.AbstractTens{2}) =
+    (; α_interface = _crack_interface_α(rve, name))
+
+# The product of two tensors of a property's order: `⊡` at order 4, `⋅` at order 2.
+_compose(A::TensND.AbstractTens{4}, B) = A ⊡ B
+_compose(A::TensND.AbstractTens{2}, B) = A ⋅ B
 
 # ── Compliance / resistivity contribution ────────────────────────────────────
 #
@@ -190,36 +159,16 @@ function _phase_compliance_contribution(
 end
 
 # As `_stiffness_contribution`, for the compliance (resistivity for `:K`).
-function _compliance_contribution(
-        ::AbstractAmount, rve, name, prop, P₀::TensND.AbstractTens{4}, sym; kw...
-    )
+function _compliance_contribution(::AbstractAmount, rve, name, prop, P₀::TensND.AbstractTens, sym; kw...)
     geom = rve.phases[name].geometry
     H = inverse_property_contribution(geom, phase_property(rve, name, prop), P₀; kw...)
     return volume_fraction(rve, name) * _apply_symmetrize(H, sym)
 end
 
-function _compliance_contribution(
-        a::CrackDensity, rve, name, prop, P₀::TensND.AbstractTens{4}, sym; kw...
-    )
+function _compliance_contribution(a::CrackDensity, rve, name, prop, P₀::TensND.AbstractTens, sym; kw...)
     geom = rve.phases[name].geometry
-    H = inverse_property_contribution(geom, P₀; K_interface = _crack_interface_K4(rve, name), kw...)
+    H = inverse_property_contribution(geom, P₀; _crack_interface_kw(rve, name, P₀)..., kw...)
     return _apply_symmetrize(delta_inverse_property(geom, H, amount_value(a)), sym)
-end
-
-function _compliance_contribution(
-        ::AbstractAmount, rve, name, prop, P₀::TensND.AbstractTens{2}, sym; kw...
-    )
-    geom = rve.phases[name].geometry
-    R = MFH_Core.inverse_property_contribution(geom, phase_property(rve, name, prop), P₀; kw...)
-    return volume_fraction(rve, name) * _apply_symmetrize(R, sym)
-end
-
-function _compliance_contribution(
-        a::CrackDensity, rve, name, prop, P₀::TensND.AbstractTens{2}, sym; kw...
-    )
-    geom = rve.phases[name].geometry
-    R = inverse_property_contribution(geom, P₀; α_interface = _crack_interface_α(rve, name), kw...)
-    return _apply_symmetrize(delta_inverse_property(geom, R, amount_value(a)), sym)
 end
 
 # ── Strain-strain concentration (Mori-Tanaka, SC, …) ──────────────────────────
@@ -238,25 +187,9 @@ infinitely compliant in its normal direction); the helper returns the
 zero tensor as a placeholder — schemes that need crack handling should
 short-circuit on `geom isa AbstractCrack`.
 """
-function _phase_dilute_concentration(
-        rve::RVE, name::Symbol, prop::Symbol,
-        P₀::TensND.AbstractTens{4}; kw...
-    )
+function _phase_dilute_concentration(rve::RVE, name::Symbol, prop::Symbol, P₀::TensND.AbstractTens; kw...)
     geom = rve.phases[name].geometry
     geom isa MFH_Core.AbstractCrack && return zero(P₀)   # caller must handle cracks separately
-    P_i = phase_property(rve, name, prop)
-    sym = phase_symmetrize(rve, name)
-    P₀_proj = _project_matrix(P₀, sym)
-    A = MFH_Core.gradient_gradient_concentration(geom, P_i, P₀_proj; kw...)
-    return _apply_symmetrize(A, sym)
-end
-
-function _phase_dilute_concentration(
-        rve::RVE, name::Symbol, prop::Symbol,
-        P₀::TensND.AbstractTens{2}; kw...
-    )
-    geom = rve.phases[name].geometry
-    geom isa MFH_Core.AbstractCrack && return zero(P₀)
     P_i = phase_property(rve, name, prop)
     sym = phase_symmetrize(rve, name)
     P₀_proj = _project_matrix(P₀, sym)
@@ -418,23 +351,10 @@ end
 `(_phase_compliance_contribution, _phase_stiffness_contribution)` for a
 `CrackDensity` phase, sharing one `cod_tensor` solve.
 """
-function _phase_compliance_and_contribution(
-        rve::RVE, name::Symbol, prop::Symbol,
-        P₀::TensND.AbstractTens{4}; kw...
-    )
+function _phase_compliance_and_contribution(rve::RVE, name::Symbol, prop::Symbol, P₀::TensND.AbstractTens; kw...)
     return _compliance_and_contribution(
         rve.phases[name].geometry, P₀, phase_symmetrize(rve, name),
-        amount_value(rve.amounts[name]), (; K_interface = _crack_interface_K4(rve, name), kw...)
-    )
-end
-
-function _phase_compliance_and_contribution(
-        rve::RVE, name::Symbol, prop::Symbol,
-        P₀::TensND.AbstractTens{2}; kw...
-    )
-    return _compliance_and_contribution(
-        rve.phases[name].geometry, P₀, phase_symmetrize(rve, name),
-        amount_value(rve.amounts[name]), (; α_interface = _crack_interface_α(rve, name), kw...)
+        amount_value(rve.amounts[name]), (; _crack_interface_kw(rve, name, P₀)..., kw...)
     )
 end
 

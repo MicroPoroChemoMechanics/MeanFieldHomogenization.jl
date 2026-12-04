@@ -466,10 +466,7 @@ _reconstruct_tens(::_FullLayout, proto::TensND.TensCubic, u) = TensND.from_vecto
 
 # Dilute correction `(C_i − C) ⊡ A_dil(C)` for a solid inclusion phase
 # (symmetrize honored through `_phase_dilute_concentration`).
-function _diff_dilute_correction(
-        rve::RVE, name::Symbol, prop::Symbol,
-        P_curr::TensND.AbstractTens{4}; kw...
-    )
+function _diff_dilute_correction(rve::RVE, name::Symbol, prop::Symbol, P_curr::TensND.AbstractTens; kw...)
     geom = rve.phases[name].geometry
     P_i = phase_property(rve, name, prop)
     sym = phase_symmetrize(rve, name)
@@ -478,49 +475,14 @@ function _diff_dilute_correction(
     return _apply_symmetrize(N, sym)
 end
 
-function _diff_dilute_correction(
-        rve::RVE, name::Symbol, prop::Symbol,
-        P_curr::TensND.AbstractTens{2}; kw...
-    )
-    geom = rve.phases[name].geometry
-    P_i = phase_property(rve, name, prop)
-    sym = phase_symmetrize(rve, name)
-    P₀_proj = _project_matrix(P_curr, sym)
-    N = MFH_Core.property_contribution(geom, P_i, P₀_proj; kw...)
-    return _apply_symmetrize(N, sym)
-end
-
-# Crack contribution kernel **per unit density** : returns
-# `delta_property(geom, N, 1.0)`, of either order,
-# so the RHS multiplies by `dε/dτ` directly.
-function _diff_crack_density_kernel(
-        rve::RVE, name::Symbol, prop::Symbol,
-        P_curr::TensND.AbstractTens{4}; kw...
-    )
+# Crack contribution kernel **per unit density**, of either order, so the RHS
+# multiplies by `dε/dτ` directly.
+function _diff_crack_density_kernel(rve::RVE, name::Symbol, prop::Symbol, P_curr::TensND.AbstractTens; kw...)
     geom = rve.phases[name].geometry
     sym = phase_symmetrize(rve, name)
     P₀_proj = _project_matrix(P_curr, sym)
-    K_int = _crack_interface_K4(rve, name)
-    N = MFH_Core.property_contribution(
-        geom, P₀_proj;
-        K_interface = K_int, kw...
-    )
-    return _apply_symmetrize(MFH_Core.delta_property(geom, N, 1.0), sym)
-end
-
-function _diff_crack_density_kernel(
-        rve::RVE, name::Symbol, prop::Symbol,
-        P_curr::TensND.AbstractTens{2}; kw...
-    )
-    geom = rve.phases[name].geometry
-    sym = phase_symmetrize(rve, name)
-    P₀_proj = _project_matrix(P_curr, sym)
-    α_int = _crack_interface_α(rve, name)
-    N = MFH_Core.property_contribution(
-        geom, P₀_proj;
-        α_interface = α_int, kw...
-    )
-    return _apply_symmetrize(MFH_Core.delta_property(geom, N, 1.0), sym)
+    N = MFH_Core.property_contribution(geom, P₀_proj; _crack_interface_kw(rve, name, P_curr)..., kw...)
+    return _apply_symmetrize(_delta_primal(geom, N), sym)
 end
 
 # ── Dual (compliance-side) per-phase kernels ────────────────────────────────
@@ -532,10 +494,7 @@ end
 # `ℍ = −𝕊 : 𝐍 : 𝕊`, which holds for heterogeneous inclusions and voids alike.
 
 # Unit-amount compliance contribution `ℍ_i(C)` of a solid inclusion phase.
-function _diff_compliance_correction(
-        rve::RVE, name::Symbol, prop::Symbol,
-        P_curr::TensND.AbstractTens{4}; kw...
-    )
+function _diff_compliance_correction(rve::RVE, name::Symbol, prop::Symbol, P_curr::TensND.AbstractTens; kw...)
     geom = rve.phases[name].geometry
     P_i = phase_property(rve, name, prop)
     sym = phase_symmetrize(rve, name)
@@ -544,40 +503,7 @@ function _diff_compliance_correction(
     return _apply_symmetrize(H, sym)
 end
 
-function _diff_compliance_correction(
-        rve::RVE, name::Symbol, prop::Symbol,
-        P_curr::TensND.AbstractTens{2}; kw...
-    )
-    geom = rve.phases[name].geometry
-    P_i = phase_property(rve, name, prop)
-    sym = phase_symmetrize(rve, name)
-    P₀_proj = _project_matrix(P_curr, sym)
-    R = MFH_Core.inverse_property_contribution(geom, P_i, P₀_proj; kw...)
-    return _apply_symmetrize(R, sym)
-end
-
 # Crack compliance kernel **per unit density** — the natural form for a
 # crack, whose compliance contribution is finite by construction.
-function _diff_crack_density_compliance_kernel(
-        rve::RVE, name::Symbol, prop::Symbol,
-        P_curr::TensND.AbstractTens{4}; kw...
-    )
-    geom = rve.phases[name].geometry
-    sym = phase_symmetrize(rve, name)
-    P₀_proj = _project_matrix(P_curr, sym)
-    K_int = _crack_interface_K4(rve, name)
-    H = inverse_property_contribution(geom, P₀_proj; K_interface = K_int, kw...)
-    return _apply_symmetrize(delta_inverse_property(geom, H, 1.0), sym)
-end
-
-function _diff_crack_density_compliance_kernel(
-        rve::RVE, name::Symbol, prop::Symbol,
-        P_curr::TensND.AbstractTens{2}; kw...
-    )
-    geom = rve.phases[name].geometry
-    sym = phase_symmetrize(rve, name)
-    P₀_proj = _project_matrix(P_curr, sym)
-    α_int = _crack_interface_α(rve, name)
-    R = inverse_property_contribution(geom, P₀_proj; α_interface = α_int, kw...)
-    return _apply_symmetrize(delta_inverse_property(geom, R, 1.0), sym)
-end
+_diff_crack_density_compliance_kernel(rve::RVE, name::Symbol, prop::Symbol, P_curr::TensND.AbstractTens; kw...) =
+    _crack_compliance_per_density(rve, name, P_curr; kw...)

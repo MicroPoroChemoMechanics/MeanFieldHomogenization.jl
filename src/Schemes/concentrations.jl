@@ -87,10 +87,6 @@ function Base.show(io::IO, ct::ConcentrationTensors)
     return nothing
 end
 
-# Order-agnostic composition: double contraction at order 4, single at order 2.
-_compose(A::TensND.AbstractTens{4}, B) = A ⊡ B
-_compose(A::TensND.AbstractTens{2}, B) = A ⋅ B
-
 const _ConcentrationTensors4 = ConcentrationTensors{<:TensND.AbstractTens{4}}
 const _ConcentrationTensors2 = ConcentrationTensors{<:TensND.AbstractTens{2}}
 
@@ -182,26 +178,13 @@ _phase_weight(::AbstractAmount, rve::RVE, name::Symbol) = volume_fraction(rve, n
 
 # Compliance (resistivity) contribution of a crack family per unit density,
 # geometric prefactor included.
-function _crack_compliance_per_density(
-        rve::RVE, name::Symbol, P_ref::TensND.AbstractTens{4}; kw...
-    )
+function _crack_compliance_per_density(rve::RVE, name::Symbol, P_ref::TensND.AbstractTens; kw...)
     geom = rve.phases[name].geometry
     sym = phase_symmetrize(rve, name)
     H = inverse_property_contribution(
-        geom, _project_matrix(P_ref, sym); K_interface = _crack_interface_K4(rve, name), kw...
+        geom, _project_matrix(P_ref, sym); _crack_interface_kw(rve, name, P_ref)..., kw...
     )
-    return _apply_symmetrize(delta_inverse_property(geom, H, one(eltype(H))), sym)
-end
-
-function _crack_compliance_per_density(
-        rve::RVE, name::Symbol, P_ref::TensND.AbstractTens{2}; kw...
-    )
-    geom = rve.phases[name].geometry
-    sym = phase_symmetrize(rve, name)
-    R = inverse_property_contribution(
-        geom, _project_matrix(P_ref, sym); α_interface = _crack_interface_α(rve, name), kw...
-    )
-    return _apply_symmetrize(delta_inverse_property(geom, R, one(eltype(R))), sym)
+    return _apply_symmetrize(_delta_dual(geom, H), sym)
 end
 
 # Dilute strain and stress concentration tensors of a phase in the reference
@@ -459,16 +442,9 @@ function _dual_contribution(N, P₀)
     return -_compose(_compose(S₀, N), S₀)
 end
 
-_crack_interface_kw(rve::RVE, name::Symbol, ::TensND.AbstractTens{4}) =
-    (; K_interface = _crack_interface_K4(rve, name))
-_crack_interface_kw(rve::RVE, name::Symbol, ::TensND.AbstractTens{2}) =
-    (; α_interface = _crack_interface_α(rve, name))
-
 # A crack contribution per unit density, geometric prefactor included.
-_delta_primal(geom, N::TensND.AbstractTens{4}) = MFH_Core.delta_property(geom, N, one(eltype(N)))
-_delta_primal(geom, N::TensND.AbstractTens{2}) = MFH_Core.delta_property(geom, N, one(eltype(N)))
-_delta_dual(geom, H::TensND.AbstractTens{4}) = delta_inverse_property(geom, H, one(eltype(H)))
-_delta_dual(geom, H::TensND.AbstractTens{2}) = delta_inverse_property(geom, H, one(eltype(H)))
+_delta_primal(geom, N) = MFH_Core.delta_property(geom, N, one(eltype(N)))
+_delta_dual(geom, H) = delta_inverse_property(geom, H, one(eltype(H)))
 
 # The block of phase `k` in the state: its strain (part 0) or stress (part 1)
 # concentration tensor, weighted by its amount per unit target amount, as a
