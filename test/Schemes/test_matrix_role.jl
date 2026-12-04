@@ -218,7 +218,6 @@ end
     # A `Remainder` carries no value: reading one must fail by name rather than
     # quietly return something.
     @test_throws ArgumentError S.amount_value(Remainder())
-    @test_throws ArgumentError S.scale_by_amount(Remainder(), C_A)
 
     # Closure coercion, including the spelling variants.
     @test S._to_closure(:strict) isa StrictFractions

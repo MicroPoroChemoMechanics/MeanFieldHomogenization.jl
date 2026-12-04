@@ -224,14 +224,6 @@ _stress_moment(r, s::SVector{2}) = r^3 * s[2]
 _strain_moment(r, s::SVector{4}) = r^2 * (s[1] + 3 * s[2]) / 5
 _stress_moment(r, s::SVector{4}) = r^3 * (s[3] + 3 * s[4]) / 5
 
-# The difference of a moment between the two boundaries of the layer k, the
-# material of the layer alone, divided by the cube that measures its volume.
-function _layer_mean(moment, radii, inside, outside, k)
-    V = radii[k]^3 - (k == 1 ? zero(radii[k]) : radii[k - 1]^3)
-    inner = k == 1 ? zero(moment(radii[k], inside[k])) : moment(radii[k - 1], outside[k - 1])
-    return (moment(radii[k], inside[k]) - inner) / V
-end
-
 # The state on the boundary of the whole sphere: outside its last interface
 # (what that interface carries is counted) or inside it.
 _boundary_state(inside, outside, external::Bool) = external ? last(outside) : last(inside)

@@ -12,7 +12,7 @@
 #      ⟨∇T⟩_Ω = A_Ω · ∇T∞ ,       ⟨K∇T⟩_Ω = B_Ω · ∇T∞ ,
 #
 #  obtained here from the confocal transfer-matrix recurrence of
-#  `conductivity.jl` (`spheroid_gradient_gradient` / `spheroid_flux_gradient`)
+#  `conductivity.jl` (`spheroid_ba_ratios`)
 #  rather than a layer-by-layer sum — the imperfect interfaces couple
 #  harmonic degrees, so there is no simple per-layer partition of the
 #  average as there is for the sphere. `A_Ω`, `B_Ω` are transversely

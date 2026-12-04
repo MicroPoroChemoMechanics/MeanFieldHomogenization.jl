@@ -347,23 +347,6 @@ function MFH_Core.shape_tensor(ell::Ellipsoid{dim}) where {dim}
     return TensND.symmetric_tens(Matrix(Diagonal(collect(ell.semi_axes))), ell.basis)
 end
 
-# ── Shape helpers used by scripts and downstream code ──────────────────────
-
-"Return the spatial dimension of the ellipsoid."
-get_dim(::Ellipsoid{dim}) where {dim} = dim
-
-"Return the i-th semi-axis (1-indexed)."
-semi_axis(ell::Ellipsoid, i::Int) = ell.semi_axes[i]
-
-"Aspect ratio η = a₂/a₁  (≤ 1)."
-aspect_ratio_eta(ell::Ellipsoid{3}) = ell.semi_axes[2] / ell.semi_axes[1]
-
-"Aspect ratio ω = a₃/a₁  (≤ η ≤ 1)."
-aspect_ratio_omega(ell::Ellipsoid{3}) = ell.semi_axes[3] / ell.semi_axes[1]
-
-"Aspect ratio ρ = a₂/a₁  (≤ 1)."
-aspect_ratio_rho(ell::Ellipsoid{2}) = ell.semi_axes[2] / ell.semi_axes[1]
-
 # ── Ellipsoid convenience wrappers around the Core Newton potentials ────────
 
 """

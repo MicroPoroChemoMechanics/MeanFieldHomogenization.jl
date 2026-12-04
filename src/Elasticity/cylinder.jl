@@ -166,17 +166,6 @@ function MFH_Core.shape_tensor(cyl::Cylinder)
     return TensND.symmetric_tens(D, cyl.basis)
 end
 
-# ── Shape helpers ────────────────────────────────────────────────────────────
-
-"Return the spatial dimension of the cylinder (always 3)."
-get_dim(::Cylinder) = 3
-
-"Return the `i`-th transverse semi-axis (1-indexed: 1 → `b`, 2 → `c`)."
-semi_axis(cyl::Cylinder, i::Int) = cyl.semi_axes[i]
-
-"Transverse aspect ratio `ρ = c / b` (≤ 1 when `T<:Real`)."
-aspect_ratio_rho(cyl::Cylinder) = cyl.semi_axes[2] / cyl.semi_axes[1]
-
 # ── Cylinder convenience wrapper around the Core Newton potentials ──────────
 
 """

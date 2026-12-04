@@ -73,27 +73,6 @@ Return the scalar value carried by an `AbstractAmount`.
 """
 amount_value(a::AbstractAmount) = a.value
 
-"""
-    scale_by_amount(a::AbstractAmount, X) -> typeof(a.value * X)
-
-Multiply `X` by the amount's value **through a function barrier**.
-
-`amounts` is heterogeneous, so `rve.amounts[name]` is statically an
-`AbstractAmount` and `amount_value(a)` alone would return `Any` — one
-boxed scalar, then a second dynamic call for the product. Passing `a`
-itself lets the dispatch land on its concrete type (`VolumeFraction{F}`),
-inside which `a.value::F` is inferred and the product is specialized: one
-dynamic dispatch instead of a boxing plus two, on a path every scheme
-walks once per phase.
-"""
-scale_by_amount(a::AbstractAmount, X) = a.value * X
-#
-# Only the `f * X` shape is worth a barrier. The crack paths pass the amount
-# as the last argument of a `delta_*` helper; wrapping those in a varargs
-# barrier was measured to *cost* ~1.4 KB per call on `mt.crack.penny` (the
-# varargs tuple) for no gain, since those cases run at tens of microseconds.
-# They keep the plain `amount_value(a)`.
-
 Base.eltype(::Type{<:AbstractAmount{T}}) where {T} = T
 Base.eltype(a::AbstractAmount) = eltype(typeof(a))
 
@@ -142,13 +121,6 @@ amount_value(::Remainder) = throw(
         "a Remainder amount carries no declared value — it is the volume left " *
             "over by the other phases. Read the resolved number with " *
             "`volume_fraction(rve, name)`."
-    )
-)
-
-scale_by_amount(::Remainder, X) = throw(
-    ArgumentError(
-        "a Remainder amount cannot scale a tensor on its own; weight by " *
-            "`volume_fraction(rve, name)` instead."
     )
 )
 
