@@ -79,44 +79,57 @@ using StaticArrays: SMatrix, SVector
 using OrdinaryDiffEqTsit5
 using SpecialFunctions: gamma, expintx
 
+# ── Sources ─────────────────────────────────────────────────────────────────
+#
+#   LaplaceCarson/  numerical inversion of the Laplace-Carson transform
+#   Laws/           the laws of a material: rheological models, Prony series,
+#                   `ViscoLaw`, sampled laws
+#   Operators/      a law on a time grid: trapezoidal rule, Volterra operators
+#                   and their inverse, conversions between classes, Hill kernel
+#   Schemes/        the homogenization schemes in the time domain, at orders 4
+#                   and 2, cracks included
+#   Layered/        layered spheres, spheroids, cylinders and laminates
+#
+# The order of the includes follows the dependencies, not the folders.
+
 # ── The Laplace-Carson half (non-aging) ────────────────────────────────────
 # `laplace_inversion.jl` depends on nothing from this package, so it goes
 # first; the rheology catalog then needs it for its fallbacks, and
 # `rheology_iso.jl` needs `ViscoLaw` from `visco_law.jl` for the bridge.
-include("laplace_inversion.jl")
-include("mittag_leffler.jl")
-include("rheology_interface.jl")
-include("prony.jl")
-include("rheology_models.jl")
+include("LaplaceCarson/laplace_inversion.jl")
+include("LaplaceCarson/mittag_leffler.jl")
+include("Laws/rheology_interface.jl")
+include("Laws/prony.jl")
+include("Laws/rheology_models.jl")
 
 # ── The aging half (time domain) ───────────────────────────────────────────
-include("visco_law.jl")
-include("rheology_iso.jl")
-include("trapezoidal.jl")
-include("sampled_law.jl")
-include("volterra_inverse.jl")
-include("volterra_operator.jl")
-include("plane_states_alv.jl")      # plane strain and plane stress of an aging material
-include("conversions.jl")
-include("hill_alv.jl")
-include("schemes_alv.jl")
-include("alv_scheme_algebra.jl")
-include("schemes_alv_sc.jl")
-include("schemes_alv_sc_newton.jl")
-include("schemes_alv_extra.jl")
-include("layered_alv.jl")
-include("layered_spheroid_alv.jl")
-include("layered_cylinder_alv.jl")
-include("layered_cylinder_alv_plane.jl")
-include("laminate_alv.jl")
-include("homogenize_alv.jl")
-include("order2_alv.jl")
-include("layered_alv_order2.jl")
-include("layered_alv_local.jl")
-include("layered_cylinder_alv_schemes.jl")
-include("cracks_alv.jl")
-include("cracks_alv_plane.jl")
-include("alv_order.jl")
+include("Laws/visco_law.jl")
+include("Laws/rheology_iso.jl")
+include("Operators/trapezoidal.jl")
+include("Laws/sampled_law.jl")
+include("Operators/volterra_inverse.jl")
+include("Operators/volterra_operator.jl")
+include("Operators/plane_states_alv.jl")      # plane strain and plane stress of an aging material
+include("Operators/conversions.jl")
+include("Operators/hill_alv.jl")
+include("Schemes/schemes_alv.jl")
+include("Schemes/alv_scheme_algebra.jl")
+include("Schemes/schemes_alv_sc.jl")
+include("Schemes/schemes_alv_sc_newton.jl")
+include("Schemes/schemes_alv_extra.jl")
+include("Layered/layered_alv.jl")
+include("Layered/layered_spheroid_alv.jl")
+include("Layered/layered_cylinder_alv.jl")
+include("Layered/layered_cylinder_alv_plane.jl")
+include("Layered/laminate_alv.jl")
+include("Schemes/homogenize_alv.jl")
+include("Schemes/order2_alv.jl")
+include("Layered/layered_alv_order2.jl")
+include("Layered/layered_alv_local.jl")
+include("Layered/layered_cylinder_alv_schemes.jl")
+include("Schemes/cracks_alv.jl")
+include("Schemes/cracks_alv_plane.jl")
+include("Schemes/alv_order.jl")
 
 # ── Exports ─────────────────────────────────────────────────────────────────
 export AbstractViscoLaw, ViscoLaw, VALID_VISCO_MODES
