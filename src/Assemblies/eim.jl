@@ -46,14 +46,6 @@ not tensors and require their own change-of-basis machinery.
 function Schemes._evaluate(
         asm::ParticleAssembly, scheme::EquivalentInclusion, ::Val{p}; kw...
     ) where {p}
-    order = get(scheme.options, :order, 0)
-    order == 0 || throw(
-        ArgumentError(
-            "EquivalentInclusion: only `order = 0` (piecewise-constant " *
-                "polarization) is implemented; got $(order). Higher orders require " *
-                "the influence pseudotensors of Brisard et al. (2014), App. C."
-        )
-    )
     P₀ = matrix_property(asm, p)
     τ, names = _eim_polarizations(asm, P₀, p, scheme; kw...)
     return _eim_effective(asm, P₀, p, τ, names)
@@ -71,6 +63,14 @@ needs, and what makes the local fields available for any loading at no extra
 cost.
 """
 function _eim_polarizations(asm, P₀, prop::Symbol, scheme; kw...)
+    order = get(scheme.options, :order, 0)
+    order == 0 || throw(
+        ArgumentError(
+            "EquivalentInclusion: only `order = 0` (piecewise-constant " *
+                "polarization) is implemented; got $(order). Higher orders require " *
+                "the influence pseudotensors of Brisard et al. (2014), App. C."
+        )
+    )
     names = particle_names(asm)
     n = length(names)
     pass = _kernel_options(scheme.options)
