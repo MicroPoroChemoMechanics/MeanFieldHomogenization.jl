@@ -92,15 +92,18 @@ Results bit-identical.
 
 | Case | 0.32.1 | 0.33.0 |
 |---|---|---|
-| Equivalent inclusion method, concentration tensors of a pair | 5.3 ms | 32 µs |
-| Equivalent inclusion method and cluster model on a lattice | 1.6 ms | 8 to 16 µs |
-| Mori-Tanaka on an elastic layered spheroid | 245 ms | 135 ms |
-| Differential scheme, two isotropic phases | 172 µs | 40 µs |
-| Self-consistent scheme, Newton iterations | 25.7 µs | 14.8 µs |
-| Aging layered sphere, contribution (9 times) | 341 µs | 191 µs |
-| Aging layered sphere in Mori-Tanaka (9 times) | 712 µs | 486 µs |
-| Scalar multipole expansion of a periodic assembly | 431 µs | 348 µs |
-| One step of `NonlinearHomogenized` | 144 µs | 120 µs |
+| Equivalent inclusion method, concentration tensors of a pair | 4.5 ms | 47 µs |
+| Equivalent inclusion method and cluster model on a lattice | 1.5 ms | 10 to 29 µs |
+| Mori-Tanaka on an elastic layered spheroid | 240 ms | 133 ms |
+| Differential scheme, two isotropic phases | 162 µs | 60 µs |
+| Self-consistent scheme, Newton iterations | 43.6 µs | 27.9 µs |
+| Aging layered sphere, contribution (9 times) | 317 µs | 174 µs |
+| Aging layered sphere in Mori-Tanaka (9 times) | 670 µs | 458 µs |
+| Scalar multipole expansion of a periodic assembly | 461 µs | 282 µs |
+| One step of `NonlinearHomogenized` | 153 µs | 135 µs |
+
+Times of `scripts/bench/history/`, minimum of two passes on the same machine;
+no case of the suite is slower beyond the noise of the run.
 
 - The equivalent inclusion method solved its N-body system twice for
   `concentration_tensors`, and the periodic images were vectors whose length
@@ -114,7 +117,7 @@ Results bit-identical.
 - Multipole expansion of a periodic assembly: the lattice sums of a pair of
   spheres are taken once for its two exchanges, those at the opposite vector
   being the same with the sign of their odd degrees changed. In conduction at
-  `nmax = 2`, the effective conductivity of two spheres per cell takes 41 %
+  `nmax = 2`, the effective conductivity of two spheres per cell takes 39 %
   less time and 46 % less memory; in elasticity, 0.71 to 0.58 ms.
 
 ### Internal
