@@ -117,9 +117,7 @@ function Core.property_contribution(
         K₀::TensND.TensISO{2, 3};
         kw...,
     ) where {T, N}
-    B = flux_gradient_concentration(s, K₁, K₀; kw...)
-    A = gradient_gradient_concentration(s, K₁, K₀; kw...)
-    return B - K₀ ⋅ A
+    return last(Core.concentration_and_contribution(s, K₁, K₀; kw...))
 end
 
 """
@@ -164,8 +162,8 @@ layer_inverse_property_average(s::LayeredSpheroid, ::TensND.AbstractTens{2, 3}) 
 #  scalars at once.
 #
 #  Bitwise identical: `A` and `B` are the verbatim expressions of the two
-#  concentration functions, and `N = B - K₀ ⋅ A` is the verbatim body of
-#  `property_contribution`.
+#  concentration functions, and `property_contribution` is the second member
+#  of the pair.
 # =============================================================================
 
 function Core.concentration_and_contribution(
@@ -252,6 +250,18 @@ layer, because a composite spheroid is heterogeneous and the
 """
 function MFH_Core.property_contribution(
         s::LayeredSpheroid{T, N},
+        C₁::TensND.AbstractTens{4, 3},
+        C₀::TensND.TensISO{4, 3};
+        D::Int = _default_degrees(s), kw...,
+    ) where {T, N}
+    return last(MFH_Core.concentration_and_contribution(s, C₁, C₀; D, kw...))
+end
+
+# The six elementary problems give the strain of every layer and of the whole
+# particle at once: one set of solves for the pair a scheme asks for. `A` is
+# the tensor `spheroid_strain_concentration` returns, bit for bit.
+function MFH_Core.concentration_and_contribution(
+        s::LayeredSpheroid{T, N},
         ::TensND.AbstractTens{4, 3},
         C₀::TensND.TensISO{4, 3};
         D::Int = _default_degrees(s), kw...,
@@ -262,5 +272,5 @@ function MFH_Core.property_contribution(
     for k in 2:N
         acc += layer_volume_fraction(s, k) * (layer_modulus(s, k) ⊡ r.layers[k])
     end
-    return acc
+    return (r.A, acc)
 end
