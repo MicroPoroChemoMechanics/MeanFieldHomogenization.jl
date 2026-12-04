@@ -354,7 +354,7 @@ Report which parts of the inclusion interface `incl` satisfies, and return
 
 Checks, in order:
 
-1. **Level 0** — [`dimension`](@ref MeanFieldHomogenization.Core.dimension),
+1. **Level 0** — [`dimension`](@ref TensND.dimension),
    [`inclusion_basis`](@ref MeanFieldHomogenization.Core.inclusion_basis),
    [`shape_trait`](@ref MeanFieldHomogenization.Core.shape_trait),
    [`shape_tensor`](@ref MeanFieldHomogenization.Core.shape_tensor).

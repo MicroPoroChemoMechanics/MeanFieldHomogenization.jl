@@ -49,7 +49,7 @@ cr = ConductiveCrack(1.0; conductivity = 2.0e-13, euler_angles = (π/4, 0.0))
 property_contribution(cr, TensISO{3}(1.0e-18))     # 𝕂, POSITIVE, in-plane
 ```
 
-As a phase of an [`RVE`](@ref MeanFieldHomogenization.RVE) declared by a `density`, the family is read by
+As a phase of an [`RVE`](@ref MeanFieldHomogenization.Schemes.RVE) declared by a `density`, the family is read by
 every scheme in conduction as what it is the limit of, a flat spheroid whose
 conductivity diverges as it flattens: it adds its conductivity contribution to
 the average flux and nothing to the average gradient, where an insulating crack
