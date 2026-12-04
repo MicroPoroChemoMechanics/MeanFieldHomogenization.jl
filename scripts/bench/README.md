@@ -19,8 +19,8 @@ package.
 | Command | What it checks |
 |---|---|
 | `bench_suite.jl --verify-only` | every result, bit for bit, against the reference |
-| `bench_suite.jl --quick --filter=cracks` | the selected groups and the control cases, on a short budget |
-| `bench_suite.jl` | every case on the full budget |
+| `bench_suite.jl --quick --filter=cracks` | the selected groups and the control cases |
+| `bench_suite.jl` | every case |
 
 ```bash
 JULIA_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 julia --project=scripts/bench scripts/bench/bench_suite.jl --quick --filter=schemes,alv
