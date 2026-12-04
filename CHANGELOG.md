@@ -124,8 +124,7 @@ no case of the suite is slower beyond the noise of the run.
 
 - The helpers of the schemes written once per tensor order are one method each;
   the Ponte Castañeda-Willis estimate with a single distribution shape calls
-  Maxwell's closure; the two cubatures of the elliptic crack opening share
-  their integrand. Unused internal helpers are removed.
+  Maxwell's closure. Unused internal helpers are removed.
 - No internal name of TensND is called any more: the canonical components of
   an axis come from `TensND.canonical_vector`, a tensor of the same class from
   `TensND.rebuild`.
