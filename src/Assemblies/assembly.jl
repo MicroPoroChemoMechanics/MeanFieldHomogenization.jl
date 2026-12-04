@@ -72,9 +72,14 @@ kernel integrated over the exterior of a sphere. Their own convergence study
 finds the estimate stable beyond a cutoff of about two periods; the default of three
 periods is comfortably inside that plateau.
 
+The far field is closed by the Hill tensor of that sphere, whatever the shape
+of the particles: the image sums and this term converge together to the
+periodic solution as the cutoff grows.
+
 `cutoff = 0` reduces every cluster to its own receiver, which is the
-degenerate case in which the cluster model collapses exactly onto Mori-Tanaka
-(their Appendix C) — a useful thing to be able to ask for.
+degenerate case in which the cluster model of spheres collapses exactly onto
+Mori-Tanaka (their Appendix C); for particles of another shape it is the
+estimate of Ponte Castañeda and Willis with a spherical distribution.
 """
 struct PeriodicBox{T} <: AbstractAssemblyBoundary
     periods::NTuple{3, T}

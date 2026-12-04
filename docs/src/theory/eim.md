@@ -104,7 +104,7 @@ closed:
 | | far-field term | boundary treatment |
 | :-- | :-- | :-- |
 | [`EquivalentInclusion`](@ref) | ``\mathbb{P}_\Omega``, Hill tensor of the SVE | [`MixedBC`](@ref) — no periodization |
-| [`ClusterModel`](@ref) | ``\mathbb{P}_0``, Hill tensor of the inclusion shape | [`PeriodicBox`](@ref) — cluster cutoff |
+| [`ClusterModel`](@ref) | ``\mathbb{P}_{\mathcal{B}}``, Hill tensor of the ball of summation of the images ([derivation](@ref th-cluster)) | [`PeriodicBox`](@ref) — cluster cutoff |
 
 Under a `PeriodicBox` the first reduces to the second, and the two agree to machine
 precision — the acceptance criterion of the implementation.

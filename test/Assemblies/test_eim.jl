@@ -198,3 +198,45 @@ end
     @test isfinite(d_ad)
     @test d_ad ≈ d_fd rtol = 1.0e-5 atol = 1.0e-9
 end
+
+@testset "Periodic array of spheroids — the far field is closed by the ball of summation" begin
+    # Reference: the multipole expansion, which sums the images by Ewald's
+    # method and reads no cutoff. One oblate spheroid per cubic cell.
+    K_m, K_i = TensISO{3}(1.0), TensISO{3}(10.0)
+    cc = TensND.canonical_components
+    function array(f; cutoff = 6.0, first_shape = :spheroid)
+        semi = (1.0, 1.0, 0.5)
+        L = cbrt(4π / 3 * prod(semi) / f)
+        asm = ParticleAssembly(; boundary = PeriodicBox(L; cutoff = cutoff * L))
+        add_matrix!(asm, Dict(:K => K_m))
+        add_particle!(asm, :p, (0.0, 0.0, 0.0), Ellipsoid(semi...), Dict(:K => K_i))
+        return asm
+    end
+    for (f, rtol) in ((0.02, 2.0e-6), (0.05, 3.0e-5))
+        K_ref = cc(homogenize(array(f), MultipoleExpansion(; nmax = 6), :K))
+        for scheme in (EquivalentInclusion(), ClusterModel())
+            @test cc(homogenize(array(f), scheme, :K)) ≈ K_ref rtol = rtol
+        end
+    end
+    # With the Hill tensor of the spheroid instead, the gap was 3e-4 and 2e-3.
+
+    # Two shapes in one cell: the estimate does not depend on the order in
+    # which the particles are declared, and the two schemes agree.
+    function mixed(order)
+        asm = ParticleAssembly(; boundary = PeriodicBox(4.0; cutoff = 12.0))
+        add_matrix!(asm, Dict(:K => K_m))
+        particles = (
+            p = ((0.0, 0.0, 0.0), Ellipsoid(1.0, 1.0, 0.5), K_i),
+            q = ((2.0, 2.0, 2.0), Ellipsoid(0.8), TensISO{3}(0.1)),
+        )
+        for name in order
+            center, shape, K = particles[name]
+            add_particle!(asm, name, center, shape, Dict(:K => K))
+        end
+        return asm
+    end
+    for scheme in (EquivalentInclusion(), ClusterModel())
+        @test cc(homogenize(mixed((:p, :q)), scheme, :K)) ≈ cc(homogenize(mixed((:q, :p)), scheme, :K)) rtol = 1.0e-12
+    end
+    @test cc(homogenize(mixed((:p, :q)), EquivalentInclusion(), :K)) ≈ cc(homogenize(mixed((:p, :q)), ClusterModel(), :K)) rtol = 1.0e-10
+end

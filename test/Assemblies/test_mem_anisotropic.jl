@@ -132,3 +132,19 @@ end
     add_particle!(mixed, :b, (3.0, 0.0, 0.0), LayeredSphere((0.5, 1.0), (TensISO{3}(5.0), TensISO{3}(2.0))), Dict{Symbol, Any}())
     @test_throws ArgumentError homogenize(mixed, MultipoleExpansion(), :K)
 end
+
+@testset "MEM anisotropic — a sphere beyond degree 10" begin
+    # The scale of the sphere holds (n + |m|)!, which overflowed the integers
+    # from nmax = 11 on. One particle is Mori-Tanaka at every degree.
+    Q = _man_rotation(0.4)
+    asm = _man_one(TensISO{3}(1.0), Ellipsoid(1.0), Tens(Q * Diagonal([5.0, 2.0, 8.0]) * transpose(Q)), Ellipsoid(2.0))
+    for nmax in (10, 11, 13)
+        @test _man_K(asm, MultipoleExpansion(; nmax)) ≈ _man_K(asm, MoriTanaka()) rtol = 1.0e-12
+    end
+    # Two anisotropic spheres: the estimate has converged in the degree.
+    pair = ParticleAssembly(; boundary = MixedBC(Ellipsoid(3.0)))
+    add_matrix!(pair, Dict(:K => TensISO{3}(1.0)))
+    add_particle!(pair, :p, (-1.1, 0.0, 0.0), Ellipsoid(1.0), Dict(:K => Tens(Q * Diagonal([5.0, 2.0, 8.0]) * transpose(Q))))
+    add_particle!(pair, :q, (1.1, 0.0, 0.0), Ellipsoid(1.0), Dict(:K => Tens(Matrix(Diagonal([0.2, 3.0, 1.5])))))
+    @test _man_K(pair, MultipoleExpansion(; nmax = 12)) ≈ _man_K(pair, MultipoleExpansion(; nmax = 10)) rtol = 2.0e-4
+end
