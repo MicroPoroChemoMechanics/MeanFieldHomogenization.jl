@@ -177,10 +177,7 @@ MFH_Core.inclusion_basis(::Union{BrinkmanSphere{T}, BrinkmanCoatedSphere{T}}) wh
     TensND.CanonicalBasis{3, TensND.canonical_eltype(T)}()
 MFH_Core.inclusion_basis(i::Union{BrinkmanCylinder, BrinkmanLayer}) = i.basis
 
-function _axis(i::Union{BrinkmanCylinder, BrinkmanLayer})
-    e = TensND.vecbasis(i.basis)
-    return (e[1, 3], e[2, 3], e[3, 3])
-end
+_axis(i::Union{BrinkmanCylinder, BrinkmanLayer}) = MFH_Core._basis_axis(i.basis, 3)
 
 # ── Reference and phase properties ──────────────────────────────────────────
 
