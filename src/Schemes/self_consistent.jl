@@ -311,7 +311,7 @@ end
 # What one self-consistent step reads of the RVE: the views of the phases that
 # carry volume or flux and the names of the open crack families
 # (`_views_and_open_cracks`). Gathered once per solve, not at every step.
-_sc_parts(rve::RVE, prop::Symbol, P) =
+@inline _sc_parts(rve::RVE, prop::Symbol, @nospecialize(P)) =
     _views_and_open_cracks(rve, _volume_phase_names(rve), _crack_phase_names(rve), prop, P)
 
 # One self-consistent step from the RVE itself, for a caller outside the solve.

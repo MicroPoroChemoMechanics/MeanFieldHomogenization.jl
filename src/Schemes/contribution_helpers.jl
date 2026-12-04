@@ -547,13 +547,31 @@ What an iterative scheme reads of a cell at each step: the views of the phases
 for the property of `P` (`_carries_flux`), and the names of the other crack
 families, which enter through their compliance contribution.
 """
-function _views_and_open_cracks(
-        rve::RVE, volumes::AbstractVector{Symbol}, cracks::AbstractVector{Symbol}, prop::Symbol, P
+@inline _views_and_open_cracks(
+    rve::RVE, volumes::AbstractVector{Symbol}, cracks::AbstractVector{Symbol}, prop::Symbol, @nospecialize(P)
+) = (_views_with_flux_cracks(rve, volumes, cracks, prop, P), _open_cracks(rve, cracks, P))
+
+# The two members are computed apart, and the pair built in the caller: the
+# views have a type known at run time only, and a pair returned around them
+# would be allocated a second time. `P` is read for its order alone, by a
+# dispatch on the geometry at run time: nothing is compiled for its type, so
+# that a caller whose estimate is not inferred still calls these statically.
+_flows(rve::RVE, @nospecialize(P)) = name -> _carries_flux(rve.phases[name].geometry, P)
+
+function _views_with_flux_cracks(rve::RVE, volumes, cracks, prop::Symbol, @nospecialize(P))
+    # A cell without crack families, the common case, builds nothing more.
+    isempty(cracks) && return _phase_views(rve, volumes, prop)
+    flows = _flows(rve, P)
+    any(flows, cracks) || return _phase_views(rve, volumes, prop)
+    return _as_views(
+        vcat([_phase_view(rve, name, prop) for name in volumes], [_flux_crack_view(rve, name) for name in cracks if flows(name)])
     )
-    flows(name) = _carries_flux(rve.phases[name].geometry, P)
-    any(flows, cracks) || return (_phase_views(rve, volumes, prop), cracks)
-    views = vcat([_phase_view(rve, name, prop) for name in volumes], [_flux_crack_view(rve, name) for name in cracks if flows(name)])
-    return (_as_views(views), filter(!flows, cracks))
+end
+
+function _open_cracks(rve::RVE, cracks, @nospecialize(P))
+    isempty(cracks) && return cracks
+    flows = _flows(rve, P)
+    return any(flows, cracks) ? filter(!flows, cracks) : cracks
 end
 
 # In an isotropic reference the kernel is a closed form, and the call is static:
