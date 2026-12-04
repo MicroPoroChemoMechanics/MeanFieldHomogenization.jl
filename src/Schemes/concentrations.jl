@@ -214,9 +214,16 @@ _dilute_pair(::AbstractAmount, rve::RVE, name::Symbol, prop::Symbol, P_ref; kw..
     _phase_dilute_and_stress_average(rve, name, prop, P_ref; kw...)
 
 function _dilute_pair(::CrackDensity, rve::RVE, name::Symbol, ::Symbol, P_ref; kw...)
+    geom = rve.phases[name].geometry
+    _carries_flux(geom, P_ref) && return (zero(P_ref), _flux_per_density(geom, P_ref, phase_symmetrize(rve, name)))
     H = _crack_compliance_per_density(rve, name, P_ref; kw...)
     return (_compose(H, P_ref), zero(P_ref))
 end
+
+# A family that carries a flux (`_carries_flux`): per unit density, the flux
+# κ 𝒌(P_ref) and no gradient.
+_flux_per_density(geom, P_ref, sym) =
+    _delta_primal(geom, _flux_crack_contribution(geom, P_ref, sym))
 
 # One-site assembly around a matrix `m` of property `P_m`: every other phase is
 # loaded by `𝔼 : E`, the matrix takes the rest of the mean strain and obeys its own
@@ -432,6 +439,7 @@ function _diff_phase_bundle(
     )
     geom = rve.phases[name].geometry
     sym = phase_symmetrize(rve, name)
+    _carries_flux(geom, Cτ) && return _flux_phase_bundle(_flux_per_density(geom, Cτ, sym), Cτ, dual)
     P₀ = _project_matrix(Cτ, sym)
     H_raw, N_raw = MFH_Core.inverse_and_property_contribution(
         geom, P₀; _crack_interface_kw(rve, name, P₀)..., kw...
@@ -440,6 +448,10 @@ function _diff_phase_bundle(
     kernel = dual ? H : _apply_symmetrize(_delta_primal(geom, N_raw), sym)
     return kernel, _compose(H, Cτ), zero(Cτ)
 end
+
+# A family that carries a flux, per unit density: no gradient, the flux of its
+# contribution.
+_flux_phase_bundle(N, Cτ, dual::Bool) = (dual ? _dual_contribution(N, Cτ) : N, zero(Cτ), N)
 
 # The compliance form of a contribution: ℍ = −𝕊₀ : ℕ : 𝕊₀, 𝑹 = −𝑲₀⁻¹ · 𝑵 · 𝑲₀⁻¹.
 function _dual_contribution(N, P₀)

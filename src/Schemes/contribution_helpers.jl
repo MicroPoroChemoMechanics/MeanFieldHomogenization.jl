@@ -448,6 +448,11 @@ function _compliance_and_contribution(geom, P₀, sym, d, kw::NamedTuple)
     )
 end
 
+# A family that carries a flux: nothing for the average gradient, its
+# conductivity contribution for the sum.
+_compliance_and_contribution(geom::Cracks.ConductiveCrack, P₀::TensND.AbstractTens{2}, sym, d, kw::NamedTuple) =
+    (zero(P₀), MFH_Core.delta_property(geom, _flux_crack_contribution(geom, P₀, sym), d))
+
 """
     _phase_dilute_and_stress_average(rve, name, prop, P₀; kw...) -> (A_dil, CA)
 
@@ -504,8 +509,51 @@ The views of the phases `names`, in that order: the order in which the scheme
 sums their contributions, kept so that the sums are those of a loop over `names`.
 """
 function _phase_views(rve::RVE, names::AbstractVector{Symbol}, prop::Symbol)
-    views = [_phase_view(rve, name, prop) for name in names]
-    return length(views) ≤ _MAX_TUPLE_VIEWS ? Tuple(views) : views
+    return _as_views([_phase_view(rve, name, prop) for name in names])
+end
+_as_views(views::AbstractVector) = length(views) ≤ _MAX_TUPLE_VIEWS ? Tuple(views) : views
+
+# ── Crack families that carry a flux ─────────────────────────────────────────
+#
+# A crack family has no volume. An open crack (in conduction, an insulating one)
+# carries a jump of displacement (of potential): it adds its compliance
+# contribution to the average strain and nothing to the average stress, which is
+# how the schemes read `CrackDensity` phases. A `ConductiveCrack` read in
+# conduction is the opposite limit, a flat inclusion whose conductivity diverges
+# as it flattens: its gradient stays finite on a vanishing volume and its flux
+# does not vanish. It adds nothing to the average gradient and
+# κ ε 𝒌(𝑲₀) to the average flux, with 𝒌 its conductivity contribution and
+# κ ε its density weight (`delta_property`). That is a phase view of weight κ ε,
+# of zero concentration and of flux average 𝒌.
+
+# Whether a geometry, for the property of the reference `P`, is such a family.
+_carries_flux(geom, P) = false
+_carries_flux(::Cracks.ConductiveCrack, ::TensND.AbstractTens{2}) = true
+
+_flux_crack_view(rve::RVE, name::Symbol) = _flux_crack_view(rve.phases[name].geometry, rve, name)
+_flux_crack_view(geom, rve::RVE, name::Symbol) = _PhaseView(
+    Cracks.crack_density_factor(geom) * amount_value(rve.amounts[name]), geom, nothing, phase_symmetrize(rve, name),
+)
+
+# The conductivity contribution of the family, with its orientation average.
+_flux_crack_contribution(geom, P₀, sym) =
+    _apply_symmetrize(MFH_Core.property_contribution(geom, _project_matrix(P₀, sym)), sym)
+
+"""
+    _views_and_open_cracks(rve, volumes, cracks, prop, P) -> (views, open_cracks)
+
+What an iterative scheme reads of a cell at each step: the views of the phases
+`volumes` followed by those of the crack families of `cracks` that carry a flux
+for the property of `P` (`_carries_flux`), and the names of the other crack
+families, which enter through their compliance contribution.
+"""
+function _views_and_open_cracks(
+        rve::RVE, volumes::AbstractVector{Symbol}, cracks::AbstractVector{Symbol}, prop::Symbol, P
+    )
+    flows(name) = _carries_flux(rve.phases[name].geometry, P)
+    any(flows, cracks) || return (_phase_views(rve, volumes, prop), cracks)
+    views = vcat([_phase_view(rve, name, prop) for name in volumes], [_flux_crack_view(rve, name) for name in cracks if flows(name)])
+    return (_as_views(views), filter(!flows, cracks))
 end
 
 # In an isotropic reference the kernel is a closed form, and the call is static:
@@ -526,6 +574,8 @@ _dilute_and_stress_average(v::_PhaseView, P₀, kw::NamedTuple) =
     Base.inferencebarrier(_dilute_and_stress_average)(v.geometry, v.property, P₀, v.symmetrize, kw)
 _dilute_and_stress_average(::MFH_Core.AbstractCrack, ::Nothing, P₀, sym, kw::NamedTuple) =
     (zero(P₀), zero(P₀))
+_dilute_and_stress_average(geom::Cracks.ConductiveCrack, ::Nothing, P₀::TensND.AbstractTens{2}, sym, kw::NamedTuple) =
+    (zero(P₀), _flux_crack_contribution(geom, P₀, sym))
 
 # Function barrier, as for `_dilute_and_contribution`.
 function _dilute_and_stress_average(geom, P_i, P₀, sym, kw::NamedTuple)

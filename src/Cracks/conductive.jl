@@ -49,6 +49,12 @@ cr = ConductiveCrack(1.0; conductivity = 2.0e-13, euler_angles = (π/4, 0.0))
 property_contribution(cr, TensISO{3}(1.0e-18))     # 𝕂, POSITIVE, in-plane
 ```
 
+As a phase of an [`RVE`](@ref MeanFieldHomogenization.RVE) declared by a `density`, the family is read by
+every scheme in conduction as what it is the limit of, a flat spheroid whose
+conductivity diverges as it flattens: it adds its conductivity contribution to
+the average flux and nothing to the average gradient, where an insulating crack
+adds its resistivity contribution to the average gradient and no flux.
+
 !!! note "Penny shape only"
     The closed form above is derived for a circular crack. An elliptical one has
     a different in-plane structure and is rejected rather than approximated.
@@ -120,6 +126,28 @@ contribution is negative and normal to the crack plane.
 MFH_Core.property_contribution(
     c::ConductiveCrack, K₀::TensND.AbstractTens{2, 3}; kw...
 ) = _conductive_crack_K(c, K₀)
+
+# In conduction the crack is no insulating one: it has no opening scalar `b`,
+# and its resistivity contribution is read from its conductivity contribution,
+# the dilute corrections of the two properties being each other's inverse to
+# first order: ΔR = −K₀⁻¹ ⋅ ΔK ⋅ K₀⁻¹.
+cod_tensor(c::ConductiveCrack, ::TensND.AbstractTens{2, 3}; kw...) = throw(
+    ArgumentError(
+        "a ConductiveCrack has no opening tensor in conduction: it carries a flux in its " *
+            "plane and no jump of potential. Read its conductivity contribution with " *
+            "`property_contribution(crack, K₀)`, or wrap its geometry (`crack.crack`) for the " *
+            "insulating crack."
+    )
+)
+
+function inverse_and_property_contribution(c::ConductiveCrack, K₀::TensND.AbstractTens{2, 3}; kw...)
+    N = _conductive_crack_K(c, K₀)
+    R₀ = inv(K₀)
+    return (-(R₀ ⋅ N ⋅ R₀), N)
+end
+
+inverse_property_contribution(c::ConductiveCrack, K₀::TensND.AbstractTens{2, 3}; kw...) =
+    first(inverse_and_property_contribution(c, K₀; kw...))
 
 # Isotropic reference: the closed form.
 function _conductive_crack_K(c::ConductiveCrack, K₀::TensND.TensISO{2, 3})

@@ -242,3 +242,21 @@ end
     end
 
 end
+
+@testset "ribbon in an anisotropic conductor: the orientation carries a derivative" begin
+    # det of the block of K₀ in the plane (m, n) is the cofactor det(K₀) ℓ⋅K₀⁻¹⋅ℓ,
+    # with ℓ the direction of the tunnel: b = π / (2 √(det(K₀) ℓ⋅K₀⁻¹⋅ℓ)).
+    K = [4.0 0.3 0.5; 0.3 1.5 0.2; 0.5 0.2 2.5]
+    K₀ = TensND.Tens(K)
+    tunnel(θ, ϕ) = TensND.canonical_components(TensND.tens_basis(MeanFieldHomogenization.Cracks.crack_basis(RibbonCrack(0.7; euler_angles = (θ, ϕ))), 1))
+    b(θ, ϕ) = cod_tensor(RibbonCrack(0.7; euler_angles = (θ, ϕ)), K₀)
+    b_ref(θ, ϕ) = (ℓ = tunnel(θ, ϕ); π / (2 * sqrt(det(K) * dot(ℓ, K \ ℓ))))
+    θ₀, ϕ₀ = 0.4, 1.3
+    @test b(θ₀, ϕ₀) ≈ b_ref(θ₀, ϕ₀) rtol = 1.0e-14
+    @test ForwardDiff.derivative(θ -> b(θ, ϕ₀), θ₀) ≈ ForwardDiff.derivative(θ -> b_ref(θ, ϕ₀), θ₀) rtol = 1.0e-12
+    @test ForwardDiff.derivative(ϕ -> b(θ₀, ϕ), ϕ₀) ≈ ForwardDiff.derivative(ϕ -> b_ref(θ₀, ϕ), ϕ₀) rtol = 1.0e-12
+    # Both the conductor and the orientation, under two tags.
+    mixed = ForwardDiff.derivative(θ -> ForwardDiff.derivative(k -> cod_tensor(RibbonCrack(0.7; euler_angles = (θ, ϕ₀)), TensND.Tens(k * K)), 1.0), θ₀)
+    @test mixed ≈ -ForwardDiff.derivative(θ -> b_ref(θ, ϕ₀), θ₀) rtol = 1.0e-12      # b is homogeneous of degree −1 in K₀
+    @test @inferred(cod_tensor(RibbonCrack(0.7; euler_angles = (θ₀, ϕ₀)), K₀)) isa Float64
+end

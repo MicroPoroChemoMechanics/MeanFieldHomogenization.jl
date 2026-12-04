@@ -222,14 +222,9 @@ in-plane crack direction and the crack normal enters — the transverse plane of
 the tunnel.  Reduces to ``b = \\pi/(2k_0)`` for an isotropic conductor.
 """
 function _cod_aniso_ribbon_thermal(c::RibbonCrack, K₀)
-    T_mat = eltype(K₀)
-
-    # Express K₀ in the crack basis: indices 2, 3 give the (m̂, n̂) block.
+    # Express K₀ in the crack basis: indices 2, 3 give the (m̂, n̂) block. Its
+    # element type is the one of the medium and of the orientation of the crack.
     K₀_local = TensND.express(K₀, crack_basis(c))
-    K_mm = T_mat(K₀_local[2, 2])
-    K_nn = T_mat(K₀_local[3, 3])
-    K_mn = T_mat(K₀_local[2, 3])
-
-    det_K⊥ = K_mm * K_nn - K_mn * K_mn
-    return T_mat(π) / (T_mat(2) * sqrt(det_K⊥))
+    det_K⊥ = K₀_local[2, 2] * K₀_local[3, 3] - K₀_local[2, 3]^2
+    return π / (2 * sqrt(det_K⊥))
 end

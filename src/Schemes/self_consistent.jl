@@ -76,7 +76,7 @@ function _evaluate(rve::RVE, sc::SelfConsistent, ::Val{p}; kw...) where {p}
     solver_kw, step_kw = _split_sc_kwargs(kw)
     step_nt = values(step_kw)
     make_step(views, cracks) = C -> _sc_step(views, cracks, rve, C, p, step_nt)
-    return _solve_sc_on(sc.algorithm, sc.options, solver_kw, P_init, make_step, _sc_parts(rve, p)...)
+    return _solve_sc_on(sc.algorithm, sc.options, solver_kw, P_init, make_step, _sc_parts(rve, p, P_init)...)
 end
 
 # Function barrier of the self-consistent solves. What a step reads of the RVE
@@ -309,14 +309,14 @@ function _sc_crack_total(
 end
 
 # What one self-consistent step reads of the RVE: the views of the phases that
-# carry volume and the names of the crack families. Gathered once per solve, not
-# at every step.
-_sc_parts(rve::RVE, prop::Symbol) =
-    (_phase_views(rve, _volume_phase_names(rve), prop), _crack_phase_names(rve))
+# carry volume or flux and the names of the open crack families
+# (`_views_and_open_cracks`). Gathered once per solve, not at every step.
+_sc_parts(rve::RVE, prop::Symbol, P) =
+    _views_and_open_cracks(rve, _volume_phase_names(rve), _crack_phase_names(rve), prop, P)
 
 # One self-consistent step from the RVE itself, for a caller outside the solve.
 _sc_step(rve::RVE, C_n, prop::Symbol; kw...) =
-    _sc_step(_sc_parts(rve, prop)..., rve, C_n, prop, values(kw))
+    _sc_step(_sc_parts(rve, prop, C_n)..., rve, C_n, prop, values(kw))
 
 # Symmetric (Hill 1965 / Budiansky 1965) self-consistent iteration: all phases
 # (matrix included) carry a non-trivial dilute concentration
@@ -1060,10 +1060,9 @@ function _asc_iterate(form::Val, rve::RVE, asc::AsymmetricSelfConsistent, m::Sym
     make_step(views, cracks) = C_n -> _asc_step(form, views, cracks, rve, p, X_m, C_n, step_nt)
     x0 = _asc_seed(asc.init, C_m, rve, p; kw...)
     _require_comparable(x0, :AsymmetricSelfConsistent)
-    views = _phase_views(rve, _volume_phase_names(rve, m), p)
-    # A cell without cracks takes the step without the crack loop, whose type then
-    # stays the one of the estimate.
-    cracks = _crack_phase_names(rve, m)
+    # A cell without open cracks takes the step without the crack loop, whose type
+    # then stays the one of the estimate.
+    views, cracks = _views_and_open_cracks(rve, _volume_phase_names(rve, m), _crack_phase_names(rve, m), p, C_m)
     parts = isempty(cracks) ? (views,) : (views, cracks)
     return _solve_sc_on(asc.algorithm, asc.options, solver_kw, x0, make_step, parts...)
 end
