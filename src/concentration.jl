@@ -69,6 +69,16 @@ function gradient_gradient_concentration(
     return inv(TensND.tens_Id4(Val(TensND.get_dim(C₀)), Val(T)) + (P ⊡ δC))
 end
 
+# The flux of a homogeneous phase, C₁ : A (K₁ ⋅ A in conduction), and through it
+# the contribution (C₁ − C₀) : A: one compiled body each, which the single
+# functions and the bundles below all call. Written at each site, the same
+# expression could be fused differently by the compiler where it is inlined
+# (Tensors.jl contracts with `muladd`), and the bundles would then lose the
+# bitwise identity they promise.
+@noinline _flux_of(C₁::TensND.AbstractTens{4}, A) = C₁ ⊡ A
+@noinline _flux_of(K₁::TensND.AbstractTens{2}, A) = K₁ ⋅ A
+_contribution_of(P₁, P₀, A) = _flux_of(P₁ - P₀, A)
+
 """
     flux_gradient_concentration(incl, C₁, C₀; kw...) -> Tens{4,3}
 
@@ -84,16 +94,6 @@ Dilute **stress-strain concentration tensor** ``\\mathbb{A}_{\\sigma\\varepsilon
     does). [`flux_flux_concentration`](@ref) is expressed in terms of this function,
     so overriding it here fixes both.
 """
-# The flux of a homogeneous phase, C₁ : A (K₁ ⋅ A in conduction), and through it
-# the contribution (C₁ − C₀) : A: one compiled body each, which the single
-# functions and the bundles below all call. Written at each site, the same
-# expression could be fused differently by the compiler where it is inlined
-# (Tensors.jl contracts with `muladd`), and the bundles would then lose the
-# bitwise identity they promise.
-@noinline _flux_of(C₁::TensND.AbstractTens{4}, A) = C₁ ⊡ A
-@noinline _flux_of(K₁::TensND.AbstractTens{2}, A) = K₁ ⋅ A
-_contribution_of(P₁, P₀, A) = _flux_of(P₁ - P₀, A)
-
 function flux_gradient_concentration(
         incl::AbstractInclusion,
         C₁::TensND.AbstractTens{4},

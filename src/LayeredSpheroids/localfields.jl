@@ -298,8 +298,8 @@ the canonical ``\\underline{e}_1`` one evaluated at the shifted azimuth ``\\varp
 back by ``\\varphi_0`` — which is also true, vacuously, of the axial part, so a single
 shifted evaluation carries both.
 """
-# the cylindrical coordinates (r, θ, z) of the gradient, as a point
 @inline function _split_remote_gradient(G)
+    # the cylindrical coordinates (r, θ, z) of the gradient, as a point
     r, θ, z = TensND.cartesian_to_coords(TensND.CylindricalChart(), TensND._extract_vec(G))
     return z, r, θ
 end

@@ -511,21 +511,27 @@ function interface_jump(lam::Laminate, k::Integer, E; property::Symbol = :C)
     Σarr = TensND.components(Σ, lam.basis)
     nloc = (0, 0, 1)                       # `n` is the third axis OF THAT FRAME
     t = SVector{3}(ntuple(i -> sum(Σarr[i, j] * nloc[j] for j in 1:3), 3))
-    jump_local = _interface_jump_local(itf, t)
+    jump_local = _interface_jump_local(itf, t, lam.basis)
     # back to canonical components — `_frame_matrix`, not `_basis_matrix`:
     # the latter pins the frame to `Float64` and `Float64(::Sym)` throws.
     R = Matrix(TensND.vecbasis(lam.basis, :cov))
     return ntuple(i -> sum(R[i, j] * jump_local[j] for j in 1:3), 3)
 end
 
-_interface_jump_local(::PerfectInterface, t) = zero(t)
-function _interface_jump_local(itf::SpringInterface, t)
+# The jump in the layer frame, from the traction `t` in that frame: a compliance
+# applied to it for the two spring interfaces, none for the others.
+function _interface_jump_local(itf::SpringInterface, t, basis)
     sn, st = spring_compliances(itf)      # stored `kn`, `kt` are stiffnesses
     return SVector(st * t[1], st * t[2], sn * t[3])
 end
-_interface_jump_local(::MembraneInterface, t) = zero(t)
-_interface_jump_local(::KapitzaInterface, t) = zero(t)
-_interface_jump_local(::SurfaceConductiveInterface, t) = zero(t)
+_interface_jump_local(itf::AnisotropicSpringInterface, t, basis) =
+    _in_layer_frame(itf.compliance, basis, promote_type(eltype(itf.compliance), eltype(t))) * t
+_interface_jump_local(
+    ::Union{
+        PerfectInterface, MembraneInterface, AnisotropicMembraneInterface, KapitzaInterface,
+        SurfaceConductiveInterface, AnisotropicSurfaceConductiveInterface,
+    }, t, basis
+) = zero(t)
 
 # ── Concentration tensors of every layer ────────────────────────────────────
 #

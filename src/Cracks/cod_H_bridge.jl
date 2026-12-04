@@ -58,7 +58,7 @@ with ``k = 3/4`` for an elliptic crack and ``k = 2/\\pi`` for a ribbon, and
 [`inverse_property_contribution`](@ref). The exact inverse of
 [`compliance_from_cod`](@ref).
 
-Dispatches on the shape family of the crack. ``\boldsymbol{B}`` is normalized by
+Dispatches on the shape family of the crack. ``\\boldsymbol{B}`` is normalized by
 the half-width ``b`` [barthelemyIJSS2026](@cite), and the factor ``k`` is derived
 in [From B to the compliance H](@ref th-cod-compliance) [kachanov1992](@cite).
 """

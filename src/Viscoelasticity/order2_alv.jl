@@ -683,9 +683,10 @@ function differential_alv_order2(
             throw(ArgumentError("differential_alv_order2: phase $name property is neither a viscoelastic law, a relaxation operator nor an elastic tensor"))
         # Stored by the blocks of its class: the right-hand side computes each
         # contribution in the classes of its operators.
-        K_r = _as_class_operator(_alv2_phase_kernel(ph.geometry, K_r_law, K_0, times), grid, _algebra_candidates(()))
-        _alv_diff_keeps_iso(ph.geometry, sym, nothing) ||
-            _alv_iso_error("differential_alv_order2", name, "the shape")
+        K_r_blocks = _alv2_phase_kernel(ph.geometry, K_r_law, K_0, times)
+        _alv2_keeps_iso(ph.geometry, sym, K_r_blocks) ||
+            _alv_iso_error("differential_alv_order2", name, "the shape or the anisotropy")
+        K_r = _as_class_operator(K_r_blocks, grid, _algebra_candidates(()))
         push!(
             solid_data, (
                 name = name, geom = ph.geometry, K_r = K_r,

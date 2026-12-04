@@ -175,18 +175,18 @@ _kernel(ell::Ellipsoid{2}, C₀::TensND.AbstractTens{4, 2}, ::MFH_Core.Analytica
 
 # ── Eshelby tensor (4th order) — S = P : C₀ ──────────────────────────────────
 
-"""
-    eshelby_tensor(incl::AbstractEllipsoidalInclusion, C₀::TensND.AbstractTens{4}; kw...)
-
-4th-order Eshelby tensor ``\\mathbb{S}^{\\mathrm{E}} = \\mathbb{P}:\\mathbb{C}_0``
-of an ellipsoidal inclusion `incl` embedded in a matrix of stiffness
-`C₀`. Thin wrapper around [`hill_tensor`](@ref) followed by the double
-contraction with `C₀`.
-"""
 # The inclusions that have a Hill tensor: the ellipsoidal ones, in the plane or
 # in space, and the custom ones.
 const _HillInclusion = Union{AbstractEllipsoidalInclusion, MFH_Core.AbstractCustomInclusion}
 
+"""
+    eshelby_tensor(incl, C₀::TensND.AbstractTens{4}; kw...)
+
+4th-order Eshelby tensor ``\\mathbb{S}^{\\mathrm{E}} = \\mathbb{P}:\\mathbb{C}_0``
+of an inclusion `incl` that has a Hill tensor (ellipsoidal or custom), embedded
+in a matrix of stiffness `C₀`: [`hill_tensor`](@ref) followed by the double
+contraction with `C₀`.
+"""
 MFH_Core.eshelby_tensor(incl::_HillInclusion, C₀::TensND.AbstractTens{4}; kw...) =
     hill_tensor(incl, C₀; kw...) ⊡ C₀
 

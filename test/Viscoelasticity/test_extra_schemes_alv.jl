@@ -385,3 +385,22 @@ end
     )
     @test !isapprox(step_response(R_sph, 1), step_response(R_obl, 1); rtol = 1.0e-3)
 end
+
+@testset "differential_alv_order2 — an anisotropic sphere is refused" begin
+    # The order-2 Hill kernel exists against an isotropic running medium only:
+    # a sphere of anisotropic conductivity takes it out of that class, as a
+    # spheroid does.
+    times = collect(range(0.0, 1.0; length = 4))
+    cell(inclusion, K; kw...) = begin
+        rve = RVE()
+        add_phase!(rve, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:K => heaviside_law(TensISO{3}(1.0))); fraction = :rest)
+        add_phase!(rve, :I, inclusion, Dict(:K => heaviside_law(K)); fraction = 0.3, kw...)
+        rve
+    end
+    K_ti = TensND.TensTI{2}(10.0, 2.0, (0.0, 0.0, 1.0))
+    @test_throws "the shape or the anisotropy of phase :I" homogenize_alv(cell(Ellipsoid(1.0, 1.0, 1.0), K_ti), DifferentialScheme(), :K; times)
+    @test_throws "the shape or the anisotropy of phase :I" homogenize_alv(cell(Ellipsoid(1.0, 1.0, 0.3), TensISO{3}(10.0)), DifferentialScheme(), :K; times)
+    # Its isotropic orientation average is accepted, and is isotropic.
+    K = homogenize_alv(cell(Ellipsoid(1.0, 1.0, 1.0), K_ti; symmetrize = :iso), DifferentialScheme(), :K; times)
+    @test MeanFieldHomogenization.Viscoelasticity._is_iso_order2_block(K; tol = 1.0e-9)
+end
