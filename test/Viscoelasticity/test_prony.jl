@@ -264,4 +264,15 @@ end
     @test V._lsq(A, b, false, λ) ≈ (A' * A + λ * I) \ (A' * b)
     x₊ = V._lsq(A, b, true, λ)
     @test all(≥(0), x₊) && x₊ ≈ (A' * A + λ * I) \ (A' * b)    # the constraint is idle here
+    # The sign check of a spectrum reads the value under a derivative, passes a
+    # positive spectrum and names the first value that is not.
+    @test V._assert_positive([1.0, 2.5], "kelvin_to_maxwell", "relaxation time") === nothing
+    @test V._assert_positive([ForwardDiff.Dual(1.0, -3.0)], "kelvin_to_maxwell", "modulus") === nothing
+    err = try
+        V._assert_positive([1.0, -0.25, -4.0], "kelvin_to_maxwell", "relaxation time")
+    catch e
+        e
+    end
+    @test err isa ErrorException
+    @test occursin("kelvin_to_maxwell: obtained a non-positive relaxation time (-0.25)", err.msg)
 end
