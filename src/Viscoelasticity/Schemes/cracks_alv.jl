@@ -281,7 +281,7 @@ end
 # of discretized conductance `A` (`nothing`: insulating faces).
 function _crack_resistivity_alv(crack, λ::AbstractMatrix, A, grid)
     b̃ = _interface_corrected(_cod_alv2(crack, λ), A, semi_minor(crack))
-    n̂ = Tuple(TensND.vecbasis(crack_basis(crack), :cov)[:, 3])
+    n̂ = Tuple(TensND.basis_vectors(crack_basis(crack), :cov)[:, 3])
     return _operator_from_units(TensTI{2}(1.0, 1.0, n̂), grid, (b̃, Cracks._resistivity_from_b(crack, 1.0, nothing)))
 end
 
@@ -316,7 +316,7 @@ _crack_compliance_alv(crack, C::VolterraOperator{<:_PlaneClass}, Rn, Rt, who) =
 # written in the crack frame, rotated once by TensND, not block by block.
 # A penny: transversely isotropic about its normal, its two slidings equal.
 function _crack_compliance_operator(crack::EllipticCrack{<:Number, Cracks.Penny}, B, grid)
-    n̂ = Tuple(TensND.vecbasis(crack_basis(crack), :cov)[:, 3])
+    n̂ = Tuple(TensND.basis_vectors(crack_basis(crack), :cov)[:, 3])
     c = TensTI{4}(1.0, 1.0, 0.0, 1.0, 1.0, n̂)
     return _operator_from_units(c, grid, (B.B_ℓ, _unit_compliance(crack, 1, 1, 0)), (B.B_n, _unit_compliance(crack, 0, 0, 1)))
 end

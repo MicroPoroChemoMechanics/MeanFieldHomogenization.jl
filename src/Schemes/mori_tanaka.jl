@@ -75,7 +75,7 @@ function _relative_asymmetry(P, P_sym)
     return norm(M - transpose(M)) / norm(M + transpose(M))
 end
 _relative_asymmetry(P::T, P_sym::T) where {dim, T <: TensND.TensCanonical{4, dim, <:Any, <:Tensors.SymmetricTensor{4, dim}}} =
-    norm(TensND.get_array(P) - TensND.get_array(P_sym)) / norm(TensND.get_array(P_sym))
+    norm(TensND.components(P) - TensND.components(P_sym)) / norm(TensND.components(P_sym))
 
 function _warn_mt_gap(gap)
     gap > _MT_ASYMMETRY_TOL && @warn "The Mori–Tanaka estimate has no major symmetry (relative " *

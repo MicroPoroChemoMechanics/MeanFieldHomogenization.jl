@@ -317,7 +317,7 @@ function elastic_compliance(t::Real, N::Int, α::Real, model::Symbol)
     rve = model === :layers ? build_elastic_rve_layers(N, α, t) :
         build_elastic_rve_whole_pores(N, α, t)
     C_hom = homogenize(rve, MoriTanaka(), :C)
-    K_hom, μ_hom = TensND.get_data(C_hom)[1] / 3, TensND.get_data(C_hom)[2] / 2
+    K_hom, μ_hom = TensND.coefficients(C_hom)[1] / 3, TensND.coefficients(C_hom)[2] / 2
     E_hom = 9 * K_hom * μ_hom / (3 * K_hom + μ_hom)
     return E0 / max(E_hom, 1.0e-12)
 end

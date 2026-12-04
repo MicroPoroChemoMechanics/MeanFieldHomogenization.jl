@@ -120,20 +120,13 @@ _feature(::Val{:log_r32}, incl, _P₀) = (a = _axes(incl); log(a[3] / a[2]))
 # described by the same feature name with zero at the equiaxed case in both.
 _feature(::Val{:log_p}, incl, _P₀) = log(_shape_param(incl, :p))
 
-function _feature(::Val{:nu0}, _incl, P₀::TensND.TensISO{4, 3})
-    _, nu = Elasticity.E_nu(P₀)
-    return nu
-end
-
-_feature(::Val{:nu0}, _incl, P₀::TensND.AbstractTens) = throw(
-    ArgumentError(
-        "the :nu0 feature needs an isotropic reference medium and got a " *
-            "$(nameof(typeof(P₀))). Under `IsoSymmetrize` the scheme pre-projects " *
-            "the reference medium, which is one way to satisfy this; otherwise the " *
-            "surrogate has to be trained on a feature set that describes an " *
-            "anisotropic matrix."
+_feature(::Val{:nu0}, _incl, P₀::TensND.AbstractTens) = Elasticity.E_nu(
+    Core._require_isotropic(
+        P₀, "the :nu0 feature", "reference medium",
+        "Under `IsoSymmetrize` the scheme pre-projects the reference medium, which is one way to satisfy this; " *
+            "otherwise the surrogate has to be trained on a feature set that describes an anisotropic matrix."
     )
-)
+)[2]
 
 # Contrast ratios, on the shear modulus.  A heterogeneous morphology carries its
 # constituents inside itself, so `𝔸` depends on `ℂ₀` only through the *contrast*:
@@ -147,14 +140,7 @@ for k in 1:4
     end
 end
 
-_matrix_mu(C₀::TensND.TensISO{4, 3}) = Elasticity.k_mu(C₀)[2]
-
-_matrix_mu(P₀::TensND.AbstractTens) = throw(
-    ArgumentError(
-        "a contrast feature needs an isotropic reference medium and got a " *
-            "$(nameof(typeof(P₀)))"
-    )
-)
+_matrix_mu(P₀::TensND.AbstractTens) = Elasticity.k_mu(Core._require_isotropic(P₀, "a contrast feature"))[2]
 
 function _constituent_mu(incl, k::Int)
     props = _constituents(incl)

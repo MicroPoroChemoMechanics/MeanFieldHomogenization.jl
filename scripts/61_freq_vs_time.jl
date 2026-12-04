@@ -103,7 +103,7 @@ function mu_frequency(ω)
         rve, :I, Ellipsoid(1.0), Dict(:C => carson_relaxation(Z_INCL, p));
         fraction = F_INCL
     )
-    return TensND.get_data(homogenize(rve, MoriTanaka()))[2] / 2
+    return TensND.coefficients(homogenize(rve, MoriTanaka()))[2] / 2
 end;
 
 # ## §3 The time approach, and how to read a relaxation function out of it
@@ -250,7 +250,7 @@ end
 
 probe_times = [0.05, 0.2, 1.0, 3.0, 10.0, 30.0]
 μ_lc = [
-    TensND.get_data(C)[2] / 2
+    TensND.coefficients(C)[2] / 2
         for C in homogenize_lc(cell_lc, MoriTanaka(), :C; times = probe_times)
 ]
 
@@ -260,13 +260,13 @@ probe_times = [0.05, 0.2, 1.0, 3.0, 10.0, 30.0]
 # different one.
 
 μ_lc_gs = [
-    TensND.get_data(C)[2] / 2
+    TensND.coefficients(C)[2] / 2
         for C in homogenize_lc(
             cell_lc, MoriTanaka(), :C; times = probe_times, method = GaverStehfest(16)
         )
 ]
 μ_lc_dh = [
-    TensND.get_data(C)[2] / 2
+    TensND.coefficients(C)[2] / 2
         for C in homogenize_lc(
             cell_lc, MoriTanaka(), :C; times = probe_times, method = DeHoog()
         )

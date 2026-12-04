@@ -43,7 +43,7 @@ mkpath(OUT)
 const νm, Em = 0.3, 1.0
 const C₀ = iso_stiffness(Em / (3 * (1 - 2νm)), Em / (2 * (1 + νm)))
 
-diag3(B) = diag(Matrix(get_array(B)))
+diag3(B) = diag(Matrix(components(B)))
 
 # The plotting needs the discretization itself, which is an implementation
 # detail rather than public API — this is a maintenance script, so it reaches in

@@ -42,8 +42,8 @@ for (i, ω) in enumerate(ωs)
         rve, :I, Ellipsoid(1.0),                 # fraction stays real
         Dict(:C => carson_relaxation(PHASE_I, p)); fraction = f_inc
     )
-    y_mt[i] = get_array(homogenize(rve, MoriTanaka()))[1, 2, 1, 2]    # shear-like component
-    y_sc[i] = get_array(homogenize(rve, SelfConsistent(; abstol = 1.0e-10, maxiters = 200)))[1, 2, 1, 2]
+    y_mt[i] = components(homogenize(rve, MoriTanaka()))[1, 2, 1, 2]    # shear-like component
+    y_sc[i] = components(homogenize(rve, SelfConsistent(; abstol = 1.0e-10, maxiters = 200)))[1, 2, 1, 2]
 end
 
 p1 = plot(

@@ -200,7 +200,7 @@ and the two averages hold, ``\sum_r f_r\,\mathbb A_r = \mathbb I`` and
 I4 = tens_Id4(Val(3), Val(Float64))
 ΣfA = sum(ct.weights[n] * gradient_gradient_concentration(ct, n) for n in keys(ct))
 ΣfN = sum(ct.weights[n] * property_contribution(ct, n) for n in keys(ct))
-(maximum(abs, get_array(ΣfA - I4)), maximum(abs, get_array(ct.properties[:M] + ΣfN - ct.effective)))
+(maximum(abs, components(ΣfA - I4)), maximum(abs, components(ct.properties[:M] + ΣfN - ct.effective)))
 ```
 
 The contributions are taken relative to the matrix of the scheme, or to any

@@ -29,7 +29,7 @@ const TwoS_Core = MeanFieldHomogenization.Core
 ts_D(r, n) = Diagonal(vcat(fill(one(r), n), fill(r, n)))
 ts_bulk(κ, μ) = TwoS._bulk_system(hill_moduli(iso_stiffness(κ, μ)))
 ts_shear(κ, μ) = TwoS._shear_system(hill_moduli(iso_stiffness(κ, μ)))
-ts_data(t) = collect(TensND.get_data(t))
+ts_data(t) = collect(TensND.coefficients(t))
 
 @testset "LayeredSphere: modes and systems of the first order" begin
     κ, μ, r₁, r₂ = 30.0, 12.0, 0.7, 1.3

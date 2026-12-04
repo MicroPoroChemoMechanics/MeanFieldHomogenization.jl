@@ -254,7 +254,7 @@ build(::HillOrtho, c, frame) = TensND.TensOrtho(c[1], c[2], c[3], c[4], c[5], c[
 The independent components of `P`, in the order [`build`](@ref) expects — the
 exact inverse of `build`.
 
-Goes through `TensND.project` rather than reading `get_data` off the tensor,
+Goes through `TensND.project` rather than reading `coefficients` off the tensor,
 for two reasons. First, robustness: a teacher is free to return whichever
 concrete type it likes, and the conduction kernels do exactly that — the
 analytic transport Hill tensor of a spheroid comes back as a *generic*
@@ -278,7 +278,7 @@ function components(
                 ":iso) or the symmetry axis / frame is wrong."
         )
     )
-    data = TensND.get_data(B)
+    data = TensND.coefficients(B)
     n = ncomponents(class)
     length(data) == n || error(
         "internal inconsistency: projecting onto :$(class_name(class)) produced " *
@@ -304,7 +304,7 @@ _project(::GradientConcentrationCubic, P, frame) = TensND.project(P, Val(:CUBIC)
 # is measured here in the max-norm of the canonical components, the one the
 # labeler's thresholds are written in.
 function _project(::Union{GradientConcentrationTI, FluxConcentrationTI}, P, axis)
-    l = TensND.get_data(first(TensND.project(P, Val(:TI6), axis)))
+    l = TensND.coefficients(first(TensND.project(P, Val(:TI6), axis)))
     B = TensND.TensTI{4}(l..., axis)
     ref = Array(TensND.canonical_components(P))
     d = maximum(abs, Array(TensND.canonical_components(B)) .- ref)
@@ -374,7 +374,7 @@ _class_frame(::Union{HillISO, HillISO2, GradientConcentrationISO2}, _geom) = not
 _class_frame(::HillOrtho, geom) = Core.inclusion_basis(geom)
 
 _class_frame(::Union{HillTI, HillTI2}, geom) =
-    Tuple(TensND.vecbasis(Core.inclusion_basis(geom), :cov)[:, _spheroid_axis_index(_axes(geom))])
+    Tuple(TensND.basis_vectors(Core.inclusion_basis(geom), :cov)[:, _spheroid_axis_index(_axes(geom))])
 
 # A concentration pair does *not* get its axis from the semi-axes: the morphology
 # it describes may well be a sphere (`FEExcenteredSphere` is one) whose response
@@ -408,14 +408,14 @@ Used by [`AffineHill`](@ref). The number of entries is the number of terms the
 network has to predict per component.
 """
 function material_coeffs(::Union{HillISO, HillTI, HillOrtho}, C₀::TensND.TensISO{4, 3})
-    α, β = TensND.get_data(C₀)
+    α, β = TensND.coefficients(C₀)
     inv_lm = 3 / (α + 2β)
     inv_m = 2 / β
     return (inv_lm - inv_m, inv_m)
 end
 
 material_coeffs(::Union{HillISO2, HillTI2}, K₀::TensND.TensISO{2, 3}) =
-    (inv(only(TensND.get_data(K₀))),)
+    (inv(only(TensND.coefficients(K₀))),)
 
 """
     dimensionless_scale(class, P₀) -> Number
@@ -426,10 +426,10 @@ elasticity, ``k_0`` in transport. Used by [`DimensionlessHill`](@ref): because
 on the shape and on ``\\nu_0`` alone, and on nothing at all in transport.
 """
 dimensionless_scale(::Union{HillISO, HillTI, HillOrtho}, C₀::TensND.TensISO{4, 3}) =
-    TensND.get_data(C₀)[2]
+    TensND.coefficients(C₀)[2]
 
 dimensionless_scale(::Union{HillISO2, HillTI2}, K₀::TensND.TensISO{2, 3}) =
-    only(TensND.get_data(K₀))
+    only(TensND.coefficients(K₀))
 
 # The concentration pair. `𝔸_εε` is already dimensionless — degree 0 in the moduli
 # — so nothing divides out; `𝔸_σε` is of degree +1, so `𝔸_σε/(2μ₀)` is the
@@ -446,7 +446,7 @@ dimensionless_scale(::GradientConcentrationTI, ::TensND.TensISO{4, 3}) = 1
 dimensionless_scale(::GradientConcentrationCubic, ::TensND.TensISO{4, 3}) = 1
 dimensionless_scale(::Union{GradientConcentrationISO2, GradientConcentrationTI2}, ::TensND.TensISO{2, 3}) = 1
 dimensionless_scale(::FluxConcentrationTI, C₀::TensND.TensISO{4, 3}) =
-    inv(TensND.get_data(C₀)[2])
+    inv(TensND.coefficients(C₀)[2])
 
 _iso_only(P₀) = throw(
     ArgumentError(
@@ -767,7 +767,7 @@ function _anchor(::Val{:spheroid_cavity}, class, x, features, P₀, frame)
     # Using the class convention here makes the projection residual explode for
     # every prolate shape and nothing at all for oblate ones, which is how the
     # mistake hides.
-    axis = Tuple(TensND.vecbasis(Core.inclusion_basis(sph), :cov)[:, _spheroid_axis_index(_axes(sph))])
+    axis = Tuple(TensND.basis_vectors(Core.inclusion_basis(sph), :cov)[:, _spheroid_axis_index(_axes(sph))])
     return build(class, components(class, Ab, axis), frame)
 end
 
@@ -830,7 +830,7 @@ function _anchor(::Val{:layered_spheroid}, class, x, features, P₀, frame)
     # Same frame discipline as the cavity anchor: `Spheroid` sorts its semi-axes
     # and permutes its basis, so the baseline is read in its own axis and rebuilt
     # in the caller's.
-    axis = Tuple(TensND.vecbasis(Core.inclusion_basis(sph), :cov)[:, _spheroid_axis_index(_axes(sph))])
+    axis = Tuple(TensND.basis_vectors(Core.inclusion_basis(sph), :cov)[:, _spheroid_axis_index(_axes(sph))])
     Bb = _anchor_moduli_side(class, P̄, Ab)
     return build(class, components(class, Bb, axis), frame)
 end

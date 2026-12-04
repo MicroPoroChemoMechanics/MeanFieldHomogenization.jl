@@ -81,7 +81,7 @@ let gaussian_A = (k₁, k₀) -> gradient_gradient_concentration(GaussianInclusi
     )
     bcase(
         "inclusions/gaussian.conduction.n10.dual"; group = :inclusions, tags = [:gaussian, :conduction, :sens],
-        setup = () -> [20.0, 2.0], body = k -> FD.gradient(v -> TensND.get_array(gaussian_A(v[1], v[2]))[1, 1], k),
+        setup = () -> [20.0, 2.0], body = k -> FD.gradient(v -> TensND.components(gaussian_A(v[1], v[2]))[1, 1], k),
     )
     bcase(
         "inclusions/gaussian.elastic.n10"; group = :inclusions, tags = [:gaussian],

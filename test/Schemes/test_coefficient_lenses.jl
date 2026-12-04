@@ -93,17 +93,17 @@ end
         # ∂/∂α = ∂/∂k / 3 in space.
         @test lens_derivative(lens_p(:α)) ≈ lens_derivative(lens_p(:k)) / 3 rtol = 1.0e-12
         # A Walpole coefficient of the isotropic phase seen as transversely isotropic about n.
-        ℓ = TensND.get_data(first(TensND.project(lens_C, :TI, lens_n)))
+        ℓ = TensND.coefficients(first(TensND.project(lens_C, :TI, lens_n)))
         for (r, sel) in enumerate((:ℓ₁, :ℓ₂, :ℓ₃, :ℓ₅, :ℓ₆))
             tensor(x) = TensND.rebuild(first(TensND.project(lens_C, :TI, lens_n)), Base.setindex(ℓ, x, r))
             @test lens_derivative(lens_p(sel; symmetry = (:TI, lens_n))) ≈ lens_by_mandel(tensor, ℓ[r]) rtol = 1.0e-9
         end
         # An orthotropic component of the isotropic phase.
         O = first(TensND.project(lens_C, :ORTHO, lens_frame))
-        tensor_o(x) = TensND.rebuild(O, Base.setindex(TensND.get_data(O), x, 9))
+        tensor_o(x) = TensND.rebuild(O, Base.setindex(TensND.coefficients(O), x, 9))
         @test lens_derivative(lens_p(:C1212; symmetry = (:ORTHO, lens_frame))) ≈ lens_by_mandel(tensor_o, 4.0) rtol = 1.0e-9
         # ∂/∂k by the name equals the chain rule through the Walpole coefficients.
-        dℓ_dk = ForwardDiff.derivative(k -> collect(TensND.get_data(first(TensND.project(iso_stiffness(k, 4.0), :TI, lens_n)))), 10.0)
+        dℓ_dk = ForwardDiff.derivative(k -> collect(TensND.coefficients(first(TensND.project(iso_stiffness(k, 4.0), :TI, lens_n)))), 10.0)
         dℓ = [lens_derivative(lens_p(sel; symmetry = (:TI, lens_n))) for sel in (:ℓ₁, :ℓ₂, :ℓ₃, :ℓ₅, :ℓ₆)]
         @test lens_derivative(lens_p(:k)) ≈ sum(dℓ .* dℓ_dk) rtol = 1.0e-9
     end
@@ -182,7 +182,7 @@ end
         rve = RVE()
         add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => Cm); fraction = :rest)
         add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => lens_C); fraction = 0.3)
-        @test !(get_basis(homogenize(rve, MoriTanaka(), :C)) isa TensND.CanonicalBasis)
+        @test !(basis(homogenize(rve, MoriTanaka(), :C)) isa TensND.CanonicalBasis)
         p = lens_p(:k)
         J = jacobian(rve, MoriTanaka(), [p])
         reference = ForwardDiff.derivative(x -> vec(collect(canonical_components(homogenize(set_param(rve, p, x), MoriTanaka(), :C)))), get_param(rve, p))

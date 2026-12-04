@@ -188,7 +188,7 @@ end
         lam = Laminate(; normal = (1, 1, 1))
         add_layer!(lam, :A, Dict(:C => _isod(2.0, x)); thickness = 0.3)
         add_layer!(lam, :B, Dict(:C => _isod(0.5, 0.2)); thickness = 0.7)
-        return TensND.get_data(homogenize(lam, Laminated(), :C))[5]   # 2·C₂₃₂₃
+        return TensND.coefficients(homogenize(lam, Laminated(), :C))[5]   # 2·C₂₃₂₃
     end
 
     # The value: the out-of-plane shear is an exact harmonic mean, whatever the
@@ -201,7 +201,7 @@ end
         lam = Laminate(; normal = (0.3, -0.7, 0.2))
         add_layer!(lam, :A, Dict(:C => _isod(2.0, 0.8)); thickness = h)
         add_layer!(lam, :B, Dict(:C => _isod(0.5, 0.2)); thickness = 0.7)
-        return TensND.get_data(homogenize(lam, Laminated(), :C))[5]
+        return TensND.coefficients(homogenize(lam, Laminated(), :C))[5]
     end
     @test ForwardDiff.derivative(tilted_h, 0.3) ≈ _fd(tilted_h, 0.3) rtol = RTOL_AD
 end
@@ -220,7 +220,7 @@ end
     C(θ) = Matrix(mandel(homogenize(lam_at(θ), Laminated(), :C)))
     Q(θ) = Matrix(
         TensND.mandel_rotation(
-            Matrix(TensND.vecbasis(MeanFieldHomogenization.Laminates.laminate_basis(lam_at(θ)), :cov))
+            Matrix(TensND.basis_vectors(MeanFieldHomogenization.Laminates.laminate_basis(lam_at(θ)), :cov))
         )
     )
     C₀ = C(0.0)

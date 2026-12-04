@@ -128,7 +128,7 @@ end
 let ell = Ellipsoid(4.0, 2.0, 1.0)
     P = hill_tensor(ell, C_iso)
     print_voigt(P; label = "P triaxial")
-    p = get_array(P)
+    p = components(P)
     err_min = maximum(abs, p - permutedims(p, (2, 1, 3, 4)))
     err_maj = maximum(abs, p - permutedims(p, (3, 4, 1, 2)))
     @printf "\n  symmetry: minor %.2e,  major %.2e\n" err_min err_maj

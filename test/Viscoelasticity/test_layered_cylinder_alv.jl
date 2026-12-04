@@ -46,7 +46,7 @@ lcv_mandel(t) = TensND.mandel(TensND.canonical_components(t))
         K0 = K(2.0, 3.0)
         A = LCV.ti_order2_params_from_blocks(gradient_gradient_concentration_alv(c, heaviside_law(K0), LCV_TIMES; external))
         Nn = LCV.ti_order2_params_from_blocks(property_contribution_alv(c, heaviside_law(K0), LCV_TIMES; external))
-        a = TensND.get_data(gradient_gradient_concentration(c, K0, K0; external)); b = TensND.get_data(MeanFieldHomogenization.property_contribution(c, K0; external))
+        a = TensND.coefficients(gradient_gradient_concentration(c, K0, K0; external)); b = TensND.coefficients(MeanFieldHomogenization.property_contribution(c, K0; external))
         @test A.t ≈ a[1] * I(LCV_N) atol = 1.0e-13
         @test A.a ≈ a[2] * I(LCV_N) atol = 1.0e-13
         @test Nn.t ≈ b[1] * I(LCV_N) atol = 1.0e-12

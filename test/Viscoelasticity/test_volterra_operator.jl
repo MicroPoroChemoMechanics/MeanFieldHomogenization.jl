@@ -271,7 +271,7 @@ end
     times = VO_TIMES
     k = ViscoLaw((t, tp) -> TensISO{3}(2.0 + exp(tp - t)))
     angles = (0.4, 0.9, 0.2)
-    Q = vecbasis(RotatedBasis(angles...))
+    Q = basis_vectors(RotatedBasis(angles...))
     rotated(M) = (R = kron(Matrix(1.0I, length(times), length(times)), Q); R * M * transpose(R))
     function cell(shape; sym = nothing)
         r = RVE(; distribution_shape = Ellipsoid(1.0))
@@ -387,7 +387,7 @@ end
     # Tilted spheroids of a phase transversely isotropic about their own axis: the
     # class of that phase.
     angles = (0.7, 0.4, 0.0)
-    n = Tuple(vecbasis(RotatedBasis(angles...))[:, 3])
+    n = Tuple(basis_vectors(RotatedBasis(angles...))[:, 3])
     E_TI = heaviside_law(TensTI{4}(40.0, 30.0, 8.0, 12.0, 9.0, n))
     Rt = homogenize_alv(cell(m, E_TI, Spheroid(4.0; euler_angles = angles)), MoriTanaka(), :C; times)
     @test Rt.class isa TensTI && collect(Rt.class.n) ≈ collect(n)
@@ -395,7 +395,7 @@ end
     # in that class; the result is the one of spheroids along e₃, rotated block by block.
     tilted = homogenize_alv(cell(m, E_I, Spheroid(4.0; euler_angles = angles)), MoriTanaka(), :C; times)
     @test tilted.class isa TensTI && abs(dot(collect(tilted.class.n), collect(n))) ≈ 1
-    Q6 = TensND.mandel_rotation(vecbasis(RotatedBasis(angles...)))
+    Q6 = TensND.mandel_rotation(basis_vectors(RotatedBasis(angles...)))
     aligned = Matrix(homogenize_alv(cell(m, E_I, Spheroid(4.0)), MoriTanaka(), :C; times))
     @test Matrix(tilted) ≈ kron(Matrix(1.0I, 6, 6), Q6) * aligned * kron(Matrix(1.0I, 6, 6), transpose(Q6)) rtol = 1.0e-12
     # Conduction: the order-2 classes.

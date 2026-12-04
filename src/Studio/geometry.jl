@@ -56,7 +56,7 @@ angle_keywords(angles::Tuple) = isempty(angles) ? (;) : (; euler_angles = angles
 # The revolution axis that the first two ZYZ angles give (the third vector of
 # the rotated basis), the canonical e₃ when there is none.
 revolution_axis(angles) = isempty(angles) ? (0.0, 0.0, 1.0) :
-    Tuple(MeanFieldHomogenization.TensND.vecbasis(MeanFieldHomogenization.TensND.RotatedBasis(vcat(collect(angles), zeros(3))[1:3]...))[:, 3])
+    Tuple(MeanFieldHomogenization.TensND.basis_vectors(MeanFieldHomogenization.TensND.RotatedBasis(vcat(collect(angles), zeros(3))[1:3]...))[:, 3])
 
 """
     shape(m, phase) -> Union{Nothing, geometry}
@@ -230,7 +230,7 @@ end
 
 "The frame of a shape or a stack: the columns are its axes in the global frame."
 frame_matrix(x::Union{MeanFieldHomogenization.Ellipsoid, MeanFieldHomogenization.Cylinder, MeanFieldHomogenization.EllipticCrack, MeanFieldHomogenization.RibbonCrack, MeanFieldHomogenization.Laminate}) =
-    Matrix{Float64}(MeanFieldHomogenization.TensND.vecbasis(x.basis))
+    Matrix{Float64}(MeanFieldHomogenization.TensND.basis_vectors(x.basis))
 
 # A layered spheroid or cylinder stores its revolution axis, not a basis: a
 # frame whose third vector is that axis draws it, the transverse plane being

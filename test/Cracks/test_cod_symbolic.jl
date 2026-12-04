@@ -89,13 +89,13 @@ end
 
     for crack in (EllipticCrack(1.0, 0.6), PennyCrack(1.0), RibbonCrack(1.0))
         B = cod_tensor(crack, C)
-        @test eltype(get_array(B)) <: Sy.Num
+        @test eltype(components(B)) <: Sy.Num
     end
 
     # A *symbolic* aspect ratio: this is what `_classify_crack` and
     # `_sort_axes_and_basis` used to reject, both keying on `T <: Real`.
     B = cod_tensor(EllipticCrack(Sy.Num(1.0), ην), C)
-    @test eltype(get_array(B)) <: Sy.Num
+    @test eltype(components(B)) <: Sy.Num
 
     # `ell_E` stays an unexpanded call rather than 60 AGM steps.
     ell = MeanFieldHomogenization.Elliptic
@@ -126,7 +126,7 @@ end
     @test !MFHCr._ti_aligned(C_rot, crack_basis(penny))
 
     B = cod_tensor(penny, C_al)
-    @test eltype(get_array(B)) <: Sy.Num
+    @test eltype(components(B)) <: Sy.Num
     @test !occursin("nan", lowercase(string(B[3, 3])))
 
     # A non-aligned symbolic TI reference has no closed form, so it must fail
@@ -148,7 +148,7 @@ end
     @test crack isa EllipticCrack{<:Sym, EllipticShape}
 
     B = cod_tensor(crack, C_sym)
-    @test eltype(get_array(B)) <: Sym
+    @test eltype(components(B)) <: Sym
 
     # The symbolic ell_K / ell_E extension must have been used: a symbolic η
     # cannot go through the `iszero(k²)` penny shortcut.
@@ -192,11 +192,11 @@ end
     SymPyPythonCall.@syms C1111::positive C1122::real C1133::real C3333::positive C2323::positive
     C_ti = ti_from_constants(C1111, C1122, C1133, C3333, C2323, [Sym(0), Sym(0), Sym(1)])
     @test C_ti isa TensND.TensTI{4}
-    @test eltype(get_array(C_ti)) <: Sym
+    @test eltype(components(C_ti)) <: Sym
 
     for crack in (PennyCrack(one(Sym)), RibbonCrack(one(Sym)))
         B = cod_tensor(crack, C_ti)
-        @test eltype(get_array(B)) <: Sym
+        @test eltype(components(B)) <: Sym
         # Diagonal in the crack frame, and every component non-trivial.
         @test iszero(tsimplify(B[1, 2]))
         @test iszero(tsimplify(B[1, 3]))

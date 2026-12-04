@@ -20,7 +20,7 @@
 # =============================================================================
 
 """
-    get_layer(s::LayeredSpheroid, q; side = :outer) -> Int
+    layer_index(s::LayeredSpheroid, q; side = :outer) -> Int
 
 Index of the region containing the confocal coordinate `q`: ``1, \\dots, N`` for
 the layers, ``N+1`` for the surrounding matrix (``|q| > |q_N|``).
@@ -28,12 +28,12 @@ the layers, ``N+1`` for the surrounding matrix (``|q| > |q_N|``).
 Exactly **on** an interface ``|q| = |q_k|`` the field has two limits and `side`
 picks one — `:outer` (default) the limit from outside, region ``k+1``;
 `:inner` the limit from inside, region ``k``. Same convention and same keyword
-as [`get_layer`](@ref)`(::LayeredSphere, r)`; it matters for a
+as [`layer_index`](@ref)`(::LayeredSphere, r)`; it matters for a
 [`KapitzaInterface`](@ref), across which the temperature itself jumps.
 """
-function get_layer(s::LayeredSpheroid{T, N}, q; side::Symbol = :outer) where {T, N}
+function layer_index(s::LayeredSpheroid{T, N}, q; side::Symbol = :outer) where {T, N}
     side === :outer || side === :inner ||
-        throw(ArgumentError("get_layer: `side` must be :outer or :inner, got $(side)"))
+        throw(ArgumentError("layer_index: `side` must be :outer or :inner, got $(side)"))
     # Same refusal as the sphere: an undecidable comparison would land silently
     # in region 1 rather than raise.  The predicate is on `abs(q)`, NOT on `q`:
     # an OBLATE spheroid carries a genuinely COMPLEX confocal coordinate, whose
@@ -42,7 +42,7 @@ function get_layer(s::LayeredSpheroid{T, N}, q; side::Symbol = :outer) where {T,
     # every oblate particle.
     is_hard_numeric(typeof(abs(q))) || throw(
         ArgumentError(
-            "get_layer: a symbolic coordinate cannot be located by comparison " *
+            "layer_index: a symbolic coordinate cannot be located by comparison " *
                 "(got $(typeof(q)))"
         )
     )
@@ -101,7 +101,7 @@ function _local_T_spheroid(
         s::LayeredSpheroid{T, N}, Xa, Xt, q, p, φ, H_axial, H_trans
     ) where {T, N}
     𝒩 = s.Nseries
-    lay = get_layer(s, q)
+    lay = layer_index(s, q)
     Aa, Ba = Xa[lay][1:𝒩], Xa[lay][(𝒩 + 1):(2𝒩)]
     At, Bt = Xt[lay][1:𝒩], Xt[lay][(𝒩 + 1):(2𝒩)]
 
@@ -140,7 +140,7 @@ function _local_grad_spheroid(
         s::LayeredSpheroid{T, N}, Xa, Xt, q, p, φ, H_axial, H_trans
     ) where {T, N}
     𝒩 = s.Nseries
-    lay = get_layer(s, q)
+    lay = layer_index(s, q)
     Aa, Ba = Xa[lay][1:𝒩], Xa[lay][(𝒩 + 1):(2𝒩)]
     At, Bt = Xt[lay][1:𝒩], Xt[lay][(𝒩 + 1):(2𝒩)]
 
@@ -225,7 +225,7 @@ end
 function _local_flux_spheroid(
         s::LayeredSpheroid{T, N}, k₀, Xa, Xt, q, p, φ, H_axial, H_trans
     ) where {T, N}
-    lay = get_layer(s, q)
+    lay = layer_index(s, q)
     k_layers = _spheroid_layer_moduli(s)
     k_here = lay ≤ N ? k_layers[lay] : _as_scalar_k(k₀)
     g1, g2, g3 = _local_grad_spheroid(s, Xa, Xt, q, p, φ, H_axial, H_trans)
@@ -270,8 +270,8 @@ function LayeredSpheroidTransportFields(s::LayeredSpheroid, k₀)
     return LayeredSpheroidTransportFields(s, k₀, Xa, Xt)
 end
 
-get_layer(f::LayeredSpheroidTransportFields, q; side::Symbol = :outer) =
-    get_layer(f.spheroid, q; side)
+layer_index(f::LayeredSpheroidTransportFields, q; side::Symbol = :outer) =
+    layer_index(f.spheroid, q; side)
 
 local_temperature(
     f::LayeredSpheroidTransportFields, q, p, φ; H_axial = 1.0, H_trans = 0.0
@@ -390,7 +390,7 @@ local_flux_gradient_concentration(s::LayeredSpheroid, k₀, q, p, φ) =
 function local_flux_gradient_concentration(f::LayeredSpheroidTransportFields, q, p, φ)
     s = f.spheroid
     N = layer_count(s)
-    lay = get_layer(s, q)
+    lay = layer_index(s, q)
     k_here = lay ≤ N ? _spheroid_layer_moduli(s)[lay] : _as_scalar_k(f.k₀)
     return -k_here * local_gradient_gradient_concentration(f, q, p, φ)
 end

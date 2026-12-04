@@ -45,10 +45,10 @@ y_soft_first = Float64[]
 for ftot in fs
     f1 = f2 = ftot / 2
     rve = build(f1, f2)
-    push!(y_prop, get_array(homogenize(rve, DifferentialScheme(; nsteps = 200)))[1, 1, 1, 1])
+    push!(y_prop, components(homogenize(rve, DifferentialScheme(; nsteps = 200)))[1, 1, 1, 1])
     push!(
         y_stiff_first,
-        get_array(
+        components(
             homogenize(
                 rve, DifferentialScheme(;
                     trajectory = Sequential([:STIFF, :SOFT]), nsteps = 200
@@ -58,7 +58,7 @@ for ftot in fs
     )
     push!(
         y_soft_first,
-        get_array(
+        components(
             homogenize(
                 rve, DifferentialScheme(;
                     trajectory = Sequential([:SOFT, :STIFF]), nsteps = 200

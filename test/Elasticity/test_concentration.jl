@@ -121,7 +121,7 @@ end
     Cti = ti_from_constants(k, μ, k / 3, 2k, μ / 2, [0, 0, 1])
     P = hill_tensor(Ellipsoid(1, 1, SymPyPythonCall.Sym(3) / 10), Cti)
     vals = (k => 5.0, μ => 2.0)
-    num = [Float64(SymPyPythonCall.N(SymPyPythonCall.subs(x, vals...))) for x in get_array(P)]
+    num = [Float64(SymPyPythonCall.N(SymPyPythonCall.subs(x, vals...))) for x in components(P)]
     Cn = ti_from_constants(5.0, 2.0, 5.0 / 3, 10.0, 1.0, [0.0, 0.0, 1.0])
-    @test num ≈ Array(get_array(hill_tensor(Ellipsoid(1.0, 1.0, 0.3), Cn))) rtol = 1.0e-12
+    @test num ≈ Array(components(hill_tensor(Ellipsoid(1.0, 1.0, 0.3), Cn))) rtol = 1.0e-12
 end

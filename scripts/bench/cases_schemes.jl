@@ -113,7 +113,7 @@ bcase(
     setup = () -> rve_iso2(),
     body = rve -> derivative(
         rve, MoriTanaka(), amount(:I);
-        indexer = C -> TensND.get_array(C)[1, 1, 1, 1]
+        indexer = C -> TensND.components(C)[1, 1, 1, 1]
     ),
     checksum = r -> Float64[r],
 )
@@ -124,7 +124,7 @@ bcase(
     setup = () -> rve_porous_sc(; φ = 0.2, shape = 1.0),
     body = rve -> derivative(
         rve, SelfConsistent(; SC_OPTS...), property(:M, :C, :α);
-        indexer = C -> TensND.get_array(C)[1, 1, 1, 1]
+        indexer = C -> TensND.components(C)[1, 1, 1, 1]
     ),
     checksum = r -> Float64[r],
 )
@@ -135,7 +135,7 @@ bcase(
     group = :schemes, tags = [:forwarddiff, :sc, :symmetrize],
     setup = () -> nothing,
     body = _ -> FD.derivative(
-        x -> TensND.get_array(homogenize(rve_multi_axis_ti(x), SelfConsistent(), :C))[3, 3, 3, 3],
+        x -> TensND.components(homogenize(rve_multi_axis_ti(x), SelfConsistent(), :C))[3, 3, 3, 3],
         1.0
     ),
     checksum = r -> Float64[r],

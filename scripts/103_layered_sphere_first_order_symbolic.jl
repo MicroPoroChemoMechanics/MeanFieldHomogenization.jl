@@ -35,8 +35,8 @@ using LinearAlgebra
 # is ``\mathbb{C} = 3K\,\mathbb{J} + 2G\,\mathbb{K}`` at each radius.
 
 Sph = coorsys_spherical()
-θ, φ, r = get_coords(Sph)
-𝐞ᶿ, 𝐞ᵠ, 𝐞ʳ = unitvec(Sph)
+θ, φ, r = coordinates(Sph)
+𝐞ᶿ, 𝐞ᵠ, 𝐞ʳ = unit_vectors(Sph)
 K, G = SymFunction("K", positive = true)(r), SymFunction("G", positive = true)(r)
 ℂ = TensISO{3}(3K, 2G)
 stress(u) = ℂ ⊡ symgrad(u, Sph)

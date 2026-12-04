@@ -36,11 +36,11 @@ end
 
     A_s = gradient_gradient_concentration(s, C_I, C_M)
     A_e = gradient_gradient_concentration(ell, C_I, C_M)
-    @test collect(TensND.get_data(A_s)) ≈ collect(TensND.get_data(A_e)) rtol = 1.0e-12
+    @test collect(TensND.coefficients(A_s)) ≈ collect(TensND.coefficients(A_e)) rtol = 1.0e-12
 
     N_s = property_contribution(s, C_I, C_M)
     N_e = property_contribution(ell, C_I, C_M)
-    @test collect(TensND.get_data(N_s)) ≈ collect(TensND.get_data(N_e)) rtol = 1.0e-12
+    @test collect(TensND.coefficients(N_s)) ≈ collect(TensND.coefficients(N_e)) rtol = 1.0e-12
 
     CA_s = flux_gradient_concentration(s, C_I, C_M)
     CA_e = C_I ⊡ A_e
@@ -61,10 +61,10 @@ end
 @testset "LayeredSphere — identical layers reduce to the homogeneous sphere" begin
     s2 = LayeredSphere((0.6, 1.0), (C_I, C_I))
     ell = Ellipsoid(1.0, 1.0, 1.0)
-    @test collect(TensND.get_data(gradient_gradient_concentration(s2, C_I, C_M))) ≈
-        collect(TensND.get_data(gradient_gradient_concentration(ell, C_I, C_M))) rtol = 1.0e-10
-    @test collect(TensND.get_data(property_contribution(s2, C_I, C_M))) ≈
-        collect(TensND.get_data(property_contribution(ell, C_I, C_M))) rtol = 1.0e-10
+    @test collect(TensND.coefficients(gradient_gradient_concentration(s2, C_I, C_M))) ≈
+        collect(TensND.coefficients(gradient_gradient_concentration(ell, C_I, C_M))) rtol = 1.0e-10
+    @test collect(TensND.coefficients(property_contribution(s2, C_I, C_M))) ≈
+        collect(TensND.coefficients(property_contribution(ell, C_I, C_M))) rtol = 1.0e-10
 end
 
 @testset "Schemes — single-layer phase ≡ spherical Ellipsoid phase" begin

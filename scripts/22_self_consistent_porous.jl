@@ -28,7 +28,7 @@ function bulk_at(f, scheme)
         rve, :V, Ellipsoid(1.0),
         Dict(:C => TensISO{3}(k_void, μ_void)); fraction = f
     )
-    return get_array(homogenize(rve, scheme))[1, 1, 1, 1]
+    return components(homogenize(rve, scheme))[1, 1, 1, 1]
 end
 
 p = plot(;

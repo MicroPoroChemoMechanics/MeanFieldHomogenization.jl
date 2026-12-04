@@ -77,7 +77,7 @@ end
 
     SymPyPythonCall.@syms r_sym::positive
     @test_throws ArgumentError local_gradient_gradient_concentration(sol, r_sym, 0.4, 0.9)
-    @test_throws ArgumentError get_layer(sphere, r_sym)
+    @test_throws ArgumentError layer_index(sphere, r_sym)
 
     # With the layer named, the whole reconstruction goes through symbolically.
     A = local_gradient_gradient_concentration(sol, r_sym, 0.4, 0.9; layer = 2)
@@ -99,13 +99,13 @@ end
     @syms k::positive μ::positive ks::positive μs::positive kn::positive kt::positive R::positive
     C = iso_stiffness(k, μ)
     grain = LayeredSphere((R,), (iso_stiffness(ks, μs),); interfaces = (SpringInterface(kn, kt),))
-    α, β = TensND.get_data(gradient_gradient_concentration(grain, C, C))
+    α, β = TensND.coefficients(gradient_gradient_concentration(grain, C, C))
     # The bonded grain answers a pressure as a grain of modulus kₛ/(1 + 3kₛ/(kₙR)).
     k_eq = ks / (1 + 3ks / (kn * R))
     @test simplify(α - (3k + 4μ) / (3k_eq + 4μ)) == 0
     # The deviatoric part agrees with the numeric recurrence.
     vals = Dict(k => 2.0, μ => 1.5, ks => 10.0, μs => 1.0, kn => 10.0, kt => 1.0, R => 1.0)
-    β_num = TensND.get_data(
+    β_num = TensND.coefficients(
         gradient_gradient_concentration(
             LayeredSphere((1.0,), (iso_stiffness(10.0, 1.0),); interfaces = (SpringInterface(10.0, 1.0),)),
             iso_stiffness(2.0, 1.5), iso_stiffness(2.0, 1.5)
@@ -115,6 +115,6 @@ end
     # Kapitza: the Hasselman–Johnson grain k₁/(1 + ρk₁/R).
     @syms k0::positive k1::positive ρ::positive
     kgrain = LayeredSphere((R,), (TensISO{3}(k1),); interfaces = (KapitzaInterface(ρ),))
-    αT = TensND.get_data(gradient_gradient_concentration(kgrain, TensISO{3}(k0), TensISO{3}(k0)))[1]
+    αT = TensND.coefficients(gradient_gradient_concentration(kgrain, TensISO{3}(k0), TensISO{3}(k0)))[1]
     @test simplify(αT - 3k0 / (2k0 + k1 / (1 + ρ * k1 / R))) == 0
 end

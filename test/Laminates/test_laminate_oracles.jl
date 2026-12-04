@@ -169,7 +169,7 @@ end
         nrm = sqrt(sum(x -> x^2, n))
         @test all(isapprox.(TensND.axis(C), n ./ nrm; atol = 1.0e-12))
         # same Walpole coefficients: the physics does not know about the frame
-        @test collect(TensND.get_data(C)) ≈ collect(TensND.get_data(C0)) atol = ATOL_LAM
+        @test collect(TensND.coefficients(C)) ≈ collect(TensND.coefficients(C0)) atol = ATOL_LAM
     end
 end
 

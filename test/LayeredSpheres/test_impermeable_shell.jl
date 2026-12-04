@@ -16,7 +16,7 @@ using LinearAlgebra
     K₀ = K(2.0)
     radii = (0.4, 0.7, 1.0)
     pc = MeanFieldHomogenization.property_contribution
-    α(s, k; kw...) = TensND.get_data(gradient_gradient_concentration(s, K₀; layer = k, kw...))[1]
+    α(s, k; kw...) = TensND.coefficients(gradient_gradient_concentration(s, K₀; layer = k, kw...))[1]
     for interfaces in (
             (PerfectInterface(), PerfectInterface(), PerfectInterface()),
             (KapitzaInterface(0.2), SurfaceConductiveInterface(0.3), KapitzaInterface(0.1)),

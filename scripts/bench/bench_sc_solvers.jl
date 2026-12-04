@@ -95,7 +95,7 @@ end
 println("\n  Cross-check (all solvers agree on the same fixed point):")
 C_ref = results[first(SOLVERS)[1]]
 for (label, _) in SOLVERS
-    rel = maximum(abs.(get_array(results[label]) .- get_array(C_ref))) / maximum(abs.(get_array(C_ref)))
+    rel = maximum(abs.(components(results[label]) .- components(C_ref))) / maximum(abs.(components(C_ref)))
     @printf "    %-38s  max rel. diff. vs Picard = %.3e\n" label rel
 end
 
@@ -117,7 +117,7 @@ end
 println("\n[3] ForwardDiff derivative ∂C[1111]/∂K_I — Picard vs Newton vs NonlinearSolve")
 println("-"^78)
 
-idxC = C -> get_array(C)[1, 1, 1, 1]
+idxC = C -> components(C)[1, 1, 1, 1]
 
 const DERIV_SOLVERS = [
     ("Picard (AndersonDefault)", SelfConsistent()),
@@ -174,7 +174,7 @@ function _C_hom_iso_2vec(μs::Real, scheme)
     )
     C = homogenize(r, scheme, :C)
     C_iso = MeanFieldHomogenization.Schemes._apply_symmetrize(C, MeanFieldHomogenization.Schemes.IsoSymmetrize())
-    α, β = TensND.get_data(C_iso)
+    α, β = TensND.coefficients(C_iso)
     return [α, β]
 end
 

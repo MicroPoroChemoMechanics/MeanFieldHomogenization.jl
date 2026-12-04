@@ -266,7 +266,7 @@ checked to a tolerance:
 
 ```@example tutsymlam
 C_flat = homogenize(lam, Laminated(), :C)
-all(iszero, simplify.(collect(TensND.get_data(C_tilt)) .- collect(TensND.get_data(C_flat))))
+all(iszero, simplify.(collect(TensND.coefficients(C_tilt)) .- collect(TensND.coefficients(C_flat))))
 ```
 
 The in-plane pair is fixed by Gram-Schmidt against a reference axis. Which one is

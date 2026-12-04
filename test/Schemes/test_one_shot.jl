@@ -47,10 +47,10 @@ end
     Cmt = homogenize(rve, MoriTanaka())
 
     # Check the principal stiffness component is bracketed
-    Vv = get_array(Cv)[1, 1, 1, 1]
-    Vr = get_array(Cr)[1, 1, 1, 1]
+    Vv = components(Cv)[1, 1, 1, 1]
+    Vr = components(Cr)[1, 1, 1, 1]
     for sch in (Cd, Cdd, Cmt)
-        Vs = get_array(sch)[1, 1, 1, 1]
+        Vs = components(sch)[1, 1, 1, 1]
         @test Vr - RTOL_ONE * abs(Vr) ≤ Vs ≤ Vv + RTOL_ONE * abs(Vv)
     end
 end
@@ -63,8 +63,8 @@ end
     add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
     add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C_i); fraction = f)
 
-    Cd = get_array(homogenize(rve, Dilute()))
-    Cmt = get_array(homogenize(rve, MoriTanaka()))
+    Cd = components(homogenize(rve, Dilute()))
+    Cmt = components(homogenize(rve, MoriTanaka()))
     @test maximum(abs, Cd .- Cmt) < 1.0e-6   # O(f²) error
 end
 
@@ -77,12 +77,12 @@ end
     Cd = homogenize(rve, Dilute())
     Cdd = homogenize(rve, DiluteDual())
     # Both must reduce the [3333] (normal-to-crack) component
-    C33_m = get_array(C_m)[3, 3, 3, 3]
-    @test get_array(Cdd)[3, 3, 3, 3] < C33_m
-    @test get_array(Cd)[3, 3, 3, 3] < C33_m
+    C33_m = components(C_m)[3, 3, 3, 3]
+    @test components(Cdd)[3, 3, 3, 3] < C33_m
+    @test components(Cd)[3, 3, 3, 3] < C33_m
     # Both finite
-    @test all(isfinite, get_array(Cd))
-    @test all(isfinite, get_array(Cdd))
+    @test all(isfinite, components(Cd))
+    @test all(isfinite, components(Cdd))
 end
 
 @testset "Dilute / DiluteDual / MoriTanaka — conductivity" begin
@@ -93,11 +93,11 @@ end
     add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => K_m); fraction = :rest)
     add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => K_i); fraction = f)
 
-    Kv = get_array(homogenize(rve, Voigt(); property = :K))[1, 1]
-    Kr = get_array(homogenize(rve, Reuss(); property = :K))[1, 1]
+    Kv = components(homogenize(rve, Voigt(); property = :K))[1, 1]
+    Kr = components(homogenize(rve, Reuss(); property = :K))[1, 1]
 
     for sch in (Dilute(), DiluteDual(), MoriTanaka())
-        Ks = get_array(homogenize(rve, sch; property = :K))[1, 1]
+        Ks = components(homogenize(rve, sch; property = :K))[1, 1]
         @test Kr - RTOL_ONE * abs(Kr) ≤ Ks ≤ Kv + RTOL_ONE * abs(Kv)
     end
 end
@@ -114,7 +114,7 @@ end
             rve, :I, Ellipsoid(1.0),
             Dict(:C => TensISO{3}(C_i_arr...)); fraction = f
         )
-        get_array(homogenize(rve, Dilute()))[1, 1, 1, 1]
+        components(homogenize(rve, Dilute()))[1, 1, 1, 1]
     end
     f_mt(f) = begin
         DT = typeof(f)
@@ -124,7 +124,7 @@ end
             rve, :I, Ellipsoid(1.0),
             Dict(:C => TensISO{3}(C_i_arr...)); fraction = f
         )
-        get_array(homogenize(rve, MoriTanaka()))[1, 1, 1, 1]
+        components(homogenize(rve, MoriTanaka()))[1, 1, 1, 1]
     end
 
     df_dil = ForwardDiff.derivative(f_dilute, 0.3)
@@ -148,7 +148,7 @@ end
     for sch in (Dilute(), DiluteDual(), MoriTanaka())
         Cs = homogenize(rve, sch)
         @test eltype(Cs) <: Complex
-        @test all(isfinite, get_array(Cs))
+        @test all(isfinite, components(Cs))
     end
 
     # Im → 0 limit
@@ -165,8 +165,8 @@ end
         Dict(:C => TensISO{3}(60.0 + 0im, 20.0 + 0im)); fraction = f
     )
     for sch in (Dilute(), DiluteDual(), MoriTanaka())
-        C_re = get_array(homogenize(rve_re, sch))
-        C_0 = get_array(homogenize(rve_0, sch))
+        C_re = components(homogenize(rve_re, sch))
+        C_0 = components(homogenize(rve_0, sch))
         @test maximum(abs.(real.(C_0) .- C_re)) < ATOL_ONE
         @test maximum(abs.(imag.(C_0))) < ATOL_ONE
     end

@@ -12,12 +12,12 @@
     _basis_axis(basis, k) -> NTuple{3}
 
 The `k`-th covariant vector of a 3-D `basis`, as a tuple of static length: the axis
-a `TensTI` or a laminate normal is built on. `Tuple(vecbasis(basis, :cov)[:, k])`
+a `TensTI` or a laminate normal is built on. `Tuple(basis_vectors(basis, :cov)[:, k])`
 has a length known only at run time, which Julia 1.14 no longer recovers when
 inferring the `TensTI` built on it.
 """
 function _basis_axis(basis, k::Integer)
-    V = TensND.vecbasis(basis, :cov)
+    V = TensND.basis_vectors(basis, :cov)
     return ntuple(i -> V[i, k], Val(3))
 end
 

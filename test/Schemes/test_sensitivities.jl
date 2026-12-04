@@ -37,7 +37,7 @@ function _ref_rve(; f = 0.25)
 end
 
 # Canonical indexer: C[1,1,1,1]
-const idxC = C -> get_array(C)[1, 1, 1, 1]
+const idxC = C -> components(C)[1, 1, 1, 1]
 
 # Closed-form schemes (tight rtol)
 const _CLOSED_SCHEMES = (

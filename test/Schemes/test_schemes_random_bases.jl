@@ -63,7 +63,7 @@ const _SRB_SCHEMES = Dict(
 "The RVE of a case, each medium passed through `medium`."
 function _srb_rve(c, prop, medium)
     elastic = prop === :C
-    tens(m) = elastic ? TensND.get_array(TensND.from_mandel(_srb_mat(m))) : _srb_mat(m)
+    tens(m) = elastic ? TensND.components(TensND.from_mandel(_srb_mat(m))) : _srb_mat(m)
     rve = RVE()
     add_phase!(
         rve, :M, Ellipsoid(1.0), Dict(prop => medium(tens(elastic ? c["C_m_km"] : c["K_m"])));

@@ -2,9 +2,8 @@
 # generation writes from its own model (its note kept), so that none drifts
 # from what the studio writes.
 
-samejson(a::AbstractDict, b::AbstractDict) = Set(keys(a)) == Set(keys(b)) && all(k -> samejson(a[k], b[k]), keys(a))
-samejson(a::AbstractVector, b::AbstractVector) = length(a) == length(b) && all(samejson(x, y) for (x, y) in zip(a, b))
-samejson(a, b) = typeof(a) == typeof(b) && isequal(a, b)
+isdefined(@__MODULE__, :rotate4) || include(joinpath(@__DIR__, "..", "common.jl"))
+
 
 @testset "every example" begin
     files = MS.library_files()

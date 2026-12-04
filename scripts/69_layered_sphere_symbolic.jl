@@ -32,8 +32,8 @@ using LinearAlgebra
 # ``\mathbb{C} = 3k\,\mathbb{J} + 2\mu\,\mathbb{K}``.
 
 Sph = coorsys_spherical()
-θ, φ, r = get_coords(Sph)
-𝐞ᶿ, 𝐞ᵠ, 𝐞ʳ = unitvec(Sph)
+θ, φ, r = coordinates(Sph)
+𝐞ᶿ, 𝐞ᵠ, 𝐞ʳ = unit_vectors(Sph)
 k, μ = symbols("k mu", positive = true)
 ℂ = TensISO{3}(3k, 2μ)
 stress(u) = ℂ ⊡ symgrad(u, Sph)
@@ -206,7 +206,7 @@ LS._cond_interface_T(SurfaceConductiveInterface(ks), k, R)
 
 k₀, μ₀ = symbols("k_0 mu_0", positive = true)
 grain = LayeredSphere((R,), (TensISO{3}(3k₁, 2μ₁),); interfaces = (SpringInterface(kn, kt),))
-α = TensND.get_data(gradient_gradient_concentration(grain, TensISO{3}(3k₀, 2μ₀), TensISO{3}(3k₀, 2μ₀)))[1]
+α = TensND.coefficients(gradient_gradient_concentration(grain, TensISO{3}(3k₀, 2μ₀), TensISO{3}(3k₀, 2μ₀)))[1]
 @assert iszero(simplify(α - (3k₀ + 4μ₀) / (3k₁ / (1 + 3k₁ / (kn * R)) + 4μ₀)))
 factor(simplify(α))
 

@@ -98,8 +98,8 @@ end
     Kr = homogenize(rve, Reuss(); property = :K)
     # Iso K_voigt eigenvalue = (1-f)*2 + f*8 = 3.5
     # Iso K_reuss eigenvalue = 1/((1-f)/2 + f/8) = 1/(0.375 + 0.03125) ≈ 2.461
-    @test get_array(Kv)[1, 1] ≈ (1 - f) * 2 + f * 8
-    @test get_array(Kr)[1, 1] ≈ 1 / ((1 - f) / 2 + f / 8)
+    @test components(Kv)[1, 1] ≈ (1 - f) * 2 + f * 8
+    @test components(Kr)[1, 1] ≈ 1 / ((1 - f) / 2 + f / 8)
 end
 
 @testset "Voigt / Reuss — ForwardDiff sensitivity to f" begin
@@ -114,12 +114,12 @@ end
             rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(C_i_arr...));
             fraction = f
         )
-        get_array(homogenize(rve, Voigt()))[1, 1, 1, 1]
+        components(homogenize(rve, Voigt()))[1, 1, 1, 1]
     end
     df = ForwardDiff.derivative(f_voigt, 0.3)
     # ∂Voigt[1111]/∂f at iso: Voigt[1111] = (1-f)·C_m[1111] + f·C_i[1111]
-    expected = get_array(TensISO{3}(C_i_arr...))[1, 1, 1, 1] -
-        get_array(TensISO{3}(C_m_arr...))[1, 1, 1, 1]
+    expected = components(TensISO{3}(C_i_arr...))[1, 1, 1, 1] -
+        components(TensISO{3}(C_m_arr...))[1, 1, 1, 1]
     @test df ≈ expected
 end
 
@@ -137,8 +137,8 @@ end
     Cr = homogenize(rve, Reuss())
     @test eltype(Cv) <: Complex
     @test eltype(Cr) <: Complex
-    @test all(isfinite, get_array(Cv))
-    @test all(isfinite, get_array(Cr))
+    @test all(isfinite, components(Cv))
+    @test all(isfinite, components(Cr))
 
     # Im → 0 limit
     rve_re = RVE()
@@ -159,10 +159,10 @@ end
     Cr0 = homogenize(rve_0, Reuss())
     Cv_re = homogenize(rve_re, Voigt())
     Cr_re = homogenize(rve_re, Reuss())
-    @test maximum(abs.(real.(get_array(Cv0)) .- get_array(Cv_re))) < ATOL_VR
-    @test maximum(abs.(imag.(get_array(Cv0)))) < ATOL_VR
-    @test maximum(abs.(real.(get_array(Cr0)) .- get_array(Cr_re))) < ATOL_VR
-    @test maximum(abs.(imag.(get_array(Cr0)))) < ATOL_VR
+    @test maximum(abs.(real.(components(Cv0)) .- components(Cv_re))) < ATOL_VR
+    @test maximum(abs.(imag.(components(Cv0)))) < ATOL_VR
+    @test maximum(abs.(real.(components(Cr0)) .- components(Cr_re))) < ATOL_VR
+    @test maximum(abs.(imag.(components(Cr0)))) < ATOL_VR
 end
 
 @testset "Voigt / Reuss — Symbol shortcuts" begin

@@ -62,8 +62,8 @@ println("="^78)                                                                 
 P = hill_tensor(sphere, C0)
 S = P ⊡ C0
 
-αP, βP = get_data(P)
-αS, βS = get_data(S)
+αP, βP = coefficients(P)
+αS, βS = coefficients(S)
 
 println("\n  P = TensISO{3}(αP, βP) with:")
 println("    αP = ", simplify(αP))
@@ -75,7 +75,7 @@ println("    βS = ", simplify(βS))
 # Rewrite in terms of the matrix Poisson ratio ν₀ via k₀ = 2μ₀(1+ν₀)/(3(1-2ν₀)),
 # to recover the classical Eshelby (1957) sphere eigenvalues S_J and S_K.
 # Any isotropic 4th-order tensor decomposes as A = α·𝕁 + β·𝕂 (tens_J4/tens_K4
-# convention, see TensND docstrings) — so get_data(S) = (αS, βS) ARE directly
+# convention, see TensND docstrings) — so coefficients(S) = (αS, βS) ARE directly
 # the two eigenvalues S_𝕁, S_𝕂, no extra rescaling needed.
 k0_of_ν0 = 2 * μ0 * (1 + ν0) / (3 * (1 - 2 * ν0))
 SJ = simplify(subs(αS, k0 => k0_of_ν0))   # S_𝕁 = spherical (𝕁) eigenvalue of S
@@ -280,8 +280,8 @@ C0s = iso_stiffness(k0s, μ0s)
 Ps = hill_tensor(sphere, C0s)
 Ss = Ps ⊡ C0s
 
-αPs, βPs = get_data(Ps)
-αSs, βSs = get_data(Ss)
+αPs, βPs = coefficients(Ps)
+αSs, βSs = coefficients(Ss)
 
 println("  P (Symbolics.Num):")
 println("    αP = ", Symbolics.simplify(αPs))

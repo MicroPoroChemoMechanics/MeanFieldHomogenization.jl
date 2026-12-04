@@ -17,7 +17,7 @@ import Symbolics
 
 const BRS = MeanFieldHomogenization.Brinkman
 _brs_iso(x) = TensISO{3}(x)
-_brs_val(t) = first(TensND.get_data(t))
+_brs_val(t) = first(TensND.coefficients(t))
 _brs_num(x) = Float64(SymPyPythonCall.N(x))
 
 @testset "Brinkman — symbolic dilute and Mori–Tanaka estimates" begin

@@ -30,7 +30,7 @@ bcase(
     group = :common, tags = [:common, :ctor],
     setup = () -> 5.0,
     body = ω -> Spheroid(ω),
-    checksum = ell -> Float64[ell.semi_axes..., vec(Matrix(TensND.vecbasis(ell.basis, :cov)))...],
+    checksum = ell -> Float64[ell.semi_axes..., vec(Matrix(TensND.basis_vectors(ell.basis, :cov)))...],
 )
 
 bcase(

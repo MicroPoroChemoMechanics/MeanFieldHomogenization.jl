@@ -656,15 +656,15 @@ displacement and of ``(1-2\nu)\,\boldsymbol\sigma`` are one and two.
 using TensND, SymPyPythonCall, LinearAlgebra
 
 Cart = coorsys_cartesian()
-x, y, z = get_coords(Cart)
+x, y, z = coordinates(Cart)
 ν = symbols("ν", real = true)
 φ, ψ = x^2 - y^2, Tens([zero(x), zero(x), x * y * z])        # harmonic potentials
 u = -grad(φ + position_vector(Cart) ⋅ ψ, Cart) + 4 * (1 - ν) * ψ
 ε = symgrad(u, Cart)
 σ = ε + ν / (1 - 2ν) * tr(ε) * tens_Id2(3, Sym)
 degree_in_ν(e) = sympy.degree(sympy.expand(e), ν)
-(all(iszero, get_array(tsimplify(divergence(σ, Cart)))), maximum(degree_in_ν, get_array(u)),
-    maximum(degree_in_ν, get_array(tsimplify((1 - 2ν) * σ))))
+(all(iszero, components(tsimplify(divergence(σ, Cart)))), maximum(degree_in_ν, components(u)),
+    maximum(degree_in_ν, components(tsimplify((1 - 2ν) * σ))))
 ```
 
 **The aging form.** In a layer of kernels ``k`` and ``\mu``, the stress is

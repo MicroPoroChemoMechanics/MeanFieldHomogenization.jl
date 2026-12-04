@@ -52,7 +52,7 @@ import ..LayeredSpheres: PerfectInterface, KapitzaInterface, SurfaceConductiveIn
     layer_count, layer_modulus, layer_interface, layer_volume_fraction
 # Pointwise-field generics are declared by `LayeredSpheres` (included first) and
 # extended here, so a single binding carries both inclusion families.
-import ..LayeredSpheres: get_layer, local_temperature, local_gradient, local_flux,
+import ..LayeredSpheres: layer_index, local_temperature, local_gradient, local_flux,
     local_gradient_gradient_concentration, local_flux_gradient_concentration,
     local_gradient_flux_concentration, local_flux_flux_concentration
 
@@ -79,7 +79,7 @@ export LayeredSpheroid, layered_spheroid_from_fractions, confocal_layer_radii
 export layer_count, layer_q, layer_modulus, layer_interface, layer_semiaxes,
     layer_volume_fraction, outer_semiaxes
 export local_temperature, local_gradient, local_flux
-export spheroid_state_sequence, spheroid_ba_ratios, get_layer
+export spheroid_state_sequence, spheroid_ba_ratios, layer_index
 export LayeredSpheroidTransportFields
 export AxisymmetricCase, spheroid_elastic_coefficients, spheroid_core_strain
 export TransverseShearCase, LongitudinalShearCase, spheroid_strain_concentration

@@ -75,8 +75,8 @@ end
                 MeanFieldHomogenization.Core.AbstractAlgorithm
         end
     end
-    @test all(isfinite, get_array(hill_tensor(Ellipsoid(1.0, 0.6, 0.3), C_iso; method = :nestedquadgk)))
-    @test all(isfinite, get_array(cod_tensor(PennyCrack(1.0), C_iso; method = :nestedquadgk)))
+    @test all(isfinite, components(hill_tensor(Ellipsoid(1.0, 0.6, 0.3), C_iso; method = :nestedquadgk)))
+    @test all(isfinite, components(cod_tensor(PennyCrack(1.0), C_iso; method = :nestedquadgk)))
 end
 
 @testset "Core — an unknown method symbol is refused by name" begin

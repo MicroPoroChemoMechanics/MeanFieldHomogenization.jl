@@ -79,8 +79,8 @@ end
     # spheroid in an isotropic medium, differentiated the same way; the same
     # medium is handed to the quadrature as a general tensor.
     C_iso = TensISO{3}(300.0, 80.0)
-    C_gen = TensND.Tens(Array(get_array(C_iso)), basis4)
-    P(ω, C; kw...) = Array(get_array(hill_tensor(Ellipsoid(1.0, 1.0, ω), C; kw...)))
+    C_gen = TensND.Tens(Array(components(C_iso)), basis4)
+    P(ω, C; kw...) = Array(components(hill_tensor(Ellipsoid(1.0, 1.0, ω), C; kw...)))
     for ω in (0.2, 0.02)    # α = 1, then α = 2 − log₁₀ 2
         d_ref = ForwardDiff.derivative(x -> P(x, C_iso), ω)
         d_nqg = ForwardDiff.derivative(x -> P(x, C_gen; method = :nestedquadgk, reltol = 1.0e-10), ω)
@@ -95,7 +95,7 @@ end
     # `reltol = 1e-6`.
     C_iso = TensISO{3}(3 * 30.0, 2 * 18.0)
     C_full = TensND.canonical(C_iso)
-    canon(P) = TensND.get_array(TensND.canonical(P))
+    canon(P) = TensND.components(TensND.canonical(P))
     for ω in (1.0e-5, 1.0e-6), ell in (Ellipsoid(1.0, 1.0, ω), Ellipsoid(1.0, 0.5, ω))
         P = canon(hill_tensor(ell, C_full; method = :nestedquadgk))
         R = canon(hill_tensor(ell, C_iso))
@@ -109,7 +109,7 @@ end
     # identity: ℙ(λℂ) = ℙ(ℂ)/λ, so dℙ/dλ = −ℙ at λ = 1.
     C = TensND.canonical(TensISO{3}(3 * 30.0, 2 * 18.0))
     ell = Ellipsoid(1.0, 0.5, 1.0e-5)
-    canon(P) = TensND.get_array(TensND.canonical(P))
+    canon(P) = TensND.components(TensND.canonical(P))
     P = canon(hill_tensor(ell, C; method = :nestedquadgk))
     dP = ForwardDiff.derivative(λ -> canon(hill_tensor(ell, λ * C; method = :nestedquadgk)), 1.0)
     @test dP ≈ -P rtol = 1.0e-6

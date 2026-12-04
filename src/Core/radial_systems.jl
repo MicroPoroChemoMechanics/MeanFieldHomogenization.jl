@@ -51,7 +51,7 @@ radius).
 radial_hill_moduli(c::RadialField{4}) = TensND.hill_moduli(c)
 
 "The coefficients `(tangential, radial)` of a field of order 2 transversely isotropic about the radius."
-radial_coefficients(c::RadialField{2}) = TensND.get_data(c.pattern)
+radial_coefficients(c::RadialField{2}) = TensND.coefficients(c.pattern)
 
 # ── The power of a system and its regular solutions ──────────────────────────
 

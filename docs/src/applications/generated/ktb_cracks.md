@@ -159,7 +159,7 @@ it. Its axes are put in the order and the sense of the frame
 compared:
 
 ````@example ktb_cracks
-F_found = vecbasis(TensND.frame(first(project(C_ic, :ORTHO))), :cov)
+F_found = basis_vectors(TensND.frame(first(project(C_ic, :ORTHO))), :cov)
 F_printed = axes_of("crack_frame")
 nearest = [argmax(abs.(transpose(F_found) * F_printed)[:, j]) for j in 1:3]   ## the found axis nearest each printed one
 F = F_found[:, nearest] .* transpose(sign.(diag(transpose(F_found[:, nearest]) * F_printed)))
@@ -189,7 +189,7 @@ function orthonormal(A)                              ## polar factor, made right
     Q = f.U * f.Vt
     return Q * Diagonal([1, 1, sign(det(Q))])
 end
-in_frame(t, A) = Tens(get_array(express(t, RotatedBasis(orthonormal(A), Val(3)))))   ## components in the frame, as canonical ones
+in_frame(t, A) = Tens(components(express(t, RotatedBasis(orthonormal(A), Val(3)))))   ## components in the frame, as canonical ones
 excess = [lit["tables"]["excess_compliance_ort_10MPa"][i]["value"] for i in 1:9]       ## 11 22 33 44 55 66 12 23 13
 ort_components(S) = (M = voigt_compliance(S) * 1.0e3; [M[1, 1], M[2, 2], M[3, 3], M[4, 4], M[5, 5], M[6, 6], M[1, 2], M[2, 3], M[1, 3]])
 labels = ("11", "22", "33", "44", "55", "66", "12", "23", "13")

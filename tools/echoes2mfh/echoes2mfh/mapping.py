@@ -261,9 +261,9 @@ TENSOR_ATTRS: dict[str, str] = {
     "array": "Array({0})",
     "a": "Array({0})",
     # `.param` / `.p` returns the independent components of a symmetric tensor;
-    # TensND stores exactly those, so `get_data` is the counterpart.
-    "param": "TensND.get_data({0})",
-    "p": "TensND.get_data({0})",
+    # TensND stores exactly those, so `coefficients` is the counterpart.
+    "param": "TensND.coefficients({0})",
+    "p": "TensND.coefficients({0})",
     "sym": "material_symmetry({0})",
     "angles": "TensND.angles({0})",
 }

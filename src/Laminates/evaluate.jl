@@ -514,7 +514,7 @@ function interface_jump(lam::Laminate, k::Integer, E; property::Symbol = :C)
     jump_local = _interface_jump_local(itf, t, lam.basis)
     # back to canonical components — `_frame_matrix`, not `_basis_matrix`:
     # the latter pins the frame to `Float64` and `Float64(::Sym)` throws.
-    R = Matrix(TensND.vecbasis(lam.basis, :cov))
+    R = Matrix(TensND.basis_vectors(lam.basis, :cov))
     return ntuple(i -> sum(R[i, j] * jump_local[j] for j in 1:3), 3)
 end
 

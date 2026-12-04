@@ -52,7 +52,7 @@ end
         @test tilted.class isa TensOrtho
         # The result in the canonical frame, rotated block by block.
         aligned = Matrix(homogenize_alv(cell(Ellipsoid(2.0, 1.0, 0.4)), scheme, :C; times))
-        Q6 = TensND.mandel_rotation(vecbasis(RotatedBasis(angles...)))
+        Q6 = TensND.mandel_rotation(basis_vectors(RotatedBasis(angles...)))
         Q = kron(Matrix(1.0I, length(times), length(times)), Q6)
         @test Matrix(tilted) ≈ Q * aligned * transpose(Q) rtol = 1.0e-12
     end

@@ -83,7 +83,7 @@ with three contacts:
 
 ````@example crack_contacts
 three = crack_with([(0.4, 0.1), (-0.3, 0.35), (-0.1, -0.5)], 0.12)
-Bnn = get_array(cod_tensor(three, C₀))[3, 3]
+Bnn = components(cod_tensor(three, C₀))[3, 3]
 b = cod_tensor(three, K₀)
 Bnn / b, k₀ * (1 - ν) / μ
 ````
@@ -136,9 +136,9 @@ shift, sliding across it, opening) are reduced by three factors
 ``\beta_i = B_i/B_i^{0}``, with ``\beta_3 = \lambda``.
 
 ````@example crack_contacts
-B⁰ = diag(get_array(cod_tensor(free, C₀)))
+B⁰ = diag(components(cod_tensor(free, C₀)))
 shifted = [(0.2, 0.5), (0.4, 0.4), (0.6, 0.3), (0.8, 0.15)]
-β = [diag(get_array(cod_tensor(crack_with([(c, 0.0)], l; n = 96), C₀))) ./ B⁰ for (l, c) in shifted]
+β = [diag(components(cod_tensor(crack_with([(c, 0.0)], l; n = 96), C₀))) ./ B⁰ for (l, c) in shifted]
 for ((l, c), βᵢ) in zip(shifted, β)
     @printf(
         "l/a = %.1f, c/a = %.2f:  β = (%.3f, %.3f, %.3f)   largest gap %.1f %%\n",

@@ -41,7 +41,7 @@ end
 @testset "Surface stiffness — spherical limit, Dormieux et al. Eq. (74)" begin
     κs, μs = _κs(), _μs()
     for R in (0.5, 2.0, 10.0)
-        A = get_array(surface_stiffness(Ellipsoid(R), κs, μs))
+        A = components(surface_stiffness(Ellipsoid(R), κs, μs))
         ref = _iso_ref(2 * (6μs + κs) / (5R), 4κs / R)
         @test maximum(abs.(A .- ref)) < RTOL_SS * maximum(abs.(ref))
         # And the component form quoted in the paper's text.
@@ -57,7 +57,7 @@ end
     # polar axis vanishes — a platelet stiffens only in its own plane.
     κs, μs = _κs(), _μs()
     c = 1.0e-6
-    A = get_array(surface_stiffness(Ellipsoid(1.0, 1.0, c), κs, μs))
+    A = components(surface_stiffness(Ellipsoid(1.0, 1.0, c), κs, μs))
     @test c * A[1, 1, 1, 1] ≈ 3 * (κs + μs) / 2 rtol = 1.0e-7
     @test c * A[1, 1, 2, 2] ≈ 3 * (κs - μs) / 2 rtol = 1.0e-7
     @test c * A[1, 2, 1, 2] ≈ 3μs / 2 rtol = 1.0e-7
@@ -71,7 +71,7 @@ end
     # the value it compares with the atomistic result of Saether et al. (2003).
     κs, μs = _κs(), _μs()
     a = 1.0
-    A = get_array(surface_stiffness(Ellipsoid(1.0e6 * a, a, a), κs, μs))
+    A = components(surface_stiffness(Ellipsoid(1.0e6 * a, a, a), κs, μs))
     @test A[1, 1, 1, 1] ≈ 3π * (κs + μs) / (4a) rtol = 1.0e-5
     @test A[2, 2, 2, 2] / A[2, 2, 3, 3] ≈ 3.0 rtol = 1.0e-8
     @test A[2, 2, 2, 2] ≈ 9π * (κs + μs) / (32a) rtol = 1.0e-5
@@ -84,7 +84,7 @@ end
     κs, μs = _κs(), _μs()
     for X in (0.05, 0.5, 0.9, 1.0, 1.1, 3.0, 20.0)
         ell = X < 1 ? Ellipsoid(1.0, 1.0, X) : (X > 1 ? Ellipsoid(X, 1.0, 1.0) : Ellipsoid(1.0))
-        A = get_array(surface_stiffness(ell, κs, μs))
+        A = components(surface_stiffness(ell, κs, μs))
         # In-plane indices depend on where the symmetry axis sits.
         (i, j, k) = X > 1 ? (2, 3, 1) : (1, 2, 3)
         @test A[i, j, i, j] ≈ (A[i, i, i, i] - A[i, i, j, j]) / 2 rtol = 1.0e-9
@@ -96,7 +96,7 @@ end
     # as (X²-1)⁻² and cancel.  The implementation switches to a series there,
     # and the switch must be invisible.
     κs, μs = _κs(), _μs()
-    C(X) = get_array(
+    C(X) = components(
         surface_stiffness(
             X < 1 ? Ellipsoid(1.0, 1.0, X) : (X > 1 ? Ellipsoid(X, 1.0, 1.0) : Ellipsoid(1.0)),
             κs, μs
@@ -116,9 +116,9 @@ end
     # Scaling a particle by ρ divides its interface stiffness by ρ: the
     # stiffening is a size effect, and vanishes for large particles.
     κs, μs = _κs(), _μs()
-    A = get_array(surface_stiffness(Ellipsoid(2.0, 1.0, 1.0), κs, μs))
+    A = components(surface_stiffness(Ellipsoid(2.0, 1.0, 1.0), κs, μs))
     for ρ in (2.0, 10.0)
-        B = get_array(surface_stiffness(Ellipsoid(2ρ, ρ, ρ), κs, μs))
+        B = components(surface_stiffness(Ellipsoid(2ρ, ρ, ρ), κs, μs))
         @test maximum(abs.(ρ .* B .- A)) < RTOL_SS * maximum(abs.(A))
     end
 end
@@ -130,18 +130,18 @@ end
     # the symmetry axis along e₁, while `Spheroid(3)` builds a basis whose
     # third axis is the symmetry axis. The interface tensor must follow, so
     # the two differ by the permutation 1 ↔ 3.
-    A = get_array(surface_stiffness(Ellipsoid(3.0, 1.0, 1.0), κs, μs))
-    B = get_array(surface_stiffness(Spheroid(3.0), κs, μs))
+    A = components(surface_stiffness(Ellipsoid(3.0, 1.0, 1.0), κs, μs))
+    B = components(surface_stiffness(Spheroid(3.0), κs, μs))
     @test A[1, 1, 1, 1] ≈ B[3, 3, 3, 3] rtol = 1.0e-9      # axial
     @test A[2, 2, 2, 2] ≈ B[1, 1, 1, 1] rtol = 1.0e-9      # transverse
     @test A[1, 2, 1, 2] ≈ B[3, 2, 3, 2] rtol = 1.0e-9      # axial shear
     # Tilting a `Spheroid` by the first ZYZ angle — the inclination from e₃ —
     # brings its axis onto e₁ and recovers the `Ellipsoid` components.
-    D = get_array(surface_stiffness(Spheroid(3.0; euler_angles = (π / 2, 0, 0)), κs, μs))
+    D = components(surface_stiffness(Spheroid(3.0; euler_angles = (π / 2, 0, 0)), κs, μs))
     @test maximum(abs.(D .- A)) < 1.0e-9 * maximum(abs.(A))
     # An oblate spheroid stores its short axis last, and keeps e₃ as the axis.
-    E = get_array(surface_stiffness(Ellipsoid(1.0, 1.0, 0.3), κs, μs))
-    F = get_array(surface_stiffness(Spheroid(0.3), κs, μs))
+    E = components(surface_stiffness(Ellipsoid(1.0, 1.0, 0.3), κs, μs))
+    F = components(surface_stiffness(Spheroid(0.3), κs, μs))
     @test maximum(abs.(E .- F)) < 1.0e-9 * maximum(abs.(E))
 end
 
@@ -159,12 +159,12 @@ end
     rve = RVE()
     add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
     add_phase!(rve, :nano, sph, Dict(:C => C_eq); fraction = f)
-    C_nano = get_array(homogenize(rve, MoriTanaka(), :C))
+    C_nano = components(homogenize(rve, MoriTanaka(), :C))
 
     rve0 = RVE()
     add_phase!(rve0, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
     add_phase!(rve0, :bulk, sph, Dict(:C => C_i); fraction = f)
-    C_bulk = get_array(homogenize(rve0, MoriTanaka(), :C))
+    C_bulk = components(homogenize(rve0, MoriTanaka(), :C))
     # A positive surface energy stiffens the composite, and the effect is a
     # size effect: it must shrink as the particle grows.
     @test C_nano[1, 2, 1, 2] > C_bulk[1, 2, 1, 2]
@@ -172,7 +172,7 @@ end
     rve1 = RVE()
     add_phase!(rve1, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
     add_phase!(rve1, :nano, big, Dict(:C => equivalent_particle(C_i, big, κs, μs)); fraction = f)
-    C_big = get_array(homogenize(rve1, MoriTanaka(), :C))
+    C_big = components(homogenize(rve1, MoriTanaka(), :C))
     @test abs(C_big[1, 2, 1, 2] - C_bulk[1, 2, 1, 2]) <
         abs(C_nano[1, 2, 1, 2] - C_bulk[1, 2, 1, 2])
     # No interface ⇒ the plain particle.
@@ -184,8 +184,8 @@ end
     # A triaxial ellipsoid has no transversely isotropic interface tensor.
     @test_throws ArgumentError surface_stiffness(Ellipsoid(3.0, 2.0, 1.0), κs, μs)
     # Differentiable in the surface moduli and in the particle size.
-    fκ = k -> get_array(surface_stiffness(Ellipsoid(2.0, 1.0, 1.0), k, μs))[1, 1, 1, 1]
+    fκ = k -> components(surface_stiffness(Ellipsoid(2.0, 1.0, 1.0), k, μs))[1, 1, 1, 1]
     @test ForwardDiff.derivative(fκ, κs) ≈ (fκ(κs + 1.0e-7) - fκ(κs - 1.0e-7)) / 2.0e-7 rtol = 1.0e-6
-    fa = a -> get_array(surface_stiffness(Ellipsoid(2a, a, a), κs, μs))[1, 1, 1, 1]
+    fa = a -> components(surface_stiffness(Ellipsoid(2a, a, a), κs, μs))[1, 1, 1, 1]
     @test ForwardDiff.derivative(fa, 1.0) ≈ (fa(1.0 + 1.0e-7) - fa(1.0 - 1.0e-7)) / 2.0e-7 rtol = 1.0e-5
 end

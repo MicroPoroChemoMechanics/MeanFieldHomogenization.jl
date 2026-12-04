@@ -170,7 +170,7 @@ def cmd_check_drift(args: argparse.Namespace) -> int:
             "sign", "zeros", "ones", "plot", "scatter", "hline", "vline",
             "range", "Inf", "NaN", "pi",
             # module qualifiers and keyword names, not call targets
-            "TensND", "Tens", "SymmetricTensor", "get_data", "tomandel",
+            "TensND", "Tens", "SymmetricTensor", "coefficients", "tomandel",
             "angles", "e", "step", "length", "count", "im",
         }
         unknown -= allowed

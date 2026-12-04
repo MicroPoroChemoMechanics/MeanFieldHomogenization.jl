@@ -18,7 +18,7 @@ function _sealed_rve(φ, k_f; C_0 = C0_CP, shape = Ellipsoid(1.0))
 end
 
 # Components of a second-order tensor in the canonical basis, and its isotropic part.
-_canon2(t) = get_array(TensND.express(t, TensND.CanonicalBasis{3, Float64}()))
+_canon2(t) = components(TensND.express(t, TensND.CanonicalBasis{3, Float64}()))
 _iso2(t) = tr(_canon2(t)) / 3
 
 # The stress-driven dilute scheme relates the field in a pore to the remote

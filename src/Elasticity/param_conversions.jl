@@ -1,6 +1,6 @@
 # =============================================================================
 #  param_conversions.jl — physical-parameter interpretations of the raw
-#  symmetry-class coefficients extracted by TensND (`get_data`, `walpole_coeffs`,
+#  symmetry-class coefficients extracted by TensND (`coefficients`, `walpole_coeffs`,
 #  `best_fit_iso`/`best_fit_ti`/`best_fit_ortho`).
 #
 #  TensND only knows the projector coefficients — (α, β) on {𝕁, 𝕂} for an

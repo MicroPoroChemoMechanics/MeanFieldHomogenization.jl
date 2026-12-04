@@ -16,7 +16,7 @@ using JSON
 
 const _MSE = MeanFieldHomogenization.Assemblies
 _mse_iso(κ, μ) = TensISO{3}(3κ, 2μ)
-_mse_mandel(t) = TensND.mandel(t, TensND.CanonicalBasis{3, eltype(TensND.get_array(t))}())
+_mse_mandel(t) = TensND.mandel(t, TensND.CanonicalBasis{3, eltype(TensND.components(t))}())
 _mse_C(asm, scheme) = _mse_mandel(homogenize(asm, scheme, :C))
 const _MSE_C0 = _mse_iso(1.0, 0.6)
 

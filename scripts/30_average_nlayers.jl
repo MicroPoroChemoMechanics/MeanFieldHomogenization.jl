@@ -49,7 +49,7 @@ function _stiff_Enu(E::Real, ν::Real)
     return TensISO{3}(3K, 2μ)
 end
 
-_iso_Kμ(C::TensISO{4, 3}) = (TensND.get_data(C)[1] / 3, TensND.get_data(C)[2] / 2);
+_iso_Kμ(C::TensISO{4, 3}) = (TensND.coefficients(C)[1] / 3, TensND.coefficients(C)[2] / 2);
 
 # Convert layer fractions (positive, sum = 1 expected) to ascending radii
 # given a target outer radius `R`. Layer `k` occupies `r_{k-1}..r_k` with
@@ -121,7 +121,7 @@ println()
 # ## Per-layer concentration tensors ``A_k`` (iso 4-tensor)
 
 A_per_layer = ntuple(k -> gradient_gradient_concentration(sphere, C_ref; layer = k), n)
-αβ = ntuple(k -> TensND.get_data(A_per_layer[k]), n)
+αβ = ntuple(k -> TensND.coefficients(A_per_layer[k]), n)
 α_k = [αβ[k][1] for k in 1:n]   # bulk concentration
 β_k = [αβ[k][2] for k in 1:n]   # shear concentration
 
@@ -141,15 +141,15 @@ A_whole_β = sum(layer_volume_fraction(sphere, k) * β_k[k] for k in 1:n)
 # Cross-check: `property_contribution` ``N`` satisfies
 # ``N = \langle(C_k - C_0) : A_k\rangle``.
 N_tensor = property_contribution(sphere, C_ref)
-N_α, N_β = TensND.get_data(N_tensor)
+N_α, N_β = TensND.coefficients(N_tensor)
 N_α_check = sum(
     layer_volume_fraction(sphere, k) *
-        (TensND.get_data(C_layers[k])[1] - TensND.get_data(C_ref)[1]) *
+        (TensND.coefficients(C_layers[k])[1] - TensND.coefficients(C_ref)[1]) *
         α_k[k] for k in 1:n
 )
 N_β_check = sum(
     layer_volume_fraction(sphere, k) *
-        (TensND.get_data(C_layers[k])[2] - TensND.get_data(C_ref)[2]) *
+        (TensND.coefficients(C_layers[k])[2] - TensND.coefficients(C_ref)[2]) *
         β_k[k] for k in 1:n
 )
 @printf "property_contribution :  N_α = %+12.6f  (rec. %+12.6f, diff=%.2e)\n" N_α N_α_check abs(N_α - N_α_check)
@@ -160,7 +160,7 @@ println()
 println("Resetting reference to C_layers[end] :")
 C_ref2 = C_layers[end]
 A_layer_last = gradient_gradient_concentration(sphere, C_ref2; layer = n)
-α_last, β_last = TensND.get_data(A_layer_last)
+α_last, β_last = TensND.coefficients(A_layer_last)
 @printf "  layer_eE(n) with C_ref = C_layers[n] :  α = %+10.6f  β = %+10.6f\n" α_last β_last
 println("  (when reference = layer modulus, the layer is invisible to itself.)")
 println()

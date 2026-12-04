@@ -69,9 +69,9 @@ using SymPyPythonCall
 
 C = iso_stiffness(k, μ)
 S_sym = LayeredSphere((R,), (iso_stiffness(ks, μs),); interfaces = (SpringInterface(kn, kt),))
-αS, βS = get_data(gradient_gradient_concentration(S_sym, C, C))
-aS, bS = get_data(flux_gradient_concentration(S_sym, C, C))
-αP, βP = get_data(gradient_gradient_concentration(Ellipsoid(1.0), iso_stiffness(0, 0), C))
+αS, βS = coefficients(gradient_gradient_concentration(S_sym, C, C))
+aS, bS = coefficients(flux_gradient_concentration(S_sym, C, C))
+αP, βP = coefficients(gradient_gradient_concentration(Ellipsoid(1.0), iso_stiffness(0, 0), C))
 
 k_sc = simplify(solve(3k * ((1 - φ) * αS + φ * αP) - (1 - φ) * aS, k)[1])
 ```
@@ -158,7 +158,7 @@ derivatives are taken by automatic differentiation through the
 self-consistent iteration, at ``\mu_{\mathrm s} = 1``:
 
 ```@example sandstone
-function coefficients(κv, φv)
+function criterion_coefficients(κv, φv)
     k, μ = moduli(1.0, κv, φv)
     J = ForwardDiff.jacobian(p -> moduli(p[1], p[2], φv), [1.0, κv])
     return J[1, 1] / k^2, J[2, 1] / μ^2, κv^2 * J[1, 2] / k^2, κv^2 * J[2, 2] / μ^2
@@ -215,15 +215,15 @@ function envelope(φv, αv, coefs)
             lo, hi = log10(κs[i - 1]), log10(κs[i])
             for _ in 1:40
                 mid = (lo + hi) / 2
-                H²(coefficients(10.0^mid, φv), φv, αv) ≥ 0 ? (lo = mid) : (hi = mid)
+                H²(criterion_coefficients(10.0^mid, φv), φv, αv) ≥ 0 ? (lo = mid) : (hi = mid)
             end
-            push!(pts, point(coefficients(10.0^lo, φv), φv, αv))
+            push!(pts, point(criterion_coefficients(10.0^lo, φv), φv, αv))
             break
         end
     end
     return pts
 end
-ellipse_radii(φv) = (c = coefficients(1.0e8, φv); (sqrt((1 - φv) / c[1]), sqrt((1 - φv) / c[2])))
+ellipse_radii(φv) = (c = criterion_coefficients(1.0e8, φv); (sqrt((1 - φv) / c[1]), sqrt((1 - φv) / c[2])))
 plt = plot(; aspect_ratio = :equal, xlabel = "−Σm / K", ylabel = "Σd / K", legend = :topright,
     title = "Strength of a sandstone (K = 1)")
 for (i, φv) in enumerate((0.35, 0.25))
@@ -231,7 +231,7 @@ for (i, φv) in enumerate((0.35, 0.25))
     t = range(0, π / 2; length = 100)
     plot!(plt, a .* cos.(t), b .* sin.(t); color = :red, lw = 2,
         label = i == 1 ? "grains alone (eq. 75)" : "")
-    coefs = [coefficients(κv, φv) for κv in κs]
+    coefs = [criterion_coefficients(κv, φv) for κv in κs]
     for (j, αv) in enumerate((0.16, 0.20, 0.25, 0.30))
         pts = envelope(φv, αv, coefs)
         plot!(plt, first.(pts), last.(pts); color = :blue, lw = 1.5, marker = :cross, ms = 2,
@@ -264,7 +264,7 @@ rather than the cells of the ``\kappa`` grid:
 ```@example sandstone
 include(joinpath(pkgdir(MeanFieldHomogenization), "scripts", "common", "docviz.jl"));
 φv = 0.25
-coef = [coefficients(κv, φv) for κv in κs]
+coef = [criterion_coefficients(κv, φv) for κv in κs]
 ## n points evenly spaced along the polyline pts.
 function resample(pts, n)
     s = vcat(0.0, cumsum([hypot((pts[k] .- pts[k - 1])...) for k in 2:length(pts)]))

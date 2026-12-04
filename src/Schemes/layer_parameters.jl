@@ -67,9 +67,9 @@ function _conductivity_rank(sel)
     i = _radial_rank(_RADIAL_CONDUCTIVITIES, sel)
     return i === nothing ? _not_radial(sel, _RADIAL_CONDUCTIVITIES) : i
 end
-get_coefficient(c::RadialField{2}, sel::Symbol; symmetry::Nothing = nothing) = TensND.get_data(c.pattern)[_conductivity_rank(sel)]
+get_coefficient(c::RadialField{2}, sel::Symbol; symmetry::Nothing = nothing) = TensND.coefficients(c.pattern)[_conductivity_rank(sel)]
 set_coefficient(c::RadialField{2}, sel::Symbol, v; symmetry::Nothing = nothing) =
-    TensND.radial_ti(c.chart, Base.setindex(TensND.get_data(c.pattern), v, _conductivity_rank(sel))...)
+    TensND.radial_ti(c.chart, Base.setindex(TensND.coefficients(c.pattern), v, _conductivity_rank(sel))...)
 
 # ── The lenses ───────────────────────────────────────────────────────────────
 

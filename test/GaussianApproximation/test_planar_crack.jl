@@ -45,7 +45,7 @@ _gp_err(B, Bref) = norm(TensND.canonical_components(B) - TensND.canonical_compon
 
     # isotropic symbol: the closed form is the reduced kernel Q̂*ₙₙ of `Cracks`
     iso = GP._crack_symbol(GP_C, GP_ℬ)
-    gen = GP._crack_symbol(TensND.Tens(TensND.get_array(GP_C)), GP_ℬ)
+    gen = GP._crack_symbol(TensND.Tens(TensND.components(GP_C)), GP_ℬ)
     @test all(θ -> iso(θ) ≈ gen(θ), (0.0, 0.7, 2.1))
     hs = GP.symbol_harmonics(iso, Val(3))
     @test length(hs.cosines) == 2 && iszero(hs.sines[1])
@@ -53,7 +53,7 @@ _gp_err(B, Bref) = norm(TensND.canonical_components(B) - TensND.canonical_compon
     @test_throws ArgumentError GP.symbol_harmonics(θ -> SMatrix{1, 1}(1 / (1.01 + cos(2θ))), Val(1); angles = 8)
 
     # conduction symbol: -(1/2π) ∫ n·Ŝ(ξ + ζ n)·n dζ with Ŝ(k) = K - K·k⊗k·K / (k·K·k)
-    K = SMatrix{3, 3}(TensND.get_array(GP_Ka))
+    K = SMatrix{3, 3}(TensND.components(GP_Ka))
     n = SVector(0.0, 0.0, 1.0)
     for θ in (0.0, 0.9, 2.3)
         e = SVector(cos(θ), sin(θ), 0.0)
@@ -83,7 +83,7 @@ end
     @test crack_area(penny) ≈ π rtol = 1.0e-3
     @test MeanFieldHomogenization.Core.shape_trait(penny) === ContourShape
     @test semi_minor(penny) == semi_major(penny) == 1.0
-    @test TensND.get_array(MeanFieldHomogenization.Core.shape_tensor(penny)) == [1.0 0 0; 0 1.0 0; 0 0 0]
+    @test TensND.components(MeanFieldHomogenization.Core.shape_tensor(penny)) == [1.0 0 0; 0 1.0 0; 0 0 0]
     @test occursin("PlanarCrack", sprint(show, penny)) && occursin("Ellipse", sprint(show, penny))
     @test _gp_err(cod_tensor(penny, GP_C), cod_tensor(PennyCrack(1.0), GP_C)) < 3.0e-3
     @test cod_tensor(penny, GP_K) ≈ cod_tensor(PennyCrack(1.0), GP_K) rtol = 3.0e-3
@@ -108,8 +108,8 @@ end
     end
     # an ellipse turned by 30° in its own plane: the same principal values of 𝐁,
     # its in-plane principal directions turned by 30°
-    turned = TensND.get_array(cod_tensor(PlanarCrack(Ellipse(1.0, 0.5; angle = π / 6); n = 64, size = 1.0), GP_C))
-    aligned = 0.25 * TensND.get_array(cod_tensor(EllipticCrack(1.0, 0.5), GP_C))
+    turned = TensND.components(cod_tensor(PlanarCrack(Ellipse(1.0, 0.5; angle = π / 6); n = 64, size = 1.0), GP_C))
+    aligned = 0.25 * TensND.components(cod_tensor(EllipticCrack(1.0, 0.5), GP_C))
     R = [cos(π / 6) -sin(π / 6) 0; sin(π / 6) cos(π / 6) 0; 0 0 1]
     @test turned ≈ R * aligned * R' rtol = 1.0e-2
     # the annular crack, against the Galerkin solution of `Cracks`
@@ -130,13 +130,13 @@ end
     island = PlanarCrack(setdiff(Disk(1.0), Disk(0.25; center = (0.3, 0.1))); n = 48, size = 1.0)
     B, Bi = cod_tensor(free, GP_C), cod_tensor(island, GP_C)
     # a contact stiffens the crack in every mode, and nearly as much in each
-    ratios = diag(TensND.get_array(Bi)) ./ diag(TensND.get_array(B))
+    ratios = diag(TensND.components(Bi)) ./ diag(TensND.components(B))
     @test all(0.5 .< ratios .< 0.95) && maximum(ratios) - minimum(ratios) < 0.05
     # compliance and resistance of a flat crack in an isotropic body are tied:
     # π ℓ³ Bₙₙ / (π ℓ³ b) = k₀ (1 - ν) / μ, contacts or not
     μ = 10.0 / (2 * 1.3)
     for crack in (free, island)
-        @test TensND.get_array(cod_tensor(crack, GP_C))[3, 3] / cod_tensor(crack, GP_K) ≈ 2.5 * (1 - 0.3) / μ rtol = 1.0e-8
+        @test TensND.components(cod_tensor(crack, GP_C))[3, 3] / cod_tensor(crack, GP_K) ≈ 2.5 * (1 - 0.3) / μ rtol = 1.0e-8
     end
 
     # interface stiffness: none in the limit K → 0, the springs alone for K → ∞
@@ -144,7 +144,7 @@ end
     @test _gp_err(cod_tensor(free, GP_C; K_interface = TensISO{3}(1.0e-9)), B) < 1.0e-6
     Kbig = TensND.Tens([3.0 0.5 0.0; 0.5 2.0 0.2; 0.0 0.2 4.0] .* 1.0e6)
     Bs = cod_tensor(free, GP_C; K_interface = Kbig)
-    @test TensND.get_array(Bs) ≈ inv(TensND.get_array(Kbig)) rtol = 2.0e-2
+    @test TensND.components(Bs) ≈ inv(TensND.components(Kbig)) rtol = 2.0e-2
     @test cod_tensor(free, GP_K; α_interface = 1.0e7) ≈ 1.0e-7 rtol = 2.0e-2
     # in between, the opening is not uniform: the closed form of an ellipse
     # with uniform springs is an approximation, a few percent away
@@ -221,7 +221,7 @@ end
 @testset "derivatives" begin
     # 𝐁 scales as 1/E at fixed ν: ∂𝐁/∂E = -𝐁/E, ∂²𝐁/∂E² = 2𝐁/E², whatever the contour
     region = setdiff(Ellipse(1.0, 0.6), Disk(0.15))
-    Bnn(E, ν) = TensND.get_array(
+    Bnn(E, ν) = TensND.components(
         cod_tensor(PlanarCrack(region; n = 24, size = 1.0), MeanFieldHomogenization.iso_stiffness_E_nu(E, ν))
     )[3, 3]
     B₀ = Bnn(10.0, 0.3)
@@ -229,7 +229,7 @@ end
     @test ForwardDiff.derivative(E -> ForwardDiff.derivative(e -> Bnn(e, 0.3), E), 10.0) ≈ 2B₀ / 100 rtol = 1.0e-6
     # with respect to the Poisson ratio, the sliding mode of the disk against the
     # closed form of the penny-shaped crack, within the error of the grid
-    B11(crack, ν) = TensND.get_array(cod_tensor(crack(), MeanFieldHomogenization.iso_stiffness_E_nu(10.0, ν)))[1, 1]
+    B11(crack, ν) = TensND.components(cod_tensor(crack(), MeanFieldHomogenization.iso_stiffness_E_nu(10.0, ν)))[1, 1]
     @test ForwardDiff.derivative(ν -> B11(() -> PlanarCrack(Disk(1.0); n = 32), ν), 0.3) ≈
         ForwardDiff.derivative(ν -> B11(() -> PennyCrack(1.0), ν), 0.3) rtol = 1.0e-2
     # conduction: b = g / k₀

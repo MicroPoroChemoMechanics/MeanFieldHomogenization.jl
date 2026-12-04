@@ -17,7 +17,7 @@
 # =============================================================================
 
 _matrix(t::TensND.AbstractTens{2, 3}) = SMatrix{3, 3}(TensND.canonical_components(t))
-_scalar(K::TensND.TensISO{2, 3}) = first(TensND.get_data(K))
+_scalar(K::TensND.TensISO{2, 3}) = first(TensND.coefficients(K))
 
 # Hill tensor of the boundary of the layers 1 to k in the isotropic medium of
 # conductivity 1; that of the medium of conductivity κ is this one over κ.
@@ -125,11 +125,9 @@ end
 # The layers being isotropic, the relations between them hold whatever the
 # medium; the solution has been checked against an independent one in isotropic
 # media only, hence the restriction.
-_isotropic_medium_only(K₀) = throw(
-    ArgumentError(
-        "LayeredEllipsoid: the surrounding medium must be isotropic (`TensISO{3}(k)`), got a $(nameof(typeof(K₀))). " *
-            "A scheme whose reference becomes anisotropic (self-consistent with aligned ellipsoids) does not apply"
-    )
+_isotropic_medium_only(K₀) = MFH_Core._require_isotropic(
+    K₀, "a LayeredEllipsoid", "surrounding medium",
+    "A scheme whose reference becomes anisotropic (self-consistent with aligned ellipsoids) does not apply."
 )
 for f in (:gradient_gradient_concentration, :flux_gradient_concentration, :property_contribution)
     @eval $f(::LayeredEllipsoid, ::TensND.AbstractTens{2, 3}, K₀::TensND.AbstractTens{2, 3}; kw...) =

@@ -71,12 +71,12 @@ const ECHOES_H = (
     C = _ti_medium()
     ℬrot = TensND.RotatedBasis(0.4, 0.7, 0.3)
     @test !isapprox(
-        get_array(TensND.express(C, ℬrot)), get_array(C); atol = 1.0e-8
+        components(TensND.express(C, ℬrot)), components(C); atol = 1.0e-8
     )
     # …and it must agree with the same tensor in generic storage, for which the
     # rotation has always been correct.
-    @test get_array(TensND.express(C, ℬrot)) ≈
-        get_array(TensND.express(Tens(get_array(C)), ℬrot)) atol = 1.0e-12
+    @test components(TensND.express(C, ℬrot)) ≈
+        components(TensND.express(Tens(components(C)), ℬrot)) atol = 1.0e-12
 end
 
 @testset "tilted crack — cross-check against ECHOES" begin
@@ -123,7 +123,7 @@ end
     # `TensTI{4}` and a generic `Tens` holding the very same components are the
     # same tensor and must give the same COD, for every backend.
     C_ti = _ti_medium()
-    C_generic = Tens(get_array(C_ti))
+    C_generic = Tens(components(C_ti))
     @test C_generic ≈ C_ti
 
     for θ in (0.0, π / 6, π / 4, π / 3)

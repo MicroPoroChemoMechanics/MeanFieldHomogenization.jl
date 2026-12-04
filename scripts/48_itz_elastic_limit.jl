@@ -114,7 +114,7 @@ A_mean = (1 - f_agg) * TensISO{3}(1.0, 1.0) + f_agg * A_agg
 C_hom = ((1 - f_agg) * C_cp + f_agg * C_agg ⊡ A_agg) ⊡ inv(A_mean)
 A_ε = A_agg ⊡ inv(A_mean) ⊡ inv(C_hom)    # ε_agg = A_ε : Σ
 B_σ = C_agg ⊡ A_ε                         # σ_agg = B_σ : Σ
-B_vol, B_dev = get_data(B_σ)
+B_vol, B_dev = coefficients(B_σ)
 check("B_vol", B_vol, val(part1, "Bvol"))
 check("B_dev", B_dev, val(part1, "Bdev"))
 check("B_vol − B_dev", B_vol - B_dev, val(part2, "Bvol_minus_Bdev"))

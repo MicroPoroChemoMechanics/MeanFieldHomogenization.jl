@@ -128,7 +128,7 @@ const MEASURED = Dict{Float64, Any}()
 for p in PS
     c = contributions(p)
     MEASURED[p] = c
-    r = k₀ * Matrix(get_array(c.R))[1, 1]
+    r = k₀ * Matrix(components(c.R))[1, 1]
     e = eta_paper(p)
     @printf "%-8.2f %14.6f %14.6f %12.2e\n" p r e abs(r - e) / e
     flush(stdout)
@@ -281,7 +281,7 @@ println("knows in closed form. Nothing about the paper enters this row.")
 let
     c = axi_contributions(1.0)
     Hm = Matrix(mandel(c.H))
-    Rm = Matrix(get_array(c.R))
+    Rm = Matrix(components(c.R))
     # Eq. (3.9) of the paper, which is the classical result.
     HG = 10 * (1 - ν₀_axi) / (7 - 5ν₀_axi)
     G₀ = E₀_axi / (2 * (1 + ν₀_axi))
@@ -323,7 +323,7 @@ println("Resistivity contribution against their Table B.4")
 println("-"^78)
 @printf "%-6s %-20s %-20s\n" "p" "R11 (this / theirs)" "R33 (this / theirs)"
 for p in sort(collect(keys(THEIR_R)))
-    R = Matrix(get_array(AXI_MEASURED[p].R))
+    R = Matrix(components(AXI_MEASURED[p].R))
     t = THEIR_R[p]
     @printf "%-6.2f %8.4f /%8.4f (%+6.2f %%)   %8.4f /%8.4f (%+6.2f %%)\n" p R[1, 1] t[1] (
         100 * (R[1, 1] - t[1]) / t[1]
@@ -337,7 +337,7 @@ let path = joinpath(tempdir(), "axi_vs_sevostianov.csv")
         println(io, "p,H1111,H1122,H1133,H3333,H1313,R11,R33")
         for p in AXI_P
             H = Matrix(mandel(AXI_MEASURED[p].H))
-            R = Matrix(get_array(AXI_MEASURED[p].R))
+            R = Matrix(components(AXI_MEASURED[p].R))
             @printf io "%.2f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f\n" p H[1, 1] H[1, 2] H[1, 3] H[3, 3] (
                 H[5, 5] / 2
             ) R[1, 1] R[3, 3]

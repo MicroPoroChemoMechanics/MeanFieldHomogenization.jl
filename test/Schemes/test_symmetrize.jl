@@ -17,7 +17,7 @@ import ForwardDiff as FD
         C = TensISO{3}(216.0, 64.0)   # 216 J + 64 K
         Cp = _apply_symmetrize(C, IsoSymmetrize())
         @test Cp isa TensND.TensISO{4, 3}
-        αp, βp = TensND.get_data(Cp)
+        αp, βp = TensND.coefficients(Cp)
         @test αp ≈ 216.0
         @test βp ≈ 64.0
     end
@@ -32,7 +32,7 @@ import ForwardDiff as FD
         T = TensND.Tens(arr)
         Tp = _apply_symmetrize(T, IsoSymmetrize())
         @test Tp isa TensND.TensISO{4, 3}
-        αp, βp = TensND.get_data(Tp)
+        αp, βp = TensND.coefficients(Tp)
         # Recompute analytically: α = (1/3) sum T[i,i,j,j], β = (full_trace - α)/5
         α_ref = sum(arr[i, i, j, j] for i in 1:3, j in 1:3) / 3.0
         full_trace = sum(arr[i, j, i, j] for i in 1:3, j in 1:3)
@@ -45,7 +45,7 @@ import ForwardDiff as FD
         K = TensND.Tens(Diagonal([1.5, 2.0, 2.5]))
         Kp = _apply_symmetrize(K, IsoSymmetrize())
         @test Kp isa TensND.TensISO{2, 3}
-        @test TensND.get_data(Kp)[1] ≈ (1.5 + 2.0 + 2.5) / 3.0
+        @test TensND.coefficients(Kp)[1] ≈ (1.5 + 2.0 + 2.5) / 3.0
     end
 
     @testset "TI average — identity on coaxial TI(ez) tensor" begin
@@ -65,7 +65,7 @@ import ForwardDiff as FD
         # best-fit projection recovers the 5-component form
         bf = best_fit_ti(T, n)
         @test bf isa TensND.TensTI{4, Float64, 5}
-        for (a, b) in zip(TensND.get_data(bf), data)
+        for (a, b) in zip(TensND.coefficients(bf), data)
             @test a ≈ b atol = 1.0e-10
         end
     end
@@ -75,7 +75,7 @@ import ForwardDiff as FD
         K = TensND.Tens(Diagonal([1.5, 2.0, 4.0]))
         Kp = _apply_symmetrize(K, TISymmetrize(n))
         @test Kp isa TensND.TensTI{2, Float64, 3}
-        a, b, c = TensND.get_data(Kp)
+        a, b, c = TensND.coefficients(Kp)
         # axial b = K[3,3] = 4.0 ; transverse a = (K[1,1] + K[2,2]) / 2 = 1.75 ;
         # antisymmetric part c = 0 for a symmetric input
         @test b ≈ 4.0
@@ -84,10 +84,10 @@ import ForwardDiff as FD
         # non-symmetric input: the antisymmetric in-plane part is PRESERVED
         m = [1.5 0.6 0.0; -0.6 2.0 0.0; 0.0 0.0 4.0]
         Kp2 = _apply_symmetrize(TensND.Tens(m), TISymmetrize(n))
-        a2, b2, c2 = TensND.get_data(Kp2)
+        a2, b2, c2 = TensND.coefficients(Kp2)
         @test c2 ≈ (m[2, 1] - m[1, 2]) / 2
-        @test TensND.get_array(Kp2)[1, 2] ≈ 0.6
-        @test TensND.get_array(Kp2)[2, 1] ≈ -0.6
+        @test TensND.components(Kp2)[1, 2] ≈ 0.6
+        @test TensND.components(Kp2)[2, 1] ≈ -0.6
     end
 
     @testset "TISymmetrize — the reference goes through the same average" begin
@@ -100,15 +100,15 @@ import ForwardDiff as FD
         @test _project_matrix(C_iso, sym) === C_iso
         @test _project_matrix(C_iso, IsoSymmetrize()) === C_iso
         # Invariant but of a generic type: the exact average leaves it unchanged.
-        @test TensND.get_array(_project_matrix(TensND.Tens(TensND.get_array(C_ti)), sym)) ≈
-            TensND.get_array(C_ti) rtol = 1.0e-14
+        @test TensND.components(_project_matrix(TensND.Tens(TensND.components(C_ti)), sym)) ≈
+            TensND.components(C_ti) rtol = 1.0e-14
         # Not invariant: the exact average about the axis (that of a TI tensor
         # about another axis is not itself).
         C_ti_x = TensND.TensTI{4, Float64, 5}((10.0, 6.0, 2.0, 3.0, 4.0), ex)
         P = _project_matrix(C_ti_x, sym)
-        @test TensND.get_array(P) ≈
-            TensND.get_array(MeanFieldHomogenization.Core.transverse_isotropify(C_ti_x, ez)) rtol = 1.0e-14
-        @test !(TensND.get_array(P) ≈ TensND.get_array(C_ti_x))
+        @test TensND.components(P) ≈
+            TensND.components(MeanFieldHomogenization.Core.transverse_isotropify(C_ti_x, ez)) rtol = 1.0e-14
+        @test !(TensND.components(P) ≈ TensND.components(C_ti_x))
         # The axis-free form: e₃ by default.
         @test TISymmetrize().axis == (0.0, 0.0, 1.0)
         # And the vector form, which coerces to the tuple.
@@ -141,7 +141,7 @@ import ForwardDiff as FD
         )
         C_eff = homogenize(rve, MoriTanaka(), :C)
         @test C_eff isa TensND.TensISO{4, 3}
-        α, β = TensND.get_data(C_eff)
+        α, β = TensND.coefficients(C_eff)
         @test α / 3 > 0
         @test β / 2 > 0
     end
@@ -161,7 +161,7 @@ import ForwardDiff as FD
         # MT keeps the homogenized tensor in a TI subspace ; verify the
         # canonical/walpole representation has the expected axisymmetry by
         # checking C[1,1,1,1] == C[2,2,2,2] (transverse symmetry plane).
-        a = TensND.get_array(C_eff)
+        a = TensND.components(C_eff)
         @test a[1, 1, 1, 1] ≈ a[2, 2, 2, 2] atol = 1.0e-8
         @test a[1, 1, 2, 2] ≈ a[2, 2, 1, 1] atol = 1.0e-8
     end
@@ -183,7 +183,7 @@ import ForwardDiff as FD
             fraction = 0.2, symmetrize = TISymmetrize((0.0, 0.0, 1.0))
         )
         C_ti = homogenize(rve2, MoriTanaka(), :C)
-        @test maximum(abs, TensND.get_array(C_ref) .- TensND.get_array(C_ti)) < 1.0e-10
+        @test maximum(abs, TensND.components(C_ref) .- TensND.components(C_ti)) < 1.0e-10
     end
 
     @testset "θ-binned TI(ez) families converge to the ISO average (MT)" begin
@@ -197,7 +197,7 @@ import ForwardDiff as FD
         rve_iso = RVE()
         add_phase!(rve_iso, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
         add_phase!(rve_iso, :I, Spheroid(5.0), Dict(:C => C_i); fraction = 0.15, symmetrize = :iso)
-        Aiso = TensND.get_array(homogenize(rve_iso, MoriTanaka(), :C))
+        Aiso = TensND.components(homogenize(rve_iso, MoriTanaka(), :C))
         ez = (0.0, 0.0, 1.0)
         errs = Float64[]
         for nθ in (10, 20)
@@ -214,7 +214,7 @@ import ForwardDiff as FD
                     fraction = 0.15 * w, symmetrize = TISymmetrize(ez)
                 )
             end
-            A = TensND.get_array(homogenize(rve_bins, MoriTanaka(), :C))
+            A = TensND.components(homogenize(rve_bins, MoriTanaka(), :C))
             push!(errs, maximum(abs, A .- Aiso) / maximum(abs, Aiso))
         end
         @test errs[1] < 2.0e-4
@@ -246,14 +246,14 @@ import ForwardDiff as FD
         C_sc = @test_logs (:warn, r"Phase :I1") (:warn, r"Phase :I2") (:warn, r"Phase :I3") homogenize(
             build(1.0), SelfConsistent(), :C
         )
-        a = TensND.get_array(C_sc)
+        a = TensND.components(C_sc)
         @test all(isfinite, a)
         # stiffer than the matrix : C₃₃₃₃(matrix) = (α + 2β)/3 = (60 + 48)/3 = 36
         @test a[3, 3, 3, 3] > 36.0
         # ForwardDiff through the multi-axis SC (generic anisotropic running
         # estimate → NestedQuadGK Hill branch under Dual)
         f = x -> Base.CoreLogging.with_logger(Base.CoreLogging.NullLogger()) do
-            TensND.get_array(homogenize(build(x), SelfConsistent(), :C))[3, 3, 3, 3]
+            TensND.components(homogenize(build(x), SelfConsistent(), :C))[3, 3, 3, 3]
         end
         g = FD.derivative(f, 1.0)
         h = 1.0e-5
@@ -273,9 +273,9 @@ end
     add_phase!(rve, :I, ell, Dict(:K => K_I); fraction = 0.2, symmetrize = :iso)
     A, B = MeanFieldHomogenization.Schemes._phase_dilute_and_stress_average(rve, :I, :K, K_M)
     A_raw = gradient_gradient_concentration(ell, K_I, K_M)
-    B_ref = tr(get_array(K_I ⋅ A_raw)) / 3 * I(3)
-    @test get_array(B) ≈ B_ref rtol = 1.0e-12
-    @test !isapprox(get_array(B), get_array(K_I ⋅ A); rtol = 1.0e-3)
+    B_ref = tr(components(K_I ⋅ A_raw)) / 3 * I(3)
+    @test components(B) ≈ B_ref rtol = 1.0e-12
+    @test !isapprox(components(B), components(K_I ⋅ A); rtol = 1.0e-3)
 end
 
 @testset "symmetrize — warning when the reference lacks the symmetry of the average" begin
@@ -321,7 +321,7 @@ end
 
     # A dual reference is checked on its value, and differentiates as before.
     g = FD.derivative(1.0) do x
-        TensND.get_array(homogenize(rve_with(x * C_ti, TISymmetrize(ez)), MoriTanaka(), :C))[3, 3, 3, 3]
+        TensND.components(homogenize(rve_with(x * C_ti, TISymmetrize(ez)), MoriTanaka(), :C))[3, 3, 3, 3]
     end
     @test isfinite(g)
 end

@@ -69,8 +69,8 @@ using Printf
 # concentration tensor can be subtracted and compared on the same footing.
 _coeffs(t::TensND.TensTI{4}) = collect(TensND.walpole_coeffs(t))
 _coeffs(t::Union{TensND.TensISO, TensND.TensTI, TensND.TensOrtho}) =
-    collect(TensND.get_data(t))
-_coeffs(t::TensND.AbstractTens) = vec(collect(TensND.get_array(t)))   # unstructured
+    collect(TensND.coefficients(t))
+_coeffs(t::TensND.AbstractTens) = vec(collect(TensND.components(t)))   # unstructured
 _coeffs(x) = collect(x)
 _coeffs(x::Sym) = [x]
 
@@ -239,7 +239,7 @@ res_A = _coeffs((1 - φ) * isotropify(A_par) + φ * isotropify(A_por) - 𝕀)
 
 # (16)-(17). The SO(3) average of the second-order tensor B_pi : A_par is
 # isotropic, and its coefficient is the Terzaghi deviation g.
-g_expr = (1 - φ) * TensND.get_data(isotropify(Bπ ⊡ A_par))[1]
+g_expr = (1 - φ) * TensND.coefficients(isotropify(Bπ ⊡ A_par))[1]
 
 # =============================================================================
 #  §4  The limit Pi/mu_s -> 0 and the closed forms (18)
@@ -394,7 +394,7 @@ end
 function g_numeric(Cpar_n, C_n, φv)
     Bπ_n = TensTI{2}(1 - F_NUM, 1.0, (0.0, 0.0, 1.0))
     A = gradient_gradient_concentration(Ellipsoid(1.0), Cpar_n, C_n)
-    return (1 - φv) * TensND.get_data(isotropify(Bπ_n ⊡ A))[1]
+    return (1 - φv) * TensND.coefficients(isotropify(Bπ_n ⊡ A))[1]
 end
 
 μ̂(φv) = Float64(tsubs(ysol, φ => Sym(φv)))

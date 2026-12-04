@@ -146,7 +146,7 @@ G = MeanFieldHomogenization.GaussianApproximation
 K₀ = TensISO{3}(1.0)
 ρ = 0:12
 smoothed = [G.smoothed_green_operator(K₀, (r, 0, 0), 2.0)[1, 1] for r in ρ]
-exact = [get_array(green_operator_iso(K₀, [r, 0.0, 0.0]))[1, 1] for r in ρ[2:end]]
+exact = [components(green_operator_iso(K₀, [r, 0.0, 0.0]))[1, 1] for r in ρ[2:end]]
 plot(ρ, smoothed; marker = :circle, xlabel = "distance to the node, in steps",
     ylabel = "component 11 along the axis 1", label = "smoothed Green operator")
 plot!(ρ[2:end], exact; ls = :dash, label = "Green operator", ylims = (-0.2, 0.05))
@@ -181,7 +181,7 @@ conduction:
 
 ```@example gaussvolume
 K₀ = TensISO{3}(2.0)
-relative_error(A, Aref) = norm(get_array(A) - get_array(Aref)) / norm(get_array(Aref))
+relative_error(A, Aref) = norm(components(A) - components(Aref)) / norm(components(Aref))
 ns = (8, 12, 16, 24)
 plt = plot(; xscale = :log10, yscale = :log10, xlabel = "nodes across the sphere, n",
     ylabel = "relative error on the concentration tensor", legend = :bottomleft)

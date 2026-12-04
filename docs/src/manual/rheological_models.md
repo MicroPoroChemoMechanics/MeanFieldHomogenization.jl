@@ -266,7 +266,7 @@ Zm = iso_rheology(zener_maxwell(1.0, 2.0, 1.0), zener_maxwell(0.6, 1.2, 0.7))
 Cstar = p -> carson_relaxation(Zm, p)   # → homogenize / homogenize_lc
 law   = ViscoLaw(Zm)                    # → homogenize_alv
 
-(TensND.get_data(law(1.0, 0.0)), TensND.get_data(relaxation(Zm, 1.0)))
+(TensND.coefficients(law(1.0, 0.0)), TensND.coefficients(relaxation(Zm, 1.0)))
 ```
 
 `ViscoLaw(model)` builds a non-aging kernel `(t, t') ↦ R(t - t')`,

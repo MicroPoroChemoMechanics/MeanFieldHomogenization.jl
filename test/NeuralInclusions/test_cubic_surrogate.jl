@@ -56,7 +56,7 @@ const NI = MeanFieldHomogenization.NeuralInclusions
         C = _teacher(0.6, 0.3)
         c = NI.components(GradientConcentrationCubic(), C, can)
         @test length(c) == 3
-        @test all(isapprox.(c, TensND.get_data(C); atol = 1.0e-12))
+        @test all(isapprox.(c, TensND.coefficients(C); atol = 1.0e-12))
         @test norm(mandel(NI.build(GradientConcentrationCubic(), c, can)) - mandel(C)) < 1.0e-12
 
         # A tensor outside the class is refused loudly rather than trained on.
@@ -223,8 +223,8 @@ end
         z = [1.5]
         for k₀ in (1.0, 4.0)
             K₀ = TensISO{3}(k₀)
-            a = TensND.get_data(NI.decode(NI.DimensionlessHill(c), z, K₀, nothing))[1]
-            b = TensND.get_data(
+            a = TensND.coefficients(NI.decode(NI.DimensionlessHill(c), z, K₀, nothing))[1]
+            b = TensND.coefficients(
                 NI.decode(NI.DimensionlessHill(HillISO2()), z, K₀, nothing)
             )[1]
             @test a ≈ 1.5
@@ -326,7 +326,7 @@ end
             # Scale-free in k₀, which is what `GradientConcentrationISO2` encodes and what
             # `HillISO2` would have destroyed.
             C = fe_cell_concentration(pore, TensISO{3}(1.0))
-            @test collect(TensND.get_data(B)) ≈ collect(TensND.get_data(C))
+            @test collect(TensND.coefficients(B)) ≈ collect(TensND.coefficients(C))
         end
     end
 
@@ -336,7 +336,7 @@ end
         se = NI.load_surrogate(NI.model_path("supershape_pore_elastic"))
         pore = FESupershapePore(Supersphere(1.0, 1.0); elastic = se, transport = sc)
 
-        a = only(TensND.get_data(fe_cell_concentration(pore, TensISO{3}(1.0))))
+        a = only(TensND.coefficients(fe_cell_concentration(pore, TensISO{3}(1.0))))
         @test a ≈ 1.5 rtol = 3 * NI.worst_error(sc.provenance)
 
         ν = 0.3

@@ -75,7 +75,7 @@ crack = PlanarCrack(Rectangle(1.0, 0.5))
 
 ```@example manplanar
 B = cod_tensor(crack, C₀)
-round.(get_array(B); sigdigits = 4)
+round.(components(B); sigdigits = 4)
 ```
 
 The components are those of the frame of the crack: the two axes of the region,
@@ -106,7 +106,7 @@ cod_tensor(tilted, TensISO{3}(2.5))
 
 ```@example manplanar
 C_ti = TensTI{4}(30.0, 8.0, 5.0, 12.0, 4.0, (0.0, 0.0, 1.0))
-round.(get_array(cod_tensor(tilted, C_ti)); sigdigits = 4)
+round.(components(cod_tensor(tilted, C_ti)); sigdigits = 4)
 ```
 
 ## Accuracy and cost
@@ -120,7 +120,7 @@ round.(get_array(cod_tensor(tilted, C_ti)); sigdigits = 4)
 exact = cod_tensor(EllipticCrack(1.0, 0.5), C₀)        # ℓ³ B = a b² Bᴱ
 for n in (16, 32, 64)
     crack_n = PlanarCrack(Ellipse(1.0, 0.5); n, size = 1.0)
-    err = norm(get_array(cod_tensor(crack_n, C₀)) - 0.25 * get_array(exact)) / norm(0.25 * get_array(exact))
+    err = norm(components(cod_tensor(crack_n, C₀)) - 0.25 * components(exact)) / norm(0.25 * components(exact))
     println("n = ", n, "   relative error on B: ", round(err; sigdigits = 2))
 end
 ```
@@ -145,7 +145,7 @@ the normal compliance with the radius of a central contact:
 
 ```@example manplanar
 radii = 0.1:0.1:0.8
-Bnn(crack) = get_array(cod_tensor(crack, C₀))[3, 3]
+Bnn(crack) = components(cod_tensor(crack, C₀))[3, 3]
 free = Bnn(PlanarCrack(Disk(1.0)))
 reduction = [Bnn(PlanarCrack(Annulus(1.0, c); size = 1.0)) / free for c in radii]
 plot(radii, reduction; marker = :circle, xlabel = "contact radius / crack radius",
@@ -212,7 +212,7 @@ by the implicit-function theorem, with `ForwardDiff`:
 
 ```@example manplanar
 using ForwardDiff
-B_of(ν) = get_array(cod_tensor(PlanarCrack(Rectangle(1.0, 0.5); n = 32), iso_stiffness_E_nu(10.0, ν)))[1, 1]
+B_of(ν) = components(cod_tensor(PlanarCrack(Rectangle(1.0, 0.5); n = 32), iso_stiffness_E_nu(10.0, ν)))[1, 1]
 ForwardDiff.derivative(B_of, 0.3)
 ```
 

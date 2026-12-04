@@ -870,7 +870,7 @@ function root_rate(p)
     return abs(evalpoly(z, q₁) / evalpoly(z, q₀[2:end] .* (1:6)))
 end
 
-hill(p, method) = TensND.get_array(TensND.canonical(
+hill(p, method) = TensND.components(TensND.canonical(
     hill_tensor(ell, cubic_matrix(p); method = method, abstol = 1.0e-13, reltol = 1.0e-11)
 ))
 dhill(p, method) = ForwardDiff.derivative(x -> hill(x, method), p)

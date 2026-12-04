@@ -29,7 +29,7 @@ _cd_rel(a, b) = norm(a - b) / norm(b)
 _cd_stiffness(KM) = TensND.from_mandel(KM, TensND.CanonicalBasis{3, eltype(KM)}())
 _cd_cod(crack, C, method) = canonical_components(cod_tensor(crack, C; method = method, _CD_TIGHT...))
 # An isotropic stiffness entered as a general tensor.
-_cd_general(C) = TensND.Tens(Array(get_array(C)), TensND.CanonicalBasis{3, eltype(C)}())
+_cd_general(C) = TensND.Tens(Array(components(C)), TensND.CanonicalBasis{3, eltype(C)}())
 # Centered difference with the step that balances truncation and rounding,
 # h = ε^(1/3) × the scale of the variable: a reference only.
 function _cd_centered(f, x, scale = max(abs(x), 1.0))

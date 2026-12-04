@@ -48,7 +48,7 @@ const LF_ε∞ = Tens(
     ]
 )
 
-_maxabs(A) = maximum(abs, get_array(A))
+_maxabs(A) = maximum(abs, components(A))
 _unit(v) = v ./ norm(v)
 
 @testset "local fields — homogeneous stack gives the identity everywhere" begin
@@ -141,7 +141,7 @@ end
     sol = LayeredSphereFields(sph, LF_C₀)
     for x₀ in ([0.4, 0.3, 0.2], [1.5, 0.4, -0.6], [2.7, 1.0, 0.5], [6.0, 1.0, -2.0])
         J = ForwardDiff.jacobian(x -> collect(local_displacement(sol, x, LF_ε∞)), x₀)
-        @test (J + J') / 2 ≈ get_array(local_gradient(sol, x₀, LF_ε∞)) atol = 1.0e-13
+        @test (J + J') / 2 ≈ components(local_gradient(sol, x₀, LF_ε∞)) atol = 1.0e-13
 
         divσ = [
             sum(
@@ -234,7 +234,7 @@ end
         A = local_gradient_gradient_concentration(sol, x)
         @test _maxabs(A - local_gradient_gradient_concentration(sol, r, θ, φ)) < 1.0e-14
 
-        k = get_layer(sph, r)
+        k = layer_index(sph, r)
         ℂ = region_stiffness(sol, k)
         @test _maxabs(local_flux_gradient_concentration(sol, x) - ℂ ⊡ A) < 1.0e-12
         @test _maxabs(local_gradient_flux_concentration(sol, x) - A ⊡ 𝕊₀) < 1.0e-14
@@ -252,8 +252,8 @@ end
     Q = Matrix(rotation_matrix(0.4, 0.9, -0.7))
     x = [0.7, -0.4, 1.1]
     Qx = Q * x
-    A = get_array(local_gradient_gradient_concentration(sol, x))
-    AQ = get_array(local_gradient_gradient_concentration(sol, Qx))
+    A = components(local_gradient_gradient_concentration(sol, x))
+    AQ = components(local_gradient_gradient_concentration(sol, Qx))
     rotated = [
         sum(
             Q[i, a] * Q[j, b] * Q[k, c] * Q[l, d] * A[a, b, c, d]
@@ -263,16 +263,16 @@ end
     @test AQ ≈ rotated atol = 1.0e-13
 end
 
-@testset "local fields — get_layer, sides and the explicit layer override" begin
+@testset "local fields — layer_index, sides and the explicit layer override" begin
     sph = LayeredSphere((1.0, 2.0), (LF_C₁, LF_C₂))
-    @test get_layer(sph, 0.5) == 1
-    @test get_layer(sph, 1.5) == 2
-    @test get_layer(sph, 9.0) == 3                     # the matrix
-    @test get_layer(sph, 1.0) == 2                     # on an interface: outer limit
-    @test get_layer(sph, 1.0; side = :inner) == 1
-    @test get_layer(sph, 2.0; side = :inner) == 2
-    @test get_layer(sph, 2.0; side = :outer) == 3
-    @test_throws ArgumentError get_layer(sph, 1.0; side = :both)
+    @test layer_index(sph, 0.5) == 1
+    @test layer_index(sph, 1.5) == 2
+    @test layer_index(sph, 9.0) == 3                     # the matrix
+    @test layer_index(sph, 1.0) == 2                     # on an interface: outer limit
+    @test layer_index(sph, 1.0; side = :inner) == 1
+    @test layer_index(sph, 2.0; side = :inner) == 2
+    @test layer_index(sph, 2.0; side = :outer) == 3
+    @test_throws ArgumentError layer_index(sph, 1.0; side = :both)
 
     sol = LayeredSphereFields(sph, LF_C₀)
     x = [1.0, 0.0, 0.0]
@@ -316,7 +316,7 @@ end
     C_inc = TensISO{3}(3 * 1.0e14, 2 * 1.0)
     sol = LayeredSphereFields(LayeredSphere((1.0, 2.0), (C_inc, LF_C₂)), LF_C₀)
     A = local_gradient_gradient_concentration(sol, [0.5, 0.0, 0.0])
-    @test all(isfinite, get_array(A))
+    @test all(isfinite, components(A))
     @test abs(sol.AB[1][1]) < 1.0e-10
 end
 
@@ -447,8 +447,8 @@ end
     # Far field, and the flux concentration is −k(x) times the gradient one.
     @test collect(local_gradient(sol, [1.0e5, 0.0, 0.0], ∇T∞)) ≈ ∇T∞ atol = 1.0e-8
     for (x, k) in (([0.5, 0.0, 0.0], 20.0), ([1.5, 0.0, 0.0], 0.5), ([9.0, 0.0, 0.0], 2.0))
-        @test get_array(local_flux_gradient_concentration(sol, x)) ≈
-            -k * get_array(local_gradient_gradient_concentration(sol, x)) rtol = 1.0e-13
+        @test components(local_flux_gradient_concentration(sol, x)) ≈
+            -k * components(local_gradient_gradient_concentration(sol, x)) rtol = 1.0e-13
     end
 
     # An impermeable core (k = 0) carries no FLUX — the gradient is finite and
@@ -512,10 +512,10 @@ end
     end
 
     # The interface radii must be untouched by the fix.
-    @test get_array(cumulative_strain_average(sph, LF_C₀, LF_ε∞, 3.5)) ≈
-        get_array(sphere_gradient_average(sph, LF_C₀, LF_ε∞)) rtol = 1.0e-13
-    @test get_array(cumulative_strain_average(sph, LF_C₀, LF_ε∞, 1.0)) ≈
-        get_array(layer_gradient_average(sph, LF_C₀, LF_ε∞, 1)) rtol = 1.0e-13
+    @test components(cumulative_strain_average(sph, LF_C₀, LF_ε∞, 3.5)) ≈
+        components(sphere_gradient_average(sph, LF_C₀, LF_ε∞)) rtol = 1.0e-13
+    @test components(cumulative_strain_average(sph, LF_C₀, LF_ε∞, 1.0)) ≈
+        components(layer_gradient_average(sph, LF_C₀, LF_ε∞, 1)) rtol = 1.0e-13
 
     # Beyond the outer radius the ball takes in the surrounding medium, which
     # is not the sphere's: refused rather than averaged over the sphere alone.
@@ -534,7 +534,7 @@ end
     end
     exact = cumulative_strain_average(sph, LF_C₀, LF_ε∞, 1.37)
     @test maximum(abs, canonical_components(naive - exact)) /
-        maximum(abs, get_array(exact)) > 1.0e-2
+        maximum(abs, components(exact)) > 1.0e-2
 end
 
 @testset "averages — stress and transport" begin
@@ -547,8 +547,8 @@ end
         @test layer_flux_average(sph, LF_C₀, LF_ε∞, k) ≈
             layer_modulus(sph, k) ⊡ layer_gradient_average(sph, LF_C₀, LF_ε∞, k)
     end
-    @test get_array(sphere_flux_average(sph, LF_C₀, LF_ε∞)) ≈
-        get_array(flux_gradient_concentration(sph, LF_C₁, LF_C₀) ⊡ LF_ε∞) rtol = 1.0e-13
+    @test components(sphere_flux_average(sph, LF_C₀, LF_ε∞)) ≈
+        components(flux_gradient_concentration(sph, LF_C₁, LF_C₀) ⊡ LF_ε∞) rtol = 1.0e-13
 
     # Against the pointwise field, layer 2.
     ra, rb = 1.0, 2.0
@@ -561,8 +561,8 @@ end
         σ = LF_C₂ ⊡ (A ⊡ LF_ε∞)
         num = num === nothing ? c * σ : num + c * σ
     end
-    @test get_array(layer_flux_average(sph, LF_C₀, LF_ε∞, 2)) ≈
-        get_array((3 / (rb^3 - ra^3)) * num) rtol = 1.0e-13
+    @test components(layer_flux_average(sph, LF_C₀, LF_ε∞, 2)) ≈
+        components((3 / (rb^3 - ra^3)) * num) rtol = 1.0e-13
 
     # A membrane interface carries a surface stress that belongs to neither
     # bulk: the two routes must then DISAGREE, and agree without it.
@@ -572,8 +572,8 @@ end
     )
     gap = maximum(
         abs,
-        get_array(sphere_flux_average(sm, LF_C₀, LF_ε∞)) .-
-            get_array(flux_gradient_concentration(sm, LF_C₁, LF_C₀) ⊡ LF_ε∞)
+        components(sphere_flux_average(sm, LF_C₀, LF_ε∞)) .-
+            components(flux_gradient_concentration(sm, LF_C₁, LF_C₀) ⊡ LF_ε∞)
     )
     @test gap > 1.0e-2
 
@@ -596,7 +596,7 @@ end
     # (B̃ ≠ 0) but contributes nothing to the directional average.
     solK = LayeredSphereTransportFields(sphK, K₀)
     @test abs(solK.AB[2][2]) > 1.0e-2
-    tr3(r) = let a = get_array(local_gradient_gradient_concentration(solK, [r, 0.0, 0.0]; side = :inner))
+    tr3(r) = let a = components(local_gradient_gradient_concentration(solK, [r, 0.0, 0.0]; side = :inner))
         (a[1, 1] + a[2, 2] + a[3, 3]) / 3
     end
     for rs in ((0.1, 0.5, 0.99), (1.01, 1.5, 1.99), (2.5, 6.0, 40.0))

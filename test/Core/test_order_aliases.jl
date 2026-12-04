@@ -34,7 +34,7 @@ function _oa_refuses(f, generic::Symbol)
     return err isa ArgumentError && occursin("`$(generic)`", sprint(showerror, err))
 end
 
-_oa_same(a, b) = get_array(a) == get_array(b)
+_oa_same(a, b) = components(a) == components(b)
 
 @testset "Order aliases — every generic serves both orders" begin
     for N in (4, 2)

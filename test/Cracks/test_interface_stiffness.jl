@@ -18,23 +18,23 @@ using LinearAlgebra
 
     # K = 0 → recovers traction-free B
     B0 = cod_tensor(crack, C₀; K_interface = TensISO{3}(0.0))
-    @test isapprox(TensND.get_array(B0), TensND.get_array(B_TF); atol = 1.0e-12)
+    @test isapprox(TensND.components(B0), TensND.components(B_TF); atol = 1.0e-12)
 
     # K → ∞ → B_eff → 0
     B∞ = cod_tensor(crack, C₀; K_interface = TensISO{3}(1.0e12))
-    @test maximum(abs, TensND.get_array(B∞)) < 1.0e-9
+    @test maximum(abs, TensND.components(B∞)) < 1.0e-9
 
     # Intermediate K — strictly between 0 and B_TF
     B_K = cod_tensor(crack, C₀; K_interface = TensISO{3}(5.0))
-    @test all(0 .< diag(TensND.get_array(B_K)) .< diag(TensND.get_array(B_TF)))
+    @test all(0 .< diag(TensND.components(B_K)) .< diag(TensND.components(B_TF)))
 
     # `inverse_property_contribution` propagates the kwarg
     H_TF = inverse_property_contribution(crack, C₀)
     H_K = inverse_property_contribution(crack, C₀; K_interface = TensISO{3}(5.0))
     H0 = inverse_property_contribution(crack, C₀; K_interface = TensISO{3}(0.0))
-    @test isapprox(TensND.get_array(H0), TensND.get_array(H_TF); atol = 1.0e-12)
+    @test isapprox(TensND.components(H0), TensND.components(H_TF); atol = 1.0e-12)
     # Interface stiffens → smaller H → smaller compliance
-    @test all(abs.(TensND.get_array(H_K)) .≤ abs.(TensND.get_array(H_TF)) .+ 1.0e-12)
+    @test all(abs.(TensND.components(H_K)) .≤ abs.(TensND.components(H_TF)) .+ 1.0e-12)
 end
 
 @testset "Conduction crack — interface conductance limits" begin
@@ -50,8 +50,8 @@ end
 
     R_TF = inverse_property_contribution(crack, K₀)
     R_α = inverse_property_contribution(crack, K₀; α_interface = 1.0)
-    @test maximum(abs, TensND.get_array(R_α)) ≤
-        maximum(abs, TensND.get_array(R_TF)) + 1.0e-12
+    @test maximum(abs, TensND.components(R_α)) ≤
+        maximum(abs, TensND.components(R_TF)) + 1.0e-12
 end
 
 @testset "ALV crack — interface ViscoLaw limits" begin

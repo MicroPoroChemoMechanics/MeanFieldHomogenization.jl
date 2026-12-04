@@ -45,7 +45,7 @@ end
 # columns of the frame are P⋅τ, P⋅ν, P⋅n with P the vectors of ℬ.
 function _tangent_ribbon_basis(ν, n, ℬ::TensND.AbstractBasis{3, Tb}) where {Tb}
     T = promote_type(eltype(ν), eltype(n), Tb)
-    P = SMatrix{3, 3, T}(TensND.vecbasis(ℬ, Val(:cov)))
+    P = SMatrix{3, 3, T}(TensND.basis_vectors(ℬ, Val(:cov)))
     F = P * hcat(n × ν, ν, n)
     # orthonormal by construction; `Val(:typed)` keeps the basis type independent
     # of its value, hence the computation inferable

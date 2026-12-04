@@ -15,7 +15,7 @@
 # =============================================================================
 
 """
-    get_layer(cyl::LayeredCylinder, r; side = :outer) -> Int
+    layer_index(cyl::LayeredCylinder, r; side = :outer) -> Int
 
 Index of the region containing the distance `r` to the axis: ``1, \\dots, N``
 for the layers, ``N+1`` for the matrix. On an interface ``r = r_k``,
@@ -24,12 +24,12 @@ one inside, as for a [`LayeredSphere`](@ref MeanFieldHomogenization.LayeredSpher
 comparable: name the region with the `layer` keyword of the pointwise entry
 points instead.
 """
-function get_layer(cyl::LayeredCylinder{T, N}, r; side::Symbol = :outer) where {T, N}
+function layer_index(cyl::LayeredCylinder{T, N}, r; side::Symbol = :outer) where {T, N}
     side === :outer || side === :inner ||
-        throw(ArgumentError("get_layer: `side` must be :outer or :inner, got $(side)"))
+        throw(ArgumentError("layer_index: `side` must be :outer or :inner, got $(side)"))
     is_hard_numeric(typeof(r)) || throw(
         ArgumentError(
-            "get_layer: a symbolic radius cannot be located by comparison " *
+            "layer_index: a symbolic radius cannot be located by comparison " *
                 "(got $(typeof(r))); name the region with `layer = k` instead " *
                 "(1..$(N) for a layer, $(N + 1) for the matrix)"
         )

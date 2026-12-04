@@ -22,7 +22,7 @@ using TensND
 using ForwardDiff
 
 @testset "Degenerate shapes — triaxial ellipsoid close to a spheroid" begin
-    canon = P -> TensND.get_array(TensND.canonical(P))
+    canon = P -> TensND.components(TensND.canonical(P))
     C_iso = TensISO{3}(3 * 30.0, 2 * 18.0)
     C_full = TensND.canonical(C_iso)
     tight = (abstol = 1.0e-14, reltol = 1.0e-13)
@@ -47,7 +47,7 @@ using ForwardDiff
 end
 
 @testset "Degenerate shapes — derivative with respect to a semi-axis where two meet" begin
-    canon = P -> TensND.get_array(TensND.canonical(P))
+    canon = P -> TensND.components(TensND.canonical(P))
     rel = (A, B) -> maximum(abs, A .- B) / maximum(abs, B)
     C_iso = TensISO{3}(3 * 30.0, 2 * 18.0)
     C_full = TensND.canonical(C_iso)
@@ -87,7 +87,7 @@ end
 end
 
 @testset "Degenerate shapes — conduction tensor of a sphere, differentiated" begin
-    canon = P -> TensND.get_array(TensND.canonical(P))
+    canon = P -> TensND.components(TensND.canonical(P))
     rel = (A, B) -> maximum(abs, A .- B) / maximum(abs, B)
     k = 5.0
     K = TensISO{3}(k)
@@ -110,7 +110,7 @@ end
 end
 
 @testset "Degenerate shapes — transversely isotropic needle" begin
-    canon = P -> TensND.get_array(TensND.canonical(P))
+    canon = P -> TensND.components(TensND.canonical(P))
     rel = (A, B) -> maximum(abs, A .- B) / maximum(abs, B)
     n_axis = [0.0, 0.0, 1.0]
     C_TI = ti_from_constants(2.179, 0.579, 0.689, 10.345, 1.0, n_axis)

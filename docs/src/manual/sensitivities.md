@@ -64,7 +64,7 @@ A coefficient belongs to a **symmetry class that contains the tensor**. With no
 | orthotropic, order 2 | `:a1`, `:a2`, `:a3` | the components in the frame |
 | cubic | `:α`, `:β`, `:γ` | the coefficients on ``\mathbb{J}``, ``\mathbb{E}``, ``\mathbb{T}`` |
 | any | `:Mij` (order 4), `:Mi` (order 2) | the Kelvin-Mandel component in the canonical basis |
-| any | an integer `i` | the `i`-th entry of `get_data` |
+| any | an integer `i` | the `i`-th entry of `coefficients` |
 
 In the plane, ``k = \lambda + \mu`` is the bulk modulus of the plane. A
 Kelvin-Mandel component carries the factors of the Kelvin-Mandel matrix:

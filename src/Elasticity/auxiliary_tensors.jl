@@ -3,7 +3,7 @@
 #
 #  2nd- and 4th-order auxiliary tensors `I^A`, `U^A`, `V^A` for an
 #  ellipsoid `A`. Orthotropic results are TensND's `TensOrtho` in the
-#  inclusion's basis, read by `TensND.vecbasis`.
+#  inclusion's basis, read by `TensND.basis_vectors`.
 # =============================================================================
 
 # ── tens_IA ───────────────────────────────────────────────────────────────────

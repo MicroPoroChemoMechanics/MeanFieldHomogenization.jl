@@ -2,6 +2,7 @@ using Test
 using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
+isdefined(@__MODULE__, :rotate4) || include(joinpath(@__DIR__, "..", "common.jl"))
 
 # =============================================================================
 #  test_multiscale.jl — a `ParticleAssembly` inside the declarative multiscale
@@ -25,24 +26,22 @@ using LinearAlgebra
 #      that does.
 # =============================================================================
 
-_Cm() = TensISO{3}(3 * 1.0, 2 * 0.4)
-_Ci() = TensISO{3}(3 * 10.0, 2 * 6.0)
 _Cf() = TensISO{3}(3 * 40.0, 2 * 25.0)
 
-_idx(C) = get_array(C)[1, 2, 1, 2]
+_idx(C) = components(C)[1, 2, 1, 2]
 
 @testset "Multiscale — assembly as the inner cell of an RVE" begin
     inner = cubic_lattice(:sc, Dict(:C => _Cm()), Dict(:C => _Ci()); fraction = 0.3, cutoff = 2.0)
     outer = RVE()
     add_phase!(outer, :M, Ellipsoid(1.0), Dict(:C => Homogenized(inner, ClusterModel())); fraction = :rest)
     add_phase!(outer, :F, Ellipsoid(1.0), Dict(:C => _Cf()); fraction = 0.2)
-    C_nested = get_array(homogenize(outer, MoriTanaka(), :C))
+    C_nested = components(homogenize(outer, MoriTanaka(), :C))
 
     # The same thing done by hand, in two steps.
     ref = RVE()
     add_phase!(ref, :M, Ellipsoid(1.0), Dict(:C => homogenize(inner, ClusterModel(), :C)); fraction = :rest)
     add_phase!(ref, :F, Ellipsoid(1.0), Dict(:C => _Cf()); fraction = 0.2)
-    @test maximum(abs.(C_nested .- get_array(homogenize(ref, MoriTanaka(), :C)))) ≈ 0.0 atol = 1.0e-14
+    @test maximum(abs.(C_nested .- components(homogenize(ref, MoriTanaka(), :C)))) ≈ 0.0 atol = 1.0e-14
 end
 
 @testset "Multiscale — assembly as the outer cell" begin
@@ -56,7 +55,7 @@ end
         asm, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.3),
         Dict(:C => Homogenized(sub, MoriTanaka()))
     )
-    C_nested = get_array(homogenize(asm, ClusterModel(), :C))
+    C_nested = components(homogenize(asm, ClusterModel(), :C))
 
     flat = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 2.0))
     add_matrix!(flat, Dict(:C => _Cm()))
@@ -64,7 +63,7 @@ end
         flat, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.3),
         Dict(:C => homogenize(sub, MoriTanaka(), :C))
     )
-    @test maximum(abs.(C_nested .- get_array(homogenize(flat, ClusterModel(), :C)))) ≈ 0.0 atol = 1.0e-14
+    @test maximum(abs.(C_nested .- components(homogenize(flat, ClusterModel(), :C)))) ≈ 0.0 atol = 1.0e-14
 end
 
 @testset "Multiscale — three levels through an anisotropic intermediate" begin
@@ -73,20 +72,20 @@ end
     # medium of a second assembly therefore exercises the anisotropic Green
     # operator; before it existed, this chain raised an `ArgumentError`.
     lvl1 = cubic_lattice(:sc, Dict(:C => _Cm()), Dict(:C => _Ci()); fraction = 0.2, cutoff = 1.5)
-    C1 = get_array(homogenize(lvl1, ClusterModel(), :C))
+    C1 = components(homogenize(lvl1, ClusterModel(), :C))
     @test !isapprox(C1[1, 2, 1, 2], (C1[1, 1, 1, 1] - C1[1, 1, 2, 2]) / 2; rtol = 1.0e-3)
 
     lvl2 = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 1.5))
     add_matrix!(lvl2, Dict(:C => Homogenized(lvl1, ClusterModel())))
     add_particle!(lvl2, :q, (0.0, 0.0, 0.0), Ellipsoid(0.25), Dict(:C => _Cf()))
-    C2 = get_array(homogenize(lvl2, ClusterModel(), :C))
+    C2 = components(homogenize(lvl2, ClusterModel(), :C))
     @test all(isfinite, C2)
     @test C2[1, 1, 1, 1] > C1[1, 1, 1, 1]        # a stiff particle stiffens it
 
     lvl3 = RVE()
     add_phase!(lvl3, :T, Ellipsoid(1.0), Dict(:C => Homogenized(lvl2, ClusterModel())); fraction = :rest)
     add_phase!(lvl3, :v, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0e-9, 1.0e-9)); fraction = 0.05)
-    C3 = get_array(homogenize(lvl3, MoriTanaka(), :C))
+    C3 = components(homogenize(lvl3, MoriTanaka(), :C))
     @test all(isfinite, C3)
     @test C3[1, 1, 1, 1] < C2[1, 1, 1, 1]        # adding porosity softens it
 end
@@ -154,7 +153,7 @@ end
     # An assembly nested under an *iterative* outer scheme: the memoization of
     # `Homogenized` is what keeps the inner cell from being re-homogenized on
     # every iteration, so this has to stay finite and cheap.
-    @test all(isfinite, get_array(homogenize(outer, SelfConsistent(; maxiters = 40), :C)))
+    @test all(isfinite, components(homogenize(outer, SelfConsistent(; maxiters = 40), :C)))
 end
 
 @testset "Multiscale — nested sensitivity through the scales" begin

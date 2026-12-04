@@ -183,10 +183,10 @@ export layer_gradient_average, sphere_gradient_average, cumulative_strain_averag
 export layer_flux_average, sphere_flux_average
 export layer_strain_average, sphere_strain_average
 export layer_stress_average, sphere_stress_average
-# Pointwise fields.  `get_layer` and the `local_*` names below are declared
+# Pointwise fields.  `layer_index` and the `local_*` names below are declared
 # HERE and extended by `LayeredSpheroids`, which imports them rather than
 # declaring rival bindings — same arrangement as `layer_count` & friends.
-export get_layer
+export layer_index
 export LayeredSphereFields, LayeredSphereTransportFields
 export region_stiffness, shell_concentration
 export local_gradient_gradient_concentration, local_flux_gradient_concentration,

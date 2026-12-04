@@ -232,7 +232,7 @@ leave the inner one undefined and are refused.
 ```@example layered_cylinder
 K(t, a) = TensTI{2}(t, a, ez)                   # (transverse, axial)
 pipe = LayeredCylinder((0.4, 0.7, 1.0), (K(5.0, 7.0), K(0.0, 0.0), K(1.0, 2.0)))
-[TensND.get_data(gradient_gradient_concentration(pipe, K(2.0, 3.0); layer = j)) for j in 1:3]
+[TensND.coefficients(gradient_gradient_concentration(pipe, K(2.0, 3.0); layer = j)) for j in 1:3]
 ```
 
 ## [3. Layers transversely isotropic about the radius](@id th-layered-cylinder-radial)
@@ -295,7 +295,7 @@ in place of ``m``. A homogeneous cylinder, whose regular mode is
 ```@example layered_cylinder
 k_θ, kᵣ = 5.0, 2.0
 rod = LayeredCylinder((1.0,), (radial_ti(chart, k_θ, kᵣ),))
-TensND.get_data(property_contribution(rod, TensISO{3}(sqrt(kᵣ * k_θ))))     # across the axis, along it
+TensND.coefficients(property_contribution(rod, TensISO{3}(sqrt(kᵣ * k_θ))))     # across the axis, along it
 ```
 
 Along the axis the gradient is uniform and the flux is that of the tangential

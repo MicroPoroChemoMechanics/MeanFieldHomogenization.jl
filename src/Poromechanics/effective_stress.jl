@@ -41,7 +41,7 @@ See also [`biot_tensor`](@ref).
 """
 function terzaghi_stress(Σ::TensND.AbstractTens{2}, p::Number)
     T = promote_type(eltype(Σ), typeof(p))
-    return Σ + p * TensND.tens_Id2(Val(TensND.get_dim(Σ)), Val(T))
+    return Σ + p * TensND.tens_Id2(Val(TensND.dimension(Σ)), Val(T))
 end
 
 """

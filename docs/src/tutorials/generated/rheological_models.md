@@ -248,7 +248,7 @@ iso = iso_rheology(Spring(2500.0), binder)
 @printf "C(t)   at t = 1 : %s\n" string(relaxation(iso, 1.0))
 
 law = ViscoLaw(iso)
-@printf "ViscoLaw(iso)(1.0, 0.0) == relaxation(iso, 1.0) : %s\n" (TensND.get_data(law(1.0, 0.0)) == TensND.get_data(relaxation(iso, 1.0)))
+@printf "ViscoLaw(iso)(1.0, 0.0) == relaxation(iso, 1.0) : %s\n" (TensND.coefficients(law(1.0, 0.0)) == TensND.coefficients(relaxation(iso, 1.0)))
 ````
 
 ## §5 What each model knows in closed form

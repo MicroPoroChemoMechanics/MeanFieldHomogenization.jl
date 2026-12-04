@@ -151,7 +151,7 @@ inverse_property_contribution(c::ConductiveCrack, K₀::TensND.AbstractTens{2, 3
 
 # Isotropic reference: the closed form.
 function _conductive_crack_K(c::ConductiveCrack, K₀::TensND.TensISO{2, 3})
-    k₀ = first(TensND.get_data(K₀))
+    k₀ = first(TensND.coefficients(K₀))
     γ = c.conductivity / (2 * semi_major(c))
     T = float(promote_type(typeof(γ), typeof(k₀)))
     κ = T(γ) / (one(T) + T(π) * T(γ) / (4 * T(k₀)))

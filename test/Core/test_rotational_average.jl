@@ -17,6 +17,7 @@ using TensND
 using LinearAlgebra
 using Random
 using ForwardDiff
+isdefined(@__MODULE__, :rotate4) || include(joinpath(@__DIR__, "..", "common.jl"))
 const MC = MeanFieldHomogenization.Core
 
 # ── helpers ─────────────────────────────────────────────────────────────────
@@ -37,20 +38,9 @@ function _rot_axis(n, φ)
     return Matrix(1.0I, 3, 3) + sin(φ) * K + (1 - cos(φ)) * (K * K)
 end
 
-function _rotate4(arr, R)
-    out = zeros(3, 3, 3, 3)
-    for i in 1:3, j in 1:3, k in 1:3, l in 1:3
-        s = 0.0
-        for a in 1:3, b in 1:3, c in 1:3, d in 1:3
-            s += R[i, a] * R[j, b] * R[k, c] * R[l, d] * arr[a, b, c, d]
-        end
-        out[i, j, k, l] = s
-    end
-    return out
-end
 
 _ti_oracle(arr, n; N = 16) =
-    sum(_rotate4(arr, _rot_axis(n, 2π * k / N)) for k in 0:(N - 1)) ./ N
+    sum(rotate4(arr, _rot_axis(n, 2π * k / N)) for k in 0:(N - 1)) ./ N
 
 # echoes `transverse_isotropify_around_ez` — verbatim transcription
 function _echoes_ti_ez(M)
@@ -85,7 +75,7 @@ end
             M = TensND.mandel(arr; symmetrize = true)
             avg = MC.transverse_isotropify(TensND.Tens(arr), (0.0, 0.0, 1.0))
             @test avg isa TensND.TensTI{4, Float64, 8}
-            TI = TensND.mandel(TensND.get_array(avg); symmetrize = true)
+            TI = TensND.mandel(TensND.components(avg); symmetrize = true)
             @test maximum(abs, TI .- _echoes_ti_ez(M)) < 1.0e-12
         end
     end
@@ -95,7 +85,7 @@ end
         for _ in 1:5
             arr = _rand_minor4(rng)
             avg = MC.transverse_isotropify(TensND.Tens(arr), nax)
-            @test maximum(abs, TensND.get_array(avg) .- _ti_oracle(arr, nax)) < 1.0e-12
+            @test maximum(abs, TensND.components(avg) .- _ti_oracle(arr, nax)) < 1.0e-12
         end
     end
 
@@ -106,23 +96,23 @@ end
         avg = MC.transverse_isotropify(t, nax)
         # idempotence
         avg2 = MC.transverse_isotropify(avg, nax)
-        @test maximum(abs, TensND.get_array(avg2) .- TensND.get_array(avg)) < 1.0e-12
+        @test maximum(abs, TensND.components(avg2) .- TensND.components(avg)) < 1.0e-12
         # ISO ∘ TI == ISO
         @test maximum(
             abs,
-            TensND.get_array(MC.isotropify(avg)) .- TensND.get_array(MC.isotropify(t))
+            TensND.components(MC.isotropify(avg)) .- TensND.components(MC.isotropify(t))
         ) < 1.0e-12
         # transposition equivariance (catches ℓ₇/ℓ₈ sign errors)
         arrT = permutedims(arr, (3, 4, 1, 2))
         avgT = MC.transverse_isotropify(TensND.Tens(arrT), nax)
         @test maximum(
             abs,
-            TensND.get_array(avgT) .- permutedims(TensND.get_array(avg), (3, 4, 1, 2))
+            TensND.components(avgT) .- permutedims(TensND.components(avg), (3, 4, 1, 2))
         ) < 1.0e-12
         # commutation with a rotation about the axis
         R = _rot_axis(nax, 0.7)
-        avgR = MC.transverse_isotropify(TensND.Tens(_rotate4(arr, R)), nax)
-        @test maximum(abs, TensND.get_array(avgR) .- TensND.get_array(avg)) < 1.0e-12
+        avgR = MC.transverse_isotropify(TensND.Tens(rotate4(arr, R)), nax)
+        @test maximum(abs, TensND.components(avgR) .- TensND.components(avg)) < 1.0e-12
     end
 
     @testset "ISO average == echoes isotropify (α, β)" begin
@@ -130,7 +120,7 @@ end
         M = TensND.mandel(arr; symmetrize = true)
         iso = MC.isotropify(TensND.Tens(arr))
         α, β = MC.iso_average_mandel(M)
-        d = TensND.get_data(iso)
+        d = TensND.coefficients(iso)
         @test d[1] ≈ α
         @test d[2] ≈ β
     end
@@ -141,10 +131,10 @@ end
         avg = MC.transverse_isotropify(TensND.Tens(m2), nax)
         @test avg isa TensND.TensTI{2, Float64, 3}
         acc = sum((R -> R * m2 * R')(_rot_axis(nax, 2π * k / 8)) for k in 0:7) ./ 8
-        @test maximum(abs, TensND.get_array(avg) .- acc) < 1.0e-12
+        @test maximum(abs, TensND.components(avg) .- acc) < 1.0e-12
         # echoes 2nd-order ez closed form
         avgz = MC.transverse_isotropify(TensND.Tens(m2), (0.0, 0.0, 1.0))
-        a = TensND.get_array(avgz)
+        a = TensND.components(avgz)
         @test a[1, 1] ≈ (m2[1, 1] + m2[2, 2]) / 2
         @test a[1, 2] ≈ (m2[1, 2] - m2[2, 1]) / 2
         @test a[2, 1] ≈ -(m2[1, 2] - m2[2, 1]) / 2
@@ -175,8 +165,8 @@ end
             TensND.TensTI{4}(1.3, 2.1, 0.7, -0.4, 1.7, 0.9, 0.55, -0.22, nax),
         )
         for t in cases
-            fast = TensND.get_data(MC.isotropify(t))
-            gen = TensND.get_data(MC.isotropify(TensND.Tens(TensND.get_array(t))))
+            fast = TensND.coefficients(MC.isotropify(t))
+            gen = TensND.coefficients(MC.isotropify(TensND.Tens(TensND.components(t))))
             @test fast[1] ≈ gen[1] atol = 1.0e-12
             @test fast[2] ≈ gen[2] atol = 1.0e-12
         end
@@ -185,14 +175,14 @@ end
         Id4 = TensND.tens_Id4(Val(3), Val(Float64))
         J4 = TensND.tens_J4(Val(3), Val(Float64))
         for (t, want) in ((Id4, (1.0, 1.0)), (J4, (1.0, 0.0)))
-            d = TensND.get_data(MC.isotropify(TensND.iso_to_ti(t, nax)))
+            d = TensND.coefficients(MC.isotropify(TensND.iso_to_ti(t, nax)))
             @test d[1] ≈ want[1] atol = 1.0e-14
             @test d[2] ≈ want[2] atol = 1.0e-14
         end
 
         # An isotropic tensor is its own average, at both orders.
-        @test TensND.get_data(MC.isotropify(TensND.TensISO{3}(2.0, 5.0))) == (2.0, 5.0)
-        @test TensND.get_data(MC.isotropify(TensND.TensISO{3}(3.0))) == (3.0,)
+        @test TensND.coefficients(MC.isotropify(TensND.TensISO{3}(2.0, 5.0))) == (2.0, 5.0)
+        @test TensND.coefficients(MC.isotropify(TensND.TensISO{3}(3.0))) == (3.0,)
     end
 
     @testset "ForwardDiff through the averages" begin
@@ -200,7 +190,7 @@ end
         arr = _rand_minor4(rng)
         f = x -> begin
             ar = arr .* x
-            TensND.get_data(MC.transverse_isotropify(TensND.Tens(ar), nax))[7]
+            TensND.coefficients(MC.transverse_isotropify(TensND.Tens(ar), nax))[7]
         end
         g = ForwardDiff.derivative(f, 2.0)
         h = 1.0e-6

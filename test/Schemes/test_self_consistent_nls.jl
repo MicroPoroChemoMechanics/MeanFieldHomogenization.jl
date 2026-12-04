@@ -39,7 +39,7 @@ const ATOL_NLS = 1.0e-6
 const RTOL_NLS = 1.0e-6
 
 _cmp(a, b; atol = ATOL_NLS, rtol = RTOL_NLS) =
-    isapprox(get_array(a), get_array(b); atol = atol, rtol = rtol)
+    isapprox(components(a), components(b); atol = atol, rtol = rtol)
 
 @testset "SelfConsistent — NonlinearSolve algorithms agree with built-ins" begin
     rve = RVE()

@@ -93,7 +93,7 @@ end
 # Say what happened, and what to pass instead.
 function _voigt_seed(rve::RVE, prop::Symbol; kw...)
     C = _evaluate(rve, Voigt(), Val(prop); kw...)
-    a = TensND.get_array(C)
+    a = TensND.components(C)
     if is_hard_numeric(eltype(a)) && !all(isfinite, a)
         throw(
             ArgumentError(
@@ -263,7 +263,7 @@ It is TensND's `Tensors.majorsymmetric` (order 4) and `Tensors.symmetric`
 `TensTI{4,T,5}` are returned as they are, a six- or eight-parameter `TensTI` as
 its five-parameter form, a three-parameter `TensTI{2}` without its skew part.
 That matters: the Newton parameterization (`_sc_newton_seed`) reads the
-structured components through `get_data`, and the symmetry-class dispatch keys
+structured components through `coefficients`, and the symmetry-class dispatch keys
 on the concrete type. Only the genuinely unstructured estimates — which is
 exactly what a mix of non-coaxial families produces — are rebuilt, in their own
 basis.
@@ -271,10 +271,10 @@ basis.
 _major_symmetrize(P::TensND.AbstractTens{4}) = Tensors.majorsymmetric(P)
 _major_symmetrize(P::TensND.AbstractTens{2}) = Tensors.symmetric(P)
 # A generic tensor stored as a minor-symmetric `Tensors.SymmetricTensor`: the part is
-# formed on the stored data, which `get_array` returns, seventy times faster than
+# formed on the stored data, which `components` returns, seventy times faster than
 # through the components of the generic method (14 ns against 1 µs).
 _major_symmetrize(P::TensND.TensCanonical{4, dim, T, <:Tensors.SymmetricTensor{4, dim}}) where {dim, T} =
-    TensND.TensCanonical(Tensors.majorsymmetric(TensND.get_array(P)))
+    TensND.TensCanonical(Tensors.majorsymmetric(TensND.components(P)))
 
 # The matrix of a property in the canonical basis: Kelvin–Mandel at order 4, an
 # isometry, so that its Frobenius norm is that of the tensor; components at order 2.
@@ -467,7 +467,7 @@ end
 
 Built-in Newton-Raphson SC solver, parameterizing the iterating
 estimate by its symmetry-class **canonical components**
-(`TensND.get_data` → `(α, β)` for iso, `(ℓ₁, …, ℓ₆)` for TI / Walpole,
+(`TensND.coefficients` → `(α, β)` for iso, `(ℓ₁, …, ℓ₆)` for TI / Walpole,
 9 components for ortho).  At each Newton step:
 
 1. Build the residual ``\\boldsymbol{F}(p) = \\mathrm{canonical}(\\mathrm{step}(\\mathrm{rebuild}(p))) - p``,
@@ -643,7 +643,7 @@ const _SCGuardedTens = Union{TensND.TensISO, TensND.TensCubic, TensND.TensTI, Te
 # Scale of the threshold: the largest stored coefficient, and 1 for a class the
 # guard passes through (the threshold is then never used).
 _max_canonical_value(x::_SCGuardedTens) =
-    maximum(v -> _scalar_value(abs(real(v))), TensND.get_data(x))
+    maximum(v -> _scalar_value(abs(real(v))), TensND.coefficients(x))
 _max_canonical_value(::TensND.AbstractTens) = 1.0
 
 _sc_pd_guard_apply(x::TensND.AbstractTens, ε_pos) = x
@@ -653,7 +653,7 @@ _sc_pd_guard_apply(x::TensND.AbstractTens, ε_pos) = x
 function _sc_pd_guard_apply(
         x::Union{TensND.TensISO, TensND.TensCubic, TensND.TensTI{2, <:Any, 2}, TensND.TensOrtho{2, 3}}, ε_pos
     )
-    d = TensND.get_data(x)
+    d = TensND.coefficients(x)
     all(v -> _sc_above(v, ε_pos), d) && return x
     return TensND.rebuild(x, map(v -> _sc_clamp(v, ε_pos), d))
 end
@@ -661,7 +661,7 @@ end
 # a nT + b nₙ + c w: the in-plane rotation c w is antisymmetric and stores no
 # energy, a and b are the eigenvalues of the symmetric part.
 function _sc_pd_guard_apply(x::TensND.TensTI{2, <:Any, 3}, ε_pos)
-    a, b, c = TensND.get_data(x)
+    a, b, c = TensND.coefficients(x)
     _sc_above(a, ε_pos) && _sc_above(b, ε_pos) && return x
     return TensND.rebuild(x, (_sc_clamp(a, ε_pos), _sc_clamp(b, ε_pos), c))
 end
@@ -669,7 +669,7 @@ end
 # Walpole coefficients ([[ℓ₁, ℓ₃], [ℓ₃, ℓ₂]], ℓ₅, ℓ₆) of a major-symmetric TI
 # tensor: ℓ₅ and ℓ₆ are eigenvalues, the 2×2 block holds the other two.
 function _sc_pd_guard_apply(x::TensND.TensTI{4, <:Any, 5}, ε_pos)
-    ℓ₁, ℓ₂, ℓ₃, ℓ₅, ℓ₆ = TensND.get_data(x)
+    ℓ₁, ℓ₂, ℓ₃, ℓ₅, ℓ₆ = TensND.coefficients(x)
     B = SMatrix{2, 2}(ℓ₁, ℓ₃, ℓ₃, ℓ₂)
     _sc_above(B, ε_pos) && _sc_above(ℓ₅, ε_pos) && _sc_above(ℓ₆, ε_pos) && return x
     C = _sc_clamp(B, ε_pos)
@@ -680,7 +680,7 @@ end
 # couplings ℓ₇ and ℓ₈ (N = 8, both antisymmetric): the guard acts on the
 # symmetric part, and the antisymmetric part (ℓ₃ - ℓ₄)/2, ℓ₇, ℓ₈ is kept.
 function _sc_pd_guard_apply(x::TensND.TensTI{4, <:Any, N}, ε_pos) where {N}
-    d = TensND.get_data(x)
+    d = TensND.coefficients(x)
     ℓ₁, ℓ₂, ℓ₃, ℓ₄, ℓ₅, ℓ₆ = d
     s, a = (ℓ₃ + ℓ₄) / 2, (ℓ₃ - ℓ₄) / 2
     B = SMatrix{2, 2}(ℓ₁, s, s, ℓ₂)
@@ -697,7 +697,7 @@ end
 # (C₁₁, C₂₂, C₃₃, C₁₂, C₁₃, C₂₃, C₄₄, C₅₅, C₆₆): a 3×3 block in the material
 # frame, and the eigenvalues 2C₄₄, 2C₅₅, 2C₆₆.
 function _sc_pd_guard_apply(x::TensND.TensOrtho{4, 3, <:Any, 9}, ε_pos)
-    c₁₁, c₂₂, c₃₃, c₁₂, c₁₃, c₂₃, c₄₄, c₅₅, c₆₆ = TensND.get_data(x)
+    c₁₁, c₂₂, c₃₃, c₁₂, c₁₃, c₂₃, c₄₄, c₅₅, c₆₆ = TensND.coefficients(x)
     B = SMatrix{3, 3}(c₁₁, c₁₂, c₁₃, c₁₂, c₂₂, c₂₃, c₁₃, c₂₃, c₃₃)
     shear = (c₄₄, c₅₅, c₆₆)
     _sc_above(B, ε_pos) && all(c -> _sc_above(2c, ε_pos), shear) && return x
@@ -711,7 +711,7 @@ end
 # the six-parameter TI one, the guard acts on the symmetric part of the normal
 # block, and its skew part (Cₘₙ - Cₙₘ)/2 is kept.
 function _sc_pd_guard_apply(x::TensND.TensOrtho{4, 3, <:Any, 12}, ε_pos)
-    c₁₁, c₂₂, c₃₃, c₁₂, c₁₃, c₂₃, c₄₄, c₅₅, c₆₆, c₂₁, c₃₁, c₃₂ = TensND.get_data(x)
+    c₁₁, c₂₂, c₃₃, c₁₂, c₁₃, c₂₃, c₄₄, c₅₅, c₆₆, c₂₁, c₃₁, c₃₂ = TensND.coefficients(x)
     s₁₂, s₁₃, s₂₃ = (c₁₂ + c₂₁) / 2, (c₁₃ + c₃₁) / 2, (c₂₃ + c₃₂) / 2
     a₁₂, a₁₃, a₂₃ = (c₁₂ - c₂₁) / 2, (c₁₃ - c₃₁) / 2, (c₂₃ - c₃₂) / 2
     B = SMatrix{3, 3}(c₁₁, s₁₂, s₁₃, s₁₂, c₂₂, s₂₃, s₁₃, s₂₃, c₃₃)
@@ -798,7 +798,7 @@ end
 
 # ── Tens ↔ canonical parameter vector helpers ──────────────────────────────
 #
-# `TensND.get_data(t)` already returns the canonical tuple of an iso /
+# `TensND.coefficients(t)` already returns the canonical tuple of an iso /
 # TI / ortho / Walpole tensor (`(α, β)` for iso, `(ℓ₁, …, ℓ₆)` for
 # Walpole TI, etc.).  We `collect` it into a `Vector` for the
 # ForwardDiff-friendly residual function, and rebuild the same
@@ -867,7 +867,7 @@ _sc_residual_norm(a::TensND.AbstractTens, b::TensND.AbstractTens) = LinearAlgebr
 # Components whose sums of squares, channel by channel, are Frobenius norms: the
 # stored array in an orthonormal basis; in any other, where the convergence of
 # the derivatives needs components rather than a norm, the canonical ones.
-_comparable(t, ::TensND.OrthonormalBasis) = get_array(t)
+_comparable(t, ::TensND.OrthonormalBasis) = components(t)
 _comparable(t, ::TensND.AbstractBasis) = TensND.canonical_components(t)
 
 # Initial zero residual with eltype matching `x0` (Dual-preserving).
@@ -892,7 +892,7 @@ _sc_converged(r::Real, abstol::Real) = r ≤ abstol
 # value is: ‖∂Δ‖ ≤ abstol + reltol ‖∂x‖.
 function _sc_partials_converged(x_new::TensND.AbstractTens, x::TensND.AbstractTens; kw...)
     a, b = TensND.same_basis(x_new, x)          # one basis, as for the residual
-    ℬ = TensND.get_basis(b)
+    ℬ = TensND.basis(b)
     xb = _comparable(b, ℬ)
     return _sc_partials_converged(_comparable(a, ℬ) .- xb, xb; kw...)
 end

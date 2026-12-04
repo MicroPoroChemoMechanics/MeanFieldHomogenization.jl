@@ -320,7 +320,7 @@ export layer_stress_average, sphere_stress_average
 # Pointwise fields.  Declared in `LayeredSpheres` and extended by
 # `LayeredSpheroids`, hence listed once, here — see the `Laminates` note below
 # for the same arrangement applied to `layer_count` & friends.
-export get_layer
+export layer_index
 export LayeredSphereFields, LayeredSphereTransportFields
 export region_stiffness, shell_concentration
 export local_gradient_gradient_concentration, local_flux_gradient_concentration,

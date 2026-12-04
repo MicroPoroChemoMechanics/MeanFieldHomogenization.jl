@@ -24,14 +24,14 @@ _other_direction(crack) = ""
 
 # Normal of the segment, in the axes of the plane.
 function _plane_normal(crack::RibbonCrack)
-    e = TensND.vecbasis(crack_basis(crack))
+    e = TensND.basis_vectors(crack_basis(crack))
     TensND.isparallel((e[1, 1], e[2, 1], e[3, 1]), (1, 0, 0)) || _not_a_plane_crack(crack)
     return SVector(e[2, 3], e[3, 3])
 end
 
 # Direction of the segment, in the axes of the plane: the tip is at ±b along it.
 function _plane_direction(crack::RibbonCrack)
-    e = TensND.vecbasis(crack_basis(crack))
+    e = TensND.basis_vectors(crack_basis(crack))
     return SVector(e[2, 2], e[3, 2])
 end
 
@@ -67,7 +67,7 @@ end
 # of the ribbon in the medium invariant along the axis.
 function _plane_cod(crack::RibbonCrack, c₀::TensND.TensISO{4, 2}; kw...)
     _plane_normal(crack)
-    α, β = TensND.get_data(c₀)
+    α, β = TensND.coefficients(c₀)
     T = promote_type(typeof(α), typeof(β), typeof(crack.b))
     return TensND.TensISO{2}(T(π) / 2 * (inv(α) + inv(β)))
 end
@@ -138,7 +138,7 @@ end
 # ── Conduction ───────────────────────────────────────────────────────────────
 
 _plane_thermal_cod(crack::RibbonCrack, κ₀::TensND.TensISO{2, 2}) =
-    (_plane_normal(crack); _cod_iso_ribbon_thermal(crack, first(TensND.get_data(κ₀))))
+    (_plane_normal(crack); _cod_iso_ribbon_thermal(crack, first(TensND.coefficients(κ₀))))
 _plane_thermal_cod(crack::RibbonCrack, κ₀::_Plane2) =
     (_plane_normal(crack); _cod_aniso_ribbon_thermal(crack, _space_conductivity(κ₀)))
 _plane_thermal_cod(crack::MFH_Core.AbstractCrack, κ₀::_Plane2) = _not_a_plane_crack(crack)

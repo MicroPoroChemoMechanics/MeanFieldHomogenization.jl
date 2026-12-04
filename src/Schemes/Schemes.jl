@@ -51,7 +51,10 @@ import ..LayeredEllipsoids
 import ..LayeredCylinders
 import ..LayeredSpheres: layer_property_average, layer_inverse_property_average
 
+include("amounts.jl")            # volume fraction, crack density, closure of the fractions
+include("phase_options.jl")      # symmetrize options, distribution shapes
 include("rve.jl")
+include("rve_queries.jl")        # accessors, validation, display
 include("symmetrize.jl")
 include("orientation.jl")
 include("scheme_types.jl")

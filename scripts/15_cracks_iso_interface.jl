@@ -137,7 +137,7 @@ function _kμK_julia(scheme, d::Real)
     rve_C = _build_rve_elastic(d)
     try
         C = homogenize(rve_C, scheme, :C; extra_kw...)
-        α, β = TensND.get_data(C)
+        α, β = TensND.coefficients(C)
         k_r = max(α / 3 / k_s, 0.0)
         μ_r = max(β / 2 / μ_s, 0.0)
     catch
@@ -145,7 +145,7 @@ function _kμK_julia(scheme, d::Real)
     rve_K = _build_rve_conduction(d)
     try
         K = homogenize(rve_K, scheme, :K; extra_kw...)
-        K_r = first(TensND.get_data(K)) / (ω * K_t)
+        K_r = first(TensND.coefficients(K)) / (ω * K_t)
     catch
     end
     return (k = k_r, μ = μ_r, K = K_r)

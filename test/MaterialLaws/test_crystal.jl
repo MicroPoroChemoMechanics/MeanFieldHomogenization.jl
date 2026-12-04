@@ -68,7 +68,7 @@ end
     # rotated by `frame`, the load stays along the global e₁.
     for frame in (TensND.CanonicalBasis{3, Float64}(), TensND.RotatedBasis(0.7, 0.4, 0.2))
         law = _crystal(; frame)
-        R = SMatrix{3, 3}(TensND.vecbasis(frame))
+        R = SMatrix{3, 3}(TensND.basis_vectors(frame))
         a = transpose(R) * SVector(1.0, 0, 0)           # e₁ in the crystal frame
         ts = range(0, 10; length = 6)
         r = point_response(law, LoadingPath(ts; σ11 = σ))

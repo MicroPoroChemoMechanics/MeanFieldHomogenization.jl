@@ -91,7 +91,7 @@ function check_material_interface(
 
     # 4. frame honesty
     if haskey(r.tangents, :σε)
-        b = TensND.get_basis(r.tangents.σε)
+        b = TensND.basis(r.tangents.σε)
         b isa TensND.CanonicalBasis ? pass("tangent is in the canonical frame") :
             fail(
                 "tangent came back in a $(typeof(b).name.name); an FE code reads " *

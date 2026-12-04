@@ -143,7 +143,7 @@ let ell_jl = Ellipsoid(3.0, 2.0, 1.0; euler_angles = (0.2, 0.3, 0.1))
     C_KM[1, 1] += 8.0e3; C_KM[1, 4] += 3.0e3; C_KM[4, 1] += 3.0e3   # break symmetry class
     build(t) = begin
         M = C_KM .+ zero(t); M[1, 1] += t     # eltype promotes to typeof(t) (Dual-safe)
-        TensND.get_array(TensND.from_mandel(M)) |> a -> TensND.Tens(a)
+        TensND.components(TensND.from_mandel(M)) |> a -> TensND.Tens(a)
     end
     dP = ForwardDiff.derivative(t -> P_KM(ell_jl, build(t)), 0.0)
     h = 1.0e-2

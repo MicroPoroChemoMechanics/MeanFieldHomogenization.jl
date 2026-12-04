@@ -51,10 +51,10 @@ end
         fraction = 0.3
     )
 
-    Vv = get_array(homogenize(rve, Voigt()))[1, 1, 1, 1]
-    Vr = get_array(homogenize(rve, Reuss()))[1, 1, 1, 1]
-    Vm = get_array(homogenize(rve, Maxwell()))[1, 1, 1, 1]
-    Vp = get_array(homogenize(rve, PonteCastanedaWillis()))[1, 1, 1, 1]
+    Vv = components(homogenize(rve, Voigt()))[1, 1, 1, 1]
+    Vr = components(homogenize(rve, Reuss()))[1, 1, 1, 1]
+    Vm = components(homogenize(rve, Maxwell()))[1, 1, 1, 1]
+    Vp = components(homogenize(rve, PonteCastanedaWillis()))[1, 1, 1, 1]
     @test Vr - RTOL_MX * abs(Vr) ≤ Vm ≤ Vv + RTOL_MX * abs(Vv)
     @test Vr - RTOL_MX * abs(Vr) ≤ Vp ≤ Vv + RTOL_MX * abs(Vv)
 end
@@ -80,7 +80,7 @@ end
         rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
-    Cm = get_array(homogenize(rve, Maxwell()))
+    Cm = components(homogenize(rve, Maxwell()))
     # transverse [1111] and axial [3333] no longer equal
     @test !isapprox(Cm[1, 1, 1, 1], Cm[3, 3, 3, 3]; atol = 1.0e-3)
 end
@@ -92,10 +92,10 @@ end
         rve, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(8.0));
         fraction = 0.3
     )
-    Kv = get_array(homogenize(rve, Voigt(); property = :K))[1, 1]
-    Kr = get_array(homogenize(rve, Reuss(); property = :K))[1, 1]
-    Km = get_array(homogenize(rve, Maxwell(); property = :K))[1, 1]
-    Kp = get_array(homogenize(rve, PonteCastanedaWillis(); property = :K))[1, 1]
+    Kv = components(homogenize(rve, Voigt(); property = :K))[1, 1]
+    Kr = components(homogenize(rve, Reuss(); property = :K))[1, 1]
+    Km = components(homogenize(rve, Maxwell(); property = :K))[1, 1]
+    Kp = components(homogenize(rve, PonteCastanedaWillis(); property = :K))[1, 1]
     @test Kr - RTOL_MX * abs(Kr) ≤ Km ≤ Kv + RTOL_MX * abs(Kv)
     @test Kr - RTOL_MX * abs(Kr) ≤ Kp ≤ Kv + RTOL_MX * abs(Kv)
 end
@@ -109,7 +109,7 @@ end
             rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
             fraction = f
         )
-        get_array(homogenize(rve, Maxwell()))[1, 1, 1, 1]
+        components(homogenize(rve, Maxwell()))[1, 1, 1, 1]
     end
     df = ForwardDiff.derivative(f_max, 0.3)
     @test isfinite(df)
@@ -129,7 +129,7 @@ end
     for sch in (Maxwell(), PonteCastanedaWillis())
         Cs = homogenize(rve, sch)
         @test eltype(Cs) <: Complex
-        @test all(isfinite, get_array(Cs))
+        @test all(isfinite, components(Cs))
     end
 
     # Im → 0 limit
@@ -146,8 +146,8 @@ end
         Dict(:C => TensISO{3}(60.0 + 0im, 20.0 + 0im)); fraction = 0.3
     )
     for sch in (Maxwell(), PonteCastanedaWillis())
-        C_re = get_array(homogenize(rve_re, sch))
-        C_0 = get_array(homogenize(rve_0, sch))
+        C_re = components(homogenize(rve_re, sch))
+        C_0 = components(homogenize(rve_0, sch))
         @test maximum(abs.(real.(C_0) .- C_re)) < ATOL_MX
         @test maximum(abs.(imag.(C_0))) < ATOL_MX
     end
@@ -195,7 +195,7 @@ end
 
     # Every other scheme reads no distribution shape and is unaffected.
     for sch in (Voigt(), Reuss(), MoriTanaka(), Dilute(), DiluteDual(), SelfConsistent())
-        @test all(isfinite, get_array(homogenize(bare, sch)))
+        @test all(isfinite, components(homogenize(bare, sch)))
     end
 
     # Declaring the sphere explicitly restores the historical answer, and the

@@ -500,7 +500,7 @@ struct _FlatEnvelope{M <: AbstractMatrix, V <: AbstractVector}
     n::V
 end
 function _envelope(crack::Cracks.EllipticCrack)
-    B = TensND.primal.(Array(TensND.vecbasis(crack.basis)))
+    B = TensND.primal.(Array(TensND.basis_vectors(crack.basis)))
     ℓ, m = B[:, 1], B[:, 2]
     a, b = TensND.primal(crack.a), TensND.primal(crack.b)
     return _FlatEnvelope(a^2 * ℓ * transpose(ℓ) + b^2 * m * transpose(m), B[:, 1:2], B[:, 3])

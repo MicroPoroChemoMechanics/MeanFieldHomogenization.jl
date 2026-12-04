@@ -46,9 +46,9 @@ end
         rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
-    Vv = get_array(homogenize(rve, Voigt()))[1, 1, 1, 1]
-    Vr = get_array(homogenize(rve, Reuss()))[1, 1, 1, 1]
-    Vd = get_array(homogenize(rve, DifferentialScheme(; nsteps = 200)))[1, 1, 1, 1]
+    Vv = components(homogenize(rve, Voigt()))[1, 1, 1, 1]
+    Vr = components(homogenize(rve, Reuss()))[1, 1, 1, 1]
+    Vd = components(homogenize(rve, DifferentialScheme(; nsteps = 200)))[1, 1, 1, 1]
     @test Vr - RTOL_DIFF * abs(Vr) ≤ Vd ≤ Vv + RTOL_DIFF * abs(Vv)
 end
 
@@ -83,7 +83,7 @@ end
         rve, :I2, Ellipsoid(1.0), Dict(:C => TensISO{3}(15.0, 5.0));
         fraction = 0.01
     )
-    Cp = get_array(
+    Cp = components(
         homogenize(
             rve, DifferentialScheme(;
                 trajectory = Proportional(),
@@ -91,7 +91,7 @@ end
             )
         )
     )[1, 1, 1, 1]
-    Cs = get_array(
+    Cs = components(
         homogenize(
             rve, DifferentialScheme(;
                 trajectory = Sequential([:I1, :I2]),
@@ -210,10 +210,10 @@ end
     )
     C_loose = homogenize(rve, DifferentialScheme(; abstol = 1.0e-3, reltol = 1.0e-2))
     C_tight = homogenize(rve, DifferentialScheme(; abstol = 1.0e-10, reltol = 1.0e-9))
-    @test all(isfinite, get_array(C_tight))
+    @test all(isfinite, components(C_tight))
     # Tighter tolerance gives a more accurate answer (not necessarily
     # closer to loose) — just check finiteness.
-    @test all(isfinite, get_array(C_loose))
+    @test all(isfinite, components(C_loose))
 end
 
 @testset "Differential — crack RVE reduces stiffness monotonically" begin
@@ -224,17 +224,17 @@ end
         density = 0.05
     )
     C_d = homogenize(rve, DifferentialScheme(; nsteps = 200))
-    @test get_array(C_d)[3, 3, 3, 3] < get_array(TensISO{3}(30.0, 10.0))[3, 3, 3, 3]
-    @test all(isfinite, get_array(C_d))
+    @test components(C_d)[3, 3, 3, 3] < components(TensISO{3}(30.0, 10.0))[3, 3, 3, 3]
+    @test all(isfinite, components(C_d))
 end
 
 @testset "Differential — conductivity" begin
     rve = RVE()
     add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
     add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(8.0)); fraction = 0.3)
-    Kv = get_array(homogenize(rve, Voigt(); property = :K))[1, 1]
-    Kr = get_array(homogenize(rve, Reuss(); property = :K))[1, 1]
-    Kd = get_array(
+    Kv = components(homogenize(rve, Voigt(); property = :K))[1, 1]
+    Kr = components(homogenize(rve, Reuss(); property = :K))[1, 1]
+    Kd = components(
         homogenize(
             rve, DifferentialScheme(; nsteps = 200);
             property = :K
@@ -252,7 +252,7 @@ end
             rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
             fraction = f
         )
-        get_array(homogenize(rve, DifferentialScheme(; nsteps = 50)))[1, 1, 1, 1]
+        components(homogenize(rve, DifferentialScheme(; nsteps = 50)))[1, 1, 1, 1]
     end
     df = ForwardDiff.derivative(f_diff, 0.3)
     @test isfinite(df)
@@ -267,7 +267,7 @@ end
 # kernels return, not just from the matrix property and the amounts.
 @testset "Differential — ForwardDiff through inputs seen only by the RHS" begin
     _fd(f, x, h) = (f(x + h) - f(x - h)) / (2h)
-    idx = C -> get_array(C)[1, 1, 1, 1]
+    idx = C -> components(C)[1, 1, 1, 1]
     iso(k, μ) = TensISO{3}(3k, 2μ)
 
     @testset "formulation = :$form" for form in (:stiffness, :compliance)
@@ -311,7 +311,7 @@ end
             rve = RVE()
             add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
             add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(ki)); fraction = 0.3)
-            return get_array(homogenize(rve, sch, :K))[1, 1]
+            return components(homogenize(rve, sch, :K))[1, 1]
         end
         @test ForwardDiff.derivative(f_cond, 10.0) ≈ _fd(f_cond, 10.0, 1.0e-5) rtol = 1.0e-5
 
@@ -396,8 +396,8 @@ end
         formulation = form, abstol = 1.0e-12, reltol = 1.0e-10
     )
     agree(rve, prop) = begin
-        a = get_array(homogenize(rve, sch(:stiffness), prop))
-        b = get_array(homogenize(rve, sch(:compliance), prop))
+        a = components(homogenize(rve, sch(:stiffness), prop))
+        b = components(homogenize(rve, sch(:compliance), prop))
         maximum(abs, a .- b) / maximum(abs, a)
     end
 
@@ -470,14 +470,14 @@ end
         add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
         add_phase!(rve, :I, Ellipsoid(1.0, 0.6, 0.3), Dict(:C => C_i); fraction = 0.2)
         C = homogenize(rve, DifferentialScheme(), :C)
-        @test all(isfinite, get_array(C))
-        Cv = get_array(homogenize(rve, Voigt(), :C))[1, 1, 1, 1]
-        Cr = get_array(homogenize(rve, Reuss(), :C))[1, 1, 1, 1]
-        @test Cr - RTOL_DIFF * abs(Cr) ≤ get_array(C)[1, 1, 1, 1] ≤ Cv + RTOL_DIFF * abs(Cv)
+        @test all(isfinite, components(C))
+        Cv = components(homogenize(rve, Voigt(), :C))[1, 1, 1, 1]
+        Cr = components(homogenize(rve, Reuss(), :C))[1, 1, 1, 1]
+        @test Cr - RTOL_DIFF * abs(Cr) ≤ components(C)[1, 1, 1, 1] ≤ Cv + RTOL_DIFF * abs(Cv)
         # The residue path, asked for explicitly, starts from the same isotropic
         # value and agrees.
-        @test get_array(homogenize(rve, DifferentialScheme(), :C; method = :residues)) ≈
-            get_array(C) rtol = 1.0e-6
+        @test components(homogenize(rve, DifferentialScheme(), :C; method = :residues)) ≈
+            components(C) rtol = 1.0e-6
     end
 
     for geom in (Spheroid(0.2), Spheroid(3.0))
@@ -485,12 +485,12 @@ end
         add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
         add_phase!(rve, :I, geom, Dict(:C => C_i); fraction = 0.2)
         C = homogenize(rve, DifferentialScheme(), :C)
-        @test all(isfinite, get_array(C))
+        @test all(isfinite, components(C))
         # Aligned spheroids give a transversely isotropic effective medium,
         # strictly between the Voigt and Reuss bounds.
-        Cv = get_array(homogenize(rve, Voigt(), :C))[3, 3, 3, 3]
-        Cr = get_array(homogenize(rve, Reuss(), :C))[3, 3, 3, 3]
-        Cd = get_array(C)[3, 3, 3, 3]
+        Cv = components(homogenize(rve, Voigt(), :C))[3, 3, 3, 3]
+        Cr = components(homogenize(rve, Reuss(), :C))[3, 3, 3, 3]
+        Cd = components(C)[3, 3, 3, 3]
         @test Cr - RTOL_DIFF * abs(Cr) ≤ Cd ≤ Cv + RTOL_DIFF * abs(Cv)
     end
 end
@@ -570,8 +570,8 @@ end
             abstol = 1.0e-12, reltol = 1.0e-10
         ), :C
     )
-    @test get_array(Cs_dual[end]) ≈
-        get_array(homogenize(rve, DifferentialScheme(; abstol = 1.0e-12, reltol = 1.0e-10), :C)) rtol = 1.0e-8
+    @test components(Cs_dual[end]) ≈
+        components(homogenize(rve, DifferentialScheme(; abstol = 1.0e-12, reltol = 1.0e-10), :C)) rtol = 1.0e-8
 end
 
 # Cracks carry no volume but are diluted by the solid increments:
@@ -610,7 +610,7 @@ end
     crack_only = RVE()
     add_phase!(crack_only, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
     add_phase!(crack_only, :CR, PennyCrack(1.0), Dict(:C => C_m); density = 0.15, symmetrize = :iso)
-    @test all(isfinite, get_array(homogenize(crack_only, DifferentialScheme(; tol...), :C)))
+    @test all(isfinite, components(homogenize(crack_only, DifferentialScheme(; tol...), :C)))
 
     # Growing both together creates more crack than the nominal dε (the
     # cracks already present are partly replaced by solid), so the medium

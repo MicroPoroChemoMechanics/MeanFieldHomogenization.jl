@@ -55,7 +55,7 @@ end
 # carries through.
 function _region_nodes(ell::Ellipsoid{3}, nodes::NTuple{3, Int})
     nr, np, na = nodes
-    Q = SMatrix{3, 3}(TensND.vecbasis(ell.basis, :cov))
+    Q = SMatrix{3, 3}(TensND.basis_vectors(ell.basis, :cov))
     a = SVector(ell.semi_axes)
     jac = prod(a)                           # |det| of the unit-ball mapping
     ρ, wρ = MFH_Core.gauss_legendre_nodes(nr, 0.0, 1.0)
@@ -69,7 +69,7 @@ end
 
 function _region_nodes(ell::Ellipsoid{2}, nodes::NTuple{3, Int})
     nr, _, na = nodes
-    Q = SMatrix{2, 2}(TensND.vecbasis(ell.basis, :cov))
+    Q = SMatrix{2, 2}(TensND.basis_vectors(ell.basis, :cov))
     a = SVector(ell.semi_axes)
     jac = prod(a)
     ρ, wρ = MFH_Core.gauss_legendre_nodes(nr, 0.0, 1.0)

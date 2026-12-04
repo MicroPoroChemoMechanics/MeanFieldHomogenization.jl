@@ -37,7 +37,7 @@ Core.is_homogeneous_inclusion(::LayeredSphere) = false
 Per-layer ``(3k_k, 2\\mu_k)`` pairs of the isotropic stiffnesses, i.e. ``\\mathbb{C}_k = 3k_k\\,\\mathbb{J} + 2\\mu_k\\,\\mathbb{K}``.
 """
 @inline function _layer_iso_pairs(sphere::LayeredSphere{T, N}) where {T, N}
-    return ntuple(k -> TensND.get_data(layer_modulus(sphere, k)), Val(N))
+    return ntuple(k -> TensND.coefficients(layer_modulus(sphere, k)), Val(N))
 end
 
 @inline function _layer_fractions(sphere::LayeredSphere{T, N}) where {T, N}
@@ -423,7 +423,7 @@ function property_contribution(
     ) where {T, N}
     α, β, f = _layer_concentrations(sphere, C₀)
     C_k = _layer_iso_pairs(sphere)
-    α₀, β₀ = TensND.get_data(C₀)
+    α₀, β₀ = TensND.coefficients(C₀)
     a = _bulk_contrast_sum(sphere, C₀, α, f, α₀)
     b = sum(f[k] * (C_k[k][2] - β₀) * β[k] for k in 1:N)
     a_surf, b_surf = _membrane_surface_stress(sphere, C₀; external)
@@ -651,7 +651,7 @@ function Core.concentration_and_contribution(
         sum(f[k] * α[k] for k in 1:N) + Δα, sum(f[k] * β[k] for k in 1:N) + Δβ
     )
     C_k = _layer_iso_pairs(sphere)
-    α₀, β₀ = TensND.get_data(C₀)
+    α₀, β₀ = TensND.coefficients(C₀)
     a = _bulk_contrast_sum(sphere, C₀, α, f, α₀)
     b = sum(f[k] * (C_k[k][2] - β₀) * β[k] for k in 1:N)
     a_surf, b_surf = _membrane_surface_stress(sphere, C₀; external)

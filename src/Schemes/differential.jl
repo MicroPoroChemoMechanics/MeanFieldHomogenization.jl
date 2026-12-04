@@ -430,11 +430,11 @@ _same_orientation(::Val{:ti}, a, b) = isequal(TensND.axis(a), TensND.axis(b))
 _same_orientation(::Val{:ortho}, a, b) = isequal(TensND.frame(a), TensND.frame(b))
 _same_orientation(::Val, a, b) = true
 
-_state_length(::Val, t) = length(TensND.get_data(t))
+_state_length(::Val, t) = length(TensND.coefficients(t))
 # The Kelvin-Mandel size in the dimension of `t`: 6 in space, 3 in the plane.
-_state_length(::Val{:full_4}, t) = TensND.mandel_length(TensND.get_dim(t))^2
+_state_length(::Val{:full_4}, t) = TensND.mandel_length(TensND.dimension(t))^2
 # A conductivity is symmetric: its state is its Mandel vector.
-_state_length(::Val{:full_2}, t) = TensND.mandel_length(TensND.get_dim(t))
+_state_length(::Val{:full_2}, t) = TensND.mandel_length(TensND.dimension(t))
 
 _symmetry_tag(::TensND.TensISO{4}) = Val(:iso_4)
 _symmetry_tag(::TensND.TensISO{2}) = Val(:iso_2)

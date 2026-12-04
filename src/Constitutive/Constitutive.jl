@@ -55,7 +55,7 @@ purely mechanical law only ever sees the one-gradient specialization.
   TensND tensor returns its components in its *own* basis, and a homogenized
   property whose RVE carries tilted inclusions comes back rotated. Always cross
   the boundary through `to_tensors` / `from_tensors`, never
-  through `get_array`.
+  through `components`.
 - **State is immutable.** [`material_response`](@ref) returns a new state
   instead of mutating its argument, so a rejected Newton iteration is recovered
   by keeping the old one.

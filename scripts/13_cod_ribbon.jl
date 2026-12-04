@@ -18,9 +18,9 @@ E, ν = 1.0, 0.25
 k, μ = E / (3(1 - 2ν)), E / (2(1 + ν))
 C_iso = TensISO{3}(3k, 2μ)
 
-# Promote to generic Tens to force the numerical dispatch (`get_array` gives
+# Promote to generic Tens to force the numerical dispatch (`components` gives
 # the dense 3×3×3×3 components directly — no index loop needed).
-C_gen = Tens(get_array(C_iso), CanonicalBasis{3, Float64}())
+C_gen = Tens(components(C_iso), CanonicalBasis{3, Float64}())
 
 r = RibbonCrack(1.0)
 println("Analytical (TensISO): ", cod_tensor(r, C_iso))

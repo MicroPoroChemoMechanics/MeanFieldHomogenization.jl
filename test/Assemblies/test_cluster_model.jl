@@ -3,6 +3,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using ForwardDiff
+isdefined(@__MODULE__, :rotate4) || include(joinpath(@__DIR__, "..", "common.jl"))
 
 # =============================================================================
 #  test_cluster_model.jl — the cluster model of Molinari & El Mouden (1996).
@@ -28,8 +29,6 @@ using ForwardDiff
 const RTOL_EXACT = 1.0e-12
 const ATOL_EXACT = 1.0e-12
 
-_Cm() = TensISO{3}(3 * 1.0, 2 * 0.4)          # k = 1, μ = 0.4
-_Ci() = TensISO{3}(3 * 10.0, 2 * 6.0)
 _Cvoid() = TensISO{3}(3 * 1.0e-9, 2 * 1.0e-9)
 _Crigid() = TensISO{3}(3 * 1.0e4, 2 * 1.0e4)
 
@@ -51,8 +50,8 @@ end
     # precision here means a bug in the assembly of 𝕄.
     for f in (0.05, 0.25, 0.45)
         asm = cubic_lattice(:sc, Dict(:C => _Cm()), Dict(:C => _Ci()); fraction = f, cutoff = 0.0)
-        C_cl = get_array(homogenize(asm, ClusterModel(), :C))
-        C_mt = get_array(homogenize(_mt_rve(f, _Ci()), MoriTanaka(), :C))
+        C_cl = components(homogenize(asm, ClusterModel(), :C))
+        C_mt = components(homogenize(_mt_rve(f, _Ci()), MoriTanaka(), :C))
         @test maximum(abs.(C_cl .- C_mt)) < RTOL_EXACT * maximum(abs.(C_mt))
     end
     # Two families — the case the appendix actually treats.
@@ -64,8 +63,8 @@ end
     add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => _Cm()); fraction = :rest)
     add_phase!(rve, :I1, Ellipsoid(1.0), Dict(:C => _Ci()); fraction = 0.1)
     add_phase!(rve, :I2, Ellipsoid(1.0), Dict(:C => _Cvoid()); fraction = 0.1)
-    C_cl = get_array(homogenize(asm, ClusterModel(), :C))
-    C_mt = get_array(homogenize(rve, MoriTanaka(), :C))
+    C_cl = components(homogenize(asm, ClusterModel(), :C))
+    C_mt = components(homogenize(rve, MoriTanaka(), :C))
     @test maximum(abs.(C_cl .- C_mt)) < RTOL_EXACT * maximum(abs.(C_mt))
 end
 
@@ -83,7 +82,7 @@ end
 
 @testset "Cluster model — cubic symmetry of a cubic array" begin
     asm = cubic_lattice(:sc, Dict(:C => _Cm()), Dict(:C => _Ci()); fraction = 0.3, cutoff = 3.0)
-    A = get_array(homogenize(asm, ClusterModel(), :C))
+    A = components(homogenize(asm, ClusterModel(), :C))
     @test A[1, 1, 1, 1] ≈ A[2, 2, 2, 2] rtol = 1.0e-10
     @test A[1, 1, 1, 1] ≈ A[3, 3, 3, 3] rtol = 1.0e-10
     @test A[1, 1, 2, 2] ≈ A[1, 1, 3, 3] rtol = 1.0e-10
@@ -151,8 +150,8 @@ end
 @testset "Cluster model — degenerate and bracketing cases" begin
     # Particles identical to the matrix: the effective property is the matrix.
     asm = cubic_lattice(:sc, Dict(:C => _Cm()), Dict(:C => _Cm()); fraction = 0.3, cutoff = 3.0)
-    C = get_array(homogenize(asm, ClusterModel(), :C))
-    @test maximum(abs.(C .- get_array(_Cm()))) < 1.0e-10 * maximum(abs.(get_array(_Cm())))
+    C = components(homogenize(asm, ClusterModel(), :C))
+    @test maximum(abs.(C .- components(_Cm()))) < 1.0e-10 * maximum(abs.(components(_Cm())))
     # Voigt / Reuss bracketing on the shear modulus.
     f = 0.3
     asm = cubic_lattice(:sc, Dict(:C => _Cm()), Dict(:C => _Ci()); fraction = f, cutoff = 3.0)
@@ -167,15 +166,15 @@ end
     # Empty cluster ⇒ Mori-Tanaka, in conduction too: the kernel is written
     # once and dispatches on the tensor order alone.
     asm = cubic_lattice(:sc, Dict(:K => K_m), Dict(:K => K_i); fraction = f, cutoff = 0.0)
-    K_cl = get_array(homogenize(asm, ClusterModel(), :K))
+    K_cl = components(homogenize(asm, ClusterModel(), :K))
     rve = RVE()
     add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => K_m); fraction = :rest)
     add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => K_i); fraction = f)
-    K_mt = get_array(homogenize(rve, MoriTanaka(), :K))
+    K_mt = components(homogenize(rve, MoriTanaka(), :K))
     @test maximum(abs.(K_cl .- K_mt)) < RTOL_EXACT * maximum(abs.(K_mt))
     # With a cluster the array stays cubic, hence isotropic at second order.
     asm = cubic_lattice(:sc, Dict(:K => K_m), Dict(:K => K_i); fraction = f, cutoff = 3.0)
-    K = get_array(homogenize(asm, ClusterModel(), :K))
+    K = components(homogenize(asm, ClusterModel(), :K))
     @test K[1, 1] ≈ K[2, 2] rtol = 1.0e-10
     @test K[1, 1] ≈ K[3, 3] rtol = 1.0e-10
     @test abs(K[1, 2]) < 1.0e-10 * K[1, 1]

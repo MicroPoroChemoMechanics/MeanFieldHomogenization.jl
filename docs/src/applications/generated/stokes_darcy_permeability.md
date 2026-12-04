@@ -64,7 +64,7 @@ closed-form estimates.
 
 ````@example stokes_darcy_permeability
 iso(x) = TensISO{3}(x)
-val(t) = first(TensND.get_data(t))
+val(t) = first(TensND.coefficients(t))
 function bisect(f, a, b; n = 200)
     fa = f(a)
     for _ in 1:n
@@ -98,8 +98,8 @@ in spherical coordinates, along the path of its tutorial
 
 ````@example stokes_darcy_permeability
 Spherical = coorsys_spherical()
-θ, ϕ, r = get_coords(Spherical)
-𝐞ᶿ, 𝐞ᵠ, 𝐞ʳ = unitvec(Spherical)
+θ, ϕ, r = coordinates(Spherical)
+𝐞ᶿ, 𝐞ᵠ, 𝐞ʳ = unit_vectors(Spherical)
 @set_coorsys Spherical
 𝟏 = tens_Id2(Val(3), Val(Sym))
 μ, ℓ, R = symbols("μ ℓ R", positive = true)
@@ -223,8 +223,8 @@ modified Bessel equation:
 
 ````@example stokes_darcy_permeability
 Cyl = coorsys_cylindrical()
-ρc, θc, z = get_coords(Cyl)
-𝐞ᴿ, 𝐞ᶿᶜ, 𝐞ᶻ = unitvec(Cyl)
+ρc, θc, z = coordinates(Cyl)
+𝐞ᴿ, 𝐞ᶿᶜ, 𝐞ᶻ = unit_vectors(Cyl)
 @set_coorsys Cyl
 F = symbols("F", positive = true)
 w = SymFunction("w", real = true)

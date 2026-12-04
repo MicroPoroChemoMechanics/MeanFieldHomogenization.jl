@@ -22,7 +22,7 @@ using SpecialFunctions: besselk, besseli
 const BR = MeanFieldHomogenization.Brinkman
 
 _br_iso(x) = TensISO{3}(x)
-_br_val(t) = first(TensND.get_data(t))
+_br_val(t) = first(TensND.coefficients(t))
 _br_ρ(x) = besselk(0, x) / besselk(1, x)
 
 # Root of a scalar equation with a sign change on [a, b], by bisection: slow and
@@ -380,7 +380,7 @@ end
         @test check_inclusion_interface(i; physics = :conduction, verbose = false)
     end
     # The axis of a tilted cylinder carries its axial component.
-    n = Tuple(TensND.vecbasis(b)[:, 3])
+    n = Tuple(TensND.basis_vectors(b)[:, 3])
     A = gradient_gradient_concentration(cyl, _br_iso(3.0), _br_iso(1.0))
     a = canonical_components(A)
     An, At = BR._cylinder_porous_r(1.0, sqrt(3.0))

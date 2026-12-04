@@ -219,7 +219,7 @@ The interfoliar concentration tensor is just as compact — its six Walpole
 coefficients, in the order ``(\ell_1, \ldots, \ell_6)``:
 
 ```@example lamellar
-get_data(A_f)
+coefficients(A_f)
 ```
 
 ### The tensor ``\boldsymbol{B}_\pi``, and Levin
@@ -230,7 +230,7 @@ up. It is built from the interfoliar concentration tensor:
 
 ```@example lamellar
 Bπ = tsimplify(f * (nn ⊡ A_f))
-get_data(Bπ)          # (transverse, axial) coefficients of  a nT + b n⊗n
+coefficients(Bπ)          # (transverse, axial) coefficients of  a nT + b n⊗n
 ```
 
 that is ``\boldsymbol{B}_\pi = (1-f)\,\boldsymbol{1} + f\,\underline{n}\otimes
@@ -241,7 +241,7 @@ interfoliar layer is prestressed, so a single term survives:
 ```@example lamellar
 σp = -p * 𝟏 - π₀ * nn                    # only the interfoliar layer is prestressed
 Σ_pre = tsimplify(f * (σp ⊡ A_f))
-a, b = get_data(Σ_pre)                   # transverse and axial coefficients
+a, b = coefficients(Σ_pre)                   # transverse and axial coefficients
 @printf "f σᵖ : 𝔸_f = (%s) (𝟏 − n⊗n) + (%s) n⊗n\n" string(sympy.collect(a, π₀)) string(sympy.collect(b, π₀))
 ```
 
@@ -278,7 +278,7 @@ A_par = gradient_gradient_concentration(sphere, Cpar, C_ac)    # (𝕀 + ℙ:(�
 # The macropores have zero stiffness: they contribute nothing to ⟨ℂ:𝔸⟩, so the
 # self-consistent condition ℂᵃᶜ = ⟨ℂ:𝔸⟩ reads
 CA = isotropify(Cpar ⊡ A_par)          # the exact SO(3) average — a TensISO
-residual = get_data(C_ac - (1 - φ) * CA)   # two scalars: the 𝕁 and 𝕂 parts
+residual = coefficients(C_ac - (1 - φ) * CA)   # two scalars: the 𝕁 and 𝕂 parts
 println(typeof(CA), " ⇒ ", length(residual), " scalar equations in (κ, μ)")
 ```
 
@@ -287,7 +287,7 @@ macroscopic Terzaghi deviation ``g``, which is isotropic and hence a single
 number:
 
 ```@example lamellar
-g_expr = (1 - φ) * get_data(isotropify(Bπ ⊡ A_par))[1]
+g_expr = (1 - φ) * coefficients(isotropify(Bπ ⊡ A_par))[1]
 typeof(g_expr)        # one scalar, still a function of κ, μ, φ, f, μs and Π
 ```
 

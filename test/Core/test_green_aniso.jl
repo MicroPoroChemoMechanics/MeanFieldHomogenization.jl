@@ -35,16 +35,16 @@ _Ciso() = TensISO{3}(3 * 1.0, 2 * 0.4)          # k = 1, μ = 0.4 ⇒ ν = 0.3
 
 # The same isotropic values, but typed as a general anisotropic tensor so that
 # dispatch is forced through the Barnett route.
-_Cgen() = Tens(get_array(_Ciso()))
+_Cgen() = Tens(components(_Ciso()))
 
 # A genuinely anisotropic (cubic) stiffness: the isotropic one with its shear
 # constant detuned, which is exactly what a cluster estimate on a cubic array
 # produces.
 function _Ccub(c44 = 0.55)
     # Typed on `c44` so the helper survives being handed a `ForwardDiff.Dual`:
-    # `collect(get_array(...))` alone gives an `Array{Float64}`, into which a
+    # `collect(components(...))` alone gives an `Array{Float64}`, into which a
     # dual cannot be stored.
-    arr = promote_type(Float64, typeof(c44)).(collect(get_array(_Ciso())))
+    arr = promote_type(Float64, typeof(c44)).(collect(components(_Ciso())))
     for (i, j) in ((1, 2), (1, 3), (2, 3))
         for idx in (
                 (i, j, i, j), (j, i, i, j), (i, j, j, i), (j, i, j, i),
@@ -113,7 +113,7 @@ end
     # what survives is the K-weighted trace.
     Kan = Tens([3.0 0.4 0.1; 0.4 2.0 -0.2; 0.1 -0.2 1.5])
     G = green_operator_aniso(Kan, x3)
-    Karr = get_array(Kan)
+    Karr = components(Kan)
     @test dot(Karr, G) ≈ 0.0 atol = 1.0e-14            # Kᵢⱼ Gᵢⱼ
     @test G ≈ G' rtol = 1.0e-14
 end
@@ -179,7 +179,7 @@ end
 @testset "Anisotropic Green — error paths" begin
     @test_throws DomainError green_function_aniso(_Ciso(), [0.0, 0.0, 0.0])
     @test_throws DomainError green_operator_aniso(TensISO{3}(2.0), [0.0, 0.0, 0.0])
-    @test_throws DomainError green_operator(Tens(get_array(TensISO{2}(3.0, 2.0))), [0.0, 0.0])
+    @test_throws DomainError green_operator(Tens(components(TensISO{2}(3.0, 2.0))), [0.0, 0.0])
 end
 
 @testset "Anisotropic Green — ForwardDiff and the memoized rule" begin
@@ -210,12 +210,12 @@ end
     # ν = (α − β)/(2α + β) instead of the plane-strain (α − β)/(2α) its 2-D Hill
     # tensor uses.
     for (k, μ) in ((12.0, 5.0), (3.0, 2.5))
-        C3 = get_array(iso_stiffness(k, μ))
+        C3 = components(iso_stiffness(k, μ))
         C2 = TensISO{2}(C3[1, 1, 1, 1] + C3[1, 1, 2, 2], C3[1, 1, 1, 1] - C3[1, 1, 2, 2])
         ν = (3k - 2μ) / (2 * (3k + μ))
         for x in ([1.3, -0.7], [0.0, 2.0])
-            @test get_array(green_operator_iso(C2, x)) ≈
-                get_array(TensND.Tens(MeanFieldHomogenization.Core._green_operator_iso_2d(μ, ν, x))) rtol = 1.0e-13
+            @test components(green_operator_iso(C2, x)) ≈
+                components(TensND.Tens(MeanFieldHomogenization.Core._green_operator_iso_2d(μ, ν, x))) rtol = 1.0e-13
         end
     end
 end

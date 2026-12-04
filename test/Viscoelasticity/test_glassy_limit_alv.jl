@@ -38,7 +38,7 @@ end
 
 # Young's modulus of an isotropic 4-tensor.
 function _young(C)
-    K, μ = TensND.get_data(C)[1] / 3, TensND.get_data(C)[2] / 2
+    K, μ = TensND.coefficients(C)[1] / 3, TensND.coefficients(C)[2] / 2
     return 9 * K * μ / (3 * K + μ)
 end
 
@@ -164,7 +164,7 @@ end
             Voigt(), Reuss(), Dilute(), DiluteDual(), MoriTanaka(),
             Maxwell(), DifferentialScheme(),
         )
-        ref = TensND.get_array(homogenize(build(K_M_0, K_I_0), sch, :K))
+        ref = TensND.components(homogenize(build(K_M_0, K_I_0), sch, :K))
         R = homogenize_alv(build(law_M, law_I), sch, :K; times = times)
         @test isapprox(R[1:3, 1:3], ref; rtol = 1.0e-8, atol = 1.0e-9)
     end

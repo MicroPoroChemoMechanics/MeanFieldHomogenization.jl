@@ -32,7 +32,7 @@ phase is ignored, and any isotropic tensor will do.
 ```@example brinkman
 using MeanFieldHomogenization, TensND
 iso(x) = TensISO{3}(x)
-val(t) = first(TensND.get_data(t))
+val(t) = first(TensND.coefficients(t))
 
 grain = BrinkmanSphere(1.0, BrinkmanSolid())
 pore = BrinkmanSphere(1.0, BrinkmanFluid())

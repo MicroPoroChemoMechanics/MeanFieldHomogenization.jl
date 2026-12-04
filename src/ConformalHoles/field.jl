@@ -258,7 +258,7 @@ function Cracks._crack_field(C₀::TensND.AbstractTens{4, 2}, j::Cracks._PlacedS
     φ = atan(j.m[2], j.m[1])
     # the components of C₀ in the frame of the crack, read as those of a tensor
     # of the canonical frame, whose characteristic roots are then the crack's
-    C_crack = TensND.Tens(TensND.get_array(TensND.express(C₀, TensND.RotatedBasis(φ))))
+    C_crack = TensND.Tens(TensND.components(TensND.express(C₀, TensND.RotatedBasis(φ))))
     s, p = TensND.characteristic_pair(C_crack)
     m = complex(one(real(s)))
     T = real(eltype(s))

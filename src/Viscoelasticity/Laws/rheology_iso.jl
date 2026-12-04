@@ -107,7 +107,7 @@ julia> m = iso_rheology(zener_maxwell(30.0, 10.0, 1.0), zener_maxwell(10.0, 5.0,
 
 julia> C = relaxation(m, 0.0);      # the glassy stiffness
 
-julia> all(isapprox.(get_data(C), (3 * 40.0, 2 * 15.0)))
+julia> all(isapprox.(coefficients(C), (3 * 40.0, 2 * 15.0)))
 true
 ```
 """
@@ -190,7 +190,7 @@ end
 _nu_limit(ν::Real, _) = ν
 _nu_limit(ν::AbstractRheology, f) = f(ν)
 
-is_fluid(m::IsoRheology) = any(iszero, TensND.get_data(equilibrium_modulus(m)))
+is_fluid(m::IsoRheology) = any(iszero, TensND.coefficients(equilibrium_modulus(m)))
 
 # `loss_modulus` and `loss_factor` are scalar notions; on a tensor model they
 # are asked channel by channel, which the user does by reaching into the
@@ -250,7 +250,7 @@ _kernel_zero(model::AbstractRheology, mode) = zero(_kernel_scale(model, mode))
 
 function _kernel_zero(model::AbstractTensorRheology, mode)
     scale = _kernel_scale(model, mode)
-    return TensND.rebuild(scale, map(zero, TensND.get_data(scale)))
+    return TensND.rebuild(scale, map(zero, TensND.coefficients(scale)))
 end
 
 _kernel_scale(model, mode) =

@@ -293,7 +293,7 @@ function _aperture_increments(m::MicrocrackedMaterial{N}, 𝕊, Δσ, open) wher
         open[i] || return zero(eltype(m.ω₀))
         S_i = get(𝕊, m.families[i], nothing)
         S_i === nothing && return zero(eltype(m.ω₀))
-        n̂ = eachcol(TensND.vecbasis(Cracks.crack_basis(m.rve.phases[m.families[i]].geometry), :cov))[3]
+        n̂ = eachcol(TensND.basis_vectors(Cracks.crack_basis(m.rve.phases[m.families[i]].geometry), :cov))[3]
         return transpose(n̂) * TensND.canonical_components(S_i ⊡ Δσ) * n̂
     end
 end
@@ -340,7 +340,7 @@ end
 
 # `n̂_i · σ · n̂_i` for every family, with `n̂_i` in GLOBAL components.
 function _normal_tractions(m::MicrocrackedMaterial{N}, σ) where {N}
-    A = get_array(TensND.express(σ, TensND.CanonicalBasis{3, eltype(σ)}()))
+    A = components(TensND.express(σ, TensND.CanonicalBasis{3, eltype(σ)}()))
     return ntuple(N) do i
         n̂ = _family_normal(m, i)
         sum(n̂[a] * A[a, b] * n̂[b] for a in 1:3, b in 1:3)
@@ -349,4 +349,4 @@ end
 
 # The crack normal in GLOBAL components. `crack_normal` returns it in the
 # crack's own basis, where it is trivially `(0,0,1)` — useless here.
-_family_normal(m::MicrocrackedMaterial, i) = eachcol(TensND.vecbasis(Cracks.crack_basis(m.rve.phases[m.families[i]].geometry), :cov))[3]
+_family_normal(m::MicrocrackedMaterial, i) = eachcol(TensND.basis_vectors(Cracks.crack_basis(m.rve.phases[m.families[i]].geometry), :cov))[3]

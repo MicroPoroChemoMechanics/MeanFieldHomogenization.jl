@@ -88,13 +88,13 @@ Transverse and axial conductivities of a conductivity tensor that is isotropic,
 or transversely isotropic about `axis`.
 """
 function _conductivities(K::TensND.TensISO{2, 3}, axis)
-    k = first(TensND.get_data(K))
+    k = first(TensND.coefficients(K))
     return (; t = k, a = k)
 end
 
 function _conductivities(K::TensND.TensTI{2, <:Any, 2}, axis)
     TensND.isparallel(TensND.axis(K), axis) || _not_coaxial(K, axis)
-    t, a = TensND.get_data(K)
+    t, a = TensND.coefficients(K)
     return (; t, a)
 end
 
@@ -103,7 +103,7 @@ _conductivities(K::TensND.AbstractTens{4, 3}, axis) = _wrong_order(K, "a conduct
 
 _wrong_order(P, expected) = throw(
     ArgumentError(
-        "a LayeredCylinder was given a property of order $(TensND.get_order(P)) where " *
+        "a LayeredCylinder was given a property of order $(ndims(P)) where " *
             "$expected is expected: the layers, the reference and the remote loading must " *
             "belong to the same physics"
     )

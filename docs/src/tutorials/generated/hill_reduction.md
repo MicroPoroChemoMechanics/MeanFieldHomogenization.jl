@@ -101,7 +101,7 @@ fit is exact, and the ratio of the coefficients shows the powers of
 ````@example hill_reduction
 C̃ = best_fit_ti(B ⊡ C_ti ⊡ B, e₃)
 @printf "‖𝔹:ℂ:𝔹 − its TI fit‖ / ‖𝔹:ℂ:𝔹‖ = %.1e\n" relgap(C̃, B ⊡ C_ti ⊡ B)
-collect(TensND.get_data(C̃) ./ TensND.get_data(C_ti)) .* [ω^4, 1, ω^2, 1, ω^2]
+collect(TensND.coefficients(C̃) ./ TensND.coefficients(C_ti)) .* [ω^4, 1, ω^2, 1, ω^2]
 ````
 
 The sphere in a transversely isotropic medium has a closed form, the case

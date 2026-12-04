@@ -131,7 +131,7 @@ end
 
 # The starting point of the discrete families, in the element type T of the chain.
 _hf_init(::Val{:iso}, wc, α_p, ω, sc_tol, ::Type{T}) where {T} =
-    TensISO{3}(map(x -> convert(T, x), TensND.get_data(build_hf_iso(wc, α_p; ω, sc_tol)))...)
+    TensISO{3}(map(x -> convert(T, x), TensND.coefficients(build_hf_iso(wc, α_p; ω, sc_tol)))...)
 _hf_init(::Val{:direct}, wc, α_p, ω, sc_tol, ::Type) = nothing
 
 # The foam as a cell: the needles of the family θ = 0, `:HYD1`, have the shear modulus μ_b0.
@@ -370,7 +370,7 @@ parameters of a tensor with `best_fit_ti` — one of the
 
 ```@example strength
 const ez = (0.0, 0.0, 1.0)
-ti5(C) = collect(TensND.get_data(best_fit_ti(C, ez)))     # tensor → 5 TI params
+ti5(C) = collect(TensND.coefficients(best_fit_ti(C, ez)))     # tensor → 5 TI params
 function rebuildTI(p)                                     # 5 params → TensTI
     T = eltype(p)
     return TensTI{4, T, 5}((p[1], p[2], p[3], p[4], p[5]),
@@ -394,7 +394,7 @@ p_cp0 = ti5(build_cp(wc, α, rebuildTI(p_hf0)))
 J_cp = ForwardDiff.jacobian(p -> ti5(build_cp(wc, α, rebuildTI(p))), p_hf0)
 
 # Scale 3 — how the full mortar stiffness responds to the CP parameters  (81×5)
-J_mo = ForwardDiff.jacobian(p -> vec(get_array(build_mo(wc, sc, rebuildTI(p)))), p_cp0)
+J_mo = ForwardDiff.jacobian(p -> vec(components(build_mo(wc, sc, rebuildTI(p)))), p_cp0)
 
 (size_dHF_dμ = size(dHF_dμ), size_J_cp = size(J_cp), size_J_mo = size(J_mo))
 ```

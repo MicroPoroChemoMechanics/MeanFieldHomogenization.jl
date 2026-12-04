@@ -226,7 +226,7 @@ contracting two dense generic ones. Same hierarchy on access:
 
 Causes identified:
 
-1. `Base.getindex(t::TensOrtho, i,j,k,l) = get_array(t)[i,j,k,l]`
+1. `Base.getindex(t::TensOrtho, i,j,k,l) = components(t)[i,j,k,l]`
    (`tens_walpole.jl:1025`) — one `Array{T,4}` allocation and an 81-iteration
    loop at ~40 multiplications **per scalar access**. `TensOrtho` was the
    **only** structured type left on the dense path: `TensISO`,
@@ -234,7 +234,7 @@ Causes identified:
    Since `TensOrtho <: AbstractArray`, any generic traversal became O(81²) for
    an O(81) operation.
 2. **No closed-form `dcontract` for `TensOrtho`**: every `⊡` went through
-   `same_basis` → `express` → dense `get_array` on **both** operands before
+   `same_basis` → `express` → dense `components` on **both** operands before
    any arithmetic. Yet the file header (`tens_walpole.jl:863-870`) already
    states the structure: in the material frame the KM matrix is block-diagonal
    `[3×3 sym] ⊕ diag(2C₄₄,2C₅₅,2C₆₆)`, so `A⊡B` is one 3×3 product plus 3 scalar
@@ -244,13 +244,13 @@ Causes identified:
 ### Fixes and measured gains (tier 5, TensND v0.2.6, 1e-14 gate)
 
 **(a) Closed-form `getindex(::TensOrtho)`.** `_ortho_entry` is factored out of
-`get_array` so a scalar access evaluates **one** component instead of 81.
+`components` so a scalar access evaluates **one** component instead of 81.
 
 | case | time | allocations |
 |---|---|---|
 | `tensnd/getindex.ortho` | **−99.8 %** (2 792 → 4 ns) | **−95.8 %** |
 | `tensnd/collect.ortho` | **−94.7 %** (48.8 → 2.47 µs) | **−98.6 %** |
-| `tensnd/get_array.ortho` | −44.9 % | +0.0 % |
+| `tensnd/components.ortho` | −44.9 % | +0.0 % |
 
 **(b) `tensor_or_array` was type-unstable — the real seam.** `dim` comes from
 `size(tab, 1)`, so it is a **runtime** value: writing `Tensor{order, dim}(tab)`
@@ -302,7 +302,7 @@ And profiling the closed form, the remaining 1115 ns were **not in the algebra**
 | everything else combined | ~130 ns | ~130 ns |
 
 `AbstractBasis <: AbstractMatrix`, and its `getindex` went through
-`vecbasis(ℬ, :cov)` — the `Symbol` overload, which builds `Val(var)` from a
+`basis_vectors(ℬ, :cov)` — the `Symbol` overload, which builds `Val(var)` from a
 runtime value: dynamic dispatch on **every scalar access** (67 ns). The generic
 `==` of `AbstractArray` did 18 of them. That cost was paid by every generic
 traversal of a basis and by every `_check_same_reference` — the guard cost more
@@ -399,7 +399,7 @@ types explicitly.
 
 `best_sym_tens` computed **both** the transversely isotropic axis and the
 orthotropic frame on every call, each from its own fresh
-`Array(get_array(newt))` — so the array was materialized three times — and did
+`Array(components(newt))` — so the array was materialized three times — and did
 so even when `proj` named neither symmetry.
 
 | case | before | after |
@@ -503,7 +503,7 @@ noise floor (controls, p90 of |Δt|/t) = 0.8 %
 | `schemes/mt.porous.oblate.isosym` | −50.2 % | −14.2 % |
 | `schemes/mt.crack.penny.tri` | −49.7 % | −50.0 % |
 | `schemes/mt.crack.penny` | −49.0 % | −35.3 % |
-| `tensnd/get_array.ortho` | −44.4 % | +0.0 % |
+| `tensnd/components.ortho` | −44.4 % | +0.0 % |
 | `kernels/hill2.aniso` | −35.2 % | −18.5 % |
 | `kernels/hill.dual.nqgk.tri` | −21.5 % | −0.0 % |
 | `schemes/mt.theta_binned_ti.n20` | −17.3 % | −7.2 % |

@@ -33,7 +33,7 @@ using LinearAlgebra
 # =============================================================================
 
 const _S = coorsys_spheroidal()
-const _ϕ, _p, _q = get_coords(_S)
+const _ϕ, _p, _q = coordinates(_S)
 const _c = symbols("c", positive = true)
 const _μ = symbols("mu_pn", positive = true)
 const _ν = symbols("nu_pn", real = true)

@@ -51,7 +51,7 @@ function _C_hom_iso_2vec(μs::Real, ks, φ, scheme)
     C_iso = MeanFieldHomogenization.Schemes._apply_symmetrize(
         C, MeanFieldHomogenization.Schemes.IsoSymmetrize()
     )
-    α, β = TensND.get_data(C_iso)
+    α, β = TensND.coefficients(C_iso)
     return [α, β]
 end
 

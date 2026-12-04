@@ -255,7 +255,7 @@ function _radial_whole(sphere::RadialLayeredSphere{T, N}, C₀::TensND.TensISO{4
 end
 
 # N = ⟨σ⟩ − C₀ : ⟨ε⟩ over the sphere, on 𝕁 and 𝕂.
-_contribution(A::TensISO, B::TensISO, P₀::TensISO) = TensISO{3}(map((b, p, a) -> b - p * a, TensND.get_data(B), TensND.get_data(P₀), TensND.get_data(A))...)
+_contribution(A::TensISO, B::TensISO, P₀::TensISO) = TensISO{3}(map((b, p, a) -> b - p * a, TensND.coefficients(B), TensND.coefficients(P₀), TensND.coefficients(A))...)
 
 gradient_gradient_concentration(
     sphere::RadialLayeredSphere, ::TensND.AbstractTens{4, 3}, C₀::TensND.TensISO{4, 3}; external::Bool = true, kw...
@@ -379,7 +379,7 @@ end
 _volume_average(c::RadialField, modulus, a, b) = _shell_average(modulus(c))
 _volume_average(c::MFH_Core.PowerLawLayer, modulus, a, b) = _volume_average(MFH_Core.GradedLayer(c), modulus, a, b)
 function _volume_average(g::MFH_Core.GradedLayer, modulus, a, b)
-    data(r) = collect(TensND.get_data(_shell_average(modulus(_modulus_at(g, r))))) .* r^2
+    data(r) = collect(TensND.coefficients(_shell_average(modulus(_modulus_at(g, r))))) .* r^2
     integral = MFH_Core.radial_integral(data, a, b; rtol = g.reltol)
     return TensISO{3}((3 .* integral ./ (b^3 - a^3))...)
 end

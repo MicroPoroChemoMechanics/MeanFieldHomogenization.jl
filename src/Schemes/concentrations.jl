@@ -457,7 +457,7 @@ end
 
 # Kelvin–Mandel matrix in the canonical basis at order 4, components at order 2.
 _flat_matrix(t::TensND.AbstractTens{4}) =
-    Matrix(TensND.mandel(t, TensND.CanonicalBasis{TensND.get_dim(t), eltype(t)}()))
+    Matrix(TensND.mandel(t, TensND.CanonicalBasis{TensND.dimension(t), eltype(t)}()))
 _flat_matrix(t::TensND.AbstractTens{2}) = Matrix(TensND.canonical_components(t))
 
 _from_flat(M::AbstractMatrix, ::TensND.AbstractTens{4}) = TensND.from_mandel(Matrix(M))
@@ -696,8 +696,8 @@ _load_contract(x::TensND.AbstractTens{2}, A::TensND.AbstractTens{4}) = x ⊡ A
 _load_contract(x::TensND.AbstractTens{1}, A::TensND.AbstractTens{2}) = x ⋅ A
 
 # The zero of the macroscopic load, in the element type of the estimate.
-_zero_load(ct::_ConcentrationTensors4) = zero(TensND.tens_Id2(Val(TensND.get_dim(ct.effective)), Val(eltype(ct.effective))))
-_zero_load(ct::_ConcentrationTensors2) = TensND.Tens(zeros(eltype(ct.effective), TensND.get_dim(ct.effective)))
+_zero_load(ct::_ConcentrationTensors4) = zero(TensND.tens_Id2(Val(TensND.dimension(ct.effective)), Val(eltype(ct.effective))))
+_zero_load(ct::_ConcentrationTensors2) = TensND.Tens(zeros(eltype(ct.effective), TensND.dimension(ct.effective)))
 
 function _check_material_phase(ct::ConcentrationTensors, name::Symbol)
     _check_phase(ct, name) in ct.cracks && throw(

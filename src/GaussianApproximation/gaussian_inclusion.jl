@@ -186,13 +186,7 @@ end
 # The kernel as a function of the difference of nodes, in the frame of the
 # inclusion. An isotropic medium is the same in every frame.
 _smoothed_kernel(P₀::TensND.TensISO, _, H) = Δ -> smoothed_green_operator(P₀, Δ, H)
-_smoothed_kernel(P₀, _, _) = throw(
-    ArgumentError(
-        "a `GaussianInclusion` needs an isotropic reference medium, got a property of type " *
-            "$(nameof(typeof(P₀))). Register the phase with `symmetrize = IsoSymmetrize()`, " *
-            "or give an isotropic reference."
-    )
-)
+_smoothed_kernel(P₀, _, _) = MFH_Core._require_isotropic(P₀, "a `GaussianInclusion`")
 
 # Memoized for floating-point properties; computed afresh for duals.
 _concentrations(g::GaussianInclusion, P₁::TensND.AbstractTens{o, 3, Float64}, P₀::TensND.AbstractTens{o, 3, Float64}) where {o} =

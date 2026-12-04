@@ -5,6 +5,7 @@ using LinearAlgebra
 using Random
 using ForwardDiff
 import Symbolics
+isdefined(@__MODULE__, :rotate4) || include(joinpath(@__DIR__, "..", "common.jl"))
 
 # =============================================================================
 #  test_eim.jl — the variational equivalent inclusion method (Brisard,
@@ -34,11 +35,9 @@ import Symbolics
 
 const RTOL_EXACT = 1.0e-12
 
-_Cm() = TensISO{3}(3 * 1.0, 2 * 0.4)
-_Ci() = TensISO{3}(3 * 10.0, 2 * 6.0)
 _Cvoid() = TensISO{3}(3 * 1.0e-9, 2 * 1.0e-9)
 
-_mu(C) = get_array(C)[1, 2, 1, 2]
+_mu(C) = components(C)[1, 2, 1, 2]
 
 @testset "EIM — coincides with the cluster model on a periodic assembly" begin
     # Brisard et al. (2014), §3.1: at order zero the two formulations are the
@@ -48,8 +47,8 @@ _mu(C) = get_array(C)[1, 2, 1, 2]
         asm = cubic_lattice(
             kind, Dict(:C => _Cm()), Dict(:C => _Ci()); fraction = 0.25, cutoff = cutoff
         )
-        A = get_array(homogenize(asm, ClusterModel(), :C))
-        B = get_array(homogenize(asm, EquivalentInclusion(), :C))
+        A = components(homogenize(asm, ClusterModel(), :C))
+        B = components(homogenize(asm, EquivalentInclusion(), :C))
         @test maximum(abs.(A .- B)) < RTOL_EXACT * maximum(abs.(A))
     end
     # Conduction too.
@@ -57,8 +56,8 @@ _mu(C) = get_array(C)[1, 2, 1, 2]
         :sc, Dict(:K => TensISO{3}(1.0)), Dict(:K => TensISO{3}(20.0));
         fraction = 0.25, cutoff = 2.0
     )
-    A = get_array(homogenize(asm, ClusterModel(), :K))
-    B = get_array(homogenize(asm, EquivalentInclusion(), :K))
+    A = components(homogenize(asm, ClusterModel(), :K))
+    B = components(homogenize(asm, EquivalentInclusion(), :K))
     @test maximum(abs.(A .- B)) < RTOL_EXACT * maximum(abs.(A))
 end
 
@@ -76,8 +75,8 @@ end
         rve = RVE()
         add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => _Cm()); fraction = :rest)
         add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => _Ci()); fraction = f)
-        C_eim = get_array(homogenize(asm, EquivalentInclusion(), :C))
-        C_mt = get_array(homogenize(rve, MoriTanaka(), :C))
+        C_eim = components(homogenize(asm, EquivalentInclusion(), :C))
+        C_mt = components(homogenize(rve, MoriTanaka(), :C))
         @test maximum(abs.(C_eim .- C_mt)) < RTOL_EXACT * maximum(abs.(C_mt))
     end
 end
@@ -94,8 +93,8 @@ end
         rve = RVE()
         add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => _Cm()); fraction = :rest)
         add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => _Ci()); fraction = f)
-        C_eim = get_array(homogenize(asm, EquivalentInclusion(), :C))
-        C_dil = get_array(homogenize(rve, Dilute(), :C))
+        C_eim = components(homogenize(asm, EquivalentInclusion(), :C))
+        C_dil = components(homogenize(rve, Dilute(), :C))
         push!(errs, maximum(abs.(C_eim .- C_dil)) / maximum(abs.(C_dil)))
     end
     @test issorted(errs; rev = true)
@@ -164,11 +163,11 @@ end
     τ, names = eim_polarizations(asm)
     @test names == particle_names(asm)
     C₀ = matrix_property(asm, :C)
-    rebuilt = get_array(C₀)
+    rebuilt = components(C₀)
     for k in eachindex(names)
-        rebuilt = rebuilt .+ particle_volume_fraction(asm, names[k]) .* get_array(τ[k])
+        rebuilt = rebuilt .+ particle_volume_fraction(asm, names[k]) .* components(τ[k])
     end
-    C = get_array(homogenize(asm, EquivalentInclusion(), :C))
+    C = components(homogenize(asm, EquivalentInclusion(), :C))
     @test maximum(abs.(rebuilt .- C)) < RTOL_EXACT * maximum(abs.(C))
 end
 
@@ -180,11 +179,11 @@ end
 
 @testset "EIM — scheme aliases" begin
     asm = cubic_lattice(:sc, Dict(:C => _Cm()), Dict(:C => _Ci()); fraction = 0.2, cutoff = 2.0)
-    ref = get_array(homogenize(asm, EquivalentInclusion(), :C))
-    @test get_array(homogenize(asm, :eim, :C)) == ref
-    @test get_array(homogenize(asm, :EIM, :C)) == ref
-    ref2 = get_array(homogenize(asm, ClusterModel(), :C))
-    @test get_array(homogenize(asm, :cluster, :C)) == ref2
+    ref = components(homogenize(asm, EquivalentInclusion(), :C))
+    @test components(homogenize(asm, :eim, :C)) == ref
+    @test components(homogenize(asm, :EIM, :C)) == ref
+    ref2 = components(homogenize(asm, ClusterModel(), :C))
+    @test components(homogenize(asm, :cluster, :C)) == ref2
 end
 
 @testset "EIM — ForwardDiff" begin

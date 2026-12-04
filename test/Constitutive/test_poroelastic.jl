@@ -6,8 +6,6 @@ using LinearAlgebra
 const C0_PO = TensISO{3}(3 * 30.0, 2 * 18.0)      # k = 30 GPa, μ = 18 GPa
 const KS_PO = 1.0e-18                              # tight matrix, m²
 const CF_PO = 4.0e-18                              # fracture conductivity
-const CANON_PO = TensND.CanonicalBasis{3, Float64}()
-_g(t) = get_array(TensND.express(t, CANON_PO))
 _ε33(e) = from_tensors(
     TensND.Tensors.SymmetricTensor{2, 3}((i, j) -> (i == j == 3) ? e : 0.0)
 )
@@ -43,9 +41,9 @@ end
     C_hom = homogenize(_poro_rve(), MoriTanaka())
     par = poroelastic_parameters(C_hom, C0_PO, 0.0)
 
-    @test _g(r.tangents.σε) ≈ _g(C_hom) rtol = 1.0e-10        # ∂Σ/∂E
-    @test _g(-r.tangents.σp) ≈ _g(par.B) rtol = 1.0e-10       # ∂Σ/∂p = −B
-    @test _g(r.tangents.φε) ≈ _g(par.B) rtol = 1.0e-10        # ∂φ/∂E = B
+    @test TensND.canonical_components(r.tangents.σε) ≈ TensND.canonical_components(C_hom) rtol = 1.0e-10        # ∂Σ/∂E
+    @test TensND.canonical_components(-r.tangents.σp) ≈ TensND.canonical_components(par.B) rtol = 1.0e-10       # ∂Σ/∂p = −B
+    @test TensND.canonical_components(r.tangents.φε) ≈ TensND.canonical_components(par.B) rtol = 1.0e-10        # ∂φ/∂E = B
     @test r.tangents.φp ≈ par.inverse_modulus rtol = 1.0e-10  # ∂φ/∂p = 1/M
 end
 
@@ -84,11 +82,11 @@ end
     mat = _mat()
     cache = MaterialCache()
     st = initial_state(mat)
-    K_open = _g(transport_property(mat, st))[1, 1]
+    K_open = TensND.canonical_components(transport_property(mat, st))[1, 1]
     @test K_open > KS_PO                            # fractures conduct
 
     st = state(_step(mat, st, -5.0e-4, 0.0, cache))
-    K_tight = _g(transport_property(mat, st))[1, 1]
+    K_tight = TensND.canonical_components(transport_property(mat, st))[1, 1]
     @test KS_PO < K_tight < K_open                  # closing lowers it
 
     # A closed fracture carries no flow at all.
@@ -104,9 +102,9 @@ end
     cache = MaterialCache()
     r = _step(mat, initial_state(mat), -1.5e-3, 0.0, cache)
     @test open_set(state(r)) == (false,)
-    @test maximum(abs, _g(r.tangents.σp)) < 1.0e-12
+    @test maximum(abs, TensND.canonical_components(r.tangents.σp)) < 1.0e-12
     @test abs(r.tangents.φp) < 1.0e-12
-    @test _g(r.tangents.σε) ≈ _g(C0_PO) rtol = 1.0e-10
+    @test TensND.canonical_components(r.tangents.σε) ≈ TensND.canonical_components(C0_PO) rtol = 1.0e-10
 end
 
 @testset "an ordinary crack makes it purely poroelastic" begin
@@ -130,7 +128,7 @@ end
         rp = material_response(poro, (; ε = _ε33(e), p = 0.0), sp, 0.0; cache = cache1)
         rm = material_response(mech, _ε33(e), sm, 0.0; cache = cache2)
         sp, sm = state(rp), state(rm)
-        @test _g(rp.fluxes.σ) ≈ _g(rm.fluxes.σ) rtol = 1.0e-12
+        @test TensND.canonical_components(rp.fluxes.σ) ≈ TensND.canonical_components(rm.fluxes.σ) rtol = 1.0e-12
         @test apertures(sp) == apertures(sm)
         @test open_set(sp) == open_set(sm)
     end

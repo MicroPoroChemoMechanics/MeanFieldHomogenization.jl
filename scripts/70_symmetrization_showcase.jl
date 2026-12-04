@@ -43,7 +43,7 @@ C₀ = TensISO{3}(3 * 20.0, 2 * 12.0)          # matrix
 C₁ = TensISO{3}(3 * 90.0, 2 * 60.0)          # stiff inclusion
 incl = Spheroid(6.0; euler_angles = (deg2rad(35.0), 0.0, 0.0))   # tilted needle
 A = gradient_gradient_concentration(incl, C₁, C₀)
-arrA = get_array(A)
+arrA = components(A)
 
 ismaj = maximum(abs, arrA .- permutedims(arrA, (3, 4, 1, 2)))
 @printf "‖A − Aᵀ_major‖∞ = %.4e  (A is NOT major-symmetric)\n\n" ismaj
@@ -63,7 +63,7 @@ A_exact = transverse_isotropify(A, n)         # TensTI{4,T,8}
 
 A_fit = best_fit_ti(A, n)                     # TensTI{4,T,5}
 @printf "(A) best-fit TI projection → TensTI{4,T,5}\n"
-@printf "    (ℓ₁, ℓ₂, ℓ₃, ℓ₅, ℓ₆) = %s\n\n" join((@sprintf("%.4f", x) for x in get_data(A_fit)), ", ")
+@printf "    (ℓ₁, ℓ₂, ℓ₃, ℓ₅, ℓ₆) = %s\n\n" join((@sprintf("%.4f", x) for x in coefficients(A_fit)), ", ")
 
 # ## The gap: what best-fit discards
 

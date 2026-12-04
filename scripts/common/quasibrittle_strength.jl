@@ -107,7 +107,7 @@ end
 # The starting point of the discrete families, in the element type `T` of the
 # chain.
 _hf_init(::Val{:iso}, wc, α_p, ω, sc_tol, ::Type{T}) where {T} =
-    TensISO{3}(map(x -> convert(T, x), TensND.get_data(build_hf_iso(wc, α_p; ω, sc_tol)))...)
+    TensISO{3}(map(x -> convert(T, x), TensND.coefficients(build_hf_iso(wc, α_p; ω, sc_tol)))...)
 _hf_init(::Val{:direct}, wc, α_p, ω, sc_tol, ::Type) = nothing
 
 function build_hf(

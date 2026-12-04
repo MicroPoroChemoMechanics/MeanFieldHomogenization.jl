@@ -36,8 +36,8 @@ kmat(law) = iso_order2_params_from_blocks(V2._trapezoidal_relaxation(law, times2
         s = LayeredSphere((0.6, 1.0), (TensISO{3}(5.0), TensISO{3}(1.0)); interfaces)
         A = gradient_gradient_concentration_alv(s, heaviside_law(K₀), times; external)
         N = property_contribution_alv(s, heaviside_law(K₀), times; external)
-        @test A ≈ TensND.get_data(gradient_gradient_concentration(s, K₀, K₀; external))[1] .* Id atol = 1.0e-14
-        @test N ≈ TensND.get_data(MeanFieldHomogenization.property_contribution(s, K₀; external))[1] .* Id atol = 1.0e-14
+        @test A ≈ TensND.coefficients(gradient_gradient_concentration(s, K₀, K₀; external))[1] .* Id atol = 1.0e-14
+        @test N ≈ TensND.coefficients(MeanFieldHomogenization.property_contribution(s, K₀; external))[1] .* Id atol = 1.0e-14
     end
     # An impermeable core needs no Volterra inverse of its conductivity.
     s = LayeredSphere(
@@ -45,9 +45,9 @@ kmat(law) = iso_order2_params_from_blocks(V2._trapezoidal_relaxation(law, times2
         interfaces = (SurfaceConductiveInterface(0.3), PerfectInterface())
     )
     @test gradient_gradient_concentration_alv(s, heaviside_law(K₀), times) ≈
-        TensND.get_data(gradient_gradient_concentration(s, K₀, K₀))[1] .* Id atol = 1.0e-14
+        TensND.coefficients(gradient_gradient_concentration(s, K₀, K₀))[1] .* Id atol = 1.0e-14
     @test property_contribution_alv(s, heaviside_law(K₀), times) ≈
-        TensND.get_data(MeanFieldHomogenization.property_contribution(s, K₀))[1] .* Id atol = 1.0e-14
+        TensND.coefficients(MeanFieldHomogenization.property_contribution(s, K₀))[1] .* Id atol = 1.0e-14
 end
 
 @testset "Layered sphere, order 2 — the interface conditions solved as one system" begin

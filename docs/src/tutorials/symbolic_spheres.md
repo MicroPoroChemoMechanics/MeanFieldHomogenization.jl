@@ -49,14 +49,14 @@ symbolic stiffnesses:
 P = hill_tensor(sphere, C0)
 S = P ⊡ C0
 
-αP, βP = get_data(P)
-αS, βS = get_data(S)
+αP, βP = coefficients(P)
+αS, βS = coefficients(S)
 simplify(αP), simplify(βP)
 ```
 
 Every isotropic 4th-order tensor decomposes as ``\mathbb A = \alpha\,\mathbb
 J + \beta\,\mathbb K`` on the spherical (``\mathbb J``) and deviatoric
-(``\mathbb K``) projectors, and [`TensND.get_data`](@extref TensND TensND.get_data) returns exactly that pair
+(``\mathbb K``) projectors, and [`TensND.coefficients`](@extref TensND TensND.coefficients) returns exactly that pair
 `(α, β)` — no further rescaling. For the sphere:
 
 ```math
@@ -266,7 +266,7 @@ C0s = iso_stiffness(k0s, μ0s)
 Ps = hill_tensor(sphere, C0s)
 Ss = Ps ⊡ C0s
 
-αPs, βPs = get_data(Ps)
+αPs, βPs = coefficients(Ps)
 Symbolics.simplify(αPs)
 ```
 

@@ -4,6 +4,7 @@ using TensND
 using LinearAlgebra
 using ForwardDiff
 import Symbolics
+isdefined(@__MODULE__, :rotate4) || include(joinpath(@__DIR__, "..", "common.jl"))
 
 const LSec = MeanFieldHomogenization.LayeredSpheroids
 
@@ -31,18 +32,6 @@ end
 # semi-axes and puts the longest on ê₁.
 const _R = [0.0 0.0 1.0; 0.0 1.0 0.0; -1.0 0.0 0.0]
 
-"Rotate a fourth-order array by `R`."
-function _rotate4(A, R)
-    B = zeros(eltype(A), 3, 3, 3, 3)
-    for a in 1:3, b in 1:3, c in 1:3, d in 1:3
-        acc = zero(eltype(A))
-        for i in 1:3, j in 1:3, k in 1:3, l in 1:3
-            acc += R[a, i] * R[b, j] * R[c, k] * R[d, l] * A[i, j, k, l]
-        end
-        B[a, b, c, d] = acc
-    end
-    return B
-end
 
 @testset "Elastic confocal spheroid — all three cases" begin
     C₀, C₁ = _Ce(1.0, 0.6), _Ce(5.0, 3.0)
@@ -51,8 +40,8 @@ end
         ω in (1.5, 2.0, 4.0, 10.0)
         s = _sph((1.0,), (C₁,), ω; 𝒩 = 5)
         r = spheroid_strain_concentration(s, C₀; D = 6)
-        Ar = get_array(gradient_gradient_concentration(Ellipsoid(ω, 1.0, 1.0), C₁, C₀))
-        @test maximum(abs, _rotate4(get_array(r.A), _R) .- Ar) <
+        Ar = components(gradient_gradient_concentration(Ellipsoid(ω, 1.0, 1.0), C₁, C₀))
+        @test maximum(abs, rotate4(components(r.A), _R) .- Ar) <
             1.0e-11 * maximum(abs, Ar)
         # a single inclusion is exact at any truncation, so the residual is not
         # a fitting error but a statement that the six conditions are consistent
@@ -64,7 +53,7 @@ end
         # their responses must match. Nothing in the assembly enforces it.
         ω = 2.0
         s = _sph((1.0,), (C₁,), ω; 𝒩 = 5)
-        A = get_array(spheroid_strain_concentration(s, C₀; D = 6).A)
+        A = components(spheroid_strain_concentration(s, C₀; D = 6).A)
         @test A[1, 2, 1, 2] ≈ (A[1, 1, 1, 1] - A[1, 1, 2, 2]) / 2 rtol = 1.0e-9
         @test A[1, 3, 1, 3] ≈ A[2, 3, 2, 3] rtol = 1.0e-9
     end
@@ -73,18 +62,18 @@ end
         ω = 1.5
         s = _sph((0.9, 1.0), (C₁, _Ce(0.5, 0.3)), ω)
         r = spheroid_strain_concentration(s, C₀; D = 6)
-        A = get_array(r.A)
+        A = components(r.A)
         θ = 0.7
         Q = [cos(θ) -sin(θ) 0.0; sin(θ) cos(θ) 0.0; 0.0 0.0 1.0]
         # holds to the truncation accuracy, which the residual measures
-        @test maximum(abs, _rotate4(A, Q) .- A) <
+        @test maximum(abs, rotate4(A, Q) .- A) <
             50 * maximum(r.residuals) * maximum(abs, A)
     end
 
     @testset "a shell with the core's moduli changes nothing" begin
         ω = 1.5
-        A1 = get_array(spheroid_strain_concentration(_sph((1.0,), (C₁,), ω), C₀; D = 6).A)
-        A2 = get_array(
+        A1 = components(spheroid_strain_concentration(_sph((1.0,), (C₁,), ω), C₀; D = 6).A)
+        A2 = components(
             spheroid_strain_concentration(_sph((0.9, 1.0), (C₁, C₁), ω), C₀; D = 6).A
         )
         @test maximum(abs, A2 .- A1) < 1.0e-12 * maximum(abs, A1)
@@ -99,8 +88,8 @@ end
             s = _sph(axes, mods, ω)
             r = LSec.spheroid_layer_strain_concentration(s, C₀; D = 6)
             f = [layer_volume_fraction(s, k) for k in eachindex(r.layers)]
-            Asum = sum(f[k] .* get_array(r.layers[k]) for k in eachindex(r.layers))
-            At = get_array(r.A)
+            Asum = sum(f[k] .* components(r.layers[k]) for k in eachindex(r.layers))
+            At = components(r.A)
             @test maximum(abs, Asum .- At) <
                 200 * maximum(r.residuals) * maximum(abs, At)
         end
@@ -109,17 +98,17 @@ end
     @testset "a coating shifts the concentration monotonically in its stiffness" begin
         ω = 1.5
         core = _Ce(5.0, 3.0)
-        soft = get_array(
+        soft = components(
             spheroid_strain_concentration(
                 _sph((0.9, 1.0), (core, _Ce(0.5, 0.3)), ω), C₀; D = 6
             ).A
         )
-        stiff = get_array(
+        stiff = components(
             spheroid_strain_concentration(
                 _sph((0.9, 1.0), (core, _Ce(20.0, 12.0)), ω), C₀; D = 6
             ).A
         )
-        bare = get_array(spheroid_strain_concentration(_sph((1.0,), (core,), ω), C₀; D = 6).A)
+        bare = components(spheroid_strain_concentration(_sph((1.0,), (core,), ω), C₀; D = 6).A)
         @test soft[3, 3, 3, 3] > bare[3, 3, 3, 3] > stiff[3, 3, 3, 3]
     end
 
@@ -128,7 +117,7 @@ end
         s(D) = spheroid_strain_concentration(
             _sph((0.95, 1.0), (C₁, _Ce(0.5, 0.3)), ω; 𝒩 = 6), C₀; D
         )
-        v(D) = get_array(s(D).A)[3, 3, 3, 3]
+        v(D) = components(s(D).A)[3, 3, 3, 3]
         v4, v6, v9 = v(4), v(6), v(9)
         @test v6 ≈ v4 rtol = 1.0e-2
         @test v9 ≈ v6 rtol = 3.0e-4
@@ -241,9 +230,9 @@ end
             s = LayeredSpheroid((a,), (b,), (C₁,); Nseries = 5)
             @test !s.prolate
             r = spheroid_strain_concentration(s, C₀; D = 5)
-            A = get_array(r.A)
+            A = components(r.A)
             @test eltype(A) <: Real                     # `_realify` did its job
-            Ar = get_array(gradient_gradient_concentration(Ellipsoid(1.0, 1.0, ω), C₁, C₀))
+            Ar = components(gradient_gradient_concentration(Ellipsoid(1.0, 1.0, ω), C₁, C₀))
             @test maximum(abs, A .- Ar) < 1.0e-11 * maximum(abs, Ar)
             @test maximum(r.residuals) < 1.0e-10
         end
@@ -259,10 +248,10 @@ end
         )
         @test !s.prolate
         r = LSec.spheroid_layer_strain_concentration(s, C₀; D = 6)
-        @test eltype(get_array(r.A)) <: Real
+        @test eltype(components(r.A)) <: Real
         f = [layer_volume_fraction(s, k) for k in eachindex(r.layers)]
-        Asum = sum(f[k] .* get_array(r.layers[k]) for k in eachindex(r.layers))
-        At = get_array(r.A)
+        Asum = sum(f[k] .* components(r.layers[k]) for k in eachindex(r.layers))
+        At = components(r.A)
         @test maximum(abs, Asum .- At) < 200 * maximum(r.residuals) * maximum(abs, At)
 
         # a fictitious oblate shell must still be invisible
@@ -270,8 +259,8 @@ end
         s2 = LayeredSpheroid(
             axs, map(x -> sqrt(x^2 + cbar^2), axs), (C₁, C₁); Nseries = 6
         )
-        A1 = get_array(spheroid_strain_concentration(s1, C₀; D = 6).A)
-        A2 = get_array(spheroid_strain_concentration(s2, C₀; D = 6).A)
+        A1 = components(spheroid_strain_concentration(s1, C₀; D = 6).A)
+        A2 = components(spheroid_strain_concentration(s2, C₀; D = 6).A)
         @test maximum(abs, A2 .- A1) < 1.0e-11 * maximum(abs, A1)
 
         # and it must reach the schemes, degenerating onto the equivalent
@@ -282,8 +271,8 @@ end
         r2 = RVE()
         add_phase!(r2, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => C₀); fraction = :rest)
         add_phase!(r2, :I, Ellipsoid(1.0, 1.0, ω), Dict(:C => C₁); fraction = 0.2)
-        B1 = get_array(homogenize(r1, MoriTanaka(), :C))
-        B2 = get_array(homogenize(r2, MoriTanaka(), :C))
+        B1 = components(homogenize(r1, MoriTanaka(), :C))
+        B2 = components(homogenize(r2, MoriTanaka(), :C))
         @test maximum(abs, B1 .- B2) < 1.0e-10 * maximum(abs, B2)
     end
 
@@ -298,9 +287,9 @@ end
             r2 = RVE()
             add_phase!(r2, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => C₀); fraction = :rest)
             add_phase!(r2, :I, Ellipsoid(ω, 1.0, 1.0), Dict(:C => C₁); fraction = 0.2)
-            A = get_array(homogenize(r1, scheme, :C))
-            B = get_array(homogenize(r2, scheme, :C))
-            @test maximum(abs, _rotate4(A, _R) .- B) < 1.0e-11 * maximum(abs, B)
+            A = components(homogenize(r1, scheme, :C))
+            B = components(homogenize(r2, scheme, :C))
+            @test maximum(abs, rotate4(A, _R) .- B) < 1.0e-11 * maximum(abs, B)
         end
     end
 
@@ -310,13 +299,13 @@ end
         r = RVE()
         add_phase!(r, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => C₀); fraction = :rest)
         add_phase!(r, :I, s, Dict(:C => C₁); fraction = 0.15)
-        A = get_array(homogenize(r, MoriTanaka(), :C))
+        A = components(homogenize(r, MoriTanaka(), :C))
         @test all(isfinite, A)
         @test !isapprox(A[1, 1, 1, 1], A[3, 3, 3, 3]; rtol = 1.0e-4)
         # the stiffness contribution is assembled layer by layer, so it must not
         # coincide with the naive homogeneous-inhomogeneity form
         NC = property_contribution(s, C₁, C₀)
-        @test all(isfinite, get_array(NC))
+        @test all(isfinite, components(NC))
     end
 
     @testset "what is refused, and says why" begin
@@ -342,7 +331,7 @@ end
             s = LayeredSpheroid(
                 (1.0,), (sqrt(1 - c^2),), (_Ce(κ, 3.0),); Nseries = 5
             )
-            return get_array(spheroid_strain_concentration(s, C₀; D = 4).A)[3, 3, 3, 3]
+            return components(spheroid_strain_concentration(s, C₀; D = 4).A)[3, 3, 3, 3]
         end
         d = ForwardDiff.derivative(f, 5.0)
         fd = (f(5.0 + 1.0e-6) - f(5.0 - 1.0e-6)) / 2.0e-6
@@ -355,7 +344,7 @@ end
             (_Ce(big(5), big(3)),); Nseries = 5
         )
         rb = spheroid_strain_concentration(sb, _Ce(big(1), big(6) / 10); D = 4)
-        @test eltype(get_array(rb.A)) === BigFloat
+        @test eltype(components(rb.A)) === BigFloat
         sf = LayeredSpheroid((1.0,), (sqrt(1 - c^2),), (C₁,); Nseries = 5)
         rf = spheroid_strain_concentration(sf, C₀; D = 4)
         @test Float64(canonical_components(rb.A)[3, 3, 3, 3]) ≈ canonical_components(rf.A)[3, 3, 3, 3] rtol = 1.0e-8
@@ -472,7 +461,7 @@ end
         for ω in (0.5, 0.9, 0.99, 0.999, 1.1, 2.0)
             ar, dr = confocal_layer_radii(ω, 1.0, (1.0,))
             an = Matrix(
-                TensND.get_array(
+                TensND.components(
                     TensND.express(
                         gradient_gradient_concentration(LayeredSpheroid(ar, dr, (K1,)), K₀, K₀),
                         TensND.CanonicalBasis{3, Float64}(),
@@ -480,7 +469,7 @@ end
                 )
             )
             ex = Matrix(
-                TensND.get_array(
+                TensND.components(
                     TensND.express(
                         gradient_gradient_concentration(Spheroid(ω), K1, K₀),
                         TensND.CanonicalBasis{3, Float64}(),

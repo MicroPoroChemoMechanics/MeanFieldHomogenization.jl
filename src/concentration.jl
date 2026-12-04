@@ -66,7 +66,7 @@ function gradient_gradient_concentration(
     Core._same_space(incl, C₀)
     P = hill_tensor(incl, C₀; kw...)
     δC = C₁ - C₀
-    return inv(TensND.tens_Id4(Val(TensND.get_dim(C₀)), Val(T)) + (P ⊡ δC))
+    return inv(TensND.tens_Id4(Val(TensND.dimension(C₀)), Val(T)) + (P ⊡ δC))
 end
 
 # The flux of a homogeneous phase, C₁ : A (K₁ ⋅ A in conduction), and through it
@@ -222,7 +222,7 @@ function gradient_gradient_concentration(
     Core._same_space(incl, K₀)
     P = hill_tensor(incl, K₀; kw...)
     δK = K₁ - K₀
-    return inv(TensND.tens_Id2(Val(TensND.get_dim(K₀)), Val(T)) + (P ⋅ δK))
+    return inv(TensND.tens_Id2(Val(TensND.dimension(K₀)), Val(T)) + (P ⋅ δK))
 end
 
 """

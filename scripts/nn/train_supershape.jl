@@ -127,7 +127,7 @@ const AXI_LC_LO, AXI_LC_HI = log(C_LO), log(C_HI)
 # sparse factors, which the collector does not count, do not accumulate.
 const SAMPLE_DIR = joinpath(CACHE_DIR, "samples")
 function kept(solve, g, P₀)
-    key = bytes2hex(SHA.sha1(string(typeof(g), "|", g.shape, "|", g.mesh, "|", TensND.get_data(P₀))))[1:20]
+    key = bytes2hex(SHA.sha1(string(typeof(g), "|", g.shape, "|", g.mesh, "|", TensND.coefficients(P₀))))[1:20]
     file = joinpath(SAMPLE_DIR, key * ".jls")
     isfile(file) && !FORCE && return Serialization.deserialize(file)
     A = solve()

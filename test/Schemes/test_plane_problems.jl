@@ -54,7 +54,7 @@ _pp_plate_modulus(t) = first(plane_strain_to_plane_stress(young_poisson(t)...))
         # conduction: k₀ (1 + 2f (k₁ − k₀)/(k₁ + k₀ − f (k₁ − k₀)))
         k₀, k₁ = 1.0, 5.0
         K = homogenize(_pp_cell(TensISO{2}(k₀), TensISO{2}(k₁), f; key = :K), MoriTanaka(), :K)
-        @test only(TensND.get_data(K)) ≈ k₀ * (1 + 2 * f * (k₁ - k₀) / (k₁ + k₀ - f * (k₁ - k₀)))
+        @test only(TensND.coefficients(K)) ≈ k₀ * (1 + 2 * f * (k₁ - k₀) / (k₁ + k₀ - f * (k₁ - k₀)))
     end
 
     @testset "a sheet with circular holes" begin
@@ -189,13 +189,13 @@ _pp_plate_modulus(t) = first(plane_strain_to_plane_stress(young_poisson(t)...))
             transverse(K) = canonical_components(K)[2, 2]
             k₂, k₃ = TensISO{2}(κ₀), TensISO{3}(κ₀)
             for whole in (gradient_gradient_concentration, flux_gradient_concentration, property_contribution)
-                @test only(TensND.get_data(whole(disks, k₂, k₂))) ≈ transverse(whole(cylinder, k₃, k₃)) rtol = 1.0e-12
+                @test only(TensND.coefficients(whole(disks, k₂, k₂))) ≈ transverse(whole(cylinder, k₃, k₃)) rtol = 1.0e-12
             end
-            @test only(TensND.get_data(property_contribution(disks, k₂))) ≈ transverse(property_contribution(cylinder, k₃)) rtol = 1.0e-12
+            @test only(TensND.coefficients(property_contribution(disks, k₂))) ≈ transverse(property_contribution(cylinder, k₃)) rtol = 1.0e-12
             for layer in 1:2
-                @test only(TensND.get_data(gradient_gradient_concentration(disks, k₂; layer, external = true))) ≈
+                @test only(TensND.coefficients(gradient_gradient_concentration(disks, k₂; layer, external = true))) ≈
                     transverse(gradient_gradient_concentration(cylinder, k₃; layer, external = true)) rtol = 1.0e-12
-                @test only(TensND.get_data(flux_gradient_concentration(disks, k₂; layer))) ≈ transverse(flux_gradient_concentration(cylinder, k₃; layer)) rtol = 1.0e-12
+                @test only(TensND.coefficients(flux_gradient_concentration(disks, k₂; layer))) ≈ transverse(flux_gradient_concentration(cylinder, k₃; layer)) rtol = 1.0e-12
             end
             G, Nκ = MeanFieldHomogenization.Core.concentration_and_contribution(disks, k₂, k₂)
             _, Q = MeanFieldHomogenization.Core.concentration_and_flux_average(disks, k₂, k₂)
@@ -206,7 +206,7 @@ _pp_plate_modulus(t) = first(plane_strain_to_plane_stress(young_poisson(t)...))
             add_phase!(space, :matrix, Cylinder(1.0, 1.0), Dict(:K => k₃); fraction = :rest)
             add_phase!(space, :inclusions, cylinder, Dict(:K => TensISO{3}(κ₁)); fraction = f)
             plane = homogenize(_pp_cell(k₂, TensISO{2}(κ₁), f; inclusion = disks, key = :K), MoriTanaka(), :K)
-            @test only(TensND.get_data(plane)) ≈ transverse(homogenize(space, MoriTanaka(), :K)) rtol = 1.0e-10
+            @test only(TensND.coefficients(plane)) ≈ transverse(homogenize(space, MoriTanaka(), :K)) rtol = 1.0e-10
         end
         # what is refused: layers that are not tensors of the plane, a void layer, a
         # reference that is anisotropic in the plane
@@ -221,7 +221,7 @@ _pp_plate_modulus(t) = first(plane_strain_to_plane_stress(young_poisson(t)...))
         plane_block(X) = canonical_components(X)[2:3, 2:3, 2:3, 2:3]
         crack = RibbonCrack(1.0; angle = 0.3)
         # the frame of the crack: unbounded along e₁, its trace at 0.3 from e₂
-        frame = TensND.vecbasis(MeanFieldHomogenization.Cracks.crack_basis(crack))
+        frame = TensND.basis_vectors(MeanFieldHomogenization.Cracks.crack_basis(crack))
         @test frame[:, 1] ≈ [1, 0, 0]
         @test frame[:, 2] ≈ [0, cos(0.3), sin(0.3)]
         @test_throws ArgumentError RibbonCrack(1.0; angle = 0.3, euler_angles = (0.1,))
@@ -277,7 +277,7 @@ _pp_plate_modulus(t) = first(plane_strain_to_plane_stress(young_poisson(t)...))
         conducting = RVE()
         add_phase!(conducting, :matrix, _pp_disk, Dict(:K => κ); fraction = :rest)
         add_phase!(conducting, :cracks, crack, Dict(:K => 0 * κ); density = ρ, symmetrize = IsoSymmetrize())
-        @test only(TensND.get_data(homogenize(conducting, DiluteDual(), :K))) ≈ 2.0 / (1 + π * ρ / 2) rtol = 1.0e-12
+        @test only(TensND.coefficients(homogenize(conducting, DiluteDual(), :K))) ≈ 2.0 / (1 + π * ρ / 2) rtol = 1.0e-12
         # with respect to a modulus of the plane
         @test ForwardDiff.derivative(k -> canonical_components(cod_tensor(crack, iso_stiffness(Val(2), k, 28.0)))[1, 1], 56.0) ≈ -π / (4 * 56.0^2)
         # what is refused: a crack that is not a segment of the plane
@@ -340,8 +340,8 @@ _pp_plate_modulus(t) = first(plane_strain_to_plane_stress(young_poisson(t)...))
         @test eshelby_tensor(_pp_disk, c₀) ≈ P ⊡ c₀
         @test second_hill_tensor(_pp_disk, c₀) ≈ c₀ - c₀ ⊡ P ⊡ c₀
         κ = TensISO{2}(2.0)
-        @test only(TensND.get_data(eshelby_tensor(_pp_disk, κ))) ≈ 1 / 2
-        @test only(TensND.get_data(second_hill_tensor(_pp_disk, κ))) ≈ 1.0
+        @test only(TensND.coefficients(eshelby_tensor(_pp_disk, κ))) ≈ 1 / 2
+        @test only(TensND.coefficients(second_hill_tensor(_pp_disk, κ))) ≈ 1.0
     end
 
     @testset "families of cracks and poromechanics in the plane" begin
@@ -369,7 +369,7 @@ _pp_plate_modulus(t) = first(plane_strain_to_plane_stress(young_poisson(t)...))
         drained = homogenize(porous, MoriTanaka(), :C)
         B = @inferred biot_tensor(drained, solid)
         @test B isa TensISO{2, 2}
-        b = only(TensND.get_data(B))
+        b = only(TensND.coefficients(B))
         @test b ≈ 1 - bulk_modulus(drained) / bulk_modulus(solid)
         @test canonical_components(biot_tensor(porous, drained)) ≈ b * I(2)
         space = RVE()

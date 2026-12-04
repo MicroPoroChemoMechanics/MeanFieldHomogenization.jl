@@ -23,7 +23,7 @@ const HS_POINT = [1.0, 0.6, 0.3, 5.0, 2.0]
 
 # A symbolic tensor, or vector, evaluated at `HS_POINT` through a compiled function.
 _hs_eval_vec(v) = Symbolics.build_function(v, HS_VARS; expression = Val(false))[1](HS_POINT)
-_hs_eval(P) = _hs_eval_vec(get_array(P))
+_hs_eval(P) = _hs_eval_vec(components(P))
 
 @testset "Hill tensors of symbolic inclusions" begin
     shapes = (
@@ -39,8 +39,8 @@ _hs_eval(P) = _hs_eval_vec(get_array(P))
     )
     for (sym, num) in shapes, (C_sym, C_num) in references
         P = hill_tensor(sym, C_sym)
-        @test eltype(get_array(P)) <: Symbolics.Num
-        @test _hs_eval(P) ≈ get_array(hill_tensor(num, C_num)) rtol = 1.0e-13 atol = 1.0e-15
+        @test eltype(components(P)) <: Symbolics.Num
+        @test _hs_eval(P) ≈ components(hill_tensor(num, C_num)) rtol = 1.0e-13 atol = 1.0e-15
     end
 
     # The Newton potentials themselves, the sphere's included (its Hill tensor
@@ -61,8 +61,8 @@ _hs_eval(P) = _hs_eval_vec(get_array(P))
     # The incomplete elliptic integrals stay calls, rather than 50 Carlson
     # duplications unrolled into the expression.
     P = hill_tensor(Ellipsoid(hs_a, hs_b, hs_c), TensISO{3}(hs_k))
-    @test occursin("ell_F", string(get_array(P)[1, 1]))
-    @test length(string(get_array(P)[1, 1])) < 1000
+    @test occursin("ell_F", string(components(P)[1, 1]))
+    @test length(string(components(P)[1, 1])) < 1000
 
     # So do Carlson's integrals, exported too; a folded substitution evaluates
     # every such call.
@@ -78,10 +78,10 @@ end
     # Q = C − C:P:C of a sphere, held to its closed form
     # 12kμ/(3k+4μ) 𝕁 + 2μ(9k+8μ)/(5(3k+4μ)) 𝕂, and K − K·P·K = (2k/3) 𝟏 at order 2.
     Q = second_hill_tensor(Ellipsoid(hs_a, hs_a, hs_a), TensISO{3}(3hs_k, 2hs_μ))
-    @test eltype(get_array(Q)) <: Symbolics.Num
+    @test eltype(components(Q)) <: Symbolics.Num
     k, μ = HS_POINT[4], HS_POINT[5]
     Q_ref = TensISO{3}(12k * μ / (3k + 4μ), 2μ * (9k + 8μ) / (5 * (3k + 4μ)))
-    @test _hs_eval(Q) ≈ get_array(Q_ref) rtol = 1.0e-13
+    @test _hs_eval(Q) ≈ components(Q_ref) rtol = 1.0e-13
     Q2 = second_hill_tensor(Ellipsoid(hs_a, hs_a, hs_a), TensISO{3}(hs_k))
     @test _hs_eval(Q2) ≈ (2k / 3) * I(3) rtol = 1.0e-13
 end
@@ -118,8 +118,8 @@ end
     # components, compiled, cost more memory than the check is worth.
     P = hill_tensor(Ellipsoid(hs_a, hs_b, hs_c), TensISO{3}(3hs_k, 2hs_μ))
     point = Dict(zip(HS_VARS, HS_POINT))
-    dP = [Symbolics.value(Symbolics.substitute(Symbolics.expand_derivatives(Symbolics.Differential(hs_b)(x)), point; fold = Val(true))) for x in get_data(P)]
-    ref = ForwardDiff.derivative(b -> collect(get_data(hill_tensor(Ellipsoid(1.0, b, 0.3), TensISO{3}(15.0, 4.0)))), 0.6)
+    dP = [Symbolics.value(Symbolics.substitute(Symbolics.expand_derivatives(Symbolics.Differential(hs_b)(x)), point; fold = Val(true))) for x in coefficients(P)]
+    ref = ForwardDiff.derivative(b -> collect(coefficients(hill_tensor(Ellipsoid(1.0, b, 0.3), TensISO{3}(15.0, 4.0)))), 0.6)
     @test dP ≈ ref rtol = 1.0e-10 atol = 1.0e-13
 end
 
@@ -134,20 +134,20 @@ end
     # it is evaluated at complex values, and its imaginary part vanishes.
     point = Dict(zip(HS_VARS, complex.(HS_POINT)))
     function walpole_at(P)
-        w = [Symbolics.value(Symbolics.substitute(ℓ, point; fold = Val(true))) for ℓ in get_data(P)]
+        w = [Symbolics.value(Symbolics.substitute(ℓ, point; fold = Val(true))) for ℓ in coefficients(P)]
         @test maximum(abs ∘ imag, w) <= 1.0e-12 * maximum(abs, w)
         return real.(w)
     end
     P = hill_tensor(Ellipsoid(hs_a, hs_a, hs_c), Cti(hs_k, hs_μ))
-    @test walpole_at(P) ≈ collect(get_data(hill_tensor(Ellipsoid(1.0, 1.0, 0.3), Cti(5.0, 2.0)))) rtol = 1.0e-12
+    @test walpole_at(P) ≈ collect(coefficients(hill_tensor(Ellipsoid(1.0, 1.0, 0.3), Cti(5.0, 2.0)))) rtol = 1.0e-12
     # Prolate too, where the roots fall on the other side of 1.
     Pp = hill_tensor(Ellipsoid(hs_c, hs_c, hs_a), Cti(hs_k, hs_μ))
-    @test walpole_at(Pp) ≈ collect(get_data(hill_tensor(Ellipsoid(0.3, 0.3, 1.0), Cti(5.0, 2.0)))) rtol = 1.0e-12
+    @test walpole_at(Pp) ≈ collect(coefficients(hill_tensor(Ellipsoid(0.3, 0.3, 1.0), Cti(5.0, 2.0)))) rtol = 1.0e-12
     # A layered sphere of symbolic radii and moduli.
     sphere(a, b, k, μ) = LayeredSphere((a, b), (TensISO{3}(6k, 4μ), TensISO{3}(9k, 8μ)))
     N = property_contribution(sphere(hs_c, hs_a, hs_k, hs_μ), TensISO{3}(3hs_k, 2hs_μ))
-    Nn = [Symbolics.value(Symbolics.substitute(x, Dict(zip(HS_VARS, HS_POINT)); fold = Val(true))) for x in get_data(N)]
-    @test Nn ≈ collect(get_data(property_contribution(sphere(0.3, 1.0, 5.0, 2.0), TensISO{3}(15.0, 4.0)))) rtol = 1.0e-12
+    Nn = [Symbolics.value(Symbolics.substitute(x, Dict(zip(HS_VARS, HS_POINT)); fold = Val(true))) for x in coefficients(N)]
+    @test Nn ≈ collect(coefficients(property_contribution(sphere(0.3, 1.0, 5.0, 2.0), TensISO{3}(15.0, 4.0)))) rtol = 1.0e-12
     # The iterative schemes refuse symbolic moduli, by name and with the way out.
     rve = RVE()
     add_phase!(rve, :M, Ellipsoid(1, 1, 1), Dict(:C => TensISO{3}(3hs_k, 2hs_μ)); fraction = :rest)

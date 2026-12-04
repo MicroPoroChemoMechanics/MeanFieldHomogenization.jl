@@ -78,7 +78,7 @@ matrix of property `P₀`:
 ```@example mangaussincl
 K₀, K₁ = TensISO{3}(1.0), TensISO{3}(50.0)
 A = gradient_gradient_concentration(torus, K₁, K₀)       # mean gradient / remote gradient
-round.(get_array(A); sigdigits = 3)
+round.(components(A); sigdigits = 3)
 ```
 
 The mean gradient is four times larger in the plane of the torus than along its
@@ -96,12 +96,12 @@ fe_assembly_count(torus)
 rve = RVE()
 add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:K => K₀); fraction = :rest)
 add_phase!(rve, :tori, torus, Dict(:K => K₁); fraction = 0.1, symmetrize = IsoSymmetrize())
-k_tori = first(get_data(homogenize(rve, MoriTanaka(), :K)))
+k_tori = first(coefficients(homogenize(rve, MoriTanaka(), :K)))
 
 rve = RVE()
 add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:K => K₀); fraction = :rest)
 add_phase!(rve, :spheres, Ellipsoid(1.0), Dict(:K => K₁); fraction = 0.1)
-k_spheres = first(get_data(homogenize(rve, MoriTanaka(), :K)))
+k_spheres = first(coefficients(homogenize(rve, MoriTanaka(), :K)))
 k_tori, k_spheres
 ```
 

@@ -69,7 +69,7 @@ using LinearAlgebra
         @test material_symmetry(iso_stiffness(2.0, 0.75)) isa IsotropicSym
         # A cubic tensor written as a plain array is still, correctly, reported
         # as unstructured: the trait is type-level, not a detection.
-        plain = TensND.Tens(get_array(TensND.cubic_from_constants(10.0, 4.0, 2.0, can)))
+        plain = TensND.Tens(components(TensND.cubic_from_constants(10.0, 4.0, 2.0, can)))
         @test material_symmetry(plain) isa GeneralAnisotropicSym
         @test cubic_residual(plain) < 1.0e-14      # ...though it *is* cubic
     end

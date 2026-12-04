@@ -304,9 +304,9 @@ _ch_uniaxial(α) = (d = [cos(α), sin(α)]; Tens(d * d'))
         # the axis and the matrix tilted together; the matrix as a general tensor
         angles = (0.4, 1.1, -0.7)
         tilted = ConformalHole(polygon_map(4, 3)...; euler_angles = angles)
-        axis = Tuple(TensND.vecbasis(inclusion_basis(tilted))[:, 1])
+        axis = Tuple(TensND.basis_vectors(inclusion_basis(tilted))[:, 1])
         Ctilted = ti_from_constants(5.2, 1.9, 1.4, 9.0, 1.1, axis)
-        R = TensND.vecbasis(inclusion_basis(tilted))
+        R = TensND.basis_vectors(inclusion_basis(tilted))
         rotated = [sum(R[i, a] * R[j, b] * R[k, c] * R[l, d] * A(square)[a, b, c, d] for a in 1:3, b in 1:3, c in 1:3, d in 1:3) for i in 1:3, j in 1:3, k in 1:3, l in 1:3]
         @test A(tilted, Ctilted) ≈ rotated rtol = 1.0e-10
         @test A(tilted, Tens(canonical_components(Ctilted))) ≈ rotated rtol = 1.0e-10

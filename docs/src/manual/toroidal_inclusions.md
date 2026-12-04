@@ -79,7 +79,7 @@ diag(canonical_components(homogenize(porous(torus), MoriTanaka(), :K)))
 Randomly oriented pores give an isotropic material:
 
 ```@example mantorus
-first(TensND.get_data(homogenize(porous(torus; symmetrize = IsoSymmetrize()), MoriTanaka(), :K)))
+first(TensND.coefficients(homogenize(porous(torus; symmetrize = IsoSymmetrize()), MoriTanaka(), :K)))
 ```
 
 The reference medium must be isotropic. A self-consistent or a differential

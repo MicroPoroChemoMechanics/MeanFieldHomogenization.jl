@@ -35,7 +35,7 @@ println("="^74)
 
 a, b, R = 1.0, 1.0, 4.0
 𝕋 = interaction_tensor(Ellipsoid(a), Ellipsoid(b), [0.0, 0.0, R], C₀)
-A = get_array(𝕋)
+A = components(𝕋)
 @printf "  a = %.1f   b = %.1f   R = %.1f   ν = %.2f\n" a b R ν₀
 println("  type: ", typeof(𝕋), "  (transversely isotropic about the line of centers)")
 @printf "  T_1111 = %+.6e    T_1122 = %+.6e\n" A[1, 1, 1, 1] A[1, 1, 2, 2]
@@ -57,8 +57,8 @@ println("§2  The self term IS the Hill tensor (Brisard convention)")
 println("="^74)
 
 for incl in (Ellipsoid(1.0), Ellipsoid(1.0, 0.5, 0.25))
-    S = get_array(self_interaction_tensor(incl, C₀))
-    P = get_array(hill_tensor(incl, C₀))
+    S = components(self_interaction_tensor(incl, C₀))
+    P = components(hill_tensor(incl, C₀))
     @printf "  %-28s  max|𝕋^{aa} - ℙ| = %.3e\n" string(incl.semi_axes) maximum(abs.(S .- P))
 end
 
@@ -72,11 +72,11 @@ println()
 println("     R/a      ‖𝕋‖·R³/V_b        relative weight of the ρ² term")
 for Rr in (3.0, 5.0, 10.0, 20.0, 40.0)
     V_b = 4π / 3
-    n_full = maximum(abs.(get_array(interaction_tensor(Ellipsoid(1.0), Ellipsoid(1.0), [0.0, 0.0, Rr], C₀))))
+    n_full = maximum(abs.(components(interaction_tensor(Ellipsoid(1.0), Ellipsoid(1.0), [0.0, 0.0, Rr], C₀))))
     # Same pair, shrunk to a vanishing size at fixed separation: the ρ² term
     # switches off and only the point-dipole part survives.
     ε = 1.0e-4
-    n_dip = maximum(abs.(get_array(interaction_tensor(Ellipsoid(ε), Ellipsoid(ε), [0.0, 0.0, Rr], C₀)))) / ε^3
+    n_dip = maximum(abs.(components(interaction_tensor(Ellipsoid(ε), Ellipsoid(ε), [0.0, 0.0, Rr], C₀)))) / ε^3
     @printf "   %6.1f    %.6f          %+.2e\n" Rr (n_full * Rr^3 / V_b) ((n_full - n_dip) / n_full)
 end
 
@@ -89,14 +89,14 @@ println("  function is biharmonic), so `:multipole` is exact, not approximate.")
 println()
 r = [1.0, 2.0, 3.0]
 ia, ib = Ellipsoid(1.0), Ellipsoid(0.8)
-Aa = get_array(interaction_tensor(ia, ib, r, C₀))
-Am = get_array(interaction_tensor(ia, ib, r, C₀; method = :multipole))
-Aq = get_array(interaction_tensor(ia, ib, r, C₀; method = :quadrature, nodes = (10, 10, 20)))
+Aa = components(interaction_tensor(ia, ib, r, C₀))
+Am = components(interaction_tensor(ia, ib, r, C₀; method = :multipole))
+Aq = components(interaction_tensor(ia, ib, r, C₀; method = :quadrature, nodes = (10, 10, 20)))
 @printf "  balls, elasticity   multipole: %.2e   quadrature: %.2e   (relative)\n" (maximum(abs.(Am .- Aa)) / maximum(abs.(Aa))) (maximum(abs.(Aq .- Aa)) / maximum(abs.(Aa)))
 
-Ka = get_array(interaction_tensor(ia, ib, r, K₀))
-Km = get_array(interaction_tensor(ia, ib, r, K₀; method = :multipole))
-Kq = get_array(interaction_tensor(ia, ib, r, K₀; method = :quadrature, nodes = (10, 10, 20)))
+Ka = components(interaction_tensor(ia, ib, r, K₀))
+Km = components(interaction_tensor(ia, ib, r, K₀; method = :multipole))
+Kq = components(interaction_tensor(ia, ib, r, K₀; method = :quadrature, nodes = (10, 10, 20)))
 @printf "  balls, conduction   multipole: %.2e   quadrature: %.2e\n" (maximum(abs.(Km .- Ka)) / maximum(abs.(Ka))) (maximum(abs.(Kq .- Ka)) / maximum(abs.(Ka)))
 
 println()
@@ -107,9 +107,9 @@ println("     R        order 0        order 2")
 ea, eb = Ellipsoid(1.0, 0.6, 0.4), Ellipsoid(0.8, 0.8, 0.3)
 for Rr in (6.0, 12.0, 24.0)
     rr = [0.0, 0.0, Rr]
-    Q = get_array(interaction_tensor(ea, eb, rr, C₀; method = :quadrature, nodes = (10, 10, 20)))
-    M0 = get_array(interaction_tensor(ea, eb, rr, C₀; method = :multipole, order = 0))
-    M2 = get_array(interaction_tensor(ea, eb, rr, C₀; method = :multipole, order = 2))
+    Q = components(interaction_tensor(ea, eb, rr, C₀; method = :quadrature, nodes = (10, 10, 20)))
+    M0 = components(interaction_tensor(ea, eb, rr, C₀; method = :multipole, order = 0))
+    M2 = components(interaction_tensor(ea, eb, rr, C₀; method = :multipole, order = 2))
     s = maximum(abs.(Q))
     @printf "   %5.1f    %.3e      %.3e\n" Rr (maximum(abs.(M0 .- Q)) / s) (maximum(abs.(M2 .- Q)) / s)
 end
@@ -125,7 +125,7 @@ println()
 println("     R_c/L    images    T̄_1111        T̄_iijj (must stay 0)")
 for R_c in (0.5, 1.5, 2.5, 3.5, 4.5)
     n_img = length(periodic_images([0.0, 0.0, 0.0], 1.0, R_c; skip_self = true))
-    T̄ = get_array(
+    T̄ = components(
         lattice_interaction_tensor(Ellipsoid(0.3), Ellipsoid(0.3), [0.0, 0.0, 0.0], C₀, 1.0, R_c)
     )
     @printf "   %6.1f  %8d    %+.6e   %+.2e\n" R_c n_img T̄[1, 1, 1, 1] sum(T̄[i, i, j, j] for i in 1:3, j in 1:3)

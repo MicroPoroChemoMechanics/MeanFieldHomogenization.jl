@@ -36,8 +36,8 @@ using LinearAlgebra
 # ``\boldsymbol\sigma = \mathbb{C}:\boldsymbol\varepsilon(\underline{u})``.
 
 Cyl = coorsys_cylindrical()
-r, θ, z = get_coords(Cyl)
-𝐞ʳ, 𝐞ᶿ, 𝐞ᶻ = unitvec(Cyl)
+r, θ, z = coordinates(Cyl)
+𝐞ʳ, 𝐞ᶿ, 𝐞ᶻ = unit_vectors(Cyl)
 k, m, n, p = symbols("k m n p", positive = true)
 l = symbols("l", real = true)
 ℂ = ti_from_constants(k, l, m, n, p, (Sym(0), Sym(0), Sym(1)); form = :hill)

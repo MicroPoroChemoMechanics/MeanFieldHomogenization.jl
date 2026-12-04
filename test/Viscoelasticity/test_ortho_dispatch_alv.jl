@@ -5,7 +5,7 @@ using LinearAlgebra
 
 # =============================================================================
 #  test_ortho_dispatch_alv.jl — the ORTHO fast paths of
-#  `_homogenize_alv_dispatch` (`src/Viscoelasticity/Schemes/homogenize_alv.jl`).
+#  `_homogenize_alv_dispatch` (`src/Viscoelasticity/Schemes/homogenize_alv_schemes.jl`).
 #
 #  A genuinely orthotropic RVE (neither iso nor TI): its operators are stored,
 #  and its schemes computed, in the orthotropic class, and the results are those
