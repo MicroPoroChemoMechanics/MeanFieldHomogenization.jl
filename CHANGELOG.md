@@ -25,7 +25,14 @@ thread), with results compared bit for bit.
   (isotropic reference, conduction, plane elasticity, cylinder) and as the
   multipole expansion for a pair, so `method = :residue` returned a result
   that was not the one asked for.
-- `TensND = "0.19.1"` is required (it was `"0.18.1, 0.19"`).
+- `get_layer(inclusion, r)` is renamed `layer_index(inclusion, r)`: it returns
+  the index of the layer that holds the radius, and the name says so.
+- `TensND = "0.20"` is required (it was `"0.18.1, 0.19"`). TensND 0.20 names
+  its accessors as nouns: a script that reads a result of this package with
+  `get_array`, `get_data`, `get_basis`, `get_dim` or `get_order` now calls
+  `components`, `coefficients`, `basis`, `dimension` or `ndims` (the table is
+  in TensND's changelog). `dimension` is one function for a tensor, a basis
+  and an inclusion.
 - Below 1.0 the resolver treats a minor release as breaking: a package whose
   compat bound is `MeanFieldHomogenization = "0.32"` must widen it to install
   this one.
@@ -100,10 +107,15 @@ Results bit-identical.
   the compiler did not know.
 - An elastic layered spheroid solved its six elementary problems twice in
   Mori-Tanaka, and integrated the surface moment of its outer layer twice.
-- The differential and self-consistent schemes gain from TensND 0.19.1, which
+- The differential and self-consistent schemes gain from TensND 0.20.0, which
   rebuilds a structured tensor from a vector without a dynamic dispatch.
 - The laws of the layers of an aging layered sphere were discretized in each
   recurrence of a call; they are discretized once.
+- Multipole expansion of a periodic assembly: the lattice sums of a pair of
+  spheres are taken once for its two exchanges, those at the opposite vector
+  being the same with the sign of their odd degrees changed. In conduction at
+  `nmax = 2`, the effective conductivity of two spheres per cell takes 41 %
+  less time and 46 % less memory; in elasticity, 0.71 to 0.58 ms.
 
 ### Internal
 
@@ -114,7 +126,14 @@ Results bit-identical.
 - No internal name of TensND is called any more: the canonical components of
   an axis come from `TensND.canonical_vector`, a tensor of the same class from
   `TensND.rebuild`.
-- `scripts/bench/`: 112 cases on TensND's harness, with a history per machine
+- The inclusions and assemblies that need an isotropic reference medium refuse
+  another one through one check of `Core`, with one message that names the
+  type received and the remedy.
+- Sources cut along their subjects, text unchanged: `Schemes/rve.jl` into the
+  amounts, the options of a phase, the cell and its queries; the aging
+  schemes into one file per scheme and per tensor order.
+- The helpers shared by several test files are in `test/common.jl`.
+- `scripts/bench/`: 113 cases on TensND's harness, with a history per machine
   (`scripts/bench/README.md`).
 
 ## v0.32.1 — TensND 0.19
