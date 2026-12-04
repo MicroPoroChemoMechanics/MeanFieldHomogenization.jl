@@ -168,7 +168,7 @@ branch and keeps its closed form.
     _radial_frame(r, θ, φ) -> (r, n)
 
 Radius and unit radial direction of a point.  The Cartesian form accepts
-anything `TensND._extract_vec` understands (`Vec{3}`, `NTuple{3}`, an
+anything `TensND.canonical_vector` understands (`Vec{3}`, `NTuple{3}`, an
 `AbstractVector`, a 1st-order `AbstractTens`).  The spherical form uses the
 package-wide convention `θ` = colatitude measured from ``\\underline{e}_3``, `φ` = azimuth
 in the ``(\\underline{e}_1, \\underline{e}_2)`` plane.
@@ -178,7 +178,7 @@ harmless because every Walpole coefficient of the field is axis-independent
 there (see [`local_gradient_gradient_concentration`](@ref)).
 """
 function _radial_frame(x)
-    v = TensND._extract_vec(x)
+    v = TensND.canonical_vector(x)
     r = sqrt(v[1]^2 + v[2]^2 + v[3]^2)
     T = typeof(r)
     _at_origin(r) && return r, (zero(T), zero(T), one(T))
@@ -788,7 +788,7 @@ function local_temperature end
 
 function _local_T(f::LayeredSphereTransportFields, r, n, k::Int, ∇T∞)
     f_over_r, _ = _cond_radial_scalars(f, k, r)
-    g = TensND._extract_vec(∇T∞)
+    g = TensND.canonical_vector(∇T∞)
     return f_over_r * r * sum(n[i] * g[i] for i in 1:3)
 end
 
@@ -813,7 +813,7 @@ end
 
 function _local_gradient_vec(f::LayeredSphereTransportFields, r, n, k::Int, ∇T∞)
     f_over_r, fp = _cond_radial_scalars(f, k, r)
-    return _ti2_dot(f_over_r, fp, n, TensND._extract_vec(∇T∞))
+    return _ti2_dot(f_over_r, fp, n, TensND.canonical_vector(∇T∞))
 end
 
 function local_gradient(

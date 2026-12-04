@@ -655,7 +655,7 @@ function _sc_pd_guard_apply(
     )
     d = TensND.get_data(x)
     all(v -> _sc_above(v, ε_pos), d) && return x
-    return TensND._rebuild(x, map(v -> _sc_clamp(v, ε_pos), d))
+    return TensND.rebuild(x, map(v -> _sc_clamp(v, ε_pos), d))
 end
 
 # a nT + b nₙ + c w: the in-plane rotation c w is antisymmetric and stores no
@@ -663,7 +663,7 @@ end
 function _sc_pd_guard_apply(x::TensND.TensTI{2, <:Any, 3}, ε_pos)
     a, b, c = TensND.get_data(x)
     _sc_above(a, ε_pos) && _sc_above(b, ε_pos) && return x
-    return TensND._rebuild(x, (_sc_clamp(a, ε_pos), _sc_clamp(b, ε_pos), c))
+    return TensND.rebuild(x, (_sc_clamp(a, ε_pos), _sc_clamp(b, ε_pos), c))
 end
 
 # Walpole coefficients ([[ℓ₁, ℓ₃], [ℓ₃, ℓ₂]], ℓ₅, ℓ₆) of a major-symmetric TI
@@ -673,7 +673,7 @@ function _sc_pd_guard_apply(x::TensND.TensTI{4, <:Any, 5}, ε_pos)
     B = SMatrix{2, 2}(ℓ₁, ℓ₃, ℓ₃, ℓ₂)
     _sc_above(B, ε_pos) && _sc_above(ℓ₅, ε_pos) && _sc_above(ℓ₆, ε_pos) && return x
     C = _sc_clamp(B, ε_pos)
-    return TensND._rebuild(x, (C[1, 1], C[2, 2], C[1, 2], _sc_clamp(ℓ₅, ε_pos), _sc_clamp(ℓ₆, ε_pos)))
+    return TensND.rebuild(x, (C[1, 1], C[2, 2], C[1, 2], _sc_clamp(ℓ₅, ε_pos), _sc_clamp(ℓ₆, ε_pos)))
 end
 
 # A TI tensor without major symmetry (N = 6), or with the in-plane rotation
@@ -686,7 +686,7 @@ function _sc_pd_guard_apply(x::TensND.TensTI{4, <:Any, N}, ε_pos) where {N}
     B = SMatrix{2, 2}(ℓ₁, s, s, ℓ₂)
     _sc_above(B, ε_pos) && _sc_above(ℓ₅, ε_pos) && _sc_above(ℓ₆, ε_pos) && return x
     C = _sc_clamp(B, ε_pos)
-    return TensND._rebuild(
+    return TensND.rebuild(
         x, (
             C[1, 1], C[2, 2], C[1, 2] + a, C[1, 2] - a,
             _sc_clamp(ℓ₅, ε_pos), _sc_clamp(ℓ₆, ε_pos), ntuple(i -> d[6 + i], Val(N - 6))...,
@@ -702,7 +702,7 @@ function _sc_pd_guard_apply(x::TensND.TensOrtho{4, 3, <:Any, 9}, ε_pos)
     shear = (c₄₄, c₅₅, c₆₆)
     _sc_above(B, ε_pos) && all(c -> _sc_above(2c, ε_pos), shear) && return x
     C = _sc_clamp(B, ε_pos)
-    return TensND._rebuild(
+    return TensND.rebuild(
         x, (C[1, 1], C[2, 2], C[3, 3], C[1, 2], C[1, 3], C[2, 3], map(c -> _sc_clamp(2c, ε_pos) / 2, shear)...)
     )
 end
@@ -718,7 +718,7 @@ function _sc_pd_guard_apply(x::TensND.TensOrtho{4, 3, <:Any, 12}, ε_pos)
     shear = (c₄₄, c₅₅, c₆₆)
     _sc_above(B, ε_pos) && all(c -> _sc_above(2c, ε_pos), shear) && return x
     C = _sc_clamp(B, ε_pos)
-    return TensND._rebuild(
+    return TensND.rebuild(
         x, (
             C[1, 1], C[2, 2], C[3, 3], C[1, 2] + a₁₂, C[1, 3] + a₁₃, C[2, 3] + a₂₃,
             map(c -> _sc_clamp(2c, ε_pos) / 2, shear)...,

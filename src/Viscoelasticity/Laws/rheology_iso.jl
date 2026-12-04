@@ -250,7 +250,7 @@ _kernel_zero(model::AbstractRheology, mode) = zero(_kernel_scale(model, mode))
 
 function _kernel_zero(model::AbstractTensorRheology, mode)
     scale = _kernel_scale(model, mode)
-    return TensND._rebuild(scale, map(zero, TensND.get_data(scale)))
+    return TensND.rebuild(scale, map(zero, TensND.get_data(scale)))
 end
 
 _kernel_scale(model, mode) =

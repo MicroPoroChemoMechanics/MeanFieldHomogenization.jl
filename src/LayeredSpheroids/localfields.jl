@@ -300,7 +300,7 @@ shifted evaluation carries both.
 """
 @inline function _split_remote_gradient(G)
     # the cylindrical coordinates (r, θ, z) of the gradient, as a point
-    r, θ, z = TensND.cartesian_to_coords(TensND.CylindricalChart(), TensND._extract_vec(G))
+    r, θ, z = TensND.cartesian_to_coords(TensND.CylindricalChart(), TensND.canonical_vector(G))
     return z, r, θ
 end
 
