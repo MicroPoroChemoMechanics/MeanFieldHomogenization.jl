@@ -3,7 +3,8 @@
 The functions most scripts need, grouped by the object they apply to. Each
 name links to its description, and each section to the pages that explain the
 object: the manual for the calls, the theory for the definitions. The whole
-interface is in the other pages of this chapter.
+interface is in the other pages of this chapter, presented in the
+[API overview](@ref api-index) and listed in the [full index](@ref api-full-index).
 
 Names follow one rule. A function that reads something is the noun of what it
 returns (`hill_tensor`, `volume_fraction`); a function that acts is a verb
