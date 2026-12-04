@@ -32,6 +32,13 @@ let Cm = TensISO{3}(3 * 1.0, 2 * 0.4), Ci = TensISO{3}(3 * 10.0, 2 * 6.0), Cνμ
         add_particle!(asm, :b, [0.4, 0.45, 0.5], Ellipsoid(0.2), Dict(:K => TensISO{3}(0.1)))
         asm
     end
+    periodic_elastic = () -> begin
+        asm = ParticleAssembly(; boundary = PeriodicBox(1.0))
+        add_matrix!(asm, Dict(:C => Cνμ(1.0, 0.3)))
+        add_particle!(asm, :a, [0.0, 0.0, 0.0], Ellipsoid(0.25), Dict(:C => Cνμ(12.0, 0.2)))
+        add_particle!(asm, :b, [0.4, 0.45, 0.5], Ellipsoid(0.2), Dict(:C => Cνμ(0.1, 0.4)))
+        asm
+    end
 
     bcase("assemblies/eim.pair.C"; group = :assemblies, tags = [:eim], setup = pair, body = a -> homogenize(a, EquivalentInclusion(), :C))
     bcase(
@@ -57,6 +64,10 @@ let Cm = TensISO{3}(3 * 1.0, 2 * 0.4), Ci = TensISO{3}(3 * 10.0, 2 * 6.0), Cνμ
     bcase(
         "assemblies/mem.periodic.K.nmax2"; group = :assemblies, tags = [:mem, :conduction, :periodic],
         setup = periodic, body = a -> homogenize(a, MultipoleExpansion(; nmax = 2), :K),
+    )
+    bcase(
+        "assemblies/mem.periodic.C.nmax2"; group = :assemblies, tags = [:mem, :periodic],
+        setup = periodic_elastic, body = a -> homogenize(a, MultipoleExpansion(; nmax = 2), :C),
     )
     bcase(
         "assemblies/mem.periodic.K.concentrations"; group = :assemblies, tags = [:mem, :conduction, :concentration], setup = periodic,
