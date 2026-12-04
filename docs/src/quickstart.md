@@ -124,6 +124,9 @@ reader already knows.
 - A reader who knows what is to be computed can go to
   [Schemes and RVEs](@ref man-schemes), then to the page of the
   [Manual](@ref man-index) that matches the morphology at hand.
+- A reader who looks for the function that builds or reads an object will
+  find the fundamental ones on one page, [Essentials](@ref api-essentials),
+  grouped by object.
 - A user of Echoes will find the correspondence between the two libraries in
   [From Echoes to MeanFieldHomogenization](@ref tools-from-echoes).
 

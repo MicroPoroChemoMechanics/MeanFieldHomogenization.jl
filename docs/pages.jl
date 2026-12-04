@@ -503,6 +503,7 @@ pages = [
         "developer/roadmap.md",
     ],
     "API" => [
+        "api/essentials.md",
         "api/elliptic.md",
         "api/core.md",
         "api/elasticity.md",
