@@ -197,7 +197,7 @@ using .MaterialLaws
 export AbstractInclusion, AbstractEllipsoidalInclusion, AbstractCrack
 export AbstractLayeredInclusion, AbstractCustomInclusion
 export AbstractAlgorithm, Analytical, Residue, DECUHR, NestedQuadGK,
-    CylinderQuadrature, Multipole, Auto
+    CylinderQuadrature, Multipole
 export MaterialSymmetry, IsotropicSym, TransverselyIsotropicSym,
     OrthotropicSym, GeneralAnisotropicSym
 export material_symmetry, dimension, admits_dimension, inclusion_basis, shape_trait, shape_tensor
@@ -528,11 +528,6 @@ export quasistatic!, GlobalNewtonError, material_element!, material_system, writ
 
 # ── MFH Studio launcher ──────────────────────────────────────────────────────
 export mfhstudio
-
-# ── Backwards-compat aliases ─────────────────────────────────────────────────
-const HillAlgorithm = AbstractAlgorithm
-const CrackAlgorithm = AbstractAlgorithm
-export HillAlgorithm, CrackAlgorithm
 
 # ── MFH Studio (`src/Studio`) ────────────────────────────────────────────────
 # Last, since its code generation and its views read the whole package.

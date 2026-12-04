@@ -8,7 +8,6 @@ MeanFieldHomogenization.AbstractEllipsoidalInclusion
 MeanFieldHomogenization.AbstractCrack
 MeanFieldHomogenization.AbstractLayeredInclusion
 MeanFieldHomogenization.AbstractAlgorithm
-MeanFieldHomogenization.Core.Auto
 MeanFieldHomogenization.Analytical
 MeanFieldHomogenization.Residue
 MeanFieldHomogenization.DECUHR

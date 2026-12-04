@@ -75,8 +75,6 @@ with the Kachanov factor ``k = 3/4``.  For code that does not carry the crack ob
 cod_from_compliance(H, ℬ::TensND.AbstractBasis = TensND.get_basis(H)) =
     _B_from_H(H, _H_over_B_factor(EllipticShape, eltype(H)), ℬ)
 
-const BfromH = cod_from_compliance
-
 """
     compliance_from_cod(B, crack, ℬ=get_basis(B)) -> Tens{4,3}
 
@@ -95,5 +93,3 @@ Elliptic / 3D default: identical to `compliance_from_cod(B, EllipticCrack-like, 
 """
 compliance_from_cod(B, ℬ::TensND.AbstractBasis = TensND.get_basis(B)) =
     _H_from_B(B, _H_over_B_factor(EllipticShape, eltype(B)), ℬ)
-
-const HfromB = compliance_from_cod

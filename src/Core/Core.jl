@@ -84,7 +84,7 @@ export is_homogeneous_inclusion
 
 # Traits — algorithms
 export AbstractAlgorithm, Analytical, Residue, DECUHR, NestedQuadGK,
-    CylinderQuadrature, Multipole, Auto
+    CylinderQuadrature, Multipole
 
 # Traits — material symmetry
 export MaterialSymmetry, IsotropicSym, TransverselyIsotropicSym,
