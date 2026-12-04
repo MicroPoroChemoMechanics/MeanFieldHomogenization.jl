@@ -38,6 +38,16 @@ suffix on the crack kernels (`property_contribution_alv_at`).
 """
 const _ALVReference = Union{ViscoLaw, AbstractMatrix}
 
+# The Volterra matrices of the moduli of the layers and of the reference on a
+# grid (`_bulk_layer_moduli_alv`), discretized once and handed, in the place of
+# the reference, to the recurrences that would each discretize them again.
+struct _LayerKernels{L, M}
+    layers::L
+    M_κ_0::M
+    M_μ_0::M
+end
+const _LayerReference = Union{_ALVReference, _LayerKernels}
+
 # The layered inclusions of the ALV pipeline: no Hill kernel, their concentration
 # and contribution come from their own recurrences.
 const _LayeredALV = Union{LayeredSphere, LayeredCylinder}
@@ -93,6 +103,10 @@ function _bulk_layer_moduli_alv(
         throw(ArgumentError("the reference medium of the $(nameof(typeof(sphere))) has an infinite modulus"))
     return layers, M_κ_0, M_μ_0
 end
+
+_bulk_layer_moduli_alv(::LayeredSphere, k::_LayerKernels, ::AbstractVector{<:Real}) = (k.layers, k.M_κ_0, k.M_μ_0)
+_layer_kernels(sphere::LayeredSphere, C0_law::_ALVReference, times) = _LayerKernels(_bulk_layer_moduli_alv(sphere, C0_law, times)...)
+_layer_kernels(::LayeredSphere, k::_LayerKernels, times) = k
 
 # A kernel entry that is not a finite number. Only a float can be infinite here:
 # a dual number or a symbolic entry is let through.
@@ -296,7 +310,7 @@ remain stable for any non-degenerate modulus.
 """
 function bulk_amplitude_seq_alv(
         sphere::LayeredSphere{T, N},
-        C0_law::_ALVReference,
+        C0_law::_LayerReference,
         times::AbstractVector{<:Real}
     ) where {T, N}
     layers, M_κ_0, M_μ_0 = _bulk_layer_moduli_alv(sphere, C0_law, times)
@@ -368,7 +382,7 @@ Reference: [herve1993](@cite) (elastic); ECHOES manual ch07
 """
 function bulk_concentration_alv(
         sphere::LayeredSphere{T, N},
-        C0_law::_ALVReference,
+        C0_law::_LayerReference,
         times::AbstractVector{<:Real}
     ) where {T, N}
     inside_amps, A_M, _ = bulk_amplitude_seq_alv(sphere, C0_law, times)
@@ -395,7 +409,7 @@ condition.
 """
 function bulk_state_seq_alv(
         sphere::LayeredSphere{T, N},
-        C0_law::_ALVReference,
+        C0_law::_LayerReference,
         times::AbstractVector{<:Real}
     ) where {T, N}
     layers, M_κ_0, M_μ_0 = _bulk_layer_moduli_alv(sphere, C0_law, times)
@@ -943,7 +957,7 @@ Reference : ECHOES manual ch07 §"n-layer ALV shear recurrence" ;
 """
 function shear_concentration_alv(
         sphere::LayeredSphere{T, N},
-        C0_law::_ALVReference,
+        C0_law::_LayerReference,
         times::AbstractVector{<:Real}
     ) where {T, N}
     n = length(times)
@@ -1011,7 +1025,7 @@ boundaries are what the jumps add to the average strain of that layer.
 """
 function _strain_jump_terms_alv(
         sphere::LayeredSphere{T, N},
-        C0_law::_ALVReference,
+        C0_law::_LayerReference,
         times::AbstractVector{<:Real},
         interfaces,
     ) where {T, N}
@@ -1050,27 +1064,29 @@ end
 # The iso parameters (on 𝕁 and 𝕂) of the average strain of the whole sphere,
 # `layer = nothing`, or of one layer, per unit remote strain history.
 function _strain_params_alv(
-        sphere::LayeredSphere{T, N}, C0_law::_ALVReference, times::AbstractVector{<:Real},
+        sphere::LayeredSphere{T, N}, C0_law::_LayerReference, times::AbstractVector{<:Real},
         ::Nothing, external::Bool, internal::Bool
     ) where {T, N}
-    α_k = bulk_concentration_alv(sphere, C0_law, times)
-    β_k = shear_concentration_alv(sphere, C0_law, times)
+    ref = _layer_kernels(sphere, C0_law, times)
+    α_k = bulk_concentration_alv(sphere, ref, times)
+    β_k = shear_concentration_alv(sphere, ref, times)
     f = ntuple(k -> layer_volume_fraction(sphere, k), Val(N))
     α_avg = sum(f[k] * α_k[k] for k in 1:N)
     β_avg = sum(f[k] * β_k[k] for k in 1:N)
-    Δα, Δβ = _strain_jump_terms_alv(sphere, C0_law, times, _sphere_interfaces(sphere, external))
+    Δα, Δβ = _strain_jump_terms_alv(sphere, ref, times, _sphere_interfaces(sphere, external))
     return α_avg .+ Δα, β_avg .+ Δβ
 end
 
 function _strain_params_alv(
-        sphere::LayeredSphere, C0_law::_ALVReference, times::AbstractVector{<:Real},
+        sphere::LayeredSphere, C0_law::_LayerReference, times::AbstractVector{<:Real},
         layer::Int, external::Bool, internal::Bool
     )
+    ref = _layer_kernels(sphere, C0_law, times)
     _check_alv_layer(sphere, layer)
-    α = bulk_concentration_alv(sphere, C0_law, times)[layer]
-    β = shear_concentration_alv(sphere, C0_law, times)[layer]
+    α = bulk_concentration_alv(sphere, ref, times)[layer]
+    β = shear_concentration_alv(sphere, ref, times)[layer]
     Δα, Δβ = _strain_jump_terms_alv(
-        sphere, C0_law, times, _layer_interfaces(layer, external, internal)
+        sphere, ref, times, _layer_interfaces(layer, external, internal)
     )
     f = layer_volume_fraction(sphere, layer)
     return α .+ Δα ./ f, β .+ Δβ ./ f
@@ -1080,7 +1096,7 @@ end
 # layer: see the generic.
 function _gradient_gradient_concentration_alv(
         ::Val{4}, sphere::LayeredSphere,
-        C0_law::_ALVReference,
+        C0_law::_LayerReference,
         times::AbstractVector{<:Real};
         layer::Union{Nothing, Int} = nothing, external::Bool = layer === nothing,
         internal::Bool = false,
@@ -1092,7 +1108,7 @@ end
 # left of the concentration it multiplies: the average stress of the layers
 # (`contrast = false`) or their contribution against the reference (`true`).
 function _layer_stress_sums_alv(
-        sphere::LayeredSphere{T, N}, C0_law::_ALVReference, times::AbstractVector{<:Real},
+        sphere::LayeredSphere{T, N}, C0_law::_LayerReference, times::AbstractVector{<:Real},
         contrast::Bool
     ) where {T, N}
     layers, M_κ_0, M_μ_0 = _bulk_layer_moduli_alv(sphere, C0_law, times)
@@ -1109,13 +1125,14 @@ end
 # The elastic (stiffness) contribution of the whole sphere: see the generic.
 function _property_contribution_alv(
         ::Val{4}, sphere::LayeredSphere,
-        C0_law::_ALVReference,
+        C0_law::_LayerReference,
         times::AbstractVector{<:Real};
         external::Bool = true,
     )
-    N_bulk, N_shear, M_κ_0, M_μ_0 = _layer_stress_sums_alv(sphere, C0_law, times, true)
-    a_surf, b_surf = _membrane_surface_stress_alv(sphere, C0_law, times; external)
-    Δα, Δβ = _strain_jump_terms_alv(sphere, C0_law, times, _sphere_interfaces(sphere, external))
+    ref = _layer_kernels(sphere, C0_law, times)
+    N_bulk, N_shear, M_κ_0, M_μ_0 = _layer_stress_sums_alv(sphere, ref, times, true)
+    a_surf, b_surf = _membrane_surface_stress_alv(sphere, ref, times; external)
+    Δα, Δβ = _strain_jump_terms_alv(sphere, ref, times, _sphere_interfaces(sphere, external))
     return iso_blocks_from_params(
         3 .* N_bulk .+ a_surf .- 3 .* (M_κ_0 * Δα),
         2 .* N_shear .+ b_surf .- 2 .* (M_μ_0 * Δβ)
@@ -1125,20 +1142,22 @@ end
 # The average stress of the whole sphere, with the surface stress of its
 # membranes, or of the material of one layer: see the generic.
 function _flux_gradient_concentration_alv(
-        ::Val{4}, sphere::LayeredSphere, C0_law::_ALVReference,
+        ::Val{4}, sphere::LayeredSphere, C0_law::_LayerReference,
         times::AbstractVector{<:Real}, ::Nothing, external::Bool
     )
-    S_bulk, S_shear, _, _ = _layer_stress_sums_alv(sphere, C0_law, times, false)
-    a_surf, b_surf = _membrane_surface_stress_alv(sphere, C0_law, times; external)
+    ref = _layer_kernels(sphere, C0_law, times)
+    S_bulk, S_shear, _, _ = _layer_stress_sums_alv(sphere, ref, times, false)
+    a_surf, b_surf = _membrane_surface_stress_alv(sphere, ref, times; external)
     return iso_blocks_from_params(3 .* S_bulk .+ a_surf, 2 .* S_shear .+ b_surf)
 end
 
 function _flux_gradient_concentration_alv(
-        ::Val{4}, sphere::LayeredSphere, C0_law::_ALVReference,
+        ::Val{4}, sphere::LayeredSphere, C0_law::_LayerReference,
         times::AbstractVector{<:Real}, layer::Int, external::Bool
     )
-    α, β = _strain_params_alv(sphere, C0_law, times, layer, false, false)
-    M_κ, M_μ = _bulk_layer_moduli_alv(sphere, C0_law, times)[1][layer]
+    ref = _layer_kernels(sphere, C0_law, times)
+    α, β = _strain_params_alv(sphere, ref, times, layer, false, false)
+    M_κ, M_μ = _bulk_layer_moduli_alv(sphere, ref, times)[1][layer]
     return iso_blocks_from_params(3 .* (M_κ * α), 2 .* (M_μ * β))
 end
 
@@ -1181,7 +1200,7 @@ b^{\\mathrm{surf}} = \\frac{2}{5}\\,\\bigl(-\\kappa^{\\mathrm s}U + 3\\kappa^{\\
 """
 function _membrane_surface_stress_alv(
         sphere::LayeredSphere{T, N},
-        C0_law::_ALVReference,
+        C0_law::_LayerReference,
         times::AbstractVector{<:Real};
         external::Bool = true,
     ) where {T, N}

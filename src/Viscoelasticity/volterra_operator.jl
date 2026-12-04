@@ -485,7 +485,19 @@ function _converted(R::VolterraOperator{<:TensISO{4, D}}, c, rtol) where {D}
     α, β = R.blocks
     bJ = _matrix_blocks(c, _value_matrix(TensISO{D}(1.0, 0.0)))
     bK = _matrix_blocks(c, _value_matrix(TensISO{D}(0.0, 1.0)))
-    return VolterraOperator(c, map((j, k) -> kron(α, Matrix(j)) + kron(β, Matrix(k)), bJ, bK), R.grid), nothing
+    return VolterraOperator(c, map((j, k) -> _kron_sum(α, j, β, k), bJ, bK), R.grid), nothing
+end
+
+# kron(α, j) + kron(β, k) written into one array: the block (p, q) of the result
+# is α[p, q] j + β[p, q] k. The same operations as the two products and their
+# sum, without their three arrays.
+function _kron_sum(α::AbstractMatrix, j::AbstractMatrix, β::AbstractMatrix, k::AbstractMatrix)
+    n, m = size(α, 1), size(j, 1)
+    M = Matrix{promote_type(eltype(α), eltype(j), eltype(β), eltype(k))}(undef, n * m, n * m)
+    for q in 1:n, b in 1:m, p in 1:n, a in 1:m
+        M[(p - 1) * m + a, (q - 1) * m + b] = α[p, q] * j[a, b] + β[p, q] * k[a, b]
+    end
+    return M
 end
 function _converted(R::VolterraOperator{<:TensISO{2, D}}, c, rtol) where {D}
     λ = R.blocks[1]
