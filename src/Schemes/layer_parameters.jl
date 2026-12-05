@@ -67,9 +67,9 @@ function _conductivity_rank(sel)
     i = _radial_rank(_RADIAL_CONDUCTIVITIES, sel)
     return i === nothing ? _not_radial(sel, _RADIAL_CONDUCTIVITIES) : i
 end
-get_coefficient(c::RadialField{2}, sel::Symbol; symmetry::Nothing = nothing) = TensND.get_data(c.pattern)[_conductivity_rank(sel)]
+get_coefficient(c::RadialField{2}, sel::Symbol; symmetry::Nothing = nothing) = TensND.coefficients(c.pattern)[_conductivity_rank(sel)]
 set_coefficient(c::RadialField{2}, sel::Symbol, v; symmetry::Nothing = nothing) =
-    TensND.radial_ti(c.chart, Base.setindex(TensND.get_data(c.pattern), v, _conductivity_rank(sel))...)
+    TensND.radial_ti(c.chart, Base.setindex(TensND.coefficients(c.pattern), v, _conductivity_rank(sel))...)
 
 # ── The lenses ───────────────────────────────────────────────────────────────
 
@@ -151,15 +151,17 @@ _moved(t, d) = throw(
     )
 )
 
-# The layered inclusion of a phase, and the same with its moduli replaced.
-const _Layered = Union{LayeredSphere, LayeredCylinder}
+# The layered inclusion of a phase, and the same with its moduli replaced. The
+# inclusions whose layers a parameter can designate: a subset of `_Layered`
+# (contribution_helpers.jl), those rebuilt from their radii and moduli alone.
+const _LayerDesignable = Union{LayeredSphere, LayeredCylinder}
 _with_moduli(g::LayeredSphere, moduli) = LayeredSphere(g.radii, moduli; interfaces = g.interfaces)
 _with_moduli(g::LayeredCylinder, moduli) = LayeredCylinder(g.radii, moduli; interfaces = g.interfaces, axis = g.axis)
 
 function _layered_inclusion(rve::RVE, phase::Symbol, layer::Int)
     haskey(rve.phases, phase) || throw(ArgumentError("no phase named :$phase in RVE"))
     g = rve.phases[phase].geometry
-    g isa _Layered || throw(
+    g isa _LayerDesignable || throw(
         ArgumentError(
             "phase :$phase is a $(nameof(typeof(g))): a layer parameter designates a layer of a " *
                 "LayeredSphere or of a LayeredCylinder"

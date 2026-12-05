@@ -30,7 +30,7 @@ using ..LayeredSpheres: AbstractInterface, PerfectInterface, SpringInterface,
     spring_compliances, interfaces_eltype
 import ..LayeredSpheres: layer_count, layer_radius, layer_modulus, layer_interface,
     layer_volume_fraction, outer_radius, layer_property_average,
-    layer_inverse_property_average, get_layer, region_stiffness,
+    layer_inverse_property_average, layer_index, region_stiffness,
     local_gradient_gradient_concentration, local_flux_gradient_concentration,
     local_gradient_flux_concentration, local_flux_flux_concentration,
     local_gradient, local_flux, local_displacement, local_temperature,

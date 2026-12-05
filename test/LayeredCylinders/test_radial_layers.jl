@@ -114,20 +114,20 @@ end
         # k✶ in k₀ contributes 2k₀ (k✶ − k₀)/(k✶ + k₀) across the axis.
         k₀ = 1.3
         closed(kₜ, kᵣ) = (k✶ = sqrt(kᵣ * kₜ); 2k₀ * (k✶ - k₀) / (k✶ + k₀))
-        computed(kₜ, kᵣ) = first(TensND.get_data(property_contribution(LayeredCylinder((1.0,), (radial_ti(rc_chart, kₜ, kᵣ),)), TensISO{3}(k₀), TensISO{3}(k₀))))
+        computed(kₜ, kᵣ) = first(TensND.coefficients(property_contribution(LayeredCylinder((1.0,), (radial_ti(rc_chart, kₜ, kᵣ),)), TensISO{3}(k₀), TensISO{3}(k₀))))
         @test computed(5.0, 2.0) ≈ closed(5.0, 2.0) rtol = 1.0e-12
         @test ∂(x -> computed(x, 2.0), 5.0) ≈ ∂(x -> closed(x, 2.0), 5.0) rtol = 1.0e-12
         @test ∂(y -> ∂(x -> computed(x, y), 5.0), 2.0) ≈ ∂(y -> ∂(x -> closed(x, y), 5.0), 2.0) rtol = 1.0e-10
         # Along the axis: the mean of the tangential conductivity.
-        @test last(TensND.get_data(property_contribution(LayeredCylinder((1.0,), (radial_ti(rc_chart, 5.0, 2.0),)), TensISO{3}(k₀), TensISO{3}(k₀)))) ≈ 5.0 - k₀
+        @test last(TensND.coefficients(property_contribution(LayeredCylinder((1.0,), (radial_ti(rc_chart, 5.0, 2.0),)), TensISO{3}(k₀), TensISO{3}(k₀)))) ≈ 5.0 - k₀
         # Elasticity: neutral in the reference whose antiplane modulus is √(p m), resp.
         # whose plane-strain bulk modulus is (√(n (k + m)) + l)/2.
         (; n, l, k, m, p) = rc_hill
         ball = LayeredCylinder((1.0,), (rc_shell,))
-        antiplane(P₀) = TensND.get_data(property_contribution(ball, P₀, P₀))[6]
+        antiplane(P₀) = TensND.coefficients(property_contribution(ball, P₀, P₀))[6]
         @test abs(antiplane(lc_ti(5.0, 1.0, 2.0, 9.0, sqrt(p * m)))) < 1.0e-12
         @test antiplane(lc_ti(5.0, 1.0, 2.0, 9.0, 0.9 * sqrt(p * m))) > 0
-        dilatation(P₀) = TensND.get_data(property_contribution(ball, P₀, P₀))[2]
+        dilatation(P₀) = TensND.coefficients(property_contribution(ball, P₀, P₀))[2]
         @test abs(dilatation(lc_ti((sqrt(n * (k + m)) + l) / 2, 1.0, 2.0, 9.0, 3.0))) < 1.0e-11
         # The contribution is homogeneous of degree one in the moduli and of degree zero
         # in the radii, through the four problems and their interfaces.
@@ -188,7 +188,7 @@ end
         axis = Tuple(TensND.normalize([1.0, 2.0, 2.0]))
         inclined = LayeredCylinder(rc_radii, (rc_C[1], rc_shell); axis)
         straight = LayeredCylinder(rc_radii, (rc_C[1], rc_shell))
-        @test TensND.get_data(property_contribution(inclined, rc_C₀, rc_C₀)) |> collect ≈ collect(TensND.get_data(property_contribution(straight, rc_C₀, rc_C₀))) rtol = 1.0e-12
+        @test TensND.coefficients(property_contribution(inclined, rc_C₀, rc_C₀)) |> collect ≈ collect(TensND.coefficients(property_contribution(straight, rc_C₀, rc_C₀))) rtol = 1.0e-12
         # Voigt, Mori-Tanaka and Reuss, on the energy of a strain.
         rve = RVE()
         add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => rc_C₀); fraction = :rest)
@@ -235,7 +235,7 @@ end
     end
 
     @testset "graded layers: moduli functions of the radius" begin
-        data(t) = collect(TensND.get_data(t))
+        data(t) = collect(TensND.coefficients(t))
         tensors = (gradient_gradient_concentration, flux_gradient_concentration, property_contribution)
         # A constant profile is the uniform layer, in the shell and in the core (which is
         # integrated from the axis over eighteen e-folds of the radius).
@@ -319,7 +319,7 @@ end
         @test_throws ArgumentError LayeredCylinderFields(cyl, rc_C₀)
         @test_throws ArgumentError LayeredCylinderTransportFields(LayeredCylinder((1.0,), (radial_ti(rc_chart, 5.0, 2.0),)), TensISO{3}(1.0))
         # A field of another axis of the local frame, of another chart, of another order.
-        along_θ = ChartTens(TensTI{4}(TensND.get_data(rc_shell.pattern)..., (0.0, 1.0, 0.0)), rc_chart)
+        along_θ = ChartTens(TensTI{4}(TensND.coefficients(rc_shell.pattern)..., (0.0, 1.0, 0.0)), rc_chart)
         @test_throws ArgumentError property_contribution(LayeredCylinder(rc_radii, (rc_C[1], along_θ)), rc_C₀, rc_C₀)
         @test_throws MethodError property_contribution(LayeredCylinder(rc_radii, (rc_C[1], radial_ti(SphericalChart(); rc_hill...))), rc_C₀, rc_C₀)
         @test_throws ArgumentError property_contribution(cyl, TensISO{3}(1.0), TensISO{3}(1.0))

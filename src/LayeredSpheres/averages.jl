@@ -226,7 +226,7 @@ function layer_gradient_average(
     ) where {T, N}
     1 ≤ layer ≤ N || throw(BoundsError(sphere, layer))
     α = _cond_concentration(sphere, _iso_scalar(K₀))[layer]
-    g = TensND._extract_vec(∇T∞)
+    g = TensND.canonical_vector(∇T∞)
     return TensND.Vec{3}(ntuple(i -> α * g[i], 3))
 end
 
@@ -248,7 +248,7 @@ function sphere_gradient_average(
     α = _cond_concentration(sphere, _iso_scalar(K₀))
     f = ntuple(k -> layer_volume_fraction(sphere, k), Val(N))
     s = sum(f[k] * α[k] for k in 1:N)
-    g = TensND._extract_vec(∇T∞)
+    g = TensND.canonical_vector(∇T∞)
     return TensND.Vec{3}(ntuple(i -> s * g[i], 3))
 end
 

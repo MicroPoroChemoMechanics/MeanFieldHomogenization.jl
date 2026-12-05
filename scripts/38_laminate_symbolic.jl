@@ -197,7 +197,7 @@ println("  returned type : ", typeof(Ctilt))
 @printf "  axis          : %s\n" string(simplify.(TensND.axis(Ctilt)))
 same = all(
     iszero,
-    simplify.(collect(TensND.get_data(Ctilt)) .- collect(TensND.get_data(Csym)))
+    simplify.(collect(TensND.coefficients(Ctilt)) .- collect(TensND.coefficients(Csym)))
 )
 @printf "  same Walpole coefficients as the canonical stack : %s\n" string(same)
 println("  (frame covariance, as an identity rather than a tolerance)")

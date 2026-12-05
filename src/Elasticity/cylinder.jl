@@ -166,17 +166,6 @@ function MFH_Core.shape_tensor(cyl::Cylinder)
     return TensND.symmetric_tens(D, cyl.basis)
 end
 
-# ── Shape helpers ────────────────────────────────────────────────────────────
-
-"Return the spatial dimension of the cylinder (always 3)."
-get_dim(::Cylinder) = 3
-
-"Return the `i`-th transverse semi-axis (1-indexed: 1 → `b`, 2 → `c`)."
-semi_axis(cyl::Cylinder, i::Int) = cyl.semi_axes[i]
-
-"Transverse aspect ratio `ρ = c / b` (≤ 1 when `T<:Real`)."
-aspect_ratio_rho(cyl::Cylinder) = cyl.semi_axes[2] / cyl.semi_axes[1]
-
 # ── Cylinder convenience wrapper around the Core Newton potentials ──────────
 
 """
@@ -193,7 +182,7 @@ MFH_Core.newton_potential_3d_cylinder(cyl::Cylinder) =
 # Isotropic matrix → closed-form `Analytical` (Mura 1987 §11.22).  These
 # explicit rules disambiguate against the generic
 # `AbstractEllipsoidalInclusion + TensISO` rule in Core/dispatch.jl.
-MFH_Core._resolve_algo(::Val, ::Cylinder, ::TensND.TensISO) = MFH_Core.Analytical()
+MFH_Core._resolve_algo(m::Val, ::Cylinder, ::TensND.TensISO) = MFH_Core._closed_form(m)
 MFH_Core._resolve_algo(::Val{:auto}, ::Cylinder, ::TensND.TensISO) = MFH_Core.Analytical()
 MFH_Core._resolve_algo(::Val{:residues}, ::Cylinder, ::TensND.TensISO) = MFH_Core.Analytical()
 MFH_Core._resolve_algo(::Val{:decuhr}, ::Cylinder, ::TensND.TensISO) = MFH_Core.Analytical()
@@ -210,4 +199,6 @@ MFH_Core._resolve_algo(::Val{:auto}, ::Cylinder, ::TensND.AbstractTens{4, 3}) =
 MFH_Core._resolve_algo(::Val{:residues}, ::Cylinder, ::TensND.AbstractTens{4, 3}) =
     MFH_Core.CylinderQuadrature()
 MFH_Core._resolve_algo(::Val{:decuhr}, ::Cylinder, ::TensND.AbstractTens{4, 3}) =
+    MFH_Core.CylinderQuadrature()
+MFH_Core._resolve_algo(::Val{:nestedquadgk}, ::Cylinder, ::TensND.AbstractTens{4, 3}) =
     MFH_Core.CylinderQuadrature()

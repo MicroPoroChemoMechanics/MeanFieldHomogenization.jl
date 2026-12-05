@@ -31,8 +31,8 @@ const CI_C_I = TensISO{3}(60.0, 20.0)
 const CI_K_M = TensISO{3}(2.0)
 const CI_K_I = TensISO{3}(7.0)
 
-_ci_c1111(C) = get_array(C)[1, 1, 1, 1]
-_ci_k11(K) = get_array(K)[1, 1]
+_ci_c1111(C) = components(C)[1, 1, 1, 1]
+_ci_k11(K) = components(K)[1, 1]
 
 "Build a two-phase RVE whose inclusion geometry is `geom`."
 function _ci_rve_with(geom, prop_m, prop_i, key; kwargs...)
@@ -87,8 +87,8 @@ end
             ((gate_A, all_schemes), (gate_B, all_schemes), (gate_C, gate_C_schemes))
             got_rve = _ci_rve_with(geom, CI_C_M, CI_C_I, :C; fraction = 0.25)
             for scheme in schemes
-                @test get_array(homogenize(got_rve, scheme, :C)) ≈
-                    get_array(homogenize(ref, scheme, :C)) rtol = 1.0e-10
+                @test components(homogenize(got_rve, scheme, :C)) ≈
+                    components(homogenize(ref, scheme, :C)) rtol = 1.0e-10
             end
         end
     end
@@ -102,8 +102,8 @@ end
             )
             got_rve = _ci_rve_with(geom, CI_K_M, CI_K_I, :K; fraction = 0.25)
             for scheme in schemes
-                @test get_array(homogenize(got_rve, scheme, :K)) ≈
-                    get_array(homogenize(ref, scheme, :K)) rtol = 1.0e-10
+                @test components(homogenize(got_rve, scheme, :K)) ≈
+                    components(homogenize(ref, scheme, :K)) rtol = 1.0e-10
             end
         end
     end
@@ -139,8 +139,8 @@ end
         ref = _ci_rve_with(crack, CI_C_M, CI_C_M, :C; density = ε)
         got = _ci_rve_with(flat, CI_C_M, CI_C_M, :C; density = ε)
         for scheme in (Dilute(), DiluteDual(), MoriTanaka(), SelfConsistent())
-            @test get_array(homogenize(got, scheme, :C)) ≈
-                get_array(homogenize(ref, scheme, :C)) rtol = 1.0e-10
+            @test components(homogenize(got, scheme, :C)) ≈
+                components(homogenize(ref, scheme, :C)) rtol = 1.0e-10
         end
     end
 
@@ -148,15 +148,15 @@ end
         ref = _ci_rve_with(crack, CI_K_M, CI_K_M, :K; density = ε)
         got = _ci_rve_with(flat, CI_K_M, CI_K_M, :K; density = ε)
         for scheme in (Dilute(), MoriTanaka())
-            @test get_array(homogenize(got, scheme, :K)) ≈
-                get_array(homogenize(ref, scheme, :K)) rtol = 1.0e-10
+            @test components(homogenize(got, scheme, :K)) ≈
+                components(homogenize(ref, scheme, :K)) rtol = 1.0e-10
         end
     end
 
     @testset "the prefactor really is the seam" begin
         H = inverse_property_contribution(flat, CI_C_M)
-        @test get_array(delta_inverse_property(flat, H, ε)) ≈
-            get_array(delta_inverse_property(crack, H, ε))
+        @test components(delta_inverse_property(flat, H, ε)) ≈
+            components(delta_inverse_property(crack, H, ε))
         # A wrong prefactor must show up as a different effective compliance.
         wrong = CustomInclusion(
             (a, b, 0.0);
@@ -168,8 +168,8 @@ end
             property_contribution(crack, P₀; kw...),
         )
         @test !isapprox(
-            get_array(delta_inverse_property(wrong, H, ε)),
-            get_array(delta_inverse_property(crack, H, ε))
+            components(delta_inverse_property(wrong, H, ε)),
+            components(delta_inverse_property(crack, H, ε))
         )
     end
 
@@ -183,8 +183,8 @@ end
             inverse_property_contribution = (P₀; kw...) -> inverse_property_contribution(crack, P₀; kw...),
         )
         H = inverse_property_contribution(flat, CI_C_M)
-        d = ForwardDiff.derivative(f -> get_array(delta_inverse_property(with(f), H, ε)), 4π / 3)
-        @test d ≈ get_array(delta_inverse_property(flat, H, ε)) / (4π / 3) rtol = 1.0e-14
+        d = ForwardDiff.derivative(f -> components(delta_inverse_property(with(f), H, ε)), 4π / 3)
+        @test d ≈ components(delta_inverse_property(flat, H, ε)) / (4π / 3) rtol = 1.0e-14
     end
 
     @testset "a density amount without a density_factor is refused" begin
@@ -233,14 +233,14 @@ MeanFieldHomogenization.Cracks.cod_tensor(
     mine = DelegatingCrack(a, b, basis)
     ref = EllipticCrack(a, b, basis)
 
-    @test get_array(inverse_property_contribution(mine, CI_C_M)) ≈
-        get_array(inverse_property_contribution(ref, CI_C_M))
-    @test get_array(property_contribution(mine, CI_C_M)) ≈
-        get_array(property_contribution(ref, CI_C_M))
-    @test get_array(inverse_property_contribution(mine, CI_K_M)) ≈
-        get_array(inverse_property_contribution(ref, CI_K_M))
-    @test get_array(property_contribution(mine, CI_K_M)) ≈
-        get_array(property_contribution(ref, CI_K_M))
+    @test components(inverse_property_contribution(mine, CI_C_M)) ≈
+        components(inverse_property_contribution(ref, CI_C_M))
+    @test components(property_contribution(mine, CI_C_M)) ≈
+        components(property_contribution(ref, CI_C_M))
+    @test components(inverse_property_contribution(mine, CI_K_M)) ≈
+        components(inverse_property_contribution(ref, CI_K_M))
+    @test components(property_contribution(mine, CI_K_M)) ≈
+        components(property_contribution(ref, CI_K_M))
     @test MeanFieldHomogenization.Cracks.crack_density_factor(mine) ≈ 4π / 3
 
     H = inverse_property_contribution(mine, CI_C_M)
@@ -343,14 +343,14 @@ end
     # `Dilute` and `MoriTanaka` consume only `(A, N)`, so they cannot see the
     # gap — which is exactly what makes the omission dangerous.
     for scheme in (Dilute(), MoriTanaka())
-        @test get_array(homogenize(bad, scheme, :C)) ≈
-            get_array(homogenize(ref, scheme, :C)) rtol = 1.0e-10
+        @test components(homogenize(bad, scheme, :C)) ≈
+            components(homogenize(ref, scheme, :C)) rtol = 1.0e-10
     end
 
     # `SelfConsistent` consumes the stress average: there the complete
     # inclusion reproduces `LayeredSphere`.
-    @test get_array(homogenize(ok, SelfConsistent(), :C)) ≈
-        get_array(homogenize(ref, SelfConsistent(), :C)) rtol = 1.0e-10
+    @test components(homogenize(ok, SelfConsistent(), :C)) ≈
+        components(homogenize(ref, SelfConsistent(), :C)) rtol = 1.0e-10
     # And the partial one is now **refused** rather than answered wrongly. It
     # used to come back off by several percent, which this test recorded; the
     # generic `flux_gradient_concentration` no longer applies `ℂ₁ : 𝔸_εε` to an inclusion
@@ -375,14 +375,14 @@ end
     # bound.  With none available it falls back to the dilute estimate and runs,
     # reaching the same fixed point as `SelfConsistent`.
     asc = homogenize(ok, AsymmetricSelfConsistent(), :C)
-    @test get_array(asc) ≈
-        get_array(homogenize(ref, AsymmetricSelfConsistent(), :C)) rtol = 1.0e-8
+    @test components(asc) ≈
+        components(homogenize(ref, AsymmetricSelfConsistent(), :C)) rtol = 1.0e-8
     @test asc ≈ (homogenize(ok, SelfConsistent(), :C)) rtol = 1.0e-6
 
     # The root cause, isolated: the two stress-side concentrations disagree.
     @test !isapprox(
-        get_array(flux_gradient_concentration(sphere, C_i, CI_C_M)),
-        get_array(C_i ⊡ gradient_gradient_concentration(sphere, C_i, CI_C_M)); rtol = 1.0e-3
+        components(flux_gradient_concentration(sphere, C_i, CI_C_M)),
+        components(C_i ⊡ gradient_gradient_concentration(sphere, C_i, CI_C_M)); rtol = 1.0e-3
     )
 
     # The checker is what protects the user from that silent gap.
@@ -391,8 +391,8 @@ end
 
     # A heterogeneous inclusion also needs the stress side for `flux_flux_concentration`
     # to be right — it is derived from `flux_gradient_concentration`, not from `A_εε`.
-    @test get_array(flux_flux_concentration(het, C_i, CI_C_M)) ≈
-        get_array(flux_gradient_concentration(sphere, C_i, CI_C_M) ⊡ inv(CI_C_M))
+    @test components(flux_flux_concentration(het, C_i, CI_C_M)) ≈
+        components(flux_gradient_concentration(sphere, C_i, CI_C_M) ⊡ inv(CI_C_M))
 end
 
 @testset "shape_tensor is optional" begin
@@ -407,14 +407,14 @@ end
     # ... and it works in the schemes all the same.
     r = _ci_rve_with(shapeless, CI_C_M, CI_C_I, :C; fraction = 0.2)
     ref = _ci_rve_with(ell, CI_C_M, CI_C_I, :C; fraction = 0.2)
-    @test get_array(homogenize(r, MoriTanaka(), :C)) ≈
-        get_array(homogenize(ref, MoriTanaka(), :C)) rtol = 1.0e-10
+    @test components(homogenize(r, MoriTanaka(), :C)) ≈
+        components(homogenize(ref, MoriTanaka(), :C)) rtol = 1.0e-10
 
     # Given semi-axes, it does have one.
     shaped = CustomInclusion(
         (2.0, 1.0, 0.5); hill_tensor = (P₀; kw...) -> hill_tensor(ell, P₀; kw...)
     )
-    @test diag(Matrix(get_array(MeanFieldHomogenization.shape_tensor(shaped)))) ≈ [2.0, 1.0, 0.5]
+    @test diag(Matrix(components(MeanFieldHomogenization.shape_tensor(shaped)))) ≈ [2.0, 1.0, 0.5]
     @test_throws ArgumentError CustomInclusion(
         (2.0, 1.0); dim = 3, hill_tensor = (P₀; kw...) -> hill_tensor(ell, P₀; kw...)
     )
@@ -530,7 +530,7 @@ end
     # Level-0 interface.
     @test MeanFieldHomogenization.dimension(only_A) == 3
     @test MeanFieldHomogenization.shape_trait(only_A) === CustomShape
-    @test get_array(MeanFieldHomogenization.shape_tensor(only_A)) ≈ Matrix(1.0I, 3, 3)
+    @test components(MeanFieldHomogenization.shape_tensor(only_A)) ≈ Matrix(1.0I, 3, 3)
     @test MeanFieldHomogenization.element_type(only_A) === Float64
 
     # Scalar-varargs constructor.

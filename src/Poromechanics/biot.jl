@@ -63,7 +63,7 @@ function _biot_tensor(
         C_hom::TensND.AbstractTens{4}, s_s::TensND.AbstractTens{4}
     )
     T = promote_type(eltype(C_hom), eltype(s_s))
-    dim = Val(TensND.get_dim(C_hom))
+    dim = Val(TensND.dimension(C_hom))
     Id2 = TensND.tens_Id2(dim, Val(T))
     Id4 = TensND.tens_Id4(dim, Val(T))
     return Id2 ⊡ (Id4 - s_s ⊡ C_hom)
@@ -124,7 +124,7 @@ function _inverse_biot_modulus(
         s_s::TensND.AbstractTens{4}, B::TensND.AbstractTens{2}, φ::Number, k_f = nothing
     )
     T = promote_type(eltype(s_s), eltype(B), typeof(φ))
-    Id2 = TensND.tens_Id2(Val(TensND.get_dim(s_s)), Val(T))
+    Id2 = TensND.tens_Id2(Val(TensND.dimension(s_s)), Val(T))
     return _with_fluid(Id2 ⊡ s_s ⊡ (B - φ * Id2), φ, k_f)
 end
 

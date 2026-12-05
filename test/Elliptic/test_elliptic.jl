@@ -157,3 +157,28 @@ end
         @test at(f(x, 0.4, z)) ≈ at(f(0.7, y, 1.3)) rtol = 1.0e-14
     end
 end
+
+@testset "derivatives of K and E down to m = 0" begin
+    # References: the series K = (π/2) Σ aₖ mᵏ and E = (π/2) (1 − Σ aₖ mᵏ/(2k − 1)),
+    # aₖ = ((2k − 1)!!/(2k)!!)², differentiated term by term in extended precision.
+    function series(m, n; second_kind)
+        s, a = zero(m), one(m)
+        for k in 0:300
+            coef = second_kind ? (k == 0 ? one(m) : -a / (2k - 1)) : a
+            k ≥ n && (s += coef * prod(big(k - j) for j in 0:(n - 1); init = big(1)) * m^(k - n))
+            a *= (big(2k + 1) / big(2k + 2))^2
+        end
+        return big(π) / 2 * s
+    end
+    d(f) = m -> ForwardDiff.derivative(f, m)
+    setprecision(BigFloat, 256) do
+        for m in (0.0, 1.0e-9, 1.0e-4, 0.3), (f, second_kind) in ((ell_K, false), (ell_E, true))
+            # The stopping test of the iteration reads the value: the partials
+            # are converged too, at every level of nesting.
+            for (n, g) in enumerate((d(f), d(d(f)), d(d(d(f)))))
+                @test g(m) ≈ series(big(m), n; second_kind) rtol = 1.0e-13
+            end
+        end
+    end
+    @test ForwardDiff.derivative(ell_E, 0.0) ≈ -π / 8 rtol = 1.0e-15
+end

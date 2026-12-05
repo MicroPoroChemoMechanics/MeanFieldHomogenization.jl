@@ -178,12 +178,30 @@ function _mem_vector_system(particles::Vector, X::Vector, ν₀, boundary, nmax:
             M[i, i] = one(T)
         end
         _mem_remote_strain!(rhs, rows[1] - 1, T(particles[q].R), T(ν₀))
-        for p in 1:N
+        _mem_couple_elastic!(M, rows, rows, boundary, particles[q], particles[q], X[q] - X[q], true, ν₀, norms, nmax)
+        for p in 1:(q - 1)
             cols = ((p - 1) * n + 1):(p * n)
-            _mem_couple_elastic!(M, rows, cols, boundary, particles[q], particles[p], X[q] - X[p], p == q, ν₀, norms, nmax)
+            _mem_couple_pair!(M, rows, cols, boundary, particles[q], particles[p], X[q] - X[p], ν₀, norms, nmax)
         end
     end
     return M \ rhs
+end
+
+# The two couplings of a pair, q at r from p: what p sends to q and what q
+# sends to p.
+function _mem_couple_pair!(M, rows, cols, boundary, dq, dp, r, ν₀, norms, nmax::Int)
+    _mem_couple_elastic!(M, rows, cols, boundary, dq, dp, r, false, ν₀, norms, nmax)
+    return _mem_couple_elastic!(M, cols, rows, boundary, dp, dq, -r, false, ν₀, norms, nmax)
+end
+
+# Two spheres of a periodic cell: the lattice sums at -r are those at r with
+# the sign of their odd degrees changed (`_mem_opposite`), so one pair of
+# tables serves both couplings.
+function _mem_couple_pair!(M, rows, cols, b::PeriodicBox, dq::_MemElasticSphere, dp::_MemElasticSphere, r, ν₀, norms, nmax::Int)
+    W = _mem_vector_translation(b, r, false, 2 * nmax)
+    _mem_couple_far!(M, rows, cols, b, W, dq, dp, ν₀, norms, nmax)
+    W′ = map(Y -> _mem_opposite(b, Y, -r, 2 * nmax), W)
+    return _mem_couple_far!(M, cols, rows, b, W′, dp, dq, ν₀, norms, nmax)
 end
 
 # Position of N_nm in the table of the norms, degree 0 included.

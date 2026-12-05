@@ -109,7 +109,7 @@ end
     # Differentiability w.r.t. the 5 elastic constants
     f = C -> begin
         C_TI = ti_from_constants(C[1], C[2], C[3], C[4], C[5], n_axis)
-        get_array(hill_tensor(ell, C_TI))[3, 3, 3, 3]
+        components(hill_tensor(ell, C_TI))[3, 3, 3, 3]
     end
     grad_C = ForwardDiff.gradient(f, C0)
     @test length(grad_C) == 5
@@ -119,7 +119,7 @@ end
     g = c_axial -> begin
         ell2 = Ellipsoid(1.0, 1.0, c_axial)
         C_TI = ti_from_constants(C0..., n_axis)
-        get_array(hill_tensor(ell2, C_TI))[3, 3, 3, 3]
+        components(hill_tensor(ell2, C_TI))[3, 3, 3, 3]
     end
     dval_dc = ForwardDiff.derivative(g, 0.3)
     @test isfinite(dval_dc)
@@ -130,7 +130,7 @@ end
         C_full = TensND.canonical(ti_from_constants(C0..., n_axis))
         ell2 = Ellipsoid(1.0, 1.0, c_axial)
         P = hill_tensor(ell2, C_full; method = :nestedquadgk, abstol = 1.0e-13, reltol = 1.0e-12)
-        get_array(P)[3, 3, 3, 3]
+        components(P)[3, 3, 3, 3]
     end
     @test isapprox(dval_dc, ForwardDiff.derivative(g_cub, 0.3); rtol = 1.0e-9)
 end
@@ -151,7 +151,7 @@ end
     @test eltype(C_c) <: Complex
     P_c = hill_tensor(ell, C_c; method = :auto)
     @test eltype(P_c) <: Complex
-    @test all(isfinite, get_array(P_c))
+    @test all(isfinite, components(P_c))
 
     # 2. Limit Im → 0 must reproduce the real-modulus result exactly.
     C_r = ti_from_constants(2.179, 0.579, 0.689, 10.345, 1.0, n_axis)
@@ -161,8 +161,8 @@ end
     )
     P_r = hill_tensor(ell, C_r)
     P_0 = hill_tensor(ell, C_0)
-    @test maximum(abs.(real.(get_array(P_0)) .- get_array(P_r))) < 1.0e-14
-    @test maximum(abs.(imag.(get_array(P_0)))) < 1.0e-14
+    @test maximum(abs.(real.(components(P_0)) .- components(P_r))) < 1.0e-14
+    @test maximum(abs.(imag.(components(P_0)))) < 1.0e-14
 end
 
 @testset "Hill TI coaxial — explicit :residues / :decuhr still work on coaxial" begin
@@ -189,7 +189,7 @@ end
     C_iso = TensISO{3}(3 * 30.0, 2 * 18.0)
     C_ti = iso_to_ti(C_iso, n_axis)
     C_full = TensND.canonical(C_iso)
-    canon(P) = get_array(TensND.canonical(P))
+    canon(P) = components(TensND.canonical(P))
     for ω in (1.0e-6, 1.0e-3, 0.9999, 1 - 1.0e-6, 1 + 1.0e-6, 1.0001, 10.0)
         R = canon(hill_tensor(Spheroid(ω), C_full; method = :nestedquadgk, abstol = 1.0e-14, reltol = 1.0e-13))
         for C in (C_ti, C_iso)
@@ -210,13 +210,13 @@ end
     C_full = TensND.canonical(C_TI)
     tight = (abstol = 1.0e-14, reltol = 1.0e-12)
     for ω in (1.0e-5, 1.0e-3)
-        P = get_array(hill_tensor(Spheroid(ω), C_TI))
-        R = get_array(hill_tensor(Spheroid(ω), C_full; method = :nestedquadgk, tight...))
+        P = components(hill_tensor(Spheroid(ω), C_TI))
+        R = components(hill_tensor(Spheroid(ω), C_full; method = :nestedquadgk, tight...))
         @test maximum(abs, P .- R) / maximum(abs, R) < 1.0e-10
     end
     for s in (1.0e-6, 1.0e6), ω in (0.3, 1.0, 3.0)
-        P = get_array(hill_tensor(Spheroid(ω), C_TI))
-        Ps = s .* get_array(hill_tensor(Spheroid(ω), ti_from_constants(s .* (2.179, 0.579, 0.689, 10.345, 1.0)..., n_axis)))
+        P = components(hill_tensor(Spheroid(ω), C_TI))
+        Ps = s .* components(hill_tensor(Spheroid(ω), ti_from_constants(s .* (2.179, 0.579, 0.689, 10.345, 1.0)..., n_axis)))
         @test maximum(abs, Ps .- P) / maximum(abs, P) < 1.0e-13
     end
 end
@@ -234,7 +234,7 @@ end
     for ω in (0.3, 0.999, 3.0), dir in ([0.0, 0, 1, 0, 0], [0.0, 0, 0, 1, 0], [0.0, 0, 0, 0, 1])
         # Canonical components: a prolate spheroid's cubature is returned in
         # the spheroid's own basis.
-        canon(P) = get_array(TensND.canonical(P))
+        canon(P) = components(TensND.canonical(P))
         f = t -> canon(hill_tensor(Spheroid(ω), ti_from_constants((C0 .+ t .* dir)..., n_axis)))
         g = t -> canon(
             hill_tensor(

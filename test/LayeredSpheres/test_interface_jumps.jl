@@ -22,7 +22,7 @@ const LS_IJ = MeanFieldHomogenization.LayeredSpheres
 #  spherical limit.
 # =============================================================================
 
-_iso(A) = TensND.get_data(A)
+_iso(A) = TensND.coefficients(A)
 
 @testset "Interface jumps — a spring-bonded grain is an equivalent grain" begin
     # Under p𝟏 the grain strains by p/3kₛ and the spring opens by p/kₙ, so the
@@ -210,7 +210,7 @@ end
     sphere = LayeredSphere((1.0,), (K₁,); interfaces = (KapitzaInterface(0.1),))
     α_sphere = _iso(gradient_gradient_concentration(sphere, K₁, K₀))[1]
     spheroid = LayeredSpheroid((1.0,), (0.9999,), (K₁,); interfaces = (KapitzaInterface(0.1),), Nseries = 8)
-    A = get_array(gradient_gradient_concentration(spheroid, K₁, K₀))
+    A = components(gradient_gradient_concentration(spheroid, K₁, K₀))
     @test A[1, 1] ≈ α_sphere rtol = 1.0e-4
     @test A[3, 3] ≈ α_sphere rtol = 1.0e-4
 end
@@ -311,12 +311,12 @@ end
     s = layered(Inf)
     ε∞ = TensISO{3}(1.0) + TensISO{3}(0.0, 1.0) ⊡ Tens(Float64[1 0 0; 0 -1 0; 0 0 0])
     fr = ntuple(k -> layer_volume_fraction(s, k), 2)
-    @test get_array(sum(fr[k] * layer_flux_average(s, C₀, ε∞, k) for k in 1:2)) ≈
-        get_array(LS_IJ.flux_gradient_concentration(s, C₀, C₀) ⊡ ε∞) rtol = 1.0e-12
+    @test components(sum(fr[k] * layer_flux_average(s, C₀, ε∞, k) for k in 1:2)) ≈
+        components(LS_IJ.flux_gradient_concentration(s, C₀, C₀) ⊡ ε∞) rtol = 1.0e-12
     # Pointwise: the strain is defined and traceless in the incompressible core;
     # the stress is not a function of it, and says so.
     fields = LayeredSphereFields(s, C₀)
-    ε = get_array(local_gradient(fields, [0.1, 0.2, 0.3], ε∞))
+    ε = components(local_gradient(fields, [0.1, 0.2, 0.3], ε∞))
     @test all(isfinite, ε)
     @test abs(ε[1, 1] + ε[2, 2] + ε[3, 3]) ≤ 1.0e-14
     @test_throws ArgumentError local_flux(fields, [0.1, 0.2, 0.3], ε∞)

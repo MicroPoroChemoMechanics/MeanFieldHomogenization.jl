@@ -225,3 +225,26 @@ function dilute_dual_alv(
     _alg_check("dilute_dual_alv", contribs_compliance, fractions)
     return _alg_dilute_dual(_DenseALV{6}(), C_0, contribs_compliance, fractions)
 end
+
+# ── PCW : single-shape distribution ⇒ algebraically identical to Maxwell ───
+
+"""
+    pcw_alv(C_0, contribs, fractions; H_dist) -> Matrix
+
+The scheme of [ponte1995](@citet) for viscoelastic homogenization, in
+single-distribution-shape form.  The formula is algebraically
+identical to [`maxwell_alv`](@ref) ; the only difference is that the
+Hill kernel `H_dist` is computed against the **distribution shape**
+stored in `rve.distribution_shape`, not against any individual phase.
+
+Use [`homogenize_alv`](@ref) with `scheme = PonteCastanedaWillis()` —
+the dispatcher reads the RVE's distribution shape and forwards here.
+"""
+function pcw_alv(
+        C_0::AbstractMatrix,
+        contribs::AbstractVector{<:AbstractMatrix},
+        fractions::AbstractVector;
+        H_dist::AbstractMatrix
+    )
+    return maxwell_alv(C_0, contribs, fractions; H_0 = H_dist)
+end

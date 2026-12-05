@@ -70,7 +70,7 @@ end
     )
 
     # TensISO{3}(α, β) = α 𝕁 + β 𝕂 with α = 3k, β = 2μ: :k and :μ are the moduli,
-    # :α and :β (and the indices 1, 2 of get_data) the stored coefficients.
+    # :α and :β (and the indices 1, 2 of coefficients) the stored coefficients.
     @test get_param(rve, property(:I, :C, :bulk)) ≈ 20.0
     @test get_param(rve, property(:I, :C, :k)) ≈ 20.0
     @test get_param(rve, property(:I, :C, :shear)) ≈ 10.0

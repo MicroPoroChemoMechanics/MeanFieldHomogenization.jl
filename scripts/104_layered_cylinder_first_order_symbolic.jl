@@ -39,8 +39,8 @@ using LinearAlgebra
 # the cylindrical chart, which `tensor_at` gives in the coordinate system:
 
 Cyl = coorsys_cylindrical()
-r, θ, z = get_coords(Cyl)
-𝐞ʳ, 𝐞ᶿ, 𝐞ᶻ = unitvec(Cyl)
+r, θ, z = coordinates(Cyl)
+𝐞ʳ, 𝐞ᶿ, 𝐞ᶻ = unit_vectors(Cyl)
 fn(name) = SymFunction(name, positive = true)(r)
 k, l, m, n, p = fn("k"), fn("l"), fn("m"), fn("n"), fn("p")
 ℂ = tensor_at(ChartTens(ti_from_constants(k, l, m, n, p, (0, 0, 1); form = :hill), CylindricalChart()), Cyl)

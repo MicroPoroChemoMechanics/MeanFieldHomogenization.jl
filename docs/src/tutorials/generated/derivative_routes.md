@@ -99,7 +99,7 @@ coefficients ``(\ell_1, \ell_2, \ell_3 = \ell_4, \ell_5, \ell_6)``.
 ````@example derivative_routes
 n = TensND.normalize([0.0, 1.0, 1.0])
 T = first(TensND.project(C_I, :TI, n))
-ℓ = TensND.get_data(T)
+ℓ = TensND.coefficients(T)
 names = (:ℓ₁, :ℓ₂, :ℓ₃, :ℓ₅, :ℓ₆)
 ∂ℓ = [∂(property(:I, :C, s; symmetry = (:TI, n))) for s in names]
 for (r, s) in enumerate(names)
@@ -113,7 +113,7 @@ and the chain rule between the two classes gives ``\partial f/\partial k``
 a third time:
 
 ````@example derivative_routes
-dℓ_dk = ForwardDiff.derivative(k -> collect(TensND.get_data(first(TensND.project(iso_stiffness(k, 30.0), :TI, n)))), 40.0)
+dℓ_dk = ForwardDiff.derivative(k -> collect(TensND.coefficients(first(TensND.project(iso_stiffness(k, 30.0), :TI, n)))), 40.0)
 @printf "∂f/∂k = Σ ∂f/∂ℓᵣ ∂ℓᵣ/∂k = %.12f\n" sum(∂ℓ .* dℓ_dk)
 ````
 

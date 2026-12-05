@@ -229,7 +229,7 @@ function _arc_compliance(::Val{:analytical}, crack, C₀, _)
 end
 
 function _arc_resistivity(::Val{:analytical}, crack, K₀, _)
-    k₀ = first(TensND.get_data(K₀))
+    k₀ = first(TensND.coefficients(K₀))
     R, α = crack.R, crack.α
     T = promote_type(typeof(k₀), typeof(R), typeof(α))
     c = cos(α)

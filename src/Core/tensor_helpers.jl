@@ -3,8 +3,9 @@
 #
 #  Low-level helpers for 4th-order tensor assembly and simple utilities
 #  (Kronecker delta, static arrays filled entry by entry, the fill of the
-#  eight entries a symmetric tensor shares), and the reading of a property of
-#  the plane as an isotropic tensor.  Shared by every sub-module.
+#  eight entries a symmetric tensor shares), the reading of a property of
+#  the plane as an isotropic tensor, and the refusal of an anisotropic
+#  reference by the solutions written for an isotropic one.  Shared by every sub-module.
 # =============================================================================
 
 """
@@ -24,6 +25,22 @@ Kronecker delta ``\\delta_{ij}`` in element type `T` — returns `one(T)` when
 # `primal(x)`, the value under every level of dual numbers, is TensND's, and so
 # are the inferred constructors from a component array (`static_tens`,
 # `symmetric_tens`) that every Hill tensor is built with.
+
+# The way out most refusals of an anisotropic reference point to.
+const _ISO_REMEDY = "Register the phase with `symmetrize = IsoSymmetrize()`, or give an isotropic reference."
+
+"""
+    _require_isotropic(P, who, what = "reference medium", remedy = _ISO_REMEDY) -> P
+
+Return `P` when it is isotropic by its type (a `TensISO`), and otherwise throw
+an `ArgumentError` saying that `who` needs an isotropic `what`, with the class
+it received and the `remedy`. The one refusal of the inclusions and expansions
+whose solution is written for an isotropic medium.
+"""
+_require_isotropic(P::TensND.TensISO, who, what = "", remedy = "") = P
+_require_isotropic(P, who, what = "reference medium", remedy = _ISO_REMEDY) = throw(
+    ArgumentError("$who needs an isotropic $what (a TensISO), got a $(nameof(typeof(P))). $remedy")
+)
 
 """
     _fill_sym4!(A, i, j, k, l, v)

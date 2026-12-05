@@ -2,7 +2,7 @@
 #  test_random_bases.jl — results do not depend on the basis a tensor is
 #  written in.
 #
-#  `get_array(t)`, `t[i, j]` and `mandel(t)` read a TensND tensor in its own basis.
+#  `components(t)`, `t[i, j]` and `mandel(t)` read a TensND tensor in its own basis.
 #  Structured tensors (`TensISO`, `TensTI`, …) answer in the canonical one, so
 #  code tested with them only looks right, and is wrong as soon as a `Tens`
 #  written in a rotated basis reaches it: an anisotropic Hill tensor, `tens_IA`,
@@ -52,7 +52,7 @@ _mrb_spd4(rng) = Array(canonical_components(rand(rng, Tens{4, 3}; definite = tru
         Pr = _mrb_canon(hill_tensor(ell, _mrb_rotated(K, R)))
         @test Pr ≈ Pc
         # Reference: the shape tensor assembled in canonical coordinates.
-        Re = Matrix(TensND.vecbasis(ell.basis, :cov))
+        Re = Matrix(TensND.basis_vectors(ell.basis, :cov))
         A = Re * Diagonal(collect(ell.semi_axes)) * transpose(Re)
         @test Pc ≈ _MRB.Conductivity._hill_order2_aniso(A, K)
     end
@@ -124,7 +124,7 @@ _mrb_spd4(rng) = Array(canonical_components(rand(rng, Tens{4, 3}; definite = tru
         @test _MRB.FiniteElements._to_local4(_mrb_rotated(P, R), L) ≈ ref
         M = Matrix(mandel(rand(rng, Tens{4, 3})))           # symmetric, of either sign
         G = _MRB.FiniteElements._from_local66(M, L)
-        @test _mrb_canon(G) ≈ _mrb_in_frame(TensND.get_array(TensND.from_mandel(M)), transpose(L))
+        @test _mrb_canon(G) ≈ _mrb_in_frame(TensND.components(TensND.from_mandel(M)), transpose(L))
     end
 
     @testset "self-consistent residual and differential state" begin

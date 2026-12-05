@@ -88,10 +88,10 @@ end
 
 function _extract_kμ(C::TensND.AbstractTens)
     if C isa TensND.TensISO{4, 3}
-        α, β = TensND.get_data(C)
+        α, β = TensND.coefficients(C)
         return max(α / 3, 0.0), max(β / 2, 0.0)
     end
-    a = TensND.get_array(C)
+    a = TensND.components(C)
     K = sum(a[i, i, j, j] for i in 1:3, j in 1:3) / 9
     full = sum(a[i, j, i, j] for i in 1:3, j in 1:3)
     μ = (full - 3 * K) / 10

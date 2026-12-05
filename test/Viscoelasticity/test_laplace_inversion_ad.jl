@@ -85,7 +85,7 @@ end
 @testset "tensor-valued transform, differentiated" begin
     Cstar(θ, p) = TensISO{3}(3 * Rstar(θ, p), 2 * Rstar(θ, p) / 2)
     g = ForwardDiff.gradient(
-        θ -> TensND.get_data(inverse_carson(p -> Cstar(θ, p), t0, FixedTalbot(24)))[1],
+        θ -> TensND.coefficients(inverse_carson(p -> Cstar(θ, p), t0, FixedTalbot(24)))[1],
         θ0
     )
     want = 3 * ForwardDiff.gradient(θ -> Rtime(θ, t0), θ0)

@@ -209,7 +209,7 @@ layer_inverse_property_average(cyl::LayeredCylinder, ::TensND.AbstractTens{O, 3}
 # `TensTI` would compare their axes at run time.)
 function _coaxial_average(cyl::LayeredCylinder{T, N}, tensors::Tuple) where {T, N}
     f = _layer_fractions(cyl)
-    data = reduce((x, y) -> x .+ y, ntuple(k -> f[k] .* TensND.get_data(tensors[k]), Val(N)))
+    data = reduce((x, y) -> x .+ y, ntuple(k -> f[k] .* TensND.coefficients(tensors[k]), Val(N)))
     return _rebuild_ti(first(tensors), data, cyl.axis)
 end
 _rebuild_ti(::TensND.TensTI{4}, ℓ, axis) = TensND.TensTI{4}(ℓ..., axis)

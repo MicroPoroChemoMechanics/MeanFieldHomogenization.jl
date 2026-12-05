@@ -102,7 +102,7 @@ end
     nn(n) = Tens(n * transpose(n))
     α = sum(ρ * nn(n) for n in normals)
     β = sum(ρ * (nn(n) ⊗ nn(n)) for n in normals)
-    ref = _km(h * (1 - ν₀ / 2) / (1 + δ_f) * ((α ⊗ α) / tr(get_array(α)) - β))
+    ref = _km(h * (1 - ν₀ / 2) / (1 + δ_f) * ((α ⊗ α) / tr(components(α)) - β))
     @test _rel(S_hf - S_lf, ref) < 1.0e-3
 end
 

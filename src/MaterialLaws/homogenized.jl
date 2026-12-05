@@ -135,8 +135,7 @@ _reference_strain(law) = hasproperty(law.p, :ε₀) ? float(law.p.ε₀) : 1.0e-
 function _secant_rve(p, y)
     return foldl(keys(p.laws); init = p.rve) do rve, φ
         s = secant_moduli(p.laws[φ], y[φ])
-        rve = Schemes.set_param(rve, Schemes.PropertyParameter(φ, :C, :k), s.k)
-        Schemes.set_param(rve, Schemes.PropertyParameter(φ, :C, :μ), s.μ)
+        Schemes.cell_set_property(rve, φ, :C, TensND.TensISO{3}(3 * s.k, 2 * s.μ))
     end
 end
 
@@ -155,7 +154,8 @@ function _nh_residual(y, g, prev, Δt, p)
     rve = _secant_rve(p, y)
     φs = keys(p.laws)
     T = _nh_type(p, g.ε, y)
-    return NamedTuple{φs}(map(φ -> convert(T, y[φ] - _phase_strain(p.method, rve, p, φ, g.ε, T))::T, φs))
+    ε̄ = _phase_strains(p.method, rve, p, g.ε, T)
+    return NamedTuple{φs}(map(φ -> convert(T, y[φ] - ε̄[φ])::T, φs))
 end
 
 # The element type of a cell's stiffnesses and amounts.
@@ -165,12 +165,19 @@ _cell_numeric(rve) = mapreduce(φ -> eltype(Schemes.phase_property(rve, φ, :C))
 # their starting values (the secant moduli of a law may not exist at zero).
 _nh_at_rest(g, prev, Δt, p) = iszero(g.ε)
 
-function _phase_strain(::ClassicalSecant, rve, p, φ, ε, ::Type)
-    A = Schemes.concentration_tensors(rve, p.scheme, :C).strain[φ]
-    return equivalent_strain(_mandel(A) * ε)
+# The effective strains of the nonlinear phases, by name. The concentration
+# tensors of the comparison composite are those of one homogenization.
+function _phase_strains(::ClassicalSecant, rve, p, ε, ::Type)
+    A = Schemes.concentration_tensors(rve, p.scheme, :C).strain
+    return map(φ -> equivalent_strain(_mandel(A[φ]) * ε), _names(p.laws))
 end
 
 # ε_eq² = ⅔ εᵈ:εᵈ, whose mean over the phase is the second moment along 𝕂
 # (Kreher's theorem, `Schemes/second_moments.jl`). `T` is the number type of the step.
-_phase_strain(::ModifiedSecant, rve, p, φ, ε, ::Type{T}) where {T} =
-    sqrt(2 * Schemes.moment_along(rve, p.scheme, φ, TensND.from_mandel(ε), TensND.TensISO{3}(0, 1), T) / 3)
+function _phase_strains(::ModifiedSecant, rve, p, ε, ::Type{T}) where {T}
+    E, 𝕂 = TensND.from_mandel(ε), TensND.TensISO{3}(0, 1)
+    return map(φ -> sqrt(2 * Schemes.moment_along(rve, p.scheme, φ, E, 𝕂, T) / 3), _names(p.laws))
+end
+
+# The names of a tuple of laws, as a named tuple indexed by themselves.
+_names(laws::NamedTuple{φs}) where {φs} = NamedTuple{φs}(φs)

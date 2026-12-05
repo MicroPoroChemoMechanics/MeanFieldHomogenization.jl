@@ -50,7 +50,7 @@ const LD = LayeredALVLayersData
     Id = Matrix(1.0I, n, n)
     C₀ = TensISO{3}(3.0, 1.0)
     C = (TensISO{3}(6.0, 2.0), TensISO{3}(9.0, 3.0), TensISO{3}(4.0, 1.5))
-    blocks(A) = iso_blocks_from_params((TensND.get_data(A) .* Ref(Id))...)
+    blocks(A) = iso_blocks_from_params((TensND.coefficients(A) .* Ref(Id))...)
     for interfaces in (
             (PerfectInterface(), PerfectInterface(), PerfectInterface()),
             (SpringInterface(5.0, 2.0), SpringInterface(8.0, 3.0), SpringInterface(4.0, 6.0)),
@@ -203,7 +203,7 @@ end
         )
         s = LayeredSphere((0.5, 0.8, 1.0), K; interfaces)
         ref = heaviside_law(K₀)
-        scalar(A) = TensND.get_data(A)[1]
+        scalar(A) = TensND.coefficients(A)[1]
         for k in 1:3
             for external in (false, true), internal in (false, true)
                 @test gradient_gradient_concentration_alv(s, ref, times; layer = k, external, internal) ≈
@@ -304,12 +304,12 @@ end
     e = LayeredSphere(radii, (TensISO{3}(5.0), Z, TensISO{3}(1.0), TensISO{3}(3.0)); interfaces)
     Id = Matrix(1.0I, 3n, 3n)
     @test gradient_gradient_concentration_alv(e, heaviside_law(K₀), times) ≈
-        TensND.get_data(gradient_gradient_concentration(e, K₀, K₀))[1] .* Id atol = 1.0e-13
+        TensND.coefficients(gradient_gradient_concentration(e, K₀, K₀))[1] .* Id atol = 1.0e-13
     @test property_contribution_alv(e, heaviside_law(K₀), times) ≈
-        TensND.get_data(MeanFieldHomogenization.property_contribution(e, K₀))[1] .* Id atol = 1.0e-13
+        TensND.coefficients(MeanFieldHomogenization.property_contribution(e, K₀))[1] .* Id atol = 1.0e-13
     for k in 1:4
         @test gradient_gradient_concentration_alv(e, heaviside_law(K₀), times; layer = k, external = true) ≈
-            TensND.get_data(gradient_gradient_concentration(e, K₀; layer = k, external = true))[1] .* Id atol = 1.0e-13
+            TensND.coefficients(gradient_gradient_concentration(e, K₀; layer = k, external = true))[1] .* Id atol = 1.0e-13
     end
     # An impermeable core and an impermeable shell further out.
     two = LayeredSphere(radii, (Z, LD.K2, Z, LD.K3); interfaces)

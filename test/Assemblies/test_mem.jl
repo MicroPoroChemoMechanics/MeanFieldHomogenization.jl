@@ -306,3 +306,18 @@ end
         @test maximum(Ts) - minimum(Ts) < 1.0e-6
     end
 end
+
+@testset "conduction: the derivative along the center of a particle" begin
+    base = ParticleAssembly(; boundary = MixedBC(3.0))
+    add_matrix!(base, Dict(:K => _MEM_K0))
+    add_particle!(base, :p1, [-0.6, 0.0, 0.0], Ellipsoid(0.4), Dict(:K => TensISO{3}(12.0)))
+    add_particle!(base, :p2, [0.6, 0.1, 0.0], Ellipsoid(0.4), Dict(:K => TensISO{3}(0.1)))
+    k(x) = TensND.canonical_components(homogenize(set_param(base, center_param(:p2, 1), x), MultipoleExpansion(; nmax = 2), :K))
+    x₀, h = 0.6, 1.0e-5
+    dk = ForwardDiff.derivative(k, x₀)
+    @test all(isfinite, dk) && maximum(abs, dk) > 0
+    @test dk ≈ (k(x₀ + h) - k(x₀ - h)) / 2h rtol = 1.0e-6 atol = 1.0e-10
+    # The center keeps one element type.
+    moved = set_param(base, center_param(:p2, 1), ForwardDiff.Dual(x₀, 1.0))
+    @test eltype(particle_center(moved, :p2)) <: ForwardDiff.Dual
+end

@@ -202,7 +202,7 @@ end
         # exact `0`, `0`, `1` — not `0.0`, `0.0`, `1.0`
         @test all(x -> x.is_Integer, TensND.axis(C))
 
-        a = get_array(C)
+        a = components(C)
         @test iszero(simplify(a[2, 3, 2, 3] - mu_A * mu_B / (f * mu_B + (1 - f) * mu_A)))
         # …and the user-visible symptom itself: no float in the printed form.
         @test !occursin("1.0", string(simplify(a[2, 3, 2, 3])))
@@ -237,10 +237,10 @@ end
         # content of frame covariance, and it holds symbolically.
         @test all(
             iszero,
-            simplify.(collect(TensND.get_data(C)) .- collect(TensND.get_data(C0)))
+            simplify.(collect(TensND.coefficients(C)) .- collect(TensND.coefficients(C0)))
         )
         # …and the frame really is an orthonormal, right-handed one about `n`.
-        R = Matrix(TensND.vecbasis(laminate_basis(lam), :cov))
+        R = Matrix(TensND.basis_vectors(laminate_basis(lam), :cov))
         @test all(iszero, simplify.(R' * R - LinearAlgebra.I))
         @test iszero(simplify(LinearAlgebra.det(R) - 1))
         @test all(iszero, simplify.(collect(TensND.axis(C)) .- R[:, 3]))
@@ -323,7 +323,7 @@ end
     # `tsimplify` on the difference of two tensors: exact zero on every
     # canonical coefficient. (It used to be a silent no-op on structured
     # tensors — see the TensND v0.4.0 changelog.)
-    zero_tens(X) = all(iszero, TensND.get_data(tsimplify(X)))
+    zero_tens(X) = all(iszero, TensND.coefficients(tsimplify(X)))
 
     A = gradient_gradient_concentration(lam, :A)
     C_A = TensISO{3}(3κ₁, 2μ₁)

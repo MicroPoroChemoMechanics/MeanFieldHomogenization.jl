@@ -505,8 +505,8 @@ using MeanFieldHomogenization, TensND, LinearAlgebra, Printf
 x = [0.8, -0.3]
 C = iso_stiffness(Val(2), 5.0, 2.0)                  # bulk and shear moduli of the plane
 Cg = Tens(canonical_components(C))                    # the same stiffness, its class forgotten
-Γ₀ = get_array(green_operator_iso(C, x))
-norm(get_array(green_operator_aniso(Cg, x)) - Γ₀) / norm(Γ₀)
+Γ₀ = components(green_operator_iso(C, x))
+norm(components(green_operator_aniso(Cg, x)) - Γ₀) / norm(Γ₀)
 ```
 
 **The quadrature.** A Gauss–Legendre rule of ``N`` nodes on
@@ -519,7 +519,7 @@ between its axes, against 96 nodes:
 
 ```@example thinteraction
 C₀ = TensOrtho(40.0, 6.0, 2.5, 3.0, Basis(0.37))       # C₁₁₁₁, C₂₂₂₂, C₁₁₂₂, C₁₂₁₂, frame at 0.37 rad
-Γ(nodes) = get_array(green_operator_aniso(C₀, x; nodes))
+Γ(nodes) = components(green_operator_aniso(C₀, x; nodes))
 Γ₉₆ = Γ(96)
 for nodes in (8, 16, 32, 48)
     @printf "%2d nodes   relative error %.1e\n" nodes norm(Γ(nodes) - Γ₉₆) / norm(Γ₉₆)

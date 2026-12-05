@@ -157,7 +157,7 @@ green_operator_iso(K₀::TensND.TensISO{2, 3}, x::AbstractVector) =
     TensND.Tens(_green_operator_iso(K₀, x))
 
 function _green_operator_iso(K₀::TensND.TensISO{2, 3}, x::AbstractVector)
-    return _green_operator_iso_order2(first(TensND.get_data(K₀)), x)
+    return _green_operator_iso_order2(first(TensND.coefficients(K₀)), x)
 end
 
 function _green_operator_iso_order2(σ₀, x::AbstractVector)
@@ -191,7 +191,7 @@ green_operator_iso(K₀::TensND.TensISO{2, 2}, x::AbstractVector) =
     TensND.Tens(_green_operator_iso(K₀, x))
 
 function _green_operator_iso(K₀::TensND.TensISO{2, 2}, x::AbstractVector)
-    return _green_operator_iso_order2_2d(first(TensND.get_data(K₀)), x)
+    return _green_operator_iso_order2_2d(first(TensND.coefficients(K₀)), x)
 end
 
 function _green_operator_iso_order2_2d(σ₀, x::AbstractVector)

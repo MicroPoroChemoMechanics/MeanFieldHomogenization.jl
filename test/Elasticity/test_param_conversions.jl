@@ -23,7 +23,7 @@ using LinearAlgebra
     @test C isa TensND.TensISO{4}
 
     # C = 3k·𝕁 + 2μ·𝕂: the raw coefficients are (3k, 2μ).
-    @test collect(TensND.get_data(C)) ≈ [3k, 2mu]
+    @test collect(TensND.coefficients(C)) ≈ [3k, 2mu]
 
     k_back, mu_back = k_mu(C)
     @test k_back ≈ k

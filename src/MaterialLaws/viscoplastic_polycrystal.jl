@@ -45,7 +45,7 @@ function PowerLawCrystal(; γ̇₀, τ₀, n, lattice::Symbol = :fcc, frame::Ten
     τ₀ > 0 || throw(DomainError(τ₀, "PowerLawCrystal: the reference shear stress must be positive"))
     n ≥ 1 || throw(DomainError(n, "PowerLawCrystal: the exponent n must be at least 1"))
     systems = slip_systems(lattice)
-    P = SMatrix{6, length(systems)}(_schmid_matrix(systems, SMatrix{3, 3}(TensND.vecbasis(frame))))
+    P = SMatrix{6, length(systems)}(_schmid_matrix(systems, SMatrix{3, 3}(TensND.basis_vectors(frame))))
     return PowerLawCrystal(P, promote(γ̇₀, τ₀, n)...)
 end
 

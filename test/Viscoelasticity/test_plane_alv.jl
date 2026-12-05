@@ -99,7 +99,7 @@ end
     ref = MeanFieldHomogenization.Core.isotropify(C)
     @test canonical_components(operator_value(iso, 2, 2)) ≈ canonical_components(ref) rtol = 1.0e-14
     iso2 = MeanFieldHomogenization.Viscoelasticity._iso_part2(VolterraOperator(Tens([3.0 0.4; 0.4 2.0]), PA_TIMES))
-    @test only(TensND.get_data(operator_value(iso2, 2, 2))) ≈ 2.5
+    @test only(TensND.coefficients(operator_value(iso2, 2, 2))) ≈ 2.5
 end
 
 @testset "VolterraOperator of the plane: symbolic moduli" begin
@@ -113,7 +113,7 @@ end
     @test num(J_long[2, 2]) ≈ 2 / (3.0 + 1.5)
     @test num(J_shear[2, 2]) ≈ 2 / 1.5
     @test iszero(num(J_long[2, 1]))
-    @test num(only(TensND.get_data(operator_value(inv(R), 2, 2))[1:1])) ≈ 1 / 3.0
+    @test num(only(TensND.coefficients(operator_value(inv(R), 2, 2))[1:1])) ≈ 1 / 3.0
 end
 
 # ── Homogenization of cells of the plane ─────────────────────────────────────
@@ -166,7 +166,7 @@ end
 # A kernel proportional to φ(t, t′): an aging Maxwell-like relaxation function.
 pa_φ(t, tp) = exp(-(t - tp) / (1 + tp))
 # Young's modulus of a stiffness of the plane read as a sheet: 4kμ/(k + μ), k = α/2, μ = β/2.
-pa_sheet_modulus(C::TensISO{4, 2}) = ((α, β) = TensND.get_data(C); k = α / 2; μ = β / 2; 4k * μ / (k + μ))
+pa_sheet_modulus(C::TensISO{4, 2}) = ((α, β) = TensND.coefficients(C); k = α / 2; μ = β / 2; 4k * μ / (k + μ))
 
 @testset "homogenize_alv on a cell of the plane: holes in a proportional kernel" begin
     f = 0.1

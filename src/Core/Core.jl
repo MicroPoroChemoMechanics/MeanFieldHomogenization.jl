@@ -39,6 +39,7 @@ module Core
 using LinearAlgebra
 using StaticArrays
 using TensND
+import TensND: dimension   # one function for tensors, bases and inclusions
 using QuadGK
 using OrdinaryDiffEqTsit5: ODEProblem, Tsit5, solve
 using ForwardDiff
@@ -84,7 +85,7 @@ export is_homogeneous_inclusion
 
 # Traits — algorithms
 export AbstractAlgorithm, Analytical, Residue, DECUHR, NestedQuadGK,
-    CylinderQuadrature, Multipole, Auto
+    CylinderQuadrature, Multipole
 
 # Traits — material symmetry
 export MaterialSymmetry, IsotropicSym, TransverselyIsotropicSym,

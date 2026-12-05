@@ -165,7 +165,7 @@ fields = LayeredSphereFields(sphere, C₀)
 
 local_gradient(fields, [0.0, 0.0, 0.6], ε∞)  # at a point, Cartesian
 local_flux(fields, 0.6, 0.0, 0.0, ε∞)    # or spherical, r θ φ
-get_layer(sphere, 0.6)                     # which layer that radius is in
+layer_index(sphere, 0.6)                     # which layer that radius is in
 ```
 
 with `local_displacement`, `local_temperature`, `local_gradient`, `local_flux`
@@ -255,7 +255,7 @@ Eₜ, Eᵣ, νₜ, νᵣₜ, Gᵣₜ = ti_constants(shell.pattern; form = :engin
 ```@example manlayered_forms
 same = radial_ti(chart, Eₜ, Eᵣ, νₜ, νᵣₜ, Gᵣₜ; form = :engineering, role = :stiffness)
 core, C₀ = iso_stiffness(40.0, 20.0), iso_stiffness(10.0, 6.0)
-contribution(layer) = TensND.get_data(property_contribution(LayeredSphere((0.6, 1.0), (core, layer)), C₀, C₀))
+contribution(layer) = TensND.coefficients(property_contribution(LayeredSphere((0.6, 1.0), (core, layer)), C₀, C₀))
 contribution(shell), contribution(same)
 ```
 

@@ -273,7 +273,7 @@ closed form of the penny-shaped crack and the Galerkin solution of the
 using TensND, LinearAlgebra
 
 C₀ = iso_stiffness_E_nu(10.0, 0.3)
-relative_error(B, Bref) = norm(get_array(B) - get_array(Bref)) / norm(get_array(Bref))
+relative_error(B, Bref) = norm(components(B) - components(Bref)) / norm(components(Bref))
 cases = (
     ("disk", Disk(1.0), cod_tensor(PennyCrack(1.0), C₀)),
     ("ring", Annulus(1.0, 0.5), cod_tensor(AnnularCrack(1.0, 0.5), C₀; method = :opening)),
@@ -351,7 +351,7 @@ used for elliptic cracks assumes it is, and is exact only in the limits
 ```@example gausscrack
 crack = PlanarCrack(Disk(1.0); n = 32)
 stiffness = 10.0 .^ range(-1, 2; length = 7)
-Bnn(B) = get_array(B)[3, 3]
+Bnn(B) = components(B)[3, 3]
 exact = [Bnn(cod_tensor(crack, C₀; K_interface = TensISO{3}(K))) for K in stiffness]
 cap = [Bnn(cod_tensor(PennyCrack(1.0), C₀; K_interface = TensISO{3}(K))) for K in stiffness]
 plot(stiffness, [exact cap]; xscale = :log10, marker = :circle, xlabel = "interface stiffness K",

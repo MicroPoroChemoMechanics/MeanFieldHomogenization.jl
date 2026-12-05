@@ -40,7 +40,7 @@ end
 # *own*-basis components, and a scheme fed rotated crack families returns an
 # estimate carried in a rotated basis — comparing raw components across
 # orientations (or against another code) is meaningless without this.
-_global(C) = get_array(TensND.express(C, CANON_SCO))
+_global(C) = components(TensND.express(C, CANON_SCO))
 
 _major_asym(C) = (A = _global(C); maximum(abs, A - permutedims(A, (3, 4, 1, 2))))
 
@@ -151,10 +151,10 @@ end
     @test sym(S1) ≈ S1 atol = 1.0e-14   # idempotent
     # The projection preserves the major-symmetric part it started from.
     Aexp = (A + permutedims(A, (3, 4, 1, 2))) / 2
-    @test get_array(S1) ≈ Aexp atol = 1.0e-12
+    @test components(S1) ≈ Aexp atol = 1.0e-12
 
     # 2nd-order (conductivity) counterpart.
     K = Tens([1.0 * i + 2.0 * j for i in 1:3, j in 1:3])
     KS = sym(K)
-    @test get_array(KS) ≈ [(3.0 * (i + j)) / 2 for i in 1:3, j in 1:3] atol = 1.0e-12
+    @test components(KS) ≈ [(3.0 * (i + j)) / 2 for i in 1:3, j in 1:3] atol = 1.0e-12
 end

@@ -47,9 +47,9 @@ end
     @test biot_modulus(CS_PORO, B, φ) ≈ 1 / invM
 
     # The RVE convenience layer must agree exactly (matrix = solid phase).
-    @test get_array(biot_tensor(rve, C_hom)) == get_array(B)
+    @test components(biot_tensor(rve, C_hom)) == components(B)
     par = poroelastic_parameters(rve, C_hom, φ)
-    @test get_array(par.B) == get_array(B)
+    @test components(par.B) == components(B)
     @test par.inverse_modulus == invM
     @test par.modulus == 1 / invM
 end
@@ -57,7 +57,7 @@ end
 @testset "limits of the Biot tensor" begin
     # A homogeneous medium has no pore space: B = 0.
     B_hom = biot_tensor(CS_PORO, CS_PORO)
-    @test maximum(abs, get_array(B_hom)) < 1.0e-14
+    @test maximum(abs, components(B_hom)) < 1.0e-14
 
     # A vanishing drained stiffness gives B = δ.
     B_soft = biot_tensor(TensISO{3}(1.0e-14, 1.0e-14), CS_PORO)
@@ -117,7 +117,7 @@ end
     @test k_u ≈ k_hom + M * b^2 rtol = 1.0e-12
 
     Bsk = skempton_tensor(C_hom, B, M)
-    S_scalar = tr(get_array(Bsk))
+    S_scalar = tr(components(Bsk))
     @test S_scalar ≈ M * b / k_u rtol = 1.0e-10
 
     # Independent cross-check of the whole chain (b → 1/M → k_u → Skempton)
@@ -238,4 +238,16 @@ end
         return biot_tensor(homogenize(rve, MoriTanaka()), CS_PORO)[1, 1]
     end
     @test ForwardDiff.derivative(b_of_φ, φ) > 0
+end
+
+@testset "poroelastic parameters of a cell: the fluid modulus goes through" begin
+    C_s = TensISO{3}(3 * 40.0, 2 * 25.0)
+    rve = RVE()
+    add_phase!(rve, :S, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
+    add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => 0 * C_s); fraction = 0.2)
+    C_hom = homogenize(rve, MoriTanaka(), :C)
+    direct = poroelastic_parameters(C_hom, C_s, 0.2; k_f = 2.2)
+    from_cell = poroelastic_parameters(rve, C_hom, 0.2; k_f = 2.2)
+    @test from_cell.inverse_modulus == direct.inverse_modulus
+    @test from_cell.inverse_modulus > poroelastic_parameters(rve, C_hom, 0.2).inverse_modulus
 end

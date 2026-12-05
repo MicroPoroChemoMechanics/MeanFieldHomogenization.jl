@@ -48,7 +48,7 @@ const νm = 0.3
 const Em = 1.0
 const C₀ = iso_stiffness(Em / (3 * (1 - 2νm)), Em / (2 * (1 + νm)))
 
-diag3(B) = diag(Matrix(get_array(B)))
+diag3(B) = diag(Matrix(components(B)))
 
 # ## The mesh
 #

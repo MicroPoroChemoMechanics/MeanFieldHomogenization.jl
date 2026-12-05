@@ -37,8 +37,8 @@ using LinearAlgebra
 # from these moduli and `tensor_at` gives it in the coordinate system:
 
 Cyl = coorsys_cylindrical()
-r, θ, z = get_coords(Cyl)
-𝐞ʳ, 𝐞ᶿ, 𝐞ᶻ = unitvec(Cyl)
+r, θ, z = coordinates(Cyl)
+𝐞ʳ, 𝐞ᶿ, 𝐞ᶻ = unit_vectors(Cyl)
 fn(name) = SymFunction(name, positive = true)(r)
 n, l, k, m, p = fn("n"), fn("l"), fn("k"), fn("m"), fn("p")
 ℂ = tensor_at(radial_ti(CylindricalChart(); n, l, k, m, p), Cyl)
@@ -208,7 +208,7 @@ function closed_form(b, R)
     return -2k_m * (S \ [0, 0, R, k_m])[4] / R^2
 end
 coated = LayeredCylinder((1.0, R), (TensISO{3}(k_c), r -> TensISO{3}(k_s * r^b)))
-first(TensND.get_data(property_contribution(coated, TensISO{3}(k_m)))), closed_form(b, R)
+first(TensND.coefficients(property_contribution(coated, TensISO{3}(k_m)))), closed_form(b, R)
 
 # ## 6. A wound coating
 #

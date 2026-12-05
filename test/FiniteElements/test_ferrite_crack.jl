@@ -34,7 +34,7 @@ using LinearAlgebra
     C₀_fe = iso_stiffness(E_fe / (3 * (1 - 2ν_fe)), E_fe / (2 * (1 + ν_fe)))
 
     a_fe = 1.0
-    diag3(B) = diag(Matrix(get_array(B)))
+    diag3(B) = diag(Matrix(components(B)))
 
     # One coarse and one finer penny crack, reused across the testsets so the
     # meshes are built once.
@@ -112,8 +112,8 @@ using LinearAlgebra
         N = property_contribution(crack6, C₀_fe)
         @test N ≈ -(C₀_fe ⊡ H ⊡ C₀_fe)
         Hb, Nb = MeanFieldHomogenization.inverse_and_property_contribution(crack6, C₀_fe)
-        @test get_array(Hb) == get_array(H)
-        @test get_array(Nb) == get_array(N)
+        @test components(Hb) == components(H)
+        @test components(Nb) == components(N)
 
         ε = 0.05
         @test delta_inverse_property(crack6, H, ε) ≈ ((4π / 3) * ε * H)
@@ -135,10 +135,10 @@ using LinearAlgebra
         # point being that the *plumbing* is identical, not that a coarse mesh
         # is exact.
         for scheme in (Dilute(), DiluteDual(), MoriTanaka())
-            Cfe = get_array(chom(crack6, scheme))[1, 1, 1, 1]
-            Can = get_array(chom(ana, scheme))[1, 1, 1, 1]
+            Cfe = components(chom(crack6, scheme))[1, 1, 1, 1]
+            Can = components(chom(ana, scheme))[1, 1, 1, 1]
             @test Cfe ≈ Can rtol = 0.02
-            @test Cfe < get_array(C₀_fe)[1, 1, 1, 1]     # cracks soften
+            @test Cfe < components(C₀_fe)[1, 1, 1, 1]     # cracks soften
         end
 
         # Orientation averaging is applied by the scheme, after `cod_tensor`.
@@ -185,7 +185,7 @@ using LinearAlgebra
         )
         C_sc = homogenize(rve_iso, SelfConsistent(), :C)
         @test C_sc isa TensND.TensISO
-        @test get_array(C_sc)[1, 1, 1, 1] < get_array(C₀_fe)[1, 1, 1, 1]
+        @test components(C_sc)[1, 1, 1, 1] < components(C₀_fe)[1, 1, 1, 1]
     end
 
     @testset "constructor guard rails" begin

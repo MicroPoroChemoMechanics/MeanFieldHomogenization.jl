@@ -67,7 +67,7 @@ end
 # The frame (τ, ν, n) of the ribbon tangent to a front of outward normal ν in the
 # plane of normal n, as a TensND basis, and its vector τ = n × ν.
 function _front_frame(ν̂, n̂)
-    ℬ = TensND.get_basis(ν̂)
+    ℬ = TensND.basis(ν̂)
     τ̂ = TensND.Tens(TensND.express(n̂, ℬ) × ν̂, ℬ)
     return TensND.Basis(
             hcat(

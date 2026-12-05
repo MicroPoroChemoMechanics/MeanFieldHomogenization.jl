@@ -89,7 +89,7 @@ end
         @test collect(local_flux(f, q, p, φ; H_axial = 0.5, H_trans = 1.0)) ≈
             collect(local_flux(s, K0, q, p, φ; H_axial = 0.5, H_trans = 1.0))
     end
-    @test get_layer(f, 1.5) == get_layer(s, 1.5)
+    @test layer_index(f, 1.5) == layer_index(s, 1.5)
 end
 
 @testset "local fields — remote gradient as a vector" begin
@@ -135,43 +135,43 @@ end
 
         # `−k(x)` relates the flux and gradient concentrations, `k(x)` being the
         # conductivity of the region containing the point.
-        lay = get_layer(s, q)
+        lay = layer_index(s, q)
         k_here = lay ≤ layer_count(s) ?
             MeanFieldHomogenization.LayeredSpheroids._spheroid_layer_moduli(s)[lay] : k₀
-        @test get_array(local_flux_gradient_concentration(f, q, p, φ)) ≈
-            -k_here .* get_array(A) rtol = 1.0e-12
-        @test get_array(local_gradient_flux_concentration(f, q, p, φ)) ≈
-            -get_array(A) ./ k₀ rtol = 1.0e-12
-        @test get_array(local_flux_flux_concentration(f, q, p, φ)) ≈
-            k_here .* get_array(A) ./ k₀ rtol = 1.0e-12
+        @test components(local_flux_gradient_concentration(f, q, p, φ)) ≈
+            -k_here .* components(A) rtol = 1.0e-12
+        @test components(local_gradient_flux_concentration(f, q, p, φ)) ≈
+            -components(A) ./ k₀ rtol = 1.0e-12
+        @test components(local_flux_flux_concentration(f, q, p, φ)) ≈
+            k_here .* components(A) ./ k₀ rtol = 1.0e-12
     end
 
     # Far away the concentration returns to the identity.
-    @test get_array(local_gradient_gradient_concentration(f, 1.0e5, 0.4, 0.7)) ≈
+    @test components(local_gradient_gradient_concentration(f, 1.0e5, 0.4, 0.7)) ≈
         Matrix(1.0I, 3, 3) atol = 1.0e-6
 
     # Unlike the sphere's, this tensor is genuinely non-symmetric: a confocal
     # spheroid is not rotation-invariant about the field point, so it cannot be
     # carried by a `TensTI` and a general `Tens` is required.
-    A = get_array(local_gradient_gradient_concentration(f, 1.5, 0.4, 0.7))
+    A = components(local_gradient_gradient_concentration(f, 1.5, 0.4, 0.7))
     @test maximum(abs, A - A') > 1.0e-3
 end
 
 @testset "local fields — the `side` keyword on an interface" begin
     s = _two_layer_spheroid()
     q₁ = real(s.q[1])
-    @test get_layer(s, q₁; side = :inner) == 1
-    @test get_layer(s, q₁; side = :outer) == 2
-    @test get_layer(s, q₁) == 2                       # `:outer` is the default
-    @test get_layer(s, 0.5 * q₁; side = :inner) == 1
+    @test layer_index(s, q₁; side = :inner) == 1
+    @test layer_index(s, q₁; side = :outer) == 2
+    @test layer_index(s, q₁) == 2                       # `:outer` is the default
+    @test layer_index(s, 0.5 * q₁; side = :inner) == 1
     # Off the interfaces the side does not matter: the layer beyond the first,
     # and the surrounding matrix.
     q₂ = real(s.q[2])
     for side in (:inner, :outer)
-        @test get_layer(s, (q₁ + q₂) / 2; side) == 2
-        @test get_layer(s, 2q₂; side) == 3
+        @test layer_index(s, (q₁ + q₂) / 2; side) == 2
+        @test layer_index(s, 2q₂; side) == 3
     end
-    @test_throws ArgumentError get_layer(s, q₁; side = :both)
+    @test_throws ArgumentError layer_index(s, q₁; side = :both)
 end
 
 @testset "local fields — the (spheroid, k₀) entry points" begin
@@ -197,7 +197,7 @@ end
 
 @testset "local fields — an OBLATE particle, whose coordinate is complex" begin
     # An oblate spheroid carries a genuinely COMPLEX confocal coordinate
-    # `q = i τ`.  `get_layer` compares `abs(q)`, an ordinary real, so it must
+    # `q = i τ`.  `layer_index` compares `abs(q)`, an ordinary real, so it must
     # work — a symbolic guard placed on `typeof(q)` instead of `typeof(abs(q))`
     # would refuse every oblate particle, and no prolate test would notice.
     a, t = 1.0, 2.0                      # revolution semi-axis short ⇒ oblate
@@ -220,8 +220,8 @@ end
 
     q_in, p_in = coord_oblate(0.3, 0.2)           # inside the particle
     q_out, p_out = coord_oblate(3.0, 2.5)         # out in the matrix
-    @test get_layer(s, q_in) == 1
-    @test get_layer(s, q_out) == 2
+    @test layer_index(s, q_in) == 1
+    @test layer_index(s, q_out) == 2
 
     for (q, p) in ((q_in, p_in), (q_out, p_out))
         u = local_flux(s, k₀, q, p, 0.0; H_axial = 1.0, H_trans = 0.0)

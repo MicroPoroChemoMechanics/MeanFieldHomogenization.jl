@@ -182,7 +182,7 @@ end
         @test layer_modulus(graded, 2) isa GradedLayer
         @test _gl_bulk(property_contribution(graded, C₀, C₀)) ≈ _gl_power_shell_bulk(K_c, λ_s, μ_s, β, R, K_m, μ_m) rtol = 1.0e-9
         # The deviatoric part has no closed form here: the layers, extrapolated.
-        dev(sphere) = TensND.get_data(property_contribution(sphere, C₀, C₀))[2]
+        dev(sphere) = TensND.coefficients(property_contribution(sphere, C₀, C₀))[2]
         layered(n) = ((radii, moduli) = graded_layers(shell, 1.0, R, n); dev(LayeredSphere((1.0, radii...), (core, moduli...))))
         @test dev(graded) ≈ (4 * layered(80) - layered(40)) / 3 rtol = 1.0e-7
 
@@ -218,14 +218,14 @@ end
         @test _gl_bulk(property_contribution(exact, C₀, C₀)) ≈ _gl_power_shell_bulk(K_c, λ_s, μ_s, β, R, K_m, μ_m) rtol = 1.0e-12
         # The deviatoric part, against the integration of the same profile.
         integrated = LayeredSphere((1.0, R), (core, GradedLayer(r -> r^β * C_s; reltol = 1.0e-12, abstol = 1.0e-14)))
-        @test collect(TensND.get_data(property_contribution(exact, C₀, C₀))) ≈ collect(TensND.get_data(property_contribution(integrated, C₀, C₀))) rtol = 1.0e-9
+        @test collect(TensND.coefficients(property_contribution(exact, C₀, C₀))) ≈ collect(TensND.coefficients(property_contribution(integrated, C₀, C₀))) rtol = 1.0e-9
         # The reference radius, a layer transversely isotropic about the radius, interfaces.
         radial = radial_ti(SphericalChart(); n = 12.0, l = 5.0, k = 19.0, m = 11.0, p = 4.0)
         itf = (SpringInterface(; sn = 0.02, st = 0.05), MembraneInterface(3.0, 2.0))
         a = LayeredSphere((1.0, R), (core, PowerLawLayer(radial, -1.5; at = 1.3)); interfaces = itf)
         b = LayeredSphere((1.0, R), (core, GradedLayer(r -> (r / 1.3)^-1.5 * radial; reltol = 1.0e-12, abstol = 1.0e-14)); interfaces = itf)
         for f in (gradient_gradient_concentration, flux_gradient_concentration)
-            @test collect(TensND.get_data(f(a, C₀, C₀))) ≈ collect(TensND.get_data(f(b, C₀, C₀))) rtol = 1.0e-9
+            @test collect(TensND.coefficients(f(a, C₀, C₀))) ≈ collect(TensND.coefficients(f(b, C₀, C₀))) rtol = 1.0e-9
         end
         # Conduction, with the derivatives of the closed form and complex moduli.
         k_c, k_s, k_m = 8.0, 0.4, 1.3
@@ -245,7 +245,7 @@ end
         C₀ = iso_stiffness(10.0, 6.0)
         C = (iso_stiffness(40.0, 20.0), iso_stiffness(4.0, 3.0))
         radial = radial_ti(SphericalChart(); n = 12.0, l = 5.0, k = 19.0, m = 11.0, p = 4.0)
-        data(t) = collect(TensND.get_data(t))
+        data(t) = collect(TensND.coefficients(t))
         itf = (SpringInterface(; sn = 0.02, st = 0.05), MembraneInterface(3.0, 2.0))
         for (uniform, graded) in (
                 ((C[1], radial), (C[1], r -> radial)),                    # a shell

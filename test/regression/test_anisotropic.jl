@@ -64,7 +64,7 @@ const _K_aniso = TensND.Tens([3.0 0.5 0.3; 0.5 2.0 0.2; 0.3 0.2 1.5])
         ell = Ellipsoid(3.0, 2.0, 1.0)
         P = hill_tensor(ell, C_cubic; method = :residues)
         # Minor and major symmetries must hold on the Hill tensor.
-        p = get_array(P)
+        p = components(P)
         for perm in ((2, 1, 3, 4), (1, 2, 4, 3), (3, 4, 1, 2))
             @test all(isapprox.(p, permutedims(p, perm); rtol = 1.0e-10))
         end

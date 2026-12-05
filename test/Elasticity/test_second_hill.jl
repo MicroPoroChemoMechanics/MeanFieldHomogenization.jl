@@ -19,11 +19,11 @@ _sh_sphere_Q(k, μ) = (12k * μ / (3k + 4μ), 2μ * (9k + 8μ) / (5 * (3k + 4μ)
     k, μ = 10.0, 4.0
     Q = @inferred second_hill_tensor(Ellipsoid(1.0), TensISO{3}(3k, 2μ))
     @test Q isa TensISO
-    @test collect(TensND.get_data(Q)) ≈ collect(_sh_sphere_Q(k, μ)) rtol = 1.0e-13
+    @test collect(TensND.coefficients(Q)) ≈ collect(_sh_sphere_Q(k, μ)) rtol = 1.0e-13
 
     # The derivative with respect to the shear modulus, against the derivative
     # of the closed form.
-    dQ = ForwardDiff.derivative(μ -> collect(TensND.get_data(second_hill_tensor(Ellipsoid(1.0), TensISO{3}(3k, 2μ)))), μ)
+    dQ = ForwardDiff.derivative(μ -> collect(TensND.coefficients(second_hill_tensor(Ellipsoid(1.0), TensISO{3}(3k, 2μ)))), μ)
     dQ_ref = [36k^2 / (3k + 4μ)^2, 2 * (27k^2 + 48k * μ + 32μ^2) / (5 * (3k + 4μ)^2)]
     @test dQ ≈ dQ_ref rtol = 1.0e-12
 end

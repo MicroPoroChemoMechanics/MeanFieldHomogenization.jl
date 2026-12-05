@@ -83,20 +83,10 @@ Core.shape_trait(::InsulatingTorus) = ToroidalShape()
 # concentration tensors, not from `K₁`.
 Core.is_homogeneous_inclusion(::InsulatingTorus) = false
 
-function _axis(t::InsulatingTorus)
-    e = TensND.vecbasis(t.basis)
-    return (e[1, 3], e[2, 3], e[3, 3])
-end
+_axis(t::InsulatingTorus) = Core._basis_axis(t.basis, 3)
 
 # The series solve the problem in an isotropic medium.
-_require_isotropic(K₀::TensND.TensISO{2, 3}) = K₀
-_require_isotropic(K₀::TensND.AbstractTens{2, 3}) = throw(
-    ArgumentError(
-        "an InsulatingTorus needs an isotropic reference medium (a TensISO{2,3}), got a " *
-            "$(nameof(typeof(K₀))). Register the phase with `symmetrize = IsoSymmetrize()`, " *
-            "or give an isotropic reference."
-    )
-)
+_require_isotropic(K₀) = Core._require_isotropic(K₀, "an InsulatingTorus")
 
 """
     _insulating_torus_concentration(α₀) -> (Aₜ, Aₙ)

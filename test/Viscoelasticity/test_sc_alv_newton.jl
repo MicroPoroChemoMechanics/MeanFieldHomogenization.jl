@@ -6,7 +6,7 @@ import ForwardDiff
 
 # =============================================================================
 #  test_sc_alv_newton.jl — row-by-row Newton-Raphson for the ALV SC scheme
-#  (`src/Viscoelasticity/schemes_alv_sc_newton.jl`).
+#  (`src/Viscoelasticity/Schemes/schemes_alv_sc_newton.jl`).
 #
 #  NOTE: `self_consistent_alv_newton` is neither exported nor called from the
 #  rest of the package — it is reachable only through its qualified path. It

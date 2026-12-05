@@ -118,7 +118,7 @@ end
 #  (isotropic, or symmetrization-projected) matrix, share one single solve.
 
 "Rotation matrix whose columns are the crack's local axes in global coordinates."
-_frame_matrix(crack) = Matrix(TensND.vecbasis(Core.inclusion_basis(crack), :cov))
+_frame_matrix(crack) = Matrix(TensND.basis_vectors(Core.inclusion_basis(crack), :cov))
 
 "Components of `C₀` in the crack's local frame, as a `SymmetricTensor{4,3}`: one change of basis."
 function _local_stiffness(crack, C₀::TensND.AbstractTens{4, 3})

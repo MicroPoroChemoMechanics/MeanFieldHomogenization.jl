@@ -23,7 +23,7 @@ const NIB = MeanFieldHomogenization.NeuralInclusions
 const _AN_CAN = TensND.CanonicalBasis{3, Float64}()
 const _AN_E3 = TensND.Tens(TensND.Vec(0.0, 0.0, 1.0), _AN_CAN)
 _an_km(t) = Matrix(mandel(TensND.express(t, _AN_CAN)))
-_an_arr(t) = Matrix(TensND.get_array(TensND.express(t, _AN_CAN)))
+_an_arr(t) = Matrix(TensND.components(TensND.express(t, _AN_CAN)))
 
 # The exact cavity of revolution, built the way the finite-element suite builds
 # its oracle — independently of the code under test.
@@ -172,7 +172,7 @@ end
     feats = [:log_aspect, :core_fraction, :log_mu_ratio_1, :log_mu_ratio_2]
     id4 = TensND.tens_Id4(Val(3), Val(Float64))
     own_axis(c) = let sph = Spheroid(c)
-        Tuple(TensND.vecbasis(MeanFieldHomogenization.Core.inclusion_basis(sph), :cov)[:, NIB._spheroid_axis_index(NIB._axes(sph))])
+        Tuple(TensND.basis_vectors(MeanFieldHomogenization.Core.inclusion_basis(sph), :cov)[:, NIB._spheroid_axis_index(NIB._axes(sph))])
     end
     # The exact homogeneous-inclusion concentration, built independently of the
     # code under test, and transversely isotropic about the spheroid's **own**

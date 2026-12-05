@@ -15,7 +15,7 @@ Scalar derivative of `homogenize(rve, scheme; property=output)` with respect
 to the parameter selected by the lens `param`.
 
 `indexer` is a function that extracts a *scalar* from the effective tensor
-(for example `C -> get_data(C)[1] / 3` for the bulk modulus). Without an
+(for example `C -> coefficients(C)[1] / 3` for the bulk modulus). Without an
 `indexer`, the derivative of the full tensor is returned — this is valid as
 long as ForwardDiff can propagate through the result (typically when the
 output is itself a structured object whose components ForwardDiff handles

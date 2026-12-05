@@ -188,7 +188,7 @@ end
         @test canonical_components(inverse_property_contribution(t, _tor_iso(0.0), K₀)) ≈ canonical_components(A) / 2.5
         # an axis given by Euler angles or by a basis
         tilted = InsulatingTorus(2.0, 0.5; euler_angles = (0.4, 1.1, 0.0))
-        Q = Matrix(TensND.vecbasis(inclusion_basis(tilted)))
+        Q = Matrix(TensND.basis_vectors(inclusion_basis(tilted)))
         @test canonical_components(gradient_gradient_concentration(tilted, _tor_iso(0.0), K₀)) ≈ Q * Diagonal([Aₜ, Aₜ, Aₙ]) * Q'
         same = InsulatingTorus(2.0, 0.5; basis = inclusion_basis(tilted))
         @test canonical_components(gradient_gradient_concentration(same, _tor_iso(0.0), K₀)) ≈ Q * Diagonal([Aₜ, Aₜ, Aₙ]) * Q'

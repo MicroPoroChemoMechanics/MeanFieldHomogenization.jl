@@ -20,7 +20,7 @@ import ForwardDiff as FD
 
 const _ct_requires_matrix = MeanFieldHomogenization.Schemes.requires_matrix
 
-_ct_rel(a, b) = norm(get_array(a) - get_array(b)) / max(norm(get_array(b)), floatmin())
+_ct_rel(a, b) = norm(components(a) - components(b)) / max(norm(components(b)), floatmin())
 _ct_id(prop) = prop === :C ? tens_Id4(Val(3), Val(Float64)) : tens_Id2(Val(3), Val(Float64))
 _ct_apply(P::TensND.AbstractTens{4, 3}, A) = P ⊡ A
 _ct_apply(P::TensND.AbstractTens{2, 3}, A) = P ⋅ A
@@ -29,7 +29,7 @@ const _CT_1 = TensISO{3}(1.0)
 # Spherical and deviatoric coefficients of an isotropic fourth-order tensor
 # a 𝕁 + b 𝕂, read from its components: 𝟏 : 𝔸 : 𝟏 = 3a and 𝔸₁₂₁₂ = b / 2.
 _ct_bulk(A) = (_CT_1 ⊡ A ⊡ _CT_1) / 3
-_ct_shear(A) = 2 * get_array(A)[1, 2, 1, 2]
+_ct_shear(A) = 2 * components(A)[1, 2, 1, 2]
 
 function _ct_cell(; cracks = true)
     rve = RVE(; distribution_shape = Ellipsoid(1.0))
@@ -106,7 +106,7 @@ _ct_tol(_) = 1.0e-12
         end
         # A crack family carries no stress.
         for c in ct.cracks
-            @test iszero(get_array(ct.stress[c]))
+            @test iszero(components(ct.stress[c]))
         end
 
         # Contributions, for the default reference and for an arbitrary one.
@@ -139,7 +139,7 @@ end
     A_dil = gradient_gradient_concentration(concentration_tensors(rve, Dilute(:M), :C), :I)
     for sch in _CT_SCHEMES
         ct = concentration_tensors(rve, sch, :C)
-        @test all(n -> all(isfinite, get_array(ct.strain[n])) && all(isfinite, get_array(ct.stress[n])), keys(ct))
+        @test all(n -> all(isfinite, components(ct.strain[n])) && all(isfinite, components(ct.stress[n])), keys(ct))
         if sch isa Union{MoriTanaka, Maxwell, PonteCastanedaWillis, DifferentialScheme, SelfConsistent, AsymmetricSelfConsistent}
             @test _ct_rel(gradient_gradient_concentration(ct, :I), A_dil) < (sch isa DifferentialScheme ? 1.0e-6 : 1.0e-10)
         end
@@ -219,8 +219,8 @@ end
 
     aK = _ct_aK(2.0, 7.0)
     ctK = concentration_tensors(rve, MoriTanaka(:M), :K)
-    @test get_array(gradient_gradient_concentration(ctK, :I))[1, 1] ≈ _ct_mt(aK, f) rtol = 1.0e-13
-    @test get_array(gradient_gradient_concentration(ctK, :M))[1, 1] ≈ 1 / (1 - f + f * aK) rtol = 1.0e-13
+    @test components(gradient_gradient_concentration(ctK, :I))[1, 1] ≈ _ct_mt(aK, f) rtol = 1.0e-13
+    @test components(gradient_gradient_concentration(ctK, :M))[1, 1] ≈ 1 / (1 - f + f * aK) rtol = 1.0e-13
 end
 
 # Exact thermal expansion of a two-phase composite, from its compliance alone:
@@ -251,7 +251,7 @@ _ct_levin_exact(α₁, α₂, S₁, S₂, S) = α₁ + (α₂ - α₁) ⊡ inv(S
     ct = @test_logs (:warn, r"no major symmetry") concentration_tensors(rve, MoriTanaka(:M), :C)
     dropped = _ct_rel(sum(ct.weights[n] * ct.stress[n] for n in keys(ct)), ct.effective)
     @test _ct_rel(levin_free_gradient(ct, Dict(:M => α₁, :I => α₁, :P => α₁)), α₁) < 3dropped
-    @test iszero(get_array(levin_free_gradient(ct, Dict{Symbol, typeof(α₁)}())))
+    @test iszero(components(levin_free_gradient(ct, Dict{Symbol, typeof(α₁)}())))
 end
 
 @testset "Levin — Biot tensor of a porous solid" begin
@@ -305,7 +305,7 @@ _ct_levin_exact_K(g₁, g₂, R₁, R₂, R) = g₁ + (g₂ - g₁) ⋅ inv(R₂
     rve = _ct_cell()
     ct = concentration_tensors(rve, MoriTanaka(:M), :K)
     @test _ct_rel(levin_free_gradient(ct, Dict(:M => g₁, :I => g₁, :P => g₁)), g₁) < 1.0e-12
-    @test iszero(get_array(levin_free_gradient(ct, Dict{Symbol, typeof(g₁)}())))
+    @test iszero(components(levin_free_gradient(ct, Dict{Symbol, typeof(g₁)}())))
     # A pre-flux on the faces of a crack family contributes, weighted by its
     # density, exactly as the strain it carries does in elasticity.
     q = Tens([0.0, 0.0, 1.0])
@@ -330,7 +330,7 @@ end
     α₀, α₁ = 1.0e-5, 4.0e-5
     function α_levin(f)
         ct = concentration_tensors(_ct_spheres(k₀, μ₀, k₁, μ₁, f), MoriTanaka(:M), :C)
-        return tr(get_array(levin_free_gradient(ct, Dict(:M => α₀ * _CT_1, :I => α₁ * _CT_1)))) / 3
+        return tr(components(levin_free_gradient(ct, Dict(:M => α₀ * _CT_1, :I => α₁ * _CT_1)))) / 3
     end
     function α_ref(f)
         k = k₀ + f * (k₁ - k₀) * _ct_mt(_ct_ak(k₀, μ₀, k₁), f)
@@ -344,13 +344,13 @@ end
     # conductivity, nested derivatives included.
     K₀, K₁, g₀, g₁ = 2.0, 7.0, 1.0, 3.0
     e₁ = Tens([1.0, 0.0, 0.0])
-    A_K(f) = get_array(gradient_gradient_concentration(concentration_tensors(_ct_spheres(k₀, μ₀, k₁, μ₁, f), MoriTanaka(:M), :K), :I))[1, 1]
+    A_K(f) = components(gradient_gradient_concentration(concentration_tensors(_ct_spheres(k₀, μ₀, k₁, μ₁, f), MoriTanaka(:M), :K), :I))[1, 1]
     ref_K(f) = _ct_mt(_ct_aK(K₀, K₁), f)
     @test FD.derivative(A_K, f₀) ≈ FD.derivative(ref_K, f₀) rtol = 1.0e-12
     @test FD.derivative(f -> FD.derivative(A_K, f), f₀) ≈ FD.derivative(f -> FD.derivative(ref_K, f), f₀) rtol = 1.0e-11
     function G_levin(f)
         ct = concentration_tensors(_ct_spheres(k₀, μ₀, k₁, μ₁, f), MoriTanaka(:M), :K)
-        return get_array(levin_free_gradient(ct, Dict(:M => g₀ * e₁, :I => g₁ * e₁)))[1]
+        return components(levin_free_gradient(ct, Dict(:M => g₀ * e₁, :I => g₁ * e₁)))[1]
     end
     function G_ref(f)
         K = K₀ + f * (K₁ - K₀) * _ct_mt(_ct_aK(K₀, K₁), f)
@@ -378,12 +378,12 @@ if _CT_HAS_SYMPY
         ak, aμ = _ct_ak(k0, μ0, k1), _ct_aμ(k0, μ0, μ1)
         for sch in (MoriTanaka(:M), Maxwell(:M))
             ct = concentration_tensors(rve, sch, :C)
-            a, b = get_data(gradient_gradient_concentration(ct, :I))
+            a, b = coefficients(gradient_gradient_concentration(ct, :I))
             @test SymPyPythonCall.simplify(a - _ct_mt(ak, f)) == 0
             @test SymPyPythonCall.simplify(b - _ct_mt(aμ, f)) == 0
         end
         ct = concentration_tensors(rve, Dilute(:M), :C)
-        a, _ = get_data(gradient_gradient_concentration(ct, :I))
+        a, _ = coefficients(gradient_gradient_concentration(ct, :I))
         @test SymPyPythonCall.simplify(a - ak) == 0
 
         # Levin on symbols: the two-phase thermal expansion through the
@@ -394,8 +394,8 @@ if _CT_HAS_SYMPY
         E = levin_free_gradient(ct, Dict(:M => α0 * one2, :I => α1 * one2))
         k_hom = k0 + f * (k1 - k0) * _ct_mt(ak, f)
         α_ref = α0 + (α1 - α0) * (1 / k_hom - 1 / k0) / (1 / k1 - 1 / k0)
-        @test SymPyPythonCall.simplify(get_array(E)[1, 1] - α_ref) == 0
-        @test SymPyPythonCall.simplify(get_array(E)[1, 2]) == 0
+        @test SymPyPythonCall.simplify(components(E)[1, 1] - α_ref) == 0
+        @test SymPyPythonCall.simplify(components(E)[1, 2]) == 0
         # Biot coefficient of the porous limit, b = 1 - k^hom / k₀.
         rve_p = RVE(; distribution_shape = Ellipsoid(1.0))
         add_phase!(rve_p, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3k0, 2μ0)); fraction = :rest)
@@ -403,7 +403,7 @@ if _CT_HAS_SYMPY
         ct = concentration_tensors(rve_p, MoriTanaka(:M), :C)
         b = -levin_preflux(ct, Dict(:P => -one2))
         k_p = k0 + f * (0 - k0) * _ct_mt(_ct_ak(k0, μ0, 0), f)
-        @test SymPyPythonCall.simplify(get_array(b)[1, 1] - (1 - k_p / k0)) == 0
+        @test SymPyPythonCall.simplify(components(b)[1, 1] - (1 - k_p / k0)) == 0
 
         # Conduction: the gradient concentration and the free gradient of the
         # Mori–Tanaka estimate on spheres, in closed form.
@@ -413,12 +413,12 @@ if _CT_HAS_SYMPY
         add_phase!(rve_K, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(K1)); fraction = f)
         ct = concentration_tensors(rve_K, MoriTanaka(:M), :K)
         aK = _ct_aK(K0, K1)
-        @test SymPyPythonCall.simplify(get_array(gradient_gradient_concentration(ct, :I))[1, 1] - _ct_mt(aK, f)) == 0
+        @test SymPyPythonCall.simplify(components(gradient_gradient_concentration(ct, :I))[1, 1] - _ct_mt(aK, f)) == 0
         e = Tens(SymPyPythonCall.Sym[1, 0, 0])
         G = levin_free_gradient(ct, Dict(:M => g0 * e, :I => g1 * e))
         K_hom = K0 + f * (K1 - K0) * _ct_mt(aK, f)
-        @test SymPyPythonCall.simplify(get_array(G)[1] - (g0 + (g1 - g0) * (1 / K_hom - 1 / K0) / (1 / K1 - 1 / K0))) == 0
-        @test SymPyPythonCall.simplify(get_array(G)[2]) == 0
+        @test SymPyPythonCall.simplify(components(G)[1] - (g0 + (g1 - g0) * (1 / K_hom - 1 / K0) / (1 / K1 - 1 / K0))) == 0
+        @test SymPyPythonCall.simplify(components(G)[2]) == 0
     end
 end
 
@@ -442,13 +442,13 @@ if _CT_HAS_SYMBOLICS
         _num(x) = Symbolics.value(Symbolics.substitute(x, point))
         for sch in (Dilute(:M), MoriTanaka(:M), Maxwell(:M))
             ct = concentration_tensors(rve, sch, :C)
-            a, b = get_data(gradient_gradient_concentration(ct, :I))
+            a, b = coefficients(gradient_gradient_concentration(ct, :I))
             @test a isa Symbolics.Num
             ref_a, ref_b = sch isa Dilute ? (ak, aμ) : (_ct_mt(ak, f), _ct_mt(aμ, f))
             @test _num(a) ≈ _num(ref_a) rtol = 1.0e-13
             @test _num(b) ≈ _num(ref_b) rtol = 1.0e-13
             N = property_contribution(ct, :I)
-            @test _num(get_data(N)[1]) ≈ _num(3 * (k1 - k0) * ref_a) rtol = 1.0e-13
+            @test _num(coefficients(N)[1]) ≈ _num(3 * (k1 - k0) * ref_a) rtol = 1.0e-13
         end
         # Conduction, through the same schemes.
         Symbolics.@variables K0 K1
@@ -460,10 +460,10 @@ if _CT_HAS_SYMBOLICS
         aK = _ct_aK(K0, K1)
         for sch in (Dilute(:M), MoriTanaka(:M), Maxwell(:M))
             ct = concentration_tensors(rve_K, sch, :K)
-            a = get_array(gradient_gradient_concentration(ct, :I))[1, 1]
+            a = components(gradient_gradient_concentration(ct, :I))[1, 1]
             ref = sch isa Dilute ? aK : _ct_mt(aK, f)
             @test _numK(a) ≈ _numK(ref) rtol = 1.0e-13
-            N = get_array(property_contribution(ct, :I))[1, 1]
+            N = components(property_contribution(ct, :I))[1, 1]
             @test _numK(N) ≈ _numK((K1 - K0) * ref) rtol = 1.0e-13
         end
     end
@@ -548,8 +548,8 @@ end
     add_particle!(asm, :p1, (0.0, 0.0, 0.0), Ellipsoid(1.0), Dict(:C => Ci))
     f = particle_volume_fraction(asm, :p1)
     ct = concentration_tensors(asm, EquivalentInclusion(), :C)
-    km = get_data(Cm)[1] / 3, get_data(Cm)[2] / 2
-    ki = get_data(Ci)[1] / 3, get_data(Ci)[2] / 2
+    km = coefficients(Cm)[1] / 3, coefficients(Cm)[2] / 2
+    ki = coefficients(Ci)[1] / 3, coefficients(Ci)[2] / 2
     @test _ct_bulk(gradient_gradient_concentration(ct, :p1)) ≈ _ct_mt(_ct_ak(km[1], km[2], ki[1]), f) rtol = 1.0e-12
     @test _ct_shear(gradient_gradient_concentration(ct, :p1)) ≈ _ct_mt(_ct_aμ(km[1], km[2], ki[2]), f) rtol = 1.0e-12
 end
@@ -602,7 +602,7 @@ end
         return rve
     end
     K_tilted = homogenize(cell(0.7), DifferentialScheme(:M), :K)
-    k = get_array(K_tilted)
+    k = components(K_tilted)
     @test k ≈ k' rtol = 1.0e-12
     @test isposdef(Symmetric(Matrix(k)))
     @test _ct_rel(homogenize(cell(1.0e-7), DifferentialScheme(:M), :K), homogenize(cell(0.0), DifferentialScheme(:M), :K)) < 1.0e-6
@@ -614,7 +614,7 @@ end
     rve_c = cell(0.7)
     add_phase!(rve_c, :c, PennyCrack(1.0), Dict(:K => TensISO{3}(2.0)); density = 0.05)
     K_c = homogenize(rve_c, DifferentialScheme(:M), :K)
-    @test isposdef(Symmetric(Matrix(get_array(K_c))))
+    @test isposdef(Symmetric(Matrix(components(K_c))))
     ct_c = concentration_tensors(rve_c, DifferentialScheme(:M), :K)
     @test _ct_rel(ct_c.effective, K_c) < 1.0e-6
     @test _ct_rel(sum(ct_c.weights[n] * ct_c.strain[n] for n in keys(ct_c)), _ct_id(:K)) < 1.0e-12

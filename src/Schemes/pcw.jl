@@ -32,29 +32,5 @@ function _evaluate(rve::RVE, scheme::PonteCastanedaWillis, ::Val{p}; kw...) wher
     return _pcw(rve, distribution_shape(rve, scheme), matrix_name(scheme, rve), Val(p); kw...)
 end
 
-function _pcw(rve::RVE, ds::UniformDistribution, m::Symbol, ::Val{p}; kw...) where {p}
-    P₀ = phase_property(rve, m, p)
-    return _pcw_kernel(rve, ds.shape, P₀, m, Val(p); kw...)
-end
-
-# 4th-order (elasticity)
-function _pcw_kernel(
-        rve, shape, C₀::TensND.AbstractTens{4}, m::Symbol, ::Val{p};
-        kw...
-    ) where {p}
-    Σ = _accumulate_contributions(rve, C₀, p, m; kw...)
-    P_d = hill_tensor(shape, C₀; kw...)
-    I4 = one(C₀)
-    return C₀ + Σ ⊡ inv(I4 - P_d ⊡ Σ)
-end
-
-# 2nd-order (conductivity)
-function _pcw_kernel(
-        rve, shape, K₀::TensND.AbstractTens{2}, m::Symbol, ::Val{p};
-        kw...
-    ) where {p}
-    Σ = _accumulate_contributions(rve, K₀, p, m; kw...)
-    P_d = hill_tensor(shape, K₀; kw...)
-    I2 = one(K₀)
-    return K₀ + Σ ⋅ inv(I2 - P_d ⋅ Σ)
-end
+# A single distribution shape: Maxwell's closure, on the Hill tensor of that shape.
+_pcw(rve::RVE, ds::UniformDistribution, m::Symbol, v::Val; kw...) = _maxwell(rve, ds, m, v; kw...)

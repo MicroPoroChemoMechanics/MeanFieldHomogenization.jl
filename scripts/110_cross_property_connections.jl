@@ -348,7 +348,7 @@ vertical = PennyCrack(1.0; euler_angles = (π / 2, 0.0, 0.0))       ## normal al
 e₃ = [0.0, 0.0, 1.0]
 H_h, R_h = contributions(horizontal, C₀z, K₀z)
 H_v, R_v = transverse_isotropify.(contributions(vertical, C₀z, K₀z), Ref(e₃))
-TensND.vecbasis(vertical.basis, :cov)[:, 3]                       ## the normal of the vertical cracks
+TensND.basis_vectors(vertical.basis, :cov)[:, 3]                       ## the normal of the vertical cracks
 
 # For one scale ``s``, ``\rho_h = s`` and ``\rho_v = 2.8\,s``, the resistivity
 # across the coating is

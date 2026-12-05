@@ -33,7 +33,7 @@ _BR_Ci() = TensISO{3}(3 * 10.0, 2 * 6.0)
 _BR_Km() = TensISO{3}(1.0)
 _BR_Ki() = TensISO{3}(20.0)
 
-_BR_μ(C) = get_array(C)[1, 2, 1, 2]
+_BR_μ(C) = components(C)[1, 2, 1, 2]
 
 # The RVE a user would have written by hand for the same microstructure.
 function _BR_hand_rve(f, C_m, C_i; geom = Ellipsoid(1.0))
@@ -83,8 +83,8 @@ end
     ref = _BR_hand_rve(f, _BR_Cm(), _BR_Ci())
     for s in _BR_ONE_SITE
         @testset "$(nameof(typeof(s)))" begin
-            a = get_array(homogenize(asm, s, :C; _BR_dist_kw(s)...))
-            b = get_array(homogenize(ref, s, :C))
+            a = components(homogenize(asm, s, :C; _BR_dist_kw(s)...))
+            b = components(homogenize(ref, s, :C))
             @test maximum(abs.(a .- b)) < 1.0e-12 * maximum(abs.(b))
         end
     end
@@ -106,8 +106,8 @@ end
     f = inclusion_volume_fraction(asm)
     ref = _BR_hand_rve(f, C_m, C_i)
     for s in (MoriTanaka(), SelfConsistent(), AsymmetricSelfConsistent(), DifferentialScheme())
-        a = get_array(homogenize(asm, s, :C))
-        b = get_array(homogenize(ref, s, :C))
+        a = components(homogenize(asm, s, :C))
+        b = components(homogenize(ref, s, :C))
         @test maximum(abs.(a .- b)) < 1.0e-10 * maximum(abs.(b))
     end
 end
@@ -119,8 +119,8 @@ end
     add_phase!(ref, :M, Ellipsoid(1.0), Dict(:K => _BR_Km()); fraction = :rest)
     add_phase!(ref, :I, Ellipsoid(1.0), Dict(:K => _BR_Ki()); fraction = f)
     for s in (MoriTanaka(), SelfConsistent(), DifferentialScheme())
-        a = get_array(homogenize(asm, s, :K))
-        b = get_array(homogenize(ref, s, :K))
+        a = components(homogenize(asm, s, :K))
+        b = components(homogenize(ref, s, :K))
         @test maximum(abs.(a .- b)) < 1.0e-10 * maximum(abs.(b))
     end
 end
@@ -161,8 +161,8 @@ end
     # which removes the last way of getting the comparison wrong.
     for f in (0.1, 0.3)
         asm = cubic_lattice(:sc, Dict(:C => _BR_Cm()), Dict(:C => _BR_Ci()); fraction = f)
-        a = get_array(homogenize(asm, ClusterModel(; cluster_radius = 0.0), :C))
-        b = get_array(homogenize(asm, MoriTanaka(), :C))
+        a = components(homogenize(asm, ClusterModel(; cluster_radius = 0.0), :C))
+        b = components(homogenize(asm, MoriTanaka(), :C))
         @test maximum(abs.(a .- b)) < 1.0e-12 * maximum(abs.(b))
     end
 end
@@ -217,7 +217,7 @@ end
     asm = cubic_lattice(:sc, Dict(:C => C_m), Dict(:C => C_i); fraction = 0.3)
     d = derivative(
         asm, MoriTanaka(), radius_param(first(particle_names(asm)));
-        indexer = C -> get_array(C)[1, 2, 1, 2]
+        indexer = C -> components(C)[1, 2, 1, 2]
     )
     @test isfinite(d) && d > 0
 end
@@ -237,13 +237,13 @@ end
         asm, :p1, (0.5, 0.5, 0.5), Ellipsoid(0.3),
         Dict(:C => Homogenized(inner, MoriTanaka()))
     )
-    got = get_array(homogenize(asm, MoriTanaka(), :C))
+    got = components(homogenize(asm, MoriTanaka(), :C))
 
     C_in = homogenize(inner, MoriTanaka(), :C)
     two_step = ParticleAssembly(; boundary = PeriodicBox(1.0))
     add_matrix!(two_step, Dict(:C => C_m))
     add_particle!(two_step, :p1, (0.5, 0.5, 0.5), Ellipsoid(0.3), Dict(:C => C_in))
-    want = get_array(homogenize(two_step, MoriTanaka(), :C))
+    want = components(homogenize(two_step, MoriTanaka(), :C))
     @test maximum(abs.(got .- want)) ≈ 0.0 atol = 1.0e-14
 end
 

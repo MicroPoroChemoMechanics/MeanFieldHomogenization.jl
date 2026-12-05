@@ -92,7 +92,7 @@ The Green operator of an isotropic medium applied to the Gaussian of a node,
 elasticity. Far from the node it is ``\\mathbb{G}^0`` itself at the point `Δ`.
 """
 function smoothed_green_operator(K₀::TensND.TensISO{2, 3}, Δ::NTuple{3, Int}, H)
-    k₀ = first(TensND.get_data(K₀))
+    k₀ = first(TensND.coefficients(K₀))
     ρ, n = _direction(Δ)
     α, β = radial_hessian(ρ, H)
     return -SMatrix{3, 3}(α * one(SymmetricTensor{2, 3}) + β * symmetric(n ⊗ n)) / k₀

@@ -14,10 +14,13 @@
 #
 #  i.e. the self term of the interaction family IS the Hill tensor
 #  (`self_interaction_tensor`) and the far-field operator is the Hill tensor of
-#  the inclusion shape.  Splitting 𝕋^{II} out of the sum and writing ε^K = 𝔸^K:E
-#  turns (23) into the block system Σ_K 𝕄_{IK}:𝔸^K = 𝕀 with the single form
+#  the region the cluster fills: the inclusion itself for the finite assembly
+#  of a `MixedBC`, the ball of summation of the images for a `PeriodicBox`
+#  (`_far_field_operator`), which are one and the same for spheres in an
+#  isotropic matrix.  Splitting 𝕋^{II} out of the sum and writing ε^K = 𝔸^K:E
+#  turns (23) into the block system Σ_K 𝕄_{IK}:𝔸^K = 𝕀 with
 #
-#     𝕄_{IK} = δ_{IK} 𝕀 + [𝕋̄_{IK} + (δ_{IK} - f_K) ℙ₀] : δℂ_K ,
+#     𝕄_{IK} = δ_{IK} 𝕀 + [𝕋̄_{IK} + δ_{IK} ℙ_I - f_K 𝔼⁰] : δℂ_K ,
 #
 #  where 𝕋̄_{IK} sums the pair interactions between the reference inclusion of
 #  family I and every inclusion of family K inside the cluster, excluding the
@@ -30,9 +33,9 @@
 #  convention block of `Interactions/api.jl`.
 #
 #  The Mori-Tanaka limit is immediate and is the acceptance gate of this file:
-#  with an empty cluster every 𝕋̄ vanishes, 𝕄_{II} = 𝕀 + (1-f)ℙ₀:δℂ and
-#  𝕄_{IK} = -f_K ℙ₀:δℂ_K, which is exactly the Mori-Tanaka system (Appendix C
-#  of the paper).
+#  with an empty cluster every 𝕋̄ vanishes, and for spheres 𝕄_{II} =
+#  𝕀 + (1-f)ℙ₀:δℂ and 𝕄_{IK} = -f_K ℙ₀:δℂ_K, which is exactly the Mori-Tanaka
+#  system (Appendix C of the paper).
 # =============================================================================
 
 """
@@ -72,12 +75,13 @@ function _cluster_concentrations(asm, P₀, prop::Symbol, R_c, pass; kw...)
     # Volume fraction and property contrast, per family.
     f = [_family_fraction(asm, lab) for lab in labels]
     δP = [particle_property(asm, reps[k], prop) - P₀ for k in 1:n]
-    # The far-field operator 𝔼⁰ is the Hill tensor of the inclusion shape in
-    # the matrix; with a single shape per family it is read off the
-    # representative particle.
+    # The self term of each family is the Hill tensor of its shape in the
+    # matrix; with a single shape per family it is read off the representative
+    # particle. `E⁰[I]` closes the far field seen by family I.
     P_hill = [
         Elasticity.hill_tensor(particle_geometry(asm, reps[k]), P₀; kw...) for k in 1:n
     ]
+    E⁰ = _cluster_far_field(asm.boundary, asm, P₀, P_hill; kw...)
 
     # `Any` element type on purpose: the blocks come out with whatever TensND
     # symmetry class the algebra produces (`TensISO` for an isotropic pair,
@@ -91,19 +95,32 @@ function _cluster_concentrations(asm, P₀, prop::Symbol, R_c, pass; kw...)
     for i in 1:n
         for k in 1:n
             𝕋̄ = _family_interaction(asm, reps[i], labels[k], P₀, L, cutoff, pass)
-            # 𝕄_{IK} = δ_{IK} 𝕀 + [𝕋̄_{IK} + (δ_{IK} - f_K) ℙ₀] : δℂ_K — one
-            # expression for both cases, which is what the Brisard sign
-            # convention buys over Molinari's (see the file header).
+            # 𝕄_{IK} = δ_{IK} 𝕀 + [𝕋̄_{IK} + δ_{IK} ℙ_I - f_K 𝔼⁰] : δℂ_K, with one
+            # sign for both cases, which is what the Brisard sign convention
+            # buys over Molinari's (see the file header).
             M = if i == k
-                Id + (𝕋̄ + (1 - f[k]) * P_hill[i]) ⊙ δP[k]
+                Id + (𝕋̄ + _self_and_far(E⁰, P_hill, i, f[k])) ⊙ δP[k]
             else
-                (𝕋̄ - f[k] * P_hill[i]) ⊙ δP[k]
+                (𝕋̄ - f[k] * _far_of(E⁰, P_hill, i)) ⊙ δP[k]
             end
             blocks[i][k] = M
         end
     end
     return _solve_tensor_system(blocks, rhs, P₀), reps
 end
+
+# The far-field operator seen by each family (`_far_field_operator` in eim.jl):
+# the Hill tensor of the ball of summation under a `PeriodicBox`; under a
+# `MixedBC`, `nothing`, the far field of family I being then closed by the Hill
+# tensor of its own shape, as Molinari's finite cluster is.
+_cluster_far_field(b::PeriodicBox, asm, P₀, P_hill; kw...) = _far_field_operator(b, asm, P₀; kw...)
+_cluster_far_field(::MixedBC, asm, P₀, P_hill; kw...) = nothing
+
+_far_of(E⁰, P_hill, i) = E⁰
+_far_of(::Nothing, P_hill, i) = P_hill[i]
+# ℙ_I − f 𝔼⁰; written (1 − f) ℙ_I when the two are the same tensor.
+_self_and_far(E⁰, P_hill, i, f) = P_hill[i] - f * E⁰
+_self_and_far(::Nothing, P_hill, i, f) = (1 - f) * P_hill[i]
 
 """
     _family_interaction(asm, rep, label, P₀, L, cutoff, pass) -> AbstractTens

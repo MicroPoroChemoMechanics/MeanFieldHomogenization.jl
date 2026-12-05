@@ -116,7 +116,7 @@ and `cod_tensor` returns it exactly (the difference simplifies to zero):
 ````@example crack_routes
 E, ν, ρ = SymPyPythonCall.symbols("E ν ρ", positive = true)
 C_sym = TensISO{3}(E / (1 - 2ν), E / (1 + ν))
-B_sym = get_array(cod_tensor(PennyCrack(1), C_sym))
+B_sym = components(cod_tensor(PennyCrack(1), C_sym))
 B_sneddon = 16 * (1 - ν^2) / (3 * SymPyPythonCall.PI * E) * Diagonal([2 / (2 - ν), 2 / (2 - ν), 1])
 SymPyPythonCall.simplify.(B_sym - B_sneddon)
 ````

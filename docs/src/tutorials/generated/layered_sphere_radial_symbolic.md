@@ -46,8 +46,8 @@ moduli (`radial_ti`) and gives in the coordinate system (`tensor_at`):
 
 ````@example layered_sphere_radial_symbolic
 Sph = coorsys_spherical()
-θ, φ, r = get_coords(Sph)
-𝐞ᶿ, 𝐞ᵠ, 𝐞ʳ = unitvec(Sph)
+θ, φ, r = coordinates(Sph)
+𝐞ᶿ, 𝐞ᵠ, 𝐞ʳ = unit_vectors(Sph)
 n, l, k, m, p = symbols("n l k m p", positive = true)
 ℂ = tensor_at(radial_ti(SphericalChart(); n, l, k, m, p), Sph)
 stress(u) = ℂ ⊡ symgrad(u, Sph)
@@ -303,7 +303,7 @@ package finds a vanishing contribution there:
 ````@example layered_sphere_radial_symbolic
 s₊ = -Sym(1) / 2 + sqrt(Sym(1) / 4 + 2kθ / kr)
 ball = LayeredSphere((1,), (radial_ti(SphericalChart(), kθ, kr),))
-simplify(only(TensND.get_data(property_contribution(ball, TensISO{3}(kr * s₊)))))
+simplify(only(TensND.coefficients(property_contribution(ball, TensISO{3}(kr * s₊)))))
 ````
 
 ## 5. From the states to the means

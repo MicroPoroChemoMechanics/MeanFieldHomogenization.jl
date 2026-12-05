@@ -58,7 +58,7 @@ Lens on one coefficient of a property tensor (`property` of the phase `phase`,
   - `symmetry = nothing`: the tensor's own class, `selector` one of its named
     coefficients (`:k`, `:μ`, `:α`, `:β` of an isotropic stiffness, `:ℓ₁` … `:ℓ₆`
     of a transversely isotropic one, `:C1111` … of an orthotropic one, …), an
-    index of `get_data`, or a Kelvin-Mandel component `:Mij` (`:Mi` at order 2)
+    index of `coefficients`, or a Kelvin-Mandel component `:Mij` (`:Mi` at order 2)
     in the canonical basis;
   - `symmetry = (:TI, n)`, `(:ORTHO, frame)`, `(:CUBIC, frame)`: a class that
     contains the tensor, the tensor being written in it first; `n` is the unit
@@ -193,7 +193,7 @@ shape_param(field::Symbol, index::Union{Int, Nothing} = nothing) =
 #  respect to that coefficient, whatever the class the tensor was given in.
 
 # ── The named coefficients of each class ─────────────────────────────────────
-# `(i, f)`: the coefficient is `get_data(t)[i] / f`. Isotropic stiffness of
+# `(i, f)`: the coefficient is `coefficients(t)[i] / f`. Isotropic stiffness of
 # dimension d, `α 𝕁 + β 𝕂`: α = d k (k the bulk modulus of the space, λ + μ in
 # the plane), β = 2μ.
 
@@ -243,7 +243,7 @@ _coefficient(::TensND.TensOrtho{2, 2}, sel::Symbol) = _named_rank(sel, (:a1, :a2
 _coefficient(::TensND.TensCubic, sel::Symbol) = _named_rank(sel, (:α, :β, :γ), "a cubic tensor")
 
 _coefficient(::Any, i::Int) = (i, 1)
-_coefficient(t, sel::Symbol) = _unknown_coefficient(sel, "a tensor of type $(nameof(typeof(t)))", "a Kelvin-Mandel component :Mij, or an index of `get_data`")
+_coefficient(t, sel::Symbol) = _unknown_coefficient(sel, "a tensor of type $(nameof(typeof(t)))", "a Kelvin-Mandel component :Mij, or an index of `coefficients`")
 
 function _named_rank(sel::Symbol, names, what)
     r = findfirst(==(sel), names)
@@ -341,13 +341,13 @@ _not_contained(S, t, why) = throw(
 
 function _read_coefficient(B, sel)
     i, f = _coefficient(B, sel)
-    return TensND.get_data(B)[i] / f
+    return TensND.coefficients(B)[i] / f
 end
 _read_coefficient(V::_MandelView, sel) = V.components[_mandel_index(V, sel)...]
 
 function _write_coefficient(B, sel, v)
     i, f = _coefficient(B, sel)
-    return TensND.rebuild(B, Base.setindex(TensND.get_data(B), f * v, i))
+    return TensND.rebuild(B, Base.setindex(TensND.coefficients(B), f * v, i))
 end
 function _write_coefficient(V::_MandelView, sel, v)
     idx = _mandel_index(V, sel)

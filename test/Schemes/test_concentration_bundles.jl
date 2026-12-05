@@ -27,7 +27,7 @@ import ForwardDiff as FD
 
 const MFHC_B = MeanFieldHomogenization.Core
 
-_vals(t) = vec(collect(TensND.get_array(t)))
+_vals(t) = vec(collect(TensND.components(t)))
 
 # Triclinic reference — same KM as test/regression/test_anisotropic.jl.
 const _KM_TRI_B = [
@@ -123,14 +123,14 @@ const _KM_TRI_B = [
             A, N = MFHC_B.concentration_and_contribution(
                 Ellipsoid(3.0, 2.0, 1.0), x * C_i, C_iso
             )
-            TensND.get_array(N)[1, 1, 1, 1]
+            TensND.components(N)[1, 1, 1, 1]
         end
         h = 1.0e-6
         ref = (
-            TensND.get_array(
+            TensND.components(
                 property_contribution(Ellipsoid(3.0, 2.0, 1.0), (1 + h) * C_i, C_iso)
             )[1, 1, 1, 1] -
-                TensND.get_array(
+                TensND.components(
                 property_contribution(Ellipsoid(3.0, 2.0, 1.0), (1 - h) * C_i, C_iso)
             )[1, 1, 1, 1]
         ) / 2h
@@ -167,15 +167,15 @@ end
 
 @testset "MoriTanaka — crack phase (previously untested branch)" begin
     C_m = TensISO{3}(30.0, 10.0)
-    C33_m = TensND.get_array(C_m)[3, 3, 3, 3]
+    C33_m = TensND.components(C_m)[3, 3, 3, 3]
 
     rve = RVE()
     add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
     add_phase!(rve, :CRACK, PennyCrack(1.0), Dict(:C => C_m); density = 0.1)
 
     Cmt = homogenize(rve, MoriTanaka())
-    @test all(isfinite, TensND.get_array(Cmt))
-    @test TensND.get_array(Cmt)[3, 3, 3, 3] < C33_m
+    @test all(isfinite, TensND.components(Cmt))
+    @test TensND.components(Cmt)[3, 3, 3, 3] < C33_m
 
     # MT → Dilute as the crack density vanishes.
     function build(ε)
@@ -184,8 +184,8 @@ end
         add_phase!(r, :CRACK, PennyCrack(1.0), Dict(:C => C_m); density = ε)
         return r
     end
-    Cd = TensND.get_array(homogenize(build(1.0e-4), Dilute()))
-    Cm = TensND.get_array(homogenize(build(1.0e-4), MoriTanaka()))
+    Cd = TensND.components(homogenize(build(1.0e-4), Dilute()))
+    Cm = TensND.components(homogenize(build(1.0e-4), MoriTanaka()))
     @test maximum(abs, Cd .- Cm) < 1.0e-4 * maximum(abs, Cd)
 
     @testset "conductivity crack phase" begin
@@ -194,8 +194,8 @@ end
         add_phase!(r, :M, Ellipsoid(1.0), Dict(:K => K_m); fraction = :rest)
         add_phase!(r, :CRACK, PennyCrack(1.0), Dict(:K => K_m); density = 0.1)
         Kmt = homogenize(r, MoriTanaka(); property = :K)
-        @test all(isfinite, TensND.get_array(Kmt))
-        @test TensND.get_array(Kmt)[3, 3] < TensND.get_array(K_m)[3, 3]
+        @test all(isfinite, TensND.components(Kmt))
+        @test TensND.components(Kmt)[3, 3] < TensND.components(K_m)[3, 3]
     end
 end
 
@@ -225,7 +225,7 @@ end
     # `_ti8_to_ti6` in `Elasticity/hill_3d_ti_coaxial.jl`.
     for sch in (MoriTanaka(), SelfConsistent())
         C_eff = homogenize(rve, sch, :C)
-        @test all(isfinite, TensND.get_array(C_eff))
+        @test all(isfinite, TensND.components(C_eff))
     end
 
     # Independent reference for the stress average of that phase, built from
@@ -253,7 +253,7 @@ end
             )
             return r
         end
-        f = x -> TensND.get_array(homogenize(build(x), MoriTanaka(), :C))[3, 3, 3, 3]
+        f = x -> TensND.components(homogenize(build(x), MoriTanaka(), :C))[3, 3, 3, 3]
         @test isfinite(f(1.0))
         # Differentiating a scheme whose phase property is a `TensTI` promotes
         # the Walpole parameters to `Dual` while the AXIS — pure geometry —

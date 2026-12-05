@@ -177,19 +177,16 @@ MFH_Core.inclusion_basis(::Union{BrinkmanSphere{T}, BrinkmanCoatedSphere{T}}) wh
     TensND.CanonicalBasis{3, TensND.canonical_eltype(T)}()
 MFH_Core.inclusion_basis(i::Union{BrinkmanCylinder, BrinkmanLayer}) = i.basis
 
-function _axis(i::Union{BrinkmanCylinder, BrinkmanLayer})
-    e = TensND.vecbasis(i.basis)
-    return (e[1, 3], e[2, 3], e[3, 3])
-end
+_axis(i::Union{BrinkmanCylinder, BrinkmanLayer}) = MFH_Core._basis_axis(i.basis, 3)
 
 # ── Reference and phase properties ──────────────────────────────────────────
 
-_iso_value(P::TensND.TensISO{2, 3}, _) = first(TensND.get_data(P))
-_iso_value(P::TensND.AbstractTens{2, 3}, what) = throw(
-    ArgumentError(
-        "a Brinkman inclusion needs an isotropic $what (a TensISO{2,3}), got a " *
-            "$(nameof(typeof(P))). Its closed forms solve the problem in an isotropic " *
-            "medium only; average the orientations with `symmetrize = :iso`."
+_iso_value(P::TensND.AbstractTens{2, 3}, what) = first(
+    TensND.coefficients(
+        MFH_Core._require_isotropic(
+            P, "a Brinkman inclusion", what,
+            "Its closed forms solve the problem in an isotropic medium only; average the orientations with `symmetrize = :iso`."
+        )
     )
 )
 

@@ -119,7 +119,7 @@ applies, with the effective compliance in place of the bulk modulus:
 ct = concentration_tensors(composite(0.3; shape = Ellipsoid(1.0, 1.0, 0.1)), MoriTanaka(:M), :C)
 α_hom = levin_free_gradient(ct, Dict(:M => α_M * 𝟏, :I => α_I * 𝟏))
 α_exact = α_M * 𝟏 + (α_I - α_M) / (1 / k_I - 1 / k_M) * (3 * (𝟏 ⊡ ct.compliance) - 𝟏 / k_M)
-(α₁₁ = α_hom[1, 1], α₃₃ = α_hom[3, 3], difference = maximum(abs, get_array(α_hom - α_exact)))
+(α₁₁ = α_hom[1, 1], α₃₃ = α_hom[3, 3], difference = maximum(abs, components(α_hom - α_exact)))
 ```
 
 In the plane of the platelets the stiff inclusions restrain the matrix, while
@@ -155,7 +155,7 @@ reduces to the classical
 [`biot_tensor`](@ref):
 
 ```@example tutlevin
-maximum(abs, get_array(B - biot_tensor(ct.effective, C_M)))
+maximum(abs, components(B - biot_tensor(ct.effective, C_M)))
 ```
 
 With several solid phases that shortcut is lost and only the theorem applies;

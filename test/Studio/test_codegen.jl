@@ -3,12 +3,9 @@
 # the embedded model. Each test says what the script must contain, as the
 # tests of the Python studio did.
 
+isdefined(@__MODULE__, :rotate4) || include(joinpath(@__DIR__, "..", "common.jl"))
+
 gen(m) = MS.generate(m; embed_model = false)
-# equal as Python compares dicts: whatever the order of the keys, an integer
-# apart from a float
-samejson(a::AbstractDict, b::AbstractDict) = Set(keys(a)) == Set(keys(b)) && all(k -> samejson(a[k], b[k]), keys(a))
-samejson(a::AbstractVector, b::AbstractVector) = length(a) == length(b) && all(samejson(x, y) for (x, y) in zip(a, b))
-samejson(a, b) = typeof(a) == typeof(b) && isequal(a, b)
 props(pairs...) = MS.jdict(pairs...)
 P(; kw...) = MS.Property(; kw...)
 pexpr(p) = MS.prop_expr(MS.CodeGen(MS.StudioModel(); embed = false), p)
@@ -111,9 +108,9 @@ end
     # anisotropic properties carry their own frame, not the shape's
     ang = Any["pi/4", 0.7, 0.0]
     @test pexpr(P(; builder = "TensTI2", args = props("kt" => 1.0, "ka" => 5.0), euler_angles = ang)) ==
-        "TensTI{2}(1.0, 5.0, vecbasis(RotatedBasis(pi/4, 0.7, 0.0))[:, 3])"
+        "TensTI{2}(1.0, 5.0, basis_vectors(RotatedBasis(pi/4, 0.7, 0.0))[:, 3])"
     hoenig = pexpr(P(; builder = "hoenig_stiffness", euler_angles = ang))
-    @test startswith(hoenig, "hoenig_stiffness(") && endswith(hoenig, "vecbasis(RotatedBasis(pi/4, 0.7, 0.0))[:, 3])")
+    @test startswith(hoenig, "hoenig_stiffness(") && endswith(hoenig, "basis_vectors(RotatedBasis(pi/4, 0.7, 0.0))[:, 3])")
     @test endswith(pexpr(P(; builder = "hoenig_stiffness")), "(0.0, 0.0, 1.0))")
     @test endswith(pexpr(P(; builder = "TensDiag2", args = props("k1" => 1.0, "k2" => 2.0, "k3" => 5.0), euler_angles = ang)), ", RotatedBasis(pi/4, 0.7, 0.0))")
     # fewer than three angles would make a 2-D basis
@@ -151,7 +148,7 @@ oriented(geo) = MS.StudioModel(; cells = [MS.Cell(; name = "r", phases = [MS.Pha
     @test !occursin("axis", src)
     @test occursin("TensISO{3}(2.0)", src) && !occursin("TensISO{2, 3}", src)
     m.cells[1].phases[2].geometry.euler_angles = Any[0.7, 1.1]
-    @test occursin("axis = Tuple(vecbasis(RotatedBasis(0.7, 1.1", gen(m))
+    @test occursin("axis = Tuple(basis_vectors(RotatedBasis(0.7, 1.1", gen(m))
     @test occursin("Spheroid(0.3; euler_angles = (0.7, 1.1))", gen(oriented(MS.Geometry(; args = props("omega" => 0.3), euler_angles = Any[0.7, 1.1]))))
     @test occursin("euler_angles = (1.2,)", gen(oriented(MS.Geometry(; args = props("omega" => 0.3), euler_angles = Any[1.2]))))
     # sizes and angles are floats: a Tuple{Int, Float64} matches no method
@@ -170,7 +167,7 @@ oriented(geo) = MS.StudioModel(; cells = [MS.Cell(; name = "r", phases = [MS.Pha
     cyl.layers[1]["interface"] = props("kind" => "MembraneInterface", "args" => props("ks" => 0.5, "mus" => 0.2))
     cyl.euler_angles = Any[0.7, 1.2]
     expr = MS.geometry_expr(cg, MS.Phase(; geometry = cyl))
-    @test occursin("; interfaces = (MembraneInterface(0.5, 0.2), PerfectInterface()), axis = Tuple(vecbasis(RotatedBasis(0.7, 1.2", expr)
+    @test occursin("; interfaces = (MembraneInterface(0.5, 0.2), PerfectInterface()), axis = Tuple(basis_vectors(RotatedBasis(0.7, 1.2", expr)
     sandbox = Module()
     Core.eval(sandbox, :(using MeanFieldHomogenization, TensND))
     built = Core.eval(sandbox, Meta.parse(expr))

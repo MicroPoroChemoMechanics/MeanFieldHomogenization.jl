@@ -96,6 +96,6 @@ function orthogonal_fracture_compliances(ΔS::TensND.AbstractTens{4, 3}, frame::
     return (normals = map(Tens, e), Z_N = Z_N, Z_T = Z_T)
 end
 orthogonal_fracture_compliances(ΔS::TensND.AbstractTens{4, 3}, frame::TensND.AbstractBasis{3}) =
-    orthogonal_fracture_compliances(ΔS, TensND.vecbasis(frame, :cov))
+    orthogonal_fracture_compliances(ΔS, TensND.basis_vectors(frame, :cov))
 
 _sym4(A) = SymmetricTensor{4, 3}((i, j, k, l) -> A[i, j, k, l])

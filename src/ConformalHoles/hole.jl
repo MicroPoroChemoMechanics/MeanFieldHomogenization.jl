@@ -123,10 +123,7 @@ Core.shape_trait(::ConformalHole) = ConformalShape()
 Core.is_homogeneous_inclusion(::ConformalHole) = false
 
 # Axis of the cavity, the first vector of its basis, in canonical components.
-function _axis(h::ConformalHole)
-    e = TensND.vecbasis(h.basis)
-    return (e[1, 1], e[2, 1], e[3, 1])
-end
+_axis(h::ConformalHole) = Core._basis_axis(h.basis, 1)
 
 """
     _potential_coefficients(m) -> Matrix

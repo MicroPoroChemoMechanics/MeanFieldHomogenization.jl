@@ -55,7 +55,7 @@ const ES_STRENGTH = pyimport("strength_echoes")
 
 km(X) = TensND.mandel(TensND.canonical_components(X); symmetrize = true)
 canon(X, elastic) = elastic ? km(X) : Matrix(TensND.canonical_components(X))
-tens(v, elastic) = TensND.Tens(elastic ? TensND.get_array(TensND.from_mandel(v)) : v)
+tens(v, elastic) = TensND.Tens(elastic ? TensND.components(TensND.from_mandel(v)) : v)
 
 function mfh_rve(phases, elastic)
     prop = elastic ? :C : :K
@@ -72,7 +72,7 @@ end
 # takes its isotropic branch; any other as canonical components.
 function _structured(v, elastic)
     if elastic && v ≈ TensND.mandel(TensND.canonical_components(MFH.Core.isotropify(tens(v, true))); symmetrize = true)
-        α, β = TensND.get_data(MFH.Core.isotropify(tens(v, true)))
+        α, β = TensND.coefficients(MFH.Core.isotropify(tens(v, true)))
         return TensISO{3}(α, β)
     elseif !elastic && v ≈ (tr(v) / 3) * I
         return TensISO{3}(tr(v) / 3)

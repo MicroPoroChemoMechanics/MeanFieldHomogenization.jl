@@ -197,7 +197,7 @@ using .MaterialLaws
 export AbstractInclusion, AbstractEllipsoidalInclusion, AbstractCrack
 export AbstractLayeredInclusion, AbstractCustomInclusion
 export AbstractAlgorithm, Analytical, Residue, DECUHR, NestedQuadGK,
-    CylinderQuadrature, Multipole, Auto
+    CylinderQuadrature, Multipole
 export MaterialSymmetry, IsotropicSym, TransverselyIsotropicSym,
     OrthotropicSym, GeneralAnisotropicSym
 export material_symmetry, dimension, admits_dimension, inclusion_basis, shape_trait, shape_tensor
@@ -320,7 +320,7 @@ export layer_stress_average, sphere_stress_average
 # Pointwise fields.  Declared in `LayeredSpheres` and extended by
 # `LayeredSpheroids`, hence listed once, here — see the `Laminates` note below
 # for the same arrangement applied to `layer_count` & friends.
-export get_layer
+export layer_index
 export LayeredSphereFields, LayeredSphereTransportFields
 export region_stiffness, shell_concentration
 export local_gradient_gradient_concentration, local_flux_gradient_concentration,
@@ -528,11 +528,6 @@ export quasistatic!, GlobalNewtonError, material_element!, material_system, writ
 
 # ── MFH Studio launcher ──────────────────────────────────────────────────────
 export mfhstudio
-
-# ── Backwards-compat aliases ─────────────────────────────────────────────────
-const HillAlgorithm = AbstractAlgorithm
-const CrackAlgorithm = AbstractAlgorithm
-export HillAlgorithm, CrackAlgorithm
 
 # ── MFH Studio (`src/Studio`) ────────────────────────────────────────────────
 # Last, since its code generation and its views read the whole package.

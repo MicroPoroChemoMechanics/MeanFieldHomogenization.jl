@@ -75,7 +75,7 @@ function porous_iso(f, scheme)
         rve, :PORE, Ellipsoid(1.0),
         Dict(:C => TensISO{3}(1.0e-6, 1.0e-6)); fraction = f
     )
-    return get_array(homogenize(rve, scheme))[1, 1, 1, 1]
+    return components(homogenize(rve, scheme))[1, 1, 1, 1]
 end
 
 @printf(

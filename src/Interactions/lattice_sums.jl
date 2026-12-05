@@ -25,21 +25,25 @@
     periodic_images(r, L, R_c; skip_self=false) -> Vector
 
 Translations ``\\underline{r} + L\\,\\underline{n}``, ``\\underline{n} \\in \\mathbb{Z}^d``, whose norm is at most ``R_c``, for a cubic
-period ``L``. With `skip_self = true` the null translation is dropped, which is
-what a receiver needs when summing over its *own* family of images.
+period ``L``. The null vector is never among them: it arises for ``\\underline{r} = \\underline{0}``
+alone, where the source is the receiver itself, whose self term is not an image
+([`self_interaction_tensor`](@ref)). `skip_self` is accepted and changes nothing.
 
 Enumerating a ball rather than a box is what makes the truncated lattice sum
 converge — see the file header and
 [molinari1996](@cite), App. B.
 """
-function periodic_images(r::AbstractVector, L::Real, R_c::Real; skip_self::Bool = false)
-    d = length(r)
+periodic_images(r::AbstractVector, L::Real, R_c::Real; skip_self::Bool = false) =
+    _periodic_images(Val(length(r)), r, L, R_c)
+
+# The dimension as a type: the images are static vectors of that length, in the
+# element type of the separation and of the period.
+function _periodic_images(::Val{d}, r::AbstractVector, L::Real, R_c::Real) where {d}
+    T = float(promote_type(eltype(r), typeof(L)))
     nmax = ceil(Int, (R_c + sqrt(sum(abs2, r))) / L) + 1
-    out = Vector{typeof(SVector{d}(float.(r)...))}()
-    ranges = ntuple(_ -> (-nmax):nmax, d)
-    for n in Iterators.product(ranges...)
-        skip_self && all(iszero, n) && iszero(sum(abs2, r)) && continue
-        x = SVector{d}(ntuple(i -> r[i] + n[i] * L, d)...)
+    out = SVector{d, T}[]
+    for n in Iterators.product(ntuple(_ -> (-nmax):nmax, Val(d))...)
+        x = SVector{d, T}(ntuple(i -> r[i] + n[i] * L, Val(d)))
         nrm² = sum(abs2, x)
         iszero(nrm²) && continue
         nrm² ≤ R_c^2 && push!(out, x)
@@ -73,7 +77,12 @@ function lattice_interaction_tensor(
         incl_a, incl_b, r::AbstractVector, P₀::TensND.AbstractTens,
         L::Real, R_c::Real; kw...
     )
-    imgs = periodic_images(r, L, R_c; skip_self = true)
+    return _lattice_interaction_tensor(incl_a, incl_b, periodic_images(r, L, R_c), P₀; kw...)
+end
+
+# Function barrier: the length of `r`, hence the type of the images, is known at
+# run time only.
+function _lattice_interaction_tensor(incl_a, incl_b, imgs::Vector{<:SVector}, P₀::TensND.AbstractTens; kw...)
     isempty(imgs) && return zero(TensND.generic_tens(P₀))
     acc = interaction_tensor(incl_a, incl_b, imgs[1], P₀; kw...)
     for k in 2:length(imgs)

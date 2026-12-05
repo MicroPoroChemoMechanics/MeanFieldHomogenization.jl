@@ -46,7 +46,7 @@ Rotation matrix whose columns are the inclusion's local axes in global
 coordinates. Shared by every finite-element inclusion: each one solves in its
 own frame and rotates the result out.
 """
-_fe_frame(incl) = Matrix(TensND.vecbasis(Core.inclusion_basis(incl), :cov))
+_fe_frame(incl) = Matrix(TensND.basis_vectors(Core.inclusion_basis(incl), :cov))
 
 """
 Components of a 4th-order tensor in the local frame `R` (columns: the local axes

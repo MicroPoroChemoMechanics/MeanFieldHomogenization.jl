@@ -45,7 +45,7 @@ const NIA = MeanFieldHomogenization.NeuralInclusions
         @test collect(NIA.components(c, A, e₃)) ≈ [1.5, 2.5]
         # The components in canonical axes, so that which one is which is pinned
         # rather than left to a convention: `a` is transverse, `b` axial.
-        M = Matrix(TensND.get_array(TensND.express(A, can)))
+        M = Matrix(TensND.components(TensND.express(A, can)))
         @test diag(M) ≈ [1.5, 1.5, 2.5]
         @test norm(M - Diagonal(diag(M))) < 1.0e-14
     end
@@ -246,7 +246,7 @@ end
 
             # Degree 0 in k₀, which is what `GradientConcentrationTI2` encodes.
             C = fe_axi_pore_concentration(pore, TensISO{3}(1.0))
-            @test collect(TensND.get_data(B)) ≈ collect(TensND.get_data(C))
+            @test collect(TensND.coefficients(B)) ≈ collect(TensND.coefficients(C))
         end
     end
 
@@ -258,7 +258,7 @@ end
         can = TensND.CanonicalBasis{3, Float64}()
 
         a = Matrix(
-            TensND.get_array(
+            TensND.components(
                 TensND.express(
                     fe_axi_pore_concentration(pore, TensISO{3}(1.0)), can
                 )

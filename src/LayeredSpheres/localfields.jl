@@ -60,8 +60,8 @@
 #    solve for `A_∞ = 1` (bulk / transport) and `(a, b)_matrix = (1, 0)`
 #    (shear), so no rescaling happens here.
 #  * Results are expressed in the CANONICAL basis; the returned `TensTI`
-#    carries its own axis `n`, so `get_array` gives canonical components.
-#  * Region indexing follows `get_layer`: `1..N` for the layers, `N+1` for
+#    carries its own axis `n`, so `components` gives canonical components.
+#  * Region indexing follows `layer_index`: `1..N` for the layers, `N+1` for
 #    the matrix.  Exactly ON an interface the field is genuinely
 #    discontinuous (imperfect interfaces make even the displacement jump),
 #    so every entry point takes a `side` keyword to say which limit is
@@ -71,7 +71,7 @@
 # ── Region lookup ────────────────────────────────────────────────────────────
 
 """
-    get_layer(sphere::LayeredSphere, r; side = :outer) -> Int
+    layer_index(sphere::LayeredSphere, r; side = :outer) -> Int
 
 Index of the region containing the radius `r`: ``1, \\dots, N`` for the layers,
 ``N+1`` for the surrounding matrix.
@@ -82,7 +82,7 @@ different limits and `side` picks one:
 
 - `side = :outer` (default) — the limit from above, ``r_k^+``: region ``k+1``,
   consistent with the half-open convention ``[r_{k-1}, r_k)`` used by
-  [`layer_volume_fraction`](@ref) and by `LayeredSpheroids.get_layer`;
+  [`layer_volume_fraction`](@ref) and by `LayeredSpheroids.layer_index`;
 - `side = :inner` — the limit from below, ``r_k^-``: region ``k``.
 
 The distinction is not cosmetic. Across a [`SpringInterface`](@ref) the
@@ -99,12 +99,12 @@ symbol returns `Bool(false)`, not an error — so the loop below would silently
 return layer 1 for any symbol.  Name the region explicitly instead: every
 pointwise entry point takes a `layer` keyword.
 """
-function get_layer(sphere::LayeredSphere{T, N}, r; side::Symbol = :outer) where {T, N}
+function layer_index(sphere::LayeredSphere{T, N}, r; side::Symbol = :outer) where {T, N}
     side === :outer || side === :inner ||
-        throw(ArgumentError("get_layer: `side` must be :outer or :inner, got $(side)"))
+        throw(ArgumentError("layer_index: `side` must be :outer or :inner, got $(side)"))
     is_hard_numeric(typeof(r)) || throw(
         ArgumentError(
-            "get_layer: a symbolic radius cannot be located by comparison " *
+            "layer_index: a symbolic radius cannot be located by comparison " *
                 "(got $(typeof(r))); name the region with `layer = k` instead " *
                 "(1..$(N) for a layer, $(N + 1) for the matrix)"
         )
@@ -122,7 +122,7 @@ _locate_region(radii::NTuple{N}, r, side::Symbol) where {N} = side === :outer ?
     _resolve_layer(sphere, r; side, layer) -> Int
 
 Region index to evaluate the field in.  `layer` short-circuits the lookup;
-otherwise [`get_layer`](@ref) decides from `r`.
+otherwise [`layer_index`](@ref) decides from `r`.
 
 A **symbolic** radius cannot be located by comparison — `Symbolics.Num` and
 `SymPyPythonCall.Sym` subtype `Real` without being ordered — so the lookup is refused
@@ -134,7 +134,7 @@ symbolic.
 @inline _resolve_layer(sphere::LayeredSphere, r; side::Symbol, layer) =
     _resolve_region(sphere, layer_count(sphere), r, side, layer)
 
-# The region named by `layer`, checked, or else located from `r` by `get_layer`.
+# The region named by `layer`, checked, or else located from `r` by `layer_index`.
 @inline function _resolve_region(incl, N::Int, r, side::Symbol, layer::Integer)
     1 ≤ layer ≤ N + 1 ||
         throw(ArgumentError("layer must be in 1..$(N + 1) (N+1 = matrix), got $(layer)"))
@@ -148,7 +148,7 @@ end
                 "explicitly (1..$(N) for a layer, $(N + 1) for the matrix)"
         )
     )
-    return get_layer(incl, r; side)
+    return layer_index(incl, r; side)
 end
 
 """
@@ -168,7 +168,7 @@ branch and keeps its closed form.
     _radial_frame(r, θ, φ) -> (r, n)
 
 Radius and unit radial direction of a point.  The Cartesian form accepts
-anything `TensND._extract_vec` understands (`Vec{3}`, `NTuple{3}`, an
+anything `TensND.canonical_vector` understands (`Vec{3}`, `NTuple{3}`, an
 `AbstractVector`, a 1st-order `AbstractTens`).  The spherical form uses the
 package-wide convention `θ` = colatitude measured from ``\\underline{e}_3``, `φ` = azimuth
 in the ``(\\underline{e}_1, \\underline{e}_2)`` plane.
@@ -178,7 +178,7 @@ harmless because every Walpole coefficient of the field is axis-independent
 there (see [`local_gradient_gradient_concentration`](@ref)).
 """
 function _radial_frame(x)
-    v = TensND._extract_vec(x)
+    v = TensND.canonical_vector(x)
     r = sqrt(v[1]^2 + v[2]^2 + v[3]^2)
     T = typeof(r)
     _at_origin(r) && return r, (zero(T), zero(T), one(T))
@@ -262,8 +262,8 @@ function LayeredSphereFields(
 end
 
 layer_count(f::LayeredSphereFields{T, N}) where {T, N} = N
-get_layer(f::LayeredSphereFields, r; side::Symbol = :outer) =
-    get_layer(f.sphere, r; side)
+layer_index(f::LayeredSphereFields, r; side::Symbol = :outer) =
+    layer_index(f.sphere, r; side)
 
 """
     _region_moduli(f, k) -> (κ, μ)
@@ -378,7 +378,7 @@ used. Here ``a_1`` is the **pointwise** core value and differs in general
 from the layer average ``\\beta_1``, which folds in the mode-2 term.
 
 `side` disambiguates a point lying exactly on an interface — see
-[`get_layer`](@ref).
+[`layer_index`](@ref).
 
 See also [`local_flux_gradient_concentration`](@ref), [`local_gradient_flux_concentration`](@ref),
 [`local_flux_flux_concentration`](@ref), [`local_gradient`](@ref),
@@ -576,7 +576,7 @@ four Love modes. The rigid-body translation is fixed by ``\\underline{u} \\to \\
 infinity, and ``\\underline{u}(\\underline{0}) = \\underline{0}``.
 
 Across a [`SpringInterface`](@ref) the displacement is discontinuous; use
-`side` to select the limit (see [`get_layer`](@ref)).
+`side` to select the limit (see [`layer_index`](@ref)).
 """
 function local_displacement end
 
@@ -717,8 +717,8 @@ function LayeredSphereTransportFields(
 end
 
 layer_count(f::LayeredSphereTransportFields{T, N}) where {T, N} = N
-get_layer(f::LayeredSphereTransportFields, r; side::Symbol = :outer) =
-    get_layer(f.sphere, r; side)
+layer_index(f::LayeredSphereTransportFields, r; side::Symbol = :outer) =
+    layer_index(f.sphere, r; side)
 
 @inline _region_conductivity(f::LayeredSphereTransportFields{T, N}, k::Int) where {T, N} =
     k ≤ N ? f.k_layers[k] : f.k₀
@@ -781,14 +781,14 @@ gradient `∇T∞`: ``T = f(r)\\,(\\underline{n}\\cdot\\underline{\\operatorname
 infinity and ``T(\\underline{0}) = 0``.
 
 Discontinuous across a [`KapitzaInterface`](@ref); use `side` to pick the
-limit (see [`get_layer`](@ref)).
+limit (see [`layer_index`](@ref)).
 """
 function local_temperature end
 
 
 function _local_T(f::LayeredSphereTransportFields, r, n, k::Int, ∇T∞)
     f_over_r, _ = _cond_radial_scalars(f, k, r)
-    g = TensND._extract_vec(∇T∞)
+    g = TensND.canonical_vector(∇T∞)
     return f_over_r * r * sum(n[i] * g[i] for i in 1:3)
 end
 
@@ -813,7 +813,7 @@ end
 
 function _local_gradient_vec(f::LayeredSphereTransportFields, r, n, k::Int, ∇T∞)
     f_over_r, fp = _cond_radial_scalars(f, k, r)
-    return _ti2_dot(f_over_r, fp, n, TensND._extract_vec(∇T∞))
+    return _ti2_dot(f_over_r, fp, n, TensND.canonical_vector(∇T∞))
 end
 
 function local_gradient(

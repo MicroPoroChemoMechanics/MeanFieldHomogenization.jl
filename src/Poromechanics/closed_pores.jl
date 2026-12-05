@@ -38,5 +38,5 @@ self-consistent scheme it accounts for the other pores, fluid-filled or not.
 """
 function pore_pressure_tensor(ct::Schemes.ConcentrationTensors, pore::Symbol)
     𝔹 = MFH_Core.stress_stress_concentration(ct, pore)
-    return TensND.tens_Id2(Val(TensND.get_dim(𝔹)), Val(eltype(𝔹))) ⊡ 𝔹 / TensND.get_dim(𝔹)
+    return TensND.tens_Id2(Val(TensND.dimension(𝔹)), Val(eltype(𝔹))) ⊡ 𝔹 / TensND.dimension(𝔹)
 end

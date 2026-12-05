@@ -120,7 +120,7 @@ That difference lives in the boundary, not in the scheme.
 
 | | measure of `Ω` | far-field term | source |
 | :-- | :-- | :-- | :-- |
-| [`PeriodicBox`](@ref)`(L; cutoff = R_c)` | `Lᵈ` | Hill tensor of the inclusion shape | [molinari1996](@cite) |
+| [`PeriodicBox`](@ref)`(L; cutoff = R_c)` | `Lᵈ` | Hill tensor of the ball of summation, the one of the particles when they are spheres | [molinari1996](@cite) |
 | [`MixedBC`](@ref)`(shape)` | volume of `shape` | Hill tensor of the SVE, ``\mathbb P_\Omega`` | [brisard2013bc](@cite) |
 
 `PeriodicBox` tiles space and truncates the image sums to a **sphere** of radius `R_c`

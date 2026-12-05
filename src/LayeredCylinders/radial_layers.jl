@@ -212,9 +212,9 @@ _axial_conductivity(K, radii, k::Int) = K.a
 # projection on the tensors transversely isotropic about that axis.
 function _about_axis(pattern::TensND.TensTI{order}, axis) where {order}
     frame = TensND.frame_from_axis(axis)
-    e₁ = Tuple(TensND.vecbasis(frame)[:, 1])
+    e₁ = Tuple(TensND.basis_vectors(frame)[:, 1])
     T = promote_type(eltype(pattern), eltype(e₁))
-    turned = TensND.TensTI{order, T, length(TensND.get_data(pattern))}(map(T, TensND.get_data(pattern)), map(T, e₁))
+    turned = TensND.TensTI{order, T, length(TensND.coefficients(pattern))}(map(T, TensND.coefficients(pattern)), map(T, e₁))
     return first(TensND.project(turned, Val(:TI), axis))
 end
 _mean_tensor(c::RadialField, axis) = _about_axis(_radial_layer(c).pattern, axis)
@@ -267,7 +267,7 @@ _graded(profile::Union{Function, MFH_Core.PowerLawLayer}) = MFH_Core.GradedLayer
 # The modulus found at a radius, read as one transversely isotropic about e_r.
 _radial_moduli(C::TensND.TensISO{4, 3}) = _radial_moduli(TensND.radial_ti(TensND.CylindricalChart(), C))
 _radial_moduli(c::RadialField{4}) = RadialModuli(MFH_Core.radial_hill_moduli(_radial_layer(c)))
-_radial_pair(K::TensND.TensISO{2, 3}) = (k = first(TensND.get_data(K)); RadialPair(k, k))
+_radial_pair(K::TensND.TensISO{2, 3}) = (k = first(TensND.coefficients(K)); RadialPair(k, k))
 _radial_pair(c::RadialField{2}) = ((kₜ, kᵣ) = MFH_Core.radial_coefficients(_radial_layer(c)); RadialPair(kᵣ, kₜ))
 _not_graded(P) = throw(
     ArgumentError(
@@ -371,7 +371,7 @@ _layer_flux(K::_GradedConductivities, sol, k::Int) = (;
 function _mean_tensor(profile::_Varying, axis, a, b, modulus = identity)
     g = _graded(profile)
     sample = _mean_tensor(modulus(g.profile(b)), axis)
-    data = _area_mean(r -> collect(TensND.get_data(_mean_tensor(modulus(g.profile(r)), axis))), g, a, b)
+    data = _area_mean(r -> collect(TensND.coefficients(_mean_tensor(modulus(g.profile(r)), axis))), g, a, b)
     return _rebuild_ti(sample, data, axis)
 end
 _mean_inverse_tensor(profile::_Varying, axis, a, b) = _mean_tensor(profile, axis, a, b, inv)

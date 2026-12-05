@@ -44,7 +44,7 @@ const NN_K_M = TensISO{3}(2.0)
 const NN_K_I = TensISO{3}(7.0)
 
 # Canonical components: a homogenized tensor keeps the basis of the Hill tensors it
-# was built from (a sorted spheroid's is permuted), and `get_array` reads that one.
+# was built from (a sorted spheroid's is permuted), and `components` reads that one.
 _nn_c1111(C) = TensND.canonical_components(C)[1, 1, 1, 1]
 _nn_k11(K) = TensND.canonical_components(K)[1, 1]
 
@@ -135,8 +135,8 @@ end
     @testset "symmetry class and major symmetry are structural" begin
         P = hill_tensor(incl, NN_C_M)
         @test P isa TensND.TensTI{4}
-        @test length(TensND.get_data(P)) == 5      # the major-symmetric form
-        A = get_array(P)
+        @test length(TensND.coefficients(P)) == 5      # the major-symmetric form
+        A = components(P)
         @test A ≈ permutedims(A, (3, 4, 1, 2)) atol = 1.0e-14
     end
 
@@ -147,8 +147,8 @@ end
         )
         # Same five Walpole components, a different axis: the network never sees
         # the orientation, so the components cannot depend on it.
-        @test collect(TensND.get_data(hill_tensor(rot, NN_C_M))) ≈
-            collect(TensND.get_data(hill_tensor(incl, NN_C_M))) atol = 1.0e-14
+        @test collect(TensND.coefficients(hill_tensor(rot, NN_C_M))) ≈
+            collect(TensND.coefficients(hill_tensor(incl, NN_C_M))) atol = 1.0e-14
         @test TensND.axis(hill_tensor(rot, NN_C_M)) ≠ TensND.axis(hill_tensor(incl, NN_C_M))
     end
 
@@ -169,8 +169,8 @@ end
             incl = NeuralHillInclusion(
                 _nn_spheroid(ω).semi_axes; elastic = NN_ELASTIC, guard = :error
             )
-            P_nn = get_array(hill_tensor(incl, C₀))
-            P_ex = get_array(hill_tensor(_nn_spheroid(ω), C₀))
+            P_nn = components(hill_tensor(incl, C₀))
+            P_ex = components(hill_tensor(_nn_spheroid(ω), C₀))
             @test maximum(abs, P_nn .- P_ex) ≤ tol * maximum(abs, P_ex)
         end
     end
@@ -181,8 +181,8 @@ end
             incl = NeuralHillInclusion(
                 _nn_spheroid(ω).semi_axes; transport = NN_CONDUCTION, guard = :error
             )
-            P_nn = get_array(hill_tensor(incl, NN_K_M))
-            P_ex = get_array(hill_tensor(_nn_spheroid(ω), NN_K_M))
+            P_nn = components(hill_tensor(incl, NN_K_M))
+            P_ex = components(hill_tensor(_nn_spheroid(ω), NN_K_M))
             @test maximum(abs, P_nn .- P_ex) ≤ tol * maximum(abs, P_ex)
         end
     end
@@ -196,8 +196,8 @@ end
             incl = NeuralHillInclusion(
                 ell.semi_axes; elastic = NN_TRIAXIAL, guard = :error
             )
-            P_nn = get_array(hill_tensor(incl, C₀))
-            P_ex = get_array(hill_tensor(ell, C₀))
+            P_nn = components(hill_tensor(incl, C₀))
+            P_ex = components(hill_tensor(ell, C₀))
             @test maximum(abs, P_nn .- P_ex) ≤ tol * maximum(abs, P_ex)
         end
     end
@@ -216,8 +216,8 @@ end
         incl = NeuralHillInclusion(
             _nn_spheroid(ω).semi_axes; elastic = NN_AFFINE, guard = :error
         )
-        P_ex = get_array(hill_tensor(_nn_spheroid(ω), C₀))
-        e = maximum(abs, get_array(hill_tensor(incl, C₀)) .- P_ex) / maximum(abs, P_ex)
+        P_ex = components(hill_tensor(_nn_spheroid(ω), C₀))
+        e = maximum(abs, components(hill_tensor(incl, C₀)) .- P_ex) / maximum(abs, P_ex)
         push!(errs, e)
         @test e ≤ tol
     end
@@ -319,13 +319,13 @@ end
     C_nn = homogenize(oriented(nn_at, 8, 0.2), MoriTanaka(), :C)
     @test typeof(C_nn).name.name === typeof(C_ref).name.name
     @test maximum(abs, canonical_components(C_nn - C_ref)) ≤
-        tol * maximum(abs, get_array(C_ref))
+        tol * maximum(abs, components(C_ref))
 end
 
 @testset "NeuralInclusions — ForwardDiff reaches the morphology" begin
     # The headline capability, and the one a finite-element inclusion refuses:
     # `FiniteElements._no_fe_sensitivity` errors on exactly this request.
-    idx = C -> get_array(C)[1, 1, 1, 1]
+    idx = C -> components(C)[1, 1, 1, 1]
     ω = 0.5
     build(a3) = NeuralHillInclusion(
         (1.0, 1.0, a3); elastic = NN_ELASTIC, guard = :none
@@ -554,7 +554,7 @@ end
         rebuilt = NI.build(NI.GradientConcentrationTI(), collect(c), axis)
         @test Array(TensND.canonical_components(rebuilt)) ≈
             Array(TensND.canonical_components(A)) atol = 1.0e-12
-        @test length(TensND.get_data(rebuilt)) == 6
+        @test length(TensND.coefficients(rebuilt)) == 6
     end
 
     @testset "the antisymmetric couplings vanish" begin
@@ -569,7 +569,7 @@ end
         # 𝔸_εε is of degree 0 in the moduli, 𝔸_σε of degree +1.
         @test NI.dimensionless_scale(NI.GradientConcentrationTI(), NN_C_M) == 1
         @test NI.dimensionless_scale(NI.FluxConcentrationTI(), NN_C_M) ≈
-            inv(TensND.get_data(NN_C_M)[2])
+            inv(TensND.coefficients(NN_C_M)[2])
     end
 
     @testset "no affine factorization for a concentration tensor" begin
@@ -620,8 +620,8 @@ end
     @testset "the pair answers, and the contributions take the exact branch" begin
         A = gradient_gradient_concentration(incl, NN_C_I, NN_C_M)
         B = flux_gradient_concentration(incl, NN_C_I, NN_C_M)
-        @test length(TensND.get_data(A)) == 6
-        @test length(TensND.get_data(B)) == 6
+        @test length(TensND.coefficients(A)) == 6
+        @test length(TensND.coefficients(B)) == 6
         N = property_contribution(incl, NN_C_I, NN_C_M)
         @test N ≈ (B - NN_C_M ⊡ A) atol = 1.0e-12
         @test check_inclusion_interface(incl; verbose = false)
@@ -886,8 +886,8 @@ if NN_HAS_LUX
         # tensor through the ordinary inclusion path.
         @test eltype(s.net) === Float64
         incl = NeuralHillInclusion((1.0, 1.0, 0.5); transport = s, guard = :error)
-        P_nn = get_array(hill_tensor(incl, NN_K_M))
-        P_ex = get_array(hill_tensor(_nn_spheroid(0.5), NN_K_M))
+        P_nn = components(hill_tensor(incl, NN_K_M))
+        P_ex = components(hill_tensor(_nn_spheroid(0.5), NN_K_M))
         @test maximum(abs, P_nn .- P_ex) ≤ 0.05 * maximum(abs, P_ex)
     end
 end

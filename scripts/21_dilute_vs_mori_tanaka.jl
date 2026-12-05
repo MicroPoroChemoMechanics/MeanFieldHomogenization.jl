@@ -24,8 +24,8 @@ function build(f)
 end
 
 fs = exp10.(range(-4, log10(0.6); length = 30))
-y_dil = [get_array(homogenize(build(f), Dilute()))[1, 1, 1, 1] for f in fs]
-y_mt = [get_array(homogenize(build(f), MoriTanaka()))[1, 1, 1, 1] for f in fs]
+y_dil = [components(homogenize(build(f), Dilute()))[1, 1, 1, 1] for f in fs]
+y_mt = [components(homogenize(build(f), MoriTanaka()))[1, 1, 1, 1] for f in fs]
 
 p = plot(
     fs, y_dil; xscale = :log10, label = "Dilute", lw = 2, color = :blue,

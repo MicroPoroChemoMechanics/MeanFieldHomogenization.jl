@@ -248,7 +248,7 @@ orientation for an [`Ellipsoid`](@ref).
 """
 function Region(e::Elasticity.Ellipsoid{3})
     a = SVector{3}(e.semi_axes)
-    P = SMatrix{3, 3}(TensND.vecbasis(e.basis, Val(:cov)))
+    P = SMatrix{3, 3}(TensND.basis_vectors(e.basis, Val(:cov)))
     half = sqrt.((P .^ 2) * (a .^ 2))               # half-extents of the box along the axes
     return Region(x -> sum(abs2, (transpose(P) * x) ./ a) ≤ 1, -half, half; measure = 4 * π * prod(a) / 3)
 end

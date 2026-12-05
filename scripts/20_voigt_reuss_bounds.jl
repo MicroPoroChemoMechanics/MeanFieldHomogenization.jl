@@ -19,7 +19,7 @@ const k_i, μ_i = 60.0, 20.0    # 3κ, 2μ of inclusion (stiffer)
 
 function effective_bulk(rve, scheme)
     C = homogenize(rve, scheme)
-    arr = get_array(C)
+    arr = components(C)
     return arr[1, 1, 1, 1]    # representative component for iso C
 end
 

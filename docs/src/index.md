@@ -18,8 +18,8 @@ hero:
       text: Theory
       link: /theory/
     - theme: alt
-      text: API
-      link: /api/elliptic
+      text: Essentials
+      link: /api/essentials
     - theme: alt
       text: View on GitHub
       link: https://github.com/MicroPoroChemoMechanics/MeanFieldHomogenization.jl

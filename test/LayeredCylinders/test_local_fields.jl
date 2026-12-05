@@ -46,7 +46,7 @@ isdefined(@__MODULE__, :lc_ti) || include(joinpath(@__DIR__, "helpers.jl"))
         # a point, and a gradient, given as first-order tensors stored in a rotated basis
         ℬ = TensND.RotatedBasis(0.3, 1.1, -0.4)
         xr = TensND.express(TensND.Tens(collect(pt(0.8, 0.7, 0.4))), ℬ)
-        @test !(TensND.get_array(xr) ≈ pt(0.8, 0.7, 0.4))
+        @test !(TensND.components(xr) ≈ pt(0.8, 0.7, 0.4))
         @test lc_cc(local_gradient(f, xr, E)) ≈ lc_cc(local_gradient(f, pt(0.8, 0.7, 0.4), E))
         # on the axis
         @test all(isfinite, lc_cc(local_gradient(f, 0.2 .* n, E)))
@@ -135,11 +135,11 @@ end
     @test collect(cylinder_flux_average(c2, K0, G)) ≈ lc_cc(flux_gradient_concentration(c2, K0, K0)) * collect(G)
     @test_throws ArgumentError cylinder_strain_average(c2, K0, G)
     @test_throws BoundsError layer_gradient_average(cyl, C0, E, 3)
-    @test get_layer(cyl, 0.6) == 2 && get_layer(cyl, 0.6; side = :inner) == 1 && get_layer(cyl, 2.0) == 3
+    @test layer_index(cyl, 0.6) == 2 && layer_index(cyl, 0.6; side = :inner) == 1 && layer_index(cyl, 2.0) == 3
     # a point within rounding of the axis, a symbolic radius, a wrong side or region
     f = LayeredCylinderFields(cyl, C0)
     @test lc_cc(local_gradient(f, (1.0e-18, 0.0, 0.3), E)) ≈ lc_cc(local_gradient(f, (0.0, 0.0, 0.3), E))
-    @test_throws ArgumentError get_layer(cyl, 0.5; side = :middle)
+    @test_throws ArgumentError layer_index(cyl, 0.5; side = :middle)
     @test_throws ArgumentError local_gradient(f, (0.1, 0.0, 0.0), E; layer = 4)
     @test lc_cc(local_strain(cyl, C0, (0.2, 0.1, 0.0), E)) ≈ lc_cc(local_gradient(f, (0.2, 0.1, 0.0), E))
     @test lc_cc(local_stress(cyl, C0, (0.2, 0.1, 0.0), E)) ≈ lc_cc(local_flux(f, (0.2, 0.1, 0.0), E))
@@ -185,7 +185,7 @@ end
     f = LayeredCylinderFields(LayeredCylinder((0.6, 1.0), (Cf, Cm)), C0)
     E = TensND.static_tens([0.3 0.1 -0.2; 0.1 -0.4 0.25; -0.2 0.25 0.7], TensND.CanonicalBasis{3, Float64}())
     Er = TensND.express(E, TensND.RotatedBasis(0.3, 1.1, -0.4))
-    @test !(TensND.get_array(Er) ≈ TensND.get_array(E))
+    @test !(TensND.components(Er) ≈ TensND.components(E))
     for x in ((0.3, 0.1, 0.2), (0.8, -0.3, 0.0), (1.5, 0.2, 0.1))
         @test lc_cc(local_flux(f, x, Er)) ≈ lc_cc(local_flux(f, x, E))
         @test collect(local_displacement(f, x, Er)) ≈ collect(local_displacement(f, x, E))

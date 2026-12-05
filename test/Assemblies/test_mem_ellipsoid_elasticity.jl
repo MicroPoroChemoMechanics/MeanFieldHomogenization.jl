@@ -15,7 +15,7 @@ using JSON
 # =============================================================================
 
 _mee_iso(μ, ν) = TensISO{3}(2μ * (1 + ν) / (1 - 2ν), 2μ)
-_mee_mandel(t) = TensND.mandel(t, TensND.CanonicalBasis{3, eltype(TensND.get_array(t))}())
+_mee_mandel(t) = TensND.mandel(t, TensND.CanonicalBasis{3, eltype(TensND.components(t))}())
 _mee_C(asm, scheme) = _mee_mandel(homogenize(asm, scheme, :C))
 const _MEE_C0 = _mee_iso(1.0, 0.3)
 

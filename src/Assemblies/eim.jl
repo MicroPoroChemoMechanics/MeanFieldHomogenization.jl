@@ -21,9 +21,10 @@
 #  ℙ_Ω, the Hill tensor of the SVE DOMAIN, is the mixed-boundary-condition
 #  term: it closes the far field without periodization and without the
 #  conditionally convergent lattice sum that a periodic formulation needs.
-#  Under `PeriodicBox` there is no such domain, the ℙ_Ω terms are replaced by
-#  the far-field operator ℙ₀ of the inclusion shape, and the formulation
-#  becomes Molinari's — which is why the two schemes then coincide.
+#  Under `PeriodicBox` there is no such domain: the ℙ_Ω terms are replaced by
+#  the Hill tensor of the ball over which the images are summed (see
+#  `_far_field_operator`), and the formulation becomes Molinari's — which is
+#  why the two schemes then coincide.
 #
 #  BOUNDS.  The discrete problem minimizes (resp. maximizes) a
 #  Hashin-Shtrikman functional over a finite-dimensional space when the matrix
@@ -45,14 +46,6 @@ not tensors and require their own change-of-basis machinery.
 function Schemes._evaluate(
         asm::ParticleAssembly, scheme::EquivalentInclusion, ::Val{p}; kw...
     ) where {p}
-    order = get(scheme.options, :order, 0)
-    order == 0 || throw(
-        ArgumentError(
-            "EquivalentInclusion: only `order = 0` (piecewise-constant " *
-                "polarization) is implemented; got $(order). Higher orders require " *
-                "the influence pseudotensors of Brisard et al. (2014), App. C."
-        )
-    )
     P₀ = matrix_property(asm, p)
     τ, names = _eim_polarizations(asm, P₀, p, scheme; kw...)
     return _eim_effective(asm, P₀, p, τ, names)
@@ -70,12 +63,20 @@ needs, and what makes the local fields available for any loading at no extra
 cost.
 """
 function _eim_polarizations(asm, P₀, prop::Symbol, scheme; kw...)
+    order = get(scheme.options, :order, 0)
+    order == 0 || throw(
+        ArgumentError(
+            "EquivalentInclusion: only `order = 0` (piecewise-constant " *
+                "polarization) is implemented; got $(order). Higher orders require " *
+                "the influence pseudotensors of Brisard et al. (2014), App. C."
+        )
+    )
     names = particle_names(asm)
     n = length(names)
     pass = _kernel_options(scheme.options)
     R_c = get(scheme.options, :cluster_radius, nothing)
     L, cutoff = _lattice_parameters(asm, R_c)
-    P_far = _far_field_operator(asm, P₀, names; kw...)
+    P_far = _far_field_operator(asm, P₀; kw...)
 
     f = [particle_volume_fraction(asm, nm) for nm in names]
     # See the note in `cluster_model.jl`: the blocks are heterogeneous in
@@ -112,24 +113,31 @@ function _eim_polarizations(asm, P₀, prop::Symbol, scheme; kw...)
 end
 
 """
-    _far_field_operator(asm, P₀, names; kw...) -> AbstractTens
+    _far_field_operator(asm, P₀; kw...) -> AbstractTens
 
 The tensor closing the far field of the assembly: the Hill tensor
-``\\mathbb{P}_\\Omega`` of the SVE domain under [`MixedBC`](@ref) — Brisard's
-mixed boundary conditions — and the Hill tensor of the inclusion shape under a
-[`PeriodicBox`](@ref), which is Molinari's far-field operator ``\\mathbb{E}^0``.
+``\\mathbb{P}_\\Omega`` of the SVE domain under [`MixedBC`](@ref) (Brisard's
+mixed boundary conditions) and, under a [`PeriodicBox`](@ref), the Hill tensor
+of the **ball** over which the images are summed.
 
-That single substitution is what makes the two N-body schemes of this package
-coincide on a periodic assembly.
+In a periodic medium the strain reads
+``\\boldsymbol{\\varepsilon} = \\boldsymbol{E} - \\boldsymbol{\\Gamma}^\\infty * (\\boldsymbol{\\tau} - \\langle\\boldsymbol{\\tau}\\rangle)``,
+a sum over the cells that converges absolutely, the source of a cell having a
+zero mean. Truncated to the cells within a ball ``\\mathcal{B}`` centered on the
+receiver, it leaves the image sum of the polarizations and the mean term
+``\\langle\\boldsymbol{\\tau}\\rangle`` contracted with
+``\\int_{\\mathcal{B}} \\boldsymbol{\\Gamma}^\\infty\\,\\mathrm{d}V = \\mathbb{P}_{\\mathcal{B}}``, whatever the shape
+of the particles. For spheres in an isotropic matrix it is also the Hill tensor
+of the particles, the operator ``\\mathbb{E}^0`` of [molinari1996](@cite).
 """
-_far_field_operator(asm::ParticleAssembly, P₀, names; kw...) =
-    _far_field_operator(asm.boundary, asm, P₀, names; kw...)
+_far_field_operator(asm::ParticleAssembly, P₀; kw...) =
+    _far_field_operator(asm.boundary, asm, P₀; kw...)
 
-_far_field_operator(b::MixedBC, asm, P₀, names; kw...) =
+_far_field_operator(b::MixedBC, asm, P₀; kw...) =
     Elasticity.hill_tensor(b.shape, P₀; kw...)
 
-_far_field_operator(::PeriodicBox, asm, P₀, names; kw...) =
-    Elasticity.hill_tensor(particle_geometry(asm, names[1]), P₀; kw...)
+_far_field_operator(::PeriodicBox, asm, P₀; kw...) =
+    Elasticity.hill_tensor(Elasticity.Ellipsoid(ntuple(_ -> 1.0, _assembly_dimension(asm))...), P₀; kw...)
 
 """
     _eim_effective(asm, P₀, prop, τ, names) -> AbstractTens

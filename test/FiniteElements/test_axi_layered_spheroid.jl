@@ -27,7 +27,7 @@ import Ferrite, FerriteGmsh, Gmsh
 const _ALS = MeanFieldHomogenization.FiniteElements
 
 const _ALS_CAN = TensND.CanonicalBasis{3, Float64}()
-_als_m(t) = Matrix(TensND.get_array(TensND.express(t, _ALS_CAN)))
+_als_m(t) = Matrix(TensND.components(TensND.express(t, _ALS_CAN)))
 _als_k(t) = Matrix(mandel(TensND.express(t, _ALS_CAN)))
 _als_opts(nr = 12, rr = 5.0) = FEAxiMeshOptions(; nradial = nr, radius_ratio = rr)
 _als_C(E, ν) = iso_stiffness(E / (3 * (1 - 2ν)), E / (2 * (1 + ν)))
@@ -160,9 +160,9 @@ _als_C(E, ν) = iso_stiffness(E / (3 * (1 - 2ν)), E / (2 * (1 + ν)))
         @test D[3] ≈ ar[end]
         # The bounds read the closed-form internal fractions.
         V = MeanFieldHomogenization.Schemes._layer_voigt(fe, TensISO{3}(1.0))
-        @test only(TensND.get_data(V)) ≈ 0.3 * 5.0 + 0.7 * 2.0
+        @test only(TensND.coefficients(V)) ≈ 0.3 * 5.0 + 0.7 * 2.0
         Rs = MeanFieldHomogenization.Schemes._layer_reuss(fe, TensISO{3}(1.0))
-        @test only(TensND.get_data(Rs)) ≈ 0.3 / 5.0 + 0.7 / 2.0
+        @test only(TensND.coefficients(Rs)) ≈ 0.3 / 5.0 + 0.7 / 2.0
         # A bound of the other physics is refused rather than silently wrong.
         @test_throws ArgumentError MeanFieldHomogenization.Schemes._layer_voigt(
             fe, _als_C(1.0, 0.3)

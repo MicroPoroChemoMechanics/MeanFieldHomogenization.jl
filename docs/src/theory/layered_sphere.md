@@ -768,7 +768,7 @@ sphere, which is the first check of the implementation:
 C₀, C₁, C₂ = iso_stiffness(10.0, 6.0), iso_stiffness(40.0, 20.0), iso_stiffness(4.0, 3.0)
 isotropic = LayeredSphere((0.6, 1.0), (C₁, C₂))
 as_radial = LayeredSphere((0.6, 1.0), (C₁, radial_ti(SphericalChart(), C₂)))
-TensND.get_data(property_contribution(isotropic, C₀, C₀)), TensND.get_data(property_contribution(as_radial, C₀, C₀))
+TensND.coefficients(property_contribution(isotropic, C₀, C₀)), TensND.coefficients(property_contribution(as_radial, C₀, C₀))
 ```
 
 The mean stress of a layer is not the product of a stiffness by its mean

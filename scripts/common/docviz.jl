@@ -875,7 +875,7 @@ The 3×3 matrix whose columns are the local axes of a TensND basis in the
 canonical frame.
 """
 function frame_matrix(basis::TensND.AbstractBasis)
-    E = TensND.vecbasis(basis, :cov)
+    E = TensND.basis_vectors(basis, :cov)
     return Float64[E[i, j] for i in 1:size(E, 1), j in 1:size(E, 2)]
 end
 

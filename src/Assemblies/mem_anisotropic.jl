@@ -224,7 +224,9 @@ function _mem_sphere_data(a::Float64, nmax::Int)
     end
     yw = y' * Diagonal(w)
     Π = (yw * y) \ yw
-    scales = [a^n / factorial(n + abs(m)) for n in 1:nmax for m in (-n):n]
+    # (n + |m|)! leaves the integers at n + |m| = 21, that is from nmax = 11 on:
+    # the factorial is taken exactly and rounded once.
+    scales = [a^n / Float64(factorial(big(n + abs(m)))) for n in 1:nmax for m in (-n):n]
     D = zeros(ComplexF64, 3, nb)
     D[:, _mem_index(1, 1)] .= (1, im, 0)
     D[:, _mem_index(1, -1)] .= (-1, im, 0)

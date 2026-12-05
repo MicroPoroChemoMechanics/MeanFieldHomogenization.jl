@@ -19,7 +19,7 @@ function _plane_moduli(C)
     k, m = TensND.bulk_shear(P)
     return (; k, m, l = zero(eltype(P)))
 end
-_plane_conductivity(K) = first(TensND.get_data(_plane_isotropic(K)))
+_plane_conductivity(K) = first(TensND.coefficients(_plane_isotropic(K)))
 
 _check_plane_stiffness(L, where_) = _check_plane_stiffness(Val(is_hard_numeric(_entries_eltype(L))), L, where_)
 _check_plane_stiffness(::Val{false}, L, where_) = nothing
@@ -200,7 +200,7 @@ end
 # coefficients.
 function _plane_average(cyl::LayeredCylinder{T, N}, tensors::Tuple) where {T, N}
     f = _layer_fractions(cyl)
-    data = reduce((x, y) -> x .+ y, ntuple(k -> f[k] .* TensND.get_data(tensors[k]), Val(N)))
+    data = reduce((x, y) -> x .+ y, ntuple(k -> f[k] .* TensND.coefficients(tensors[k]), Val(N)))
     return TensND.rebuild(first(tensors), data)
 end
 layer_property_average(cyl::LayeredCylinder, ::TensND.AbstractTens{O, 2}) where {O} =

@@ -177,7 +177,7 @@ _alv_from_layer_frame(M, ::TensND.CanonicalBasis, n, ::Val) = M
 _alv_from_layer_frame(M, basis, n, order::Val) =
     _alv_rotate_blocks(M, transpose(_alv_frame_rotation(basis, order)), n, _alv_block_size(order))
 _alv_frame_rotation(basis, ::Val{4}) = TensND.mandel_rotation(_alv_frame_rotation(basis, Val(2)))
-_alv_frame_rotation(basis, ::Val{2}) = Matrix(TensND.vecbasis(basis, :cov))
+_alv_frame_rotation(basis, ::Val{2}) = Matrix(TensND.basis_vectors(basis, :cov))
 _alv_block_size(::Val{4}) = 6
 _alv_block_size(::Val{2}) = 3
 

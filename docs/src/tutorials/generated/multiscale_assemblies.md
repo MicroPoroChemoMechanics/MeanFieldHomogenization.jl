@@ -206,7 +206,7 @@ keeps the closed form whenever the reference is isotropic.
 
 ````@example multiscale_assemblies
 ia, ib, r = Ellipsoid(1.0), Ellipsoid(0.8), [0.0, 0.0, 4.0]
-Cgen = Tens(get_array(C_m))
+Cgen = Tens(components(C_m))
 interaction_tensor(ia, ib, r, C_m); interaction_tensor(ia, ib, r, Cgen)   # warm up
 t_iso = @elapsed for _ in 1:200
     interaction_tensor(ia, ib, r, C_m)

@@ -73,7 +73,7 @@ add_phase!(
     fraction = 0.2
 )
 
-const idxC = C -> get_array(C)[1, 1, 1, 1]
+const idxC = C -> components(C)[1, 1, 1, 1]
 
 # ── (1) Sensitivity to the radius ───────────────────────────────────────────
 ∂_r = derivative(rve, Dilute(), geometry(:B, :radius); indexer = idxC)

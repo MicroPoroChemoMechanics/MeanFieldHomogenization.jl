@@ -1,5 +1,143 @@
 # Changelog
 
+## v0.33.0 — corrections found by reading the sources, repeated work removed, five names retired
+
+A release without a new capability. The sources were read in full against the
+development standard of the package: the defects found are corrected, each with
+the test that shows it; the work a call repeated (a system solved twice, a law
+discretized in each recurrence, an integral taken a second time) is done once;
+five names that nothing used are removed. The package measures itself against
+its previous states (`scripts/bench/`, on the harness of TensND's `benchmark/`):
+the times below come from it, on one machine (EPYC-Milan, Julia 1.13.4, one
+thread), with results compared bit for bit.
+
+### Breaking
+
+- `HillAlgorithm`, `CrackAlgorithm` and `Auto` are removed from the exports.
+  The first two were aliases of `AbstractAlgorithm`, which stays; `Auto` was a
+  singleton no method received: the automatic choice is `method = :auto`.
+- `MeanFieldHomogenization.Cracks.BfromH` and `HfromB`, unexported aliases, are
+  removed: call `cod_from_compliance` and `compliance_from_cod`.
+- A `method` symbol that is not one of `:auto`, `:analytical`, `:residues`,
+  `:decuhr`, `:nestedquadgk` (or, for a pair operator, `:auto`, `:analytical`,
+  `:multipole`, `:quadrature`) throws an `ArgumentError` that lists them. A
+  misspelled symbol was read as the closed form whenever one existed
+  (isotropic reference, conduction, plane elasticity, cylinder) and as the
+  multipole expansion for a pair, so `method = :residue` returned a result
+  that was not the one asked for.
+- `get_layer(inclusion, r)` is renamed `layer_index(inclusion, r)`: it returns
+  the index of the layer that holds the radius, and the name says so.
+- `TensND = "0.20"` is required (it was `"0.18.1, 0.19"`). TensND 0.20 names
+  its accessors as nouns: a script that reads a result of this package with
+  `get_array`, `get_data`, `get_basis`, `get_dim` or `get_order` now calls
+  `components`, `coefficients`, `basis`, `dimension` or `ndims` (the table is
+  in TensND's changelog). `dimension` is one function for a tensor, a basis
+  and an inclusion.
+- Below 1.0 the resolver treats a minor release as breaking: a package whose
+  compat bound is `MeanFieldHomogenization = "0.32"` must widen it to install
+  this one.
+
+### Changed results (corrections)
+
+- **Periodic arrays of non-spherical particles.** `EquivalentInclusion` and
+  `ClusterModel` under a `PeriodicBox` closed the far field with the Hill
+  tensor of the shape of a particle. The mean polarization of the truncated
+  image sum is contracted with the Hill tensor of the ball of summation,
+  whatever the shape of the particles. Spheres in an isotropic matrix are
+  unchanged; an array of oblate spheroids now agrees with the multipole
+  expansion (gap of 2e-6 at 2 % and 2e-5 at 5 %, against 3e-4 and 2e-3), and a
+  cell of two shapes no longer depends on the order of their declaration. The
+  derivation is in the theory page of the cluster model.
+- **Conducting cracks in the schemes.** A `ConductiveCrack` family read in
+  conduction carries a flux in its plane and no gradient. `MoriTanaka` and
+  `SelfConsistent` threw a `MethodError` on it; they, the asymmetric
+  self-consistent scheme and the dual dilute scheme now take it as the limit of
+  a flat spheroid whose conductivity diverges as it flattens, and
+  `concentration_tensors` gives the family its flux (it gave it a gradient).
+- **Complete elliptic integrals under nested duals.** The stopping test of the
+  arithmetic-geometric mean read the value alone, and the partials were not
+  converged near `m = 0`: the second derivatives of `K` and `E` were off by
+  11 % and 33 % at `m = 0`.
+- **`MicrocrackedMaterial`.** A strain increment on which the open or closed
+  state of the families does not settle returned the stress of the part of the
+  increment applied so far, without a word (1 step out of 1600 in a random
+  search). The step is refused with an error.
+- `differential_alv_order2` accepted a sphere of anisotropic conductivity, which
+  takes the running medium out of the isotropic class its Hill kernel requires;
+  it is refused, as in the self-consistent scheme.
+- `LayeredSpheroid`: `==` and `hash` read `Nseries`.
+
+### Fixed
+
+- `Cylinder` in an anisotropic reference: `method = :nestedquadgk` had no rule.
+- `ConductiveCrack`: the conductivity may carry a derivative; `cod_tensor` of
+  one in conduction says that the crack has no opening scalar instead of
+  failing on a missing method.
+- The opening scalar of a ribbon in an anisotropic conductor threw for an
+  orientation that carries a derivative.
+- `poroelastic_parameters(rve, …)` forwards the fluid modulus `k_f`.
+- `set_param` on the center of a particle keeps one element type: the
+  derivative along a center works in the conduction multipole scheme.
+- `interface_jump` had no method for the three anisotropic interfaces of a
+  laminate.
+- `MultipoleExpansion` on an anisotropic sphere: a factorial overflowed the
+  integers from `nmax = 11` on.
+- A `Path` whose function returns `NaN` at an end is refused as such.
+- Docstrings of `eshelby_tensor` and `flux_gradient_concentration` attached
+  again (a comment stood between them and their definition).
+
+### Performance
+
+Results bit-identical.
+
+| Case | 0.32.1 | 0.33.0 |
+|---|---|---|
+| Equivalent inclusion method, concentration tensors of a pair | 4.5 ms | 47 µs |
+| Equivalent inclusion method and cluster model on a lattice | 1.5 ms | 10 to 29 µs |
+| Mori-Tanaka on an elastic layered spheroid | 240 ms | 133 ms |
+| Differential scheme, two isotropic phases | 162 µs | 60 µs |
+| Self-consistent scheme, Newton iterations | 43.6 µs | 27.9 µs |
+| Aging layered sphere, contribution (9 times) | 317 µs | 174 µs |
+| Aging layered sphere in Mori-Tanaka (9 times) | 670 µs | 458 µs |
+| Scalar multipole expansion of a periodic assembly | 461 µs | 282 µs |
+| One step of `NonlinearHomogenized` | 153 µs | 135 µs |
+
+Times of `scripts/bench/history/`, minimum of two passes on the same machine;
+no case of the suite is slower beyond the noise of the run.
+
+- The equivalent inclusion method solved its N-body system twice for
+  `concentration_tensors`, and the periodic images were vectors whose length
+  the compiler did not know.
+- An elastic layered spheroid solved its six elementary problems twice in
+  Mori-Tanaka, and integrated the surface moment of its outer layer twice.
+- The differential and self-consistent schemes gain from TensND 0.20.0, which
+  rebuilds a structured tensor from a vector without a dynamic dispatch.
+- The laws of the layers of an aging layered sphere were discretized in each
+  recurrence of a call; they are discretized once.
+- Multipole expansion of a periodic assembly: the lattice sums of a pair of
+  spheres are taken once for its two exchanges, those at the opposite vector
+  being the same with the sign of their odd degrees changed. In conduction at
+  `nmax = 2`, the effective conductivity of two spheres per cell takes 39 %
+  less time and 46 % less memory; in elasticity, 0.71 to 0.58 ms.
+
+### Internal
+
+- The helpers of the schemes written once per tensor order are one method each;
+  the Ponte Castañeda-Willis estimate with a single distribution shape calls
+  Maxwell's closure. Unused internal helpers are removed.
+- No internal name of TensND is called any more: the canonical components of
+  an axis come from `TensND.canonical_vector`, a tensor of the same class from
+  `TensND.rebuild`.
+- The inclusions and assemblies that need an isotropic reference medium refuse
+  another one through one check of `Core`, with one message that names the
+  type received and the remedy.
+- Sources cut along their subjects, text unchanged: `Schemes/rve.jl` into the
+  amounts, the options of a phase, the cell and its queries; the aging
+  schemes into one file per scheme and per tensor order.
+- The helpers shared by several test files are in `test/common.jl`.
+- `scripts/bench/`: 113 cases on TensND's harness, with a history per machine
+  (`scripts/bench/README.md`).
+
 ## v0.32.1 — TensND 0.19
 
 ### Compatibility

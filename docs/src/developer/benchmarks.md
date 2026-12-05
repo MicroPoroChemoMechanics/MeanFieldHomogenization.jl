@@ -212,8 +212,8 @@ python3 -I scripts/bench_echoes/schemes_speed_echoes.py
 with `python3` the interpreter in which `import echoes` works.
 
 Internal (Julia-only) regression benchmarking is separate: `scripts/bench/`
-holds a suite with a committed baseline and a bitwise checksum check,
-described in its own `README.md`.
+holds a suite with a history of entries per machine and a bitwise check of
+the results, described in its own `README.md`.
 
 ## Where to go next
 

@@ -230,8 +230,8 @@ end
     # did a dual rotation matrix handed to a constructor, which converted it
     # to Float64 before anything else. Reference: the rotation matrix of
     # TensND, differentiated as it stands.
-    Q(θ) = Matrix(TensND.vecbasis(TensND.RotatedBasis(θ, 0.4, 0.2), :cov))
-    frame(incl) = Matrix(TensND.vecbasis(inclusion_basis(incl), :cov))
+    Q(θ) = Matrix(TensND.basis_vectors(TensND.RotatedBasis(θ, 0.4, 0.2), :cov))
+    frame(incl) = Matrix(TensND.basis_vectors(inclusion_basis(incl), :cov))
     θ = 0.7
     D = Diagonal([0.5, 3.0, 1.0])
     dA_ref = ForwardDiff.derivative(t -> Q(t) * D * Q(t)', θ)

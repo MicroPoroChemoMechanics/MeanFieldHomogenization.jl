@@ -324,8 +324,8 @@ An elastic zone with interfaces at given radii is solved in
 
 ```@example radial_problems
 using ForwardDiff
-contribution(β) = TensND.get_data(property_contribution(LayeredSphere((1.0, R), (TensISO{3}(k_c), r -> TensISO{3}(k_s * r^β))), k₀))[1]
-closed(β) = TensND.get_data(property_contribution(LayeredSphere((1.0, R), (TensISO{3}(k_c), PowerLawLayer(TensISO{3}(k_s), β))), k₀))[1]
+contribution(β) = TensND.coefficients(property_contribution(LayeredSphere((1.0, R), (TensISO{3}(k_c), r -> TensISO{3}(k_s * r^β))), k₀))[1]
+closed(β) = TensND.coefficients(property_contribution(LayeredSphere((1.0, R), (TensISO{3}(k_c), PowerLawLayer(TensISO{3}(k_s), β))), k₀))[1]
 ForwardDiff.derivative(contribution, β), ForwardDiff.derivative(closed, β)
 ```
 
@@ -335,7 +335,7 @@ tend to the same answer as the square of their thickness:
 ```@example radial_problems
 using Plots
 profile(r) = TensISO{3}(k_s * r^β)
-value(sphere) = TensND.get_data(property_contribution(sphere, k₀))[1]
+value(sphere) = TensND.coefficients(property_contribution(sphere, k₀))[1]
 ns = [2, 4, 8, 16, 32, 64, 128]
 errors = map(ns) do n
     radii, moduli = graded_layers(profile, 1.0, R, n)

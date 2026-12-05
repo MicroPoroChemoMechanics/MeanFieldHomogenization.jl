@@ -9,7 +9,7 @@ using MeanFieldHomogenization
 using TensND
 
 const ATOL = 5.0e-7
-const basis = TensND.CanonicalBasis{3, Float64}()
+const ℬ₀ = TensND.CanonicalBasis{3, Float64}()
 
 
 @testset "Hill residue — TI matrix aligned with ellipsoid axis" begin
@@ -24,7 +24,7 @@ const basis = TensND.CanonicalBasis{3, Float64}()
         0.0 0.0 0.0 0.0   2C44  0.0;
         0.0 0.0 0.0 0.0   0.0   2C66
     ]
-    C_TI = TensND.from_mandel(KM, basis)
+    C_TI = TensND.from_mandel(KM, ℬ₀)
 
     ell = Ellipsoid(2.0, 2.0, 1.0)        # spheroid, axis along e3
 
@@ -47,7 +47,7 @@ end
         0.0   0.0  0.0   0.0   150.0 0.0;
         0.0   0.0  0.0   0.0   0.0   120.0
     ]
-    C_O = TensND.from_mandel(KM, basis)
+    C_O = TensND.from_mandel(KM, ℬ₀)
     ell = Ellipsoid(3.0, 1.5, 1.0)
 
     P_res = hill_tensor(ell, C_O; method = :residues)
@@ -71,7 +71,7 @@ end
         0.0 0.0 0.0 0.0  2C44 0.0;
         0.0 0.0 0.0 0.0  0.0  2C66
     ]
-    C_TI = TensND.from_mandel(KM, basis)
+    C_TI = TensND.from_mandel(KM, ℬ₀)
 
     ell = Ellipsoid(2.0, 2.0, 1.0; euler_angles = (deg2rad(5.0), 0.0, 0.0))
 
@@ -94,7 +94,7 @@ end
         4.0   3.0  -2.0   5.0 130.0 -2.0;
         3.0  -1.0   2.0   3.0 -2.0 110.0
     ]
-    C = TensND.from_mandel(KM, basis)
+    C = TensND.from_mandel(KM, ℬ₀)
     ell = Ellipsoid(10.6, 1.2, 0.5)
 
     P_res = hill_tensor(ell, C; method = :residues)
@@ -116,7 +116,7 @@ function _ti_km(C11, C12, C13, C33, C44, C66)
         0.0 0.0 0.0 0.0 2C44 0.0;
         0.0 0.0 0.0 0.0 0.0 2C66
     ]
-    return TensND.from_mandel(KM, basis)
+    return TensND.from_mandel(KM, ℬ₀)
 end
 
 @testset "Hill residue — roots of multiplicity 2 and 3, and what is refused" begin

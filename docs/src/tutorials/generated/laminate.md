@@ -178,7 +178,7 @@ be for an isotropic-layer stack.
 
 ````@example laminate
 @printf "  same Walpole coefficients as n = e₃ : %.2e\n" maximum(
-    abs, collect(TensND.get_data(C_tilt)) .- collect(TensND.get_data(Cᵉᶠᶠ))
+    abs, collect(TensND.coefficients(C_tilt)) .- collect(TensND.coefficients(Cᵉᶠᶠ))
 )
 ````
 

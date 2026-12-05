@@ -94,7 +94,7 @@ end
         MeanFieldHomogenization.Core.Residue
     # And the residue path still produces a finite COD tensor.
     B = cod_tensor(c, C_TI; method = :residues)
-    @test all(isfinite, get_array(B))
+    @test all(isfinite, components(B))
 end
 
 @testset "COD by residues — isotropic values in a general tensor" begin
@@ -103,10 +103,10 @@ end
     # summed as a group. The closed form of the isotropic matrix is the
     # reference, met as closely as by the cubature.
     C_iso = TensISO{3}(3 * 30.0, 2 * 18.0)
-    C_gen = Tens(Array(get_array(C_iso)), CanonicalBasis{3, Float64}())
+    C_gen = Tens(Array(components(C_iso)), CanonicalBasis{3, Float64}())
     for crack in (PennyCrack(1.0), EllipticCrack(1.0, 0.5), EllipticCrack(1.0, 0.1), RibbonCrack(1.0))
-        ref = get_array(TensND.canonical(cod_tensor(crack, C_iso)))
-        err(method) = norm(get_array(TensND.canonical(cod_tensor(crack, C_gen; method))) - ref) / norm(ref)
+        ref = components(TensND.canonical(cod_tensor(crack, C_iso)))
+        err(method) = norm(components(TensND.canonical(cod_tensor(crack, C_gen; method))) - ref) / norm(ref)
         @test err(:residues) < 1.0e-9
         @test err(:residues) < 2 * err(:nestedquadgk) + 1.0e-14
     end
@@ -120,7 +120,7 @@ end
 
     f = C -> begin
         C_TI = ti_from_constants(C[1], C[2], C[3], C[4], C[5], n_axis)
-        get_array(cod_tensor(c_penny, C_TI))[3, 3]
+        components(cod_tensor(c_penny, C_TI))[3, 3]
     end
     grad = ForwardDiff.gradient(f, C0)
     @test length(grad) == 5
@@ -130,7 +130,7 @@ end
     g = b_minor -> begin
         c_e = EllipticCrack(1.0, b_minor)
         C_TI = ti_from_constants(C0..., n_axis)
-        get_array(cod_tensor(c_e, C_TI))[3, 3]
+        components(cod_tensor(c_e, C_TI))[3, 3]
     end
     dval = ForwardDiff.derivative(g, 0.5)
     @test isfinite(dval)
@@ -148,7 +148,7 @@ end
     for c in (PennyCrack(1.0), EllipticCrack(1.0, 0.5), RibbonCrack(1.0))
         B_c = cod_tensor(c, C_c)
         @test eltype(B_c) <: Complex
-        @test all(isfinite, get_array(B_c))
+        @test all(isfinite, components(B_c))
     end
 
     # Limit Im → 0 must reproduce the real result exactly.
@@ -160,7 +160,7 @@ end
     for c in (PennyCrack(1.0), EllipticCrack(1.0, 0.5), RibbonCrack(1.0))
         B_r = cod_tensor(c, C_r)
         B_0 = cod_tensor(c, C_0)
-        @test maximum(abs.(real.(get_array(B_0)) .- get_array(B_r))) < 1.0e-14
-        @test maximum(abs.(imag.(get_array(B_0)))) < 1.0e-14
+        @test maximum(abs.(real.(components(B_0)) .- components(B_r))) < 1.0e-14
+        @test maximum(abs.(imag.(components(B_0)))) < 1.0e-14
     end
 end

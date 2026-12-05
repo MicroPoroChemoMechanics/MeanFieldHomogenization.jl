@@ -4,9 +4,7 @@ using TensND
 using LinearAlgebra
 
 const CS_MAT = TensISO{3}(3 * 30.0, 2 * 18.0)
-const CANON_MAT = TensND.CanonicalBasis{3, Float64}()
 # Canonical-frame components — see the frame rule in `Constitutive`.
-_g(t::TensND.AbstractTens) = get_array(TensND.express(t, CANON_MAT))
 
 # A material that implements the contract wrongly: `initial_state` returns no
 # material state and `material_response` has no method.
@@ -51,17 +49,17 @@ end
     rve = _composite_rve()
     for scheme in (MoriTanaka(), Dilute(), SelfConsistent())
         mat = HomogenizedElastic(rve, scheme)
-        @test _g(stiffness(mat)) ≈ _g(homogenize(rve, scheme)) rtol = 1.0e-12
+        @test TensND.canonical_components(stiffness(mat)) ≈ TensND.canonical_components(homogenize(rve, scheme)) rtol = 1.0e-12
 
         ε = Tens(TensND.Tensors.SymmetricTensor{2, 3}((i, j) -> 1.0e-3 * (i == j ? i : 0.0)))
         r = material_response(mat, ε, initial_state(mat), 0.0)
-        @test _g(stress(r)) ≈ _g(homogenize(rve, scheme) ⊡ ε) rtol = 1.0e-12
+        @test TensND.canonical_components(stress(r)) ≈ TensND.canonical_components(homogenize(rve, scheme) ⊡ ε) rtol = 1.0e-12
         @test state(r) isa NoState
     end
 
     # The direct-stiffness constructor is the same material.
     C = homogenize(rve, MoriTanaka())
-    @test _g(stiffness(HomogenizedElastic(C))) ≈ _g(C) rtol = 1.0e-14
+    @test TensND.canonical_components(stiffness(HomogenizedElastic(C))) ≈ TensND.canonical_components(C) rtol = 1.0e-14
 end
 
 @testset "the material speaks the GLOBAL frame" begin
@@ -69,14 +67,14 @@ end
     # estimate in a rotated basis, and an FE code reads components as global.
     rve = _tilted_rve()
     C_raw = homogenize(rve, MoriTanaka())
-    @test !(TensND.get_basis(C_raw) isa TensND.CanonicalBasis)   # premise of the test
+    @test !(TensND.basis(C_raw) isa TensND.CanonicalBasis)   # premise of the test
 
     mat = HomogenizedElastic(rve, MoriTanaka())
-    @test TensND.get_basis(stiffness(mat)) isa TensND.CanonicalBasis
-    @test _g(stiffness(mat)) ≈ _g(C_raw) rtol = 1.0e-12
+    @test TensND.basis(stiffness(mat)) isa TensND.CanonicalBasis
+    @test TensND.canonical_components(stiffness(mat)) ≈ TensND.canonical_components(C_raw) rtol = 1.0e-12
 
     # …and the raw components genuinely differ, so the conversion is not a no-op.
-    @test !isapprox(get_array(C_raw), _g(C_raw); atol = 1.0e-8)
+    @test !isapprox(components(C_raw), TensND.canonical_components(C_raw); atol = 1.0e-8)
 end
 
 @testset "check_material_interface" begin
@@ -103,17 +101,17 @@ end
     CT = to_tensors(C)
     @test CT isa TensND.Tensors.SymmetricTensor{4, 3}
     # `to_tensors` must give the GLOBAL components, not the own-basis ones.
-    @test Array(CT) ≈ _g(C) atol = 1.0e-12
+    @test Array(CT) ≈ TensND.canonical_components(C) atol = 1.0e-12
 
     # Voigt round trips, with the engineering-shear factor kept straight.
     ε = Tens(TensND.Tensors.SymmetricTensor{2, 3}((i, j) -> 1.0e-3 * (i + j)))
     v = voigt_strain(ε)
     @test v[4] ≈ 2 * ε[1, 2]
-    @test _g(strain_from_voigt(v)) ≈ _g(ε) atol = 1.0e-14
+    @test TensND.canonical_components(strain_from_voigt(v)) ≈ TensND.canonical_components(ε) atol = 1.0e-14
     σ = Tens(TensND.Tensors.SymmetricTensor{2, 3}((i, j) -> 1.0 * i * j))
     w = voigt_stress(σ)
     @test w[4] ≈ σ[1, 2]
-    @test _g(stress_from_voigt(w)) ≈ _g(σ) atol = 1.0e-14
+    @test TensND.canonical_components(stress_from_voigt(w)) ≈ TensND.canonical_components(σ) atol = 1.0e-14
 end
 
 @testset "MaterialCache" begin
@@ -156,7 +154,7 @@ end
 
     # …while a genuinely rotated estimate IS converted, which is the whole point.
     m_tilt = HomogenizedElastic(_tilted_rve(), MoriTanaka())
-    @test TensND.get_basis(stiffness(m_tilt)) isa TensND.CanonicalBasis
+    @test TensND.basis(stiffness(m_tilt)) isa TensND.CanonicalBasis
 end
 
 @testset "plane_strain_response" begin

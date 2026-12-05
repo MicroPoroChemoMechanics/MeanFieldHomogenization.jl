@@ -235,16 +235,16 @@ P = hill_tensor(incl, C₀)
     norm(17 * hill_tensor(incl, 17 * C₀) - P)
 )
 
-Parr = get_array(P)
+Parr = components(P)
 @printf("  major symmetry of ℙ                %.2e\n", maximum(abs, Parr .- permutedims(Parr, (3, 4, 1, 2))))
-println("  class of ℙ                         ", nameof(typeof(P)), " with ", length(get_data(P)), " components")
+println("  class of ℙ                         ", nameof(typeof(P)), " with ", length(coefficients(P)), " components")
 
 # Rotating the inclusion rotates the tensor and leaves its components alone: the
 # orientation is never an input, so frame indifference is exact too.
 rot = nn_spheroid(0.4; euler_angles = (0.3, 0.7, 0.2))
 @printf(
     "  |Δcomponents| under a rotation     %.2e\n",
-    maximum(abs, get_data(hill_tensor(rot, C₀)) .- get_data(P))
+    maximum(abs, coefficients(hill_tensor(rot, C₀)) .- coefficients(P))
 )
 
 # ## §4 Accuracy against the closed form

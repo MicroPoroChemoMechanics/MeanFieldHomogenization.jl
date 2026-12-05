@@ -66,7 +66,7 @@ end
     voigt = ((1, 1), (2, 2), (3, 3), (2, 3), (1, 3), (1, 2))
     sq2 = sqrt(2.0)
     expected_block = zeros(Float64, 6, 6)
-    arr_C = TensND.get_array(C)
+    arr_C = TensND.components(C)
     for I in 1:6, J in 1:6
         i, j = voigt[I]
         k, l = voigt[J]

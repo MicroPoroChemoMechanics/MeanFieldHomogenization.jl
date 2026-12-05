@@ -98,7 +98,7 @@ function CrystalViscoplasticity(;
     n ≥ 1 || throw(DomainError(n, "CrystalViscoplasticity: the exponent n must be at least 1"))
     systems = slip_systems(lattice)
     N = length(systems)
-    R = SMatrix{3, 3}(TensND.vecbasis(frame))
+    R = SMatrix{3, 3}(TensND.basis_vectors(frame))
     P = SMatrix{6, N}(_schmid_matrix(systems, R))
     H = SMatrix{N, N}([i == j ? one(latent) : latent for i in 1:N, j in 1:N])
     ℂ = _mandel(TensND.cubic_from_constants(C₁₁, C₁₂, C₄₄, frame))

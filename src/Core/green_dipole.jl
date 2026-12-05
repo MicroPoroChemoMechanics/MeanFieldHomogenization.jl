@@ -167,7 +167,7 @@ See also [`dipole_temperature_iso`](@ref), and
 [`green_gradient_iso`](@ref) for the elastic case this mirrors.
 """
 green_gradient_iso2(K₀::TensND.TensISO{2, 3}, x::AbstractVector) =
-    green_gradient_iso2(first(TensND.get_data(K₀)), x)
+    green_gradient_iso2(first(TensND.coefficients(K₀)), x)
 
 function green_gradient_iso2(k₀::Number, x::AbstractVector)
     r2 = x[1]^2 + x[2]^2 + x[3]^2

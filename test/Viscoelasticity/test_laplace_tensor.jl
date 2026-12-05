@@ -26,9 +26,9 @@ const TENSOR_METHODS = (GaverStehfest(16), FixedTalbot(24), TalbotTrefethen(24),
     for m in TENSOR_METHODS, t in (0.1, 0.7, 4.0)
         C = inverse_carson(Cstar, t, m)
         @test C isa TensISO{4, 3, Float64}
-        α, β = TensND.get_data(C)
+        α, β = TensND.coefficients(C)
         # Real, not `Complex` with a 1e-17 imaginary residue.
-        @test eltype(TensND.get_data(C)) === Float64
+        @test eltype(TensND.coefficients(C)) === Float64
         # Absolute, measured against the glassy scale of each channel — that
         # is what an inverse Laplace transform actually controls (see the tail
         # note in `test_laplace_inversion.jl`).
@@ -53,13 +53,13 @@ end
         C = inverse_carson(Cstar, 0.7, m)
         @test C isa TensTI{4}
         @test TensND.axis(C) == axis
-        @test eltype(TensND.get_data(C)) === Float64
+        @test eltype(TensND.coefficients(C)) === Float64
         # Channel-by-channel value check against the scalar pair: each channel
         # is `E∞ + E₁ pτ/(1+pτ)` with `E∞ = E₁ = i+1` and `τ = 1`, whose
         # inverse is `(i+1)(1 + e^{-t})`.
         want(i) = (i + 1.0) * (1 + exp(-0.7))
         tol = m isa GaverStehfest ? 1.0e-5 : 1.0e-8
-        for (i, d) in enumerate(TensND.get_data(C))
+        for (i, d) in enumerate(TensND.coefficients(C))
             @test isapprox(d, want(i); atol = tol * 2 * (i + 1.0))
         end
     end

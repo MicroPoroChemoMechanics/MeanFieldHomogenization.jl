@@ -207,7 +207,7 @@ end
 
 function elastic_ref(t, model)
     C_hom = homogenize(build_elastic_rve(N, α_solid, t, model), MoriTanaka(), :C)
-    K_hom, μ_hom = TensND.get_data(C_hom)[1] / 3, TensND.get_data(C_hom)[2] / 2
+    K_hom, μ_hom = TensND.coefficients(C_hom)[1] / 3, TensND.coefficients(C_hom)[2] / 2
     return E0 / max(9K_hom * μ_hom / (3K_hom + μ_hom), 1.0e-12)
 end
 

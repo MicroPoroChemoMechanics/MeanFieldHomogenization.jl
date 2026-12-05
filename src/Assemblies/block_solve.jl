@@ -42,7 +42,7 @@ _block_size(::TensND.AbstractTens{2, d}) where {d} = d
 #
 # Canonical components throughout: the blocks of one system come in different
 # bases (a Hill tensor in its particle's, a reference in the canonical one) and
-# `_from_mandel` rebuilds canonical tensors. `get_array` read each block in its
+# `_from_mandel` rebuilds canonical tensors. `components` read each block in its
 # own basis, which mixed frames in one matrix for every oriented particle.
 # A block already canonical is read as it is.
 

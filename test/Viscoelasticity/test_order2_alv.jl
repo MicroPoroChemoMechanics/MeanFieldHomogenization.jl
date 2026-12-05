@@ -21,7 +21,7 @@ using ForwardDiff
     rve_el = RVE()
     add_phase!(rve_el, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:K => K_M_t); fraction = :rest)
     add_phase!(rve_el, :I, Ellipsoid(1.0, 1.0, 1.0), Dict(:K => K_I_t); fraction = 0.2)
-    K_el = TensND.get_array(homogenize(rve_el, MoriTanaka(), :K))
+    K_el = TensND.components(homogenize(rve_el, MoriTanaka(), :K))
 
     # ALV
     rve = RVE()
@@ -53,7 +53,7 @@ end
     rve_el = RVE()
     add_phase!(rve_el, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:K => K_M_t); fraction = :rest)
     add_phase!(rve_el, :I, Spheroid(omega), Dict(:K => K_I_t); fraction = 0.3)
-    K_el = TensND.get_array(homogenize(rve_el, MoriTanaka(), :K))
+    K_el = TensND.components(homogenize(rve_el, MoriTanaka(), :K))
 
     rve = RVE()
     add_phase!(rve, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:K => law_M); fraction = :rest)
@@ -85,7 +85,7 @@ end
     end
 
     for sch in (Voigt(), Reuss(), Dilute(), MoriTanaka(), Maxwell())
-        K_el = TensND.get_array(homogenize(_setup_el(), sch, :K))
+        K_el = TensND.components(homogenize(_setup_el(), sch, :K))
         K_alv = homogenize_alv_order2(_setup_alv(), sch, :K; times = times)
         @test isapprox(K_alv[1:3, 1:3], K_el; atol = 1.0e-12)
     end

@@ -92,7 +92,7 @@ A TensND tensor returns its components in **its own** basis, and a homogenized
 stiffness whose RVE carries tilted crack families comes back in a *rotated*
 basis. Handing its raw array to an FE assembler rotates the material silently.
 Cross the boundary with [`to_tensors`](@extref TensND TensND.to_tensors) and [`from_tensors`](@extref TensND TensND.from_tensors), never
-with [`get_array`](@extref TensND TensND.get_array).
+with [`components`](@extref TensND TensND.components).
 
 ```@example frames
 using MeanFieldHomogenization, TensND
@@ -104,7 +104,7 @@ add_phase!(rve, :F, PennyCrack(1.0; euler_angles = (Ï€ / 4, 0.0)), Dict(:C => Câ
            density = 0.08)
 
 C_hom = homogenize(rve, MoriTanaka())
-raw    = get_array(C_hom)[1, 1, 1, 1]          # components in ITS OWN basis
+raw    = components(C_hom)[1, 1, 1, 1]          # components in ITS OWN basis
 global_ = to_tensors(C_hom)[1, 1, 1, 1]        # components an FE code expects
 (raw, global_)
 ```

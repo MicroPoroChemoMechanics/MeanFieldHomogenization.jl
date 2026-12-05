@@ -22,8 +22,8 @@ _allocs(f, args...) = (f(args...); @allocated f(args...))
     # and returns the same tensor to the bit.
     for m in (:auto, :analytical)
         method = Ref(m)[]
-        @test get_array(hill_tensor(sph, C; method)) == get_array(hill_tensor(sph, C))
-        @test get_array(cod_tensor(pen, C; method)) == get_array(cod_tensor(pen, C))
+        @test components(hill_tensor(sph, C; method)) == components(hill_tensor(sph, C))
+        @test components(cod_tensor(pen, C; method)) == components(cod_tensor(pen, C))
     end
 end
 
@@ -134,7 +134,7 @@ end
     A, CA = S._phase_dilute_and_stress_average(rve, :I, :C, Cn)
     ref = C0 + (zero(Cn) + 0.3 * (CA - C0 ⊡ A))
     step = @inferred S._asc_step(Val(:stiffness), views, C0, Cn, (;))
-    @test get_array(step) == get_array(ref)
+    @test components(step) == components(ref)
     # What used to be looked up at every step (phase names, fractions, properties,
     # then a dynamic call per phase) is gone from it.
     @test _allocs(S._asc_step, Val(:stiffness), views, C0, Cn, (;)) == 0
@@ -143,7 +143,7 @@ end
     # start: starting from the matrix explicitly is the default, to the bit.
     seeded = AsymmetricSelfConsistent(; init = C0, reltol = 1.0e-12, abstol = 0.0)
     default = AsymmetricSelfConsistent(; reltol = 1.0e-12, abstol = 0.0)
-    @test get_array(homogenize(rve, seeded, :C)) == get_array(homogenize(rve, default, :C))
+    @test components(homogenize(rve, seeded, :C)) == components(homogenize(rve, default, :C))
 
     # Beyond `_MAX_TUPLE_VIEWS` phases the views are a vector. Nine equal phases
     # are one phase of the total fraction: the same estimate, up to the rounding
@@ -158,6 +158,6 @@ end
             AsymmetricSelfConsistent(; reltol = 1.0e-12, abstol = 0.0),
             SelfConsistent(; reltol = 1.0e-12, abstol = 0.0),
         )
-        @test get_array(homogenize(many, sch, :C)) ≈ get_array(homogenize(rve, sch, :C)) rtol = 1.0e-12
+        @test components(homogenize(many, sch, :C)) ≈ components(homogenize(rve, sch, :C)) rtol = 1.0e-12
     end
 end

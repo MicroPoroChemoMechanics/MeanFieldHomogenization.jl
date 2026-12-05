@@ -182,10 +182,10 @@ end
     B = TensND.express(TensND.Tens([2.0 0.3 -0.2; 0.3 1.5 0.4; -0.2 0.4 0.8]), TensND.RotatedBasis(0.2, 0.5, 1.1))
     for (crack, k) in ((EllipticCrack(1.0, 0.6; euler_angles = (0.7, 1.9, -0.4)), 3 / 4), (RibbonCrack(1.0; euler_angles = (0.7, 1.9, -0.4)), 2 / π))
         H = compliance_from_cod(B, crack, ℬ)
-        @test TensND.get_array(H) isa TensND.Tensors.SymmetricTensor{4, 3}
+        @test TensND.components(H) isa TensND.Tensors.SymmetricTensor{4, 3}
         @test Array(TensND.canonical_components(H)) ≈ Array(TensND.canonical_components(k * (n̂ ⊗ˢ B ⊗ˢ n̂))) atol = 1.0e-14
         @test cod_from_compliance(H, crack, ℬ) ≈ B
-        @test compliance_from_cod(B, crack, TensND.Basis(Matrix(TensND.vecbasis(ℬ)))) ≈ H
+        @test compliance_from_cod(B, crack, TensND.Basis(Matrix(TensND.basis_vectors(ℬ)))) ≈ H
     end
     dH = ForwardDiff.derivative(x -> Array(TensND.canonical_components(compliance_from_cod(x * B, ℬ))), 1.0)
     @test dH ≈ Array(TensND.canonical_components(compliance_from_cod(B, ℬ)))

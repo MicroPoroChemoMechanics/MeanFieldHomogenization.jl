@@ -59,7 +59,7 @@ const CS = (ce(R1 * E0, NU), ce(R2 * E0, NU))
 const STRAIN = load_surrogate(model_path("layered_spheroid_strain"))
 const STRESS = load_surrogate(model_path("layered_spheroid_stress"))
 
-a1111(t) = Array(TensND.get_array(TensND.express(t, CAN)))[1, 1, 1, 1]
+a1111(t) = Array(TensND.components(TensND.express(t, CAN)))[1, 1, 1, 1]
 radii(ω, w) = confocal_layer_radii(ω, 1.0, (w, 1 - w))
 
 fe_incl(ω, w) = (r = radii(ω, w);
@@ -79,7 +79,7 @@ A_nn(ω, w) = a1111(gradient_gradient_concentration(nn_incl(ω, w), C0, C0))
 
 # The effective stiffness, which has **no** closed form: it needs both sides of
 # level B, and the analytic type supplies no stress side.
-idx = C -> Array(get_array(C))[1, 1, 1, 1]
+idx = C -> Array(components(C))[1, 1, 1, 1]
 function rve_of(incl)
     r = RVE()
     add_phase!(r, :matrix, Ellipsoid(1.0), Dict(:C => C0); fraction = :rest)

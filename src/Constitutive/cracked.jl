@@ -194,7 +194,8 @@ function _advance_cracks(
     # Closure and reopening are searched together: detecting reopening only at
     # the end of the step would make the answer depend on how the loading was
     # subdivided, which is exactly what sub-stepping exists to avoid.
-    for _ in 0:(2N)                   # each family can close and reopen once
+    settled = false
+    for _ in 0:(2N)                   # each family is expected to close and reopen once at most
         C_hom, 𝕊 = _cracked_state_tensors(m, open, cache)
         Δε_left = remaining * Δε_total
         Δσ_mech = C_hom ⊡ Δε_left
@@ -207,15 +208,29 @@ function _advance_cracks(
         σ = σ + C_hom ⊡ (α * Δε_left)
         ω = _advance_apertures(ω, open, α, dω)
         remaining -= α * remaining
-        event === nothing && break
+        event === nothing && (settled = true; break)
 
         i, closing = event
         open = _toggle_family(open, i, closing)
         ω = _reset_aperture(ω, i, closing)
-        remaining <= 0 && break
+        remaining <= 0 && (settled = true; break)
     end
+    settled || _unsettled_crack_events(m, remaining)
     return CrackedState(ω, open, ε, σ)
 end
+
+# A closed family transmits every traction and an open one none: a family may
+# open under the normal traction of the configuration in which it is closed and
+# close under the aperture rate of the one in which it is open. The increment
+# then has no configuration to continue on, the events follow one another at
+# vanishing fractions, and the stress integrated so far is not the one of the
+# strain asked for: the step is refused instead of returning it.
+@noinline _unsettled_crack_events(m::MicrocrackedMaterial{N}, remaining) where {N} = error(
+    "MicrocrackedMaterial: the open or closed state of the $N crack families does not settle " *
+        "on this strain increment ($(2N + 1) events, a fraction $remaining of the increment left). " *
+        "A family opens under the traction it carries closed and closes under the aperture rate " *
+        "it has open: this increment has no consistent configuration from the current state."
+)
 
 # The three updates of the loop above, as functions of their arguments: written
 # as closures over `ω` and `open`, which the loop reassigns, they boxed both.
@@ -278,7 +293,7 @@ function _aperture_increments(m::MicrocrackedMaterial{N}, 𝕊, Δσ, open) wher
         open[i] || return zero(eltype(m.ω₀))
         S_i = get(𝕊, m.families[i], nothing)
         S_i === nothing && return zero(eltype(m.ω₀))
-        n̂ = eachcol(TensND.vecbasis(Cracks.crack_basis(m.rve.phases[m.families[i]].geometry), :cov))[3]
+        n̂ = eachcol(TensND.basis_vectors(Cracks.crack_basis(m.rve.phases[m.families[i]].geometry), :cov))[3]
         return transpose(n̂) * TensND.canonical_components(S_i ⊡ Δσ) * n̂
     end
 end
@@ -325,7 +340,7 @@ end
 
 # `n̂_i · σ · n̂_i` for every family, with `n̂_i` in GLOBAL components.
 function _normal_tractions(m::MicrocrackedMaterial{N}, σ) where {N}
-    A = get_array(TensND.express(σ, TensND.CanonicalBasis{3, eltype(σ)}()))
+    A = components(TensND.express(σ, TensND.CanonicalBasis{3, eltype(σ)}()))
     return ntuple(N) do i
         n̂ = _family_normal(m, i)
         sum(n̂[a] * A[a, b] * n̂[b] for a in 1:3, b in 1:3)
@@ -334,4 +349,4 @@ end
 
 # The crack normal in GLOBAL components. `crack_normal` returns it in the
 # crack's own basis, where it is trivially `(0,0,1)` — useless here.
-_family_normal(m::MicrocrackedMaterial, i) = eachcol(TensND.vecbasis(Cracks.crack_basis(m.rve.phases[m.families[i]].geometry), :cov))[3]
+_family_normal(m::MicrocrackedMaterial, i) = eachcol(TensND.basis_vectors(Cracks.crack_basis(m.rve.phases[m.families[i]].geometry), :cov))[3]

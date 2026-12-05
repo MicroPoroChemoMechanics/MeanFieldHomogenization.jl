@@ -60,9 +60,9 @@ end
         @testset "ω = $ω — $name" for (name, sch) in complex_schemes()
             Cs = homogenize(rve_c, sch)
             @test eltype(Cs) <: Complex
-            @test all(isfinite, get_array(Cs))
+            @test all(isfinite, components(Cs))
             # Causality (loose, allow numerical noise)
-            @test imag(get_array(Cs)[1, 1, 1, 1]) ≥ -1.0e-6
+            @test imag(components(Cs)[1, 1, 1, 1]) ≥ -1.0e-6
         end
     end
 end
@@ -88,9 +88,9 @@ end
     @test eltype(rve_param) === ComplexF64     # the floor widens it
 
     @testset "$name" for (name, sch) in complex_schemes()
-        C_plain = get_array(homogenize(rve_plain, sch))
-        C_param = get_array(homogenize(rve_param, sch))
-        C_kwarg = get_array(homogenize(rve_kwarg, sch))
+        C_plain = components(homogenize(rve_plain, sch))
+        C_param = components(homogenize(rve_param, sch))
+        C_kwarg = components(homogenize(rve_kwarg, sch))
         @test maximum(abs.(C_plain .- C_param)) < ATOL_FREQ
         @test maximum(abs.(C_plain .- C_kwarg)) < ATOL_FREQ
     end
@@ -104,8 +104,8 @@ end
     )
 
     @testset "$name" for (name, sch) in complex_schemes()
-        C_re = get_array(homogenize(rve_re, sch))
-        C_0 = get_array(homogenize(rve_0, sch))
+        C_re = components(homogenize(rve_re, sch))
+        C_0 = components(homogenize(rve_0, sch))
         @test maximum(abs.(real.(C_0) .- C_re)) < ATOL_FREQ
         @test maximum(abs.(imag.(C_0))) < ATOL_FREQ
     end

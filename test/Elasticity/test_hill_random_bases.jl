@@ -59,14 +59,14 @@ function _hrb_structured(c)
         return c["kind"] == "elastic" ? iso_stiffness(p...) : TensISO{3}(p[1])
     end
     F = TensND.RotatedBasis(Float64.(m["euler"])...)
-    m["type"] == "TI" && return ti_from_constants(p..., Matrix(TensND.vecbasis(F))[:, 3])
+    m["type"] == "TI" && return ti_from_constants(p..., Matrix(TensND.basis_vectors(F))[:, 3])
     m["type"] == "ortho" && return TensND.TensOrtho(p..., F)
     m["type"] == "cubic" && return TensND.cubic_from_constants(p..., F)
     error("unknown material type $(m["type"])")
 end
 
 _hrb_km(P) = TensND.mandel(TensND.canonical_components(P); symmetrize = true)
-_hrb_frame(ell) = Matrix(TensND.vecbasis(ell.basis, :cov))
+_hrb_frame(ell) = Matrix(TensND.basis_vectors(ell.basis, :cov))
 const _HRB_TIGHT = (abstol = 1.0e-13, reltol = 1.0e-11)
 
 @testset "Hill tensors against echoes, random ellipsoids, media and bases" begin
@@ -79,14 +79,14 @@ const _HRB_TIGHT = (abstol = 1.0e-13, reltol = 1.0e-11)
             R = TensND.random_rotation(rng)
             E = _hrb_frame(ell)
             elastic = c["kind"] == "elastic"
-            A = elastic ? TensND.get_array(TensND.from_mandel(_hrb_mat(c["C_km"]))) : _hrb_mat(c["K"])
+            A = elastic ? TensND.components(TensND.from_mandel(_hrb_mat(c["C_km"]))) : _hrb_mat(c["K"])
             ref = elastic ? _hrb_mat(c["P_km"]) : _hrb_mat(c["P"])
             canon(P) = elastic ? _hrb_km(P) : Matrix(TensND.canonical_components(P))
             in_ell_frame(P) = elastic ?
-                TensND.mandel(TensND.get_array(TensND.express(P, ell.basis)); symmetrize = true) :
-                Matrix(TensND.get_array(TensND.express(P, ell.basis)))
+                TensND.mandel(TensND.components(TensND.express(P, ell.basis)); symmetrize = true) :
+                Matrix(TensND.components(TensND.express(P, ell.basis)))
             ref_ell = elastic ?
-                TensND.mandel(_hrb_in_frame(TensND.get_array(TensND.from_mandel(ref)), E); symmetrize = true) :
+                TensND.mandel(_hrb_in_frame(TensND.components(TensND.from_mandel(ref)), E); symmetrize = true) :
                 _hrb_in_frame(ref, E)
 
             media = Any[TensND.Tens(A), _hrb_rotated(A, R), _hrb_general(A, R, rng)]

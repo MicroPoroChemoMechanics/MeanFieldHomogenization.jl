@@ -63,7 +63,7 @@ bcase(
     group = :kernels, tags = [:hill, :forwarddiff],
     setup = () -> (Ellipsoid(3.0, 2.0, 1.0), C_tri()),
     body = ctx -> FD.derivative(
-        x -> TensND.get_array(hill_tensor(ctx[1], x * ctx[2]))[1, 1, 1, 1], 1.0
+        x -> TensND.components(hill_tensor(ctx[1], x * ctx[2]))[1, 1, 1, 1], 1.0
     ),
     checksum = r -> Float64[r],
 )
@@ -75,7 +75,7 @@ bcase(
     group = :kernels, tags = [:hill, :residues, :forwarddiff],
     setup = () -> (Ellipsoid(3.0, 2.0, 1.0), C_tri()),
     body = ctx -> FD.derivative(
-        x -> TensND.get_array(hill_tensor(ctx[1], x * ctx[2]; method = :residues))[1, 1, 1, 1], 1.0
+        x -> TensND.components(hill_tensor(ctx[1], x * ctx[2]; method = :residues))[1, 1, 1, 1], 1.0
     ),
     checksum = r -> Float64[r],
 )

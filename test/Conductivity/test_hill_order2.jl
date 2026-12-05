@@ -29,7 +29,7 @@ end
 # equivariance, and a comparison against the anisotropic kernel, which always
 # built the shape tensor with the rotation in it.
 
-_rot(basis) = Matrix(TensND.vecbasis(basis, :cov))
+_rot(basis) = Matrix(TensND.basis_vectors(basis, :cov))
 _canon2(t) = Matrix(TensND.canonical_components(t))
 
 @testset "Conductivity — the order-2 Hill tensor rotates with the inclusion" begin
@@ -110,7 +110,7 @@ _diagK(k) = TensND.Tens(diagm(k))
     ang = (0.3, 0.7, 0.2)
     R = _rot(MeanFieldHomogenization.inclusion_basis(Ellipsoid(a...; euler_angles = ang)))
     k = [3.0, 1.5, 0.8]
-    turned(k) = _P(Ellipsoid(a...; euler_angles = ang), TensND.Tens(R * Matrix(get_array(_diagK(k))) * R'))
+    turned(k) = _P(Ellipsoid(a...; euler_angles = ang), TensND.Tens(R * Matrix(components(_diagK(k))) * R'))
     aligned(k) = _P(Ellipsoid(a...), _diagK(k))
     @test turned(k) ≈ R * aligned(k) * R' rtol = 1.0e-12
     for j in 1:3

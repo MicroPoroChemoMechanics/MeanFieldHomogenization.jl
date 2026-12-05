@@ -37,7 +37,7 @@ const RTOL_AD = 1.0e-5
                 rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
                 fraction = f
             )
-            return get_array(homogenize(rve, sch))[1, 1, 1, 1]
+            return components(homogenize(rve, sch))[1, 1, 1, 1]
         end
         df_ad = ForwardDiff.derivative(f_eff, 0.25)
         # Centerd FD reference
@@ -65,7 +65,7 @@ end
                 rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
                 fraction = 0.3
             )
-            return get_array(homogenize(rve, sch))[1, 1, 1, 1]
+            return components(homogenize(rve, sch))[1, 1, 1, 1]
         end
         df_ad = ForwardDiff.derivative(f_eff, 30.0)
         h = 1.0e-4

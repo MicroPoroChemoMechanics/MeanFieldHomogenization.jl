@@ -369,3 +369,41 @@ end
     lam.thicknesses[:A] = 0.5
     @test_throws ArgumentError set_param(lam, interface_param(2, :kz), 1.0)
 end
+
+@testset "Anisotropic interfaces — the displacement jump" begin
+    𝕂 = SMatrix{3, 3}(3.0e-3, 5.0e-4, 7.0e-4, 5.0e-4, 8.0e-3, 2.0e-4, 7.0e-4, 2.0e-4, 1.1e-2)
+    E = Tens(Tensors.SymmetricTensor{2, 3}((i, j) -> 1.0e-3 * (1 + i * j / 4 - (i == j) / 3)))
+    # A stack of normal (1, 1, 1)/√3, the compliance given in the canonical
+    # basis: the jump is 𝓚 ⋅ (Σ ⋅ n) in canonical components.
+    function stack(s = 1.0)
+        lam = Laminate(; normal = (1, 1, 1))
+        add_layer!(
+            lam, :A, Dict(:C => _isoi(2.0, 0.8)); thickness = 0.3,
+            interface = AnisotropicSpringInterface(Tens(s * Matrix(𝕂)))
+        )
+        add_layer!(lam, :B, Dict(:C => _isoi(0.5, 0.2)); thickness = 0.7)
+        return lam
+    end
+    lam = stack()
+    n = fill(1 / sqrt(3), 3)
+    Σ = TensND.canonical_components(homogenize(lam, Laminated(), :C) ⊡ E)
+    jump = collect(interface_jump(lam, 1, E))
+    @test jump ≈ 𝕂 * (Σ * n) rtol = 1.0e-13
+    @test all(interface_jump(lam, 2, E) .== 0)
+
+    # The macroscopic strain is the average of the strains of the layers plus
+    # the part carried by the jump, sym([u] ⊗ n) / L.
+    ε = sum(layer_volume_fraction(lam, nm) * TensND.canonical_components(layer_strain_concentration(lam, nm) ⊡ E) for nm in layer_names(lam))
+    @test ε + (jump * n' + n * jump') / (2 * laminate_period(lam)) ≈ TensND.canonical_components(E) rtol = 1.0e-12
+
+    # Along the size of the compliance, through the effective stiffness.
+    u(s) = collect(interface_jump(stack(s), 1, E))
+    h = 1.0e-6
+    @test ForwardDiff.derivative(u, 1.0) ≈ (u(1 + h) - u(1 - h)) / 2h rtol = 1.0e-7
+
+    # The dual anisotropic interfaces produce no jump.
+    Cs = SMatrix{3, 3}(0.2, 0.05, 0.01, 0.05, 0.09, 0.02, 0.01, 0.02, 0.06)
+    @test all(interface_jump(_bilayer(; itf1 = AnisotropicMembraneInterface(Cs)), 1, E) .== 0)
+    Ks = SMatrix{3, 3}(0.09, 0.02, 0.0, 0.02, 0.04, 0.0, 0.0, 0.0, 0.0)
+    @test all(interface_jump(_bilayer(; itf1 = AnisotropicSurfaceConductiveInterface(Ks)), 1, E) .== 0)
+end

@@ -54,12 +54,27 @@ and relating ``\boldsymbol{E}^0`` to the macroscopic strain
 Two identities connect this to the rest of the package:
 
 ```math
-\mathbb{T}^{II} = +\,\mathbb{P}_0 , \qquad \mathbb{E}^0 = +\,\mathbb{P}_0 ,
+\mathbb{T}^{II} = +\,\mathbb{P}_0 , \qquad \mathbb{E}^0 = +\,\mathbb{P}_{\mathcal{B}} ,
 ```
 
-the self term of the interaction family **being** the Hill tensor, and the far-field
-operator being the Hill tensor of the inclusion shape. For an isotropic matrix and
-spherical inclusions,
+the self term of the interaction family **being** the Hill tensor of the inclusion,
+and the far-field operator the Hill tensor of the region ``\mathcal{B}`` that the
+cluster fills. In a periodic medium the strain reads
+``\boldsymbol{\varepsilon} = \boldsymbol{E} - \boldsymbol{\Gamma}^\infty * (\boldsymbol{\tau} - \langle\boldsymbol{\tau}\rangle)``
+with ``\boldsymbol{\tau} = \Delta\mathbb{C}:\boldsymbol{\varepsilon}`` the polarization and
+``\boldsymbol{\Gamma}^\infty`` the Green operator of the infinite matrix: the source of
+a cell has a zero mean, so the sum over the cells converges absolutely. Truncated to
+the cells within a ball ``\mathcal{B}`` centered on the receiver, it leaves the sum of
+the interactions with the images and the mean polarization contracted with
+
+```math
+\int_{\mathcal{B}} \boldsymbol{\Gamma}^\infty\,\mathrm{d}V = \mathbb{P}_{\mathcal{B}} ,
+```
+
+the Hill tensor of the ball in the matrix, whatever the shape of the inclusions. A
+[`PeriodicBox`](@ref) sums the images in a ball and takes this operator. For spheres
+in an isotropic matrix it is also their own Hill tensor ``\mathbb{P}_0``, the case of
+[molinari1996](@citet). For an isotropic matrix and spherical inclusions,
 
 ```math
 \mathbb{P}_0 = \frac{1}{3k_0+4\mu_0}\,\mathbb{J}
@@ -92,9 +107,13 @@ linear system whose unknowns are order-4 tensors:
 \sum_K \mathbb{M}_{IK} : \mathbb{A}_K = \mathbb{I} ,
 \qquad
 \boxed{\;\mathbb{M}_{IK} = \delta_{IK}\,\mathbb{I}
-  + \big[\bar{\mathbb{T}}^{IK} + (\delta_{IK} - f_K)\,\mathbb{P}_0\big]
+  + \big[\bar{\mathbb{T}}^{IK} + \delta_{IK}\,\mathbb{P}_0 - f_K\,\mathbb{E}^0\big]
     : \Delta\mathbb{C}_K \;}
 ```
+
+with ``\mathbb{P}_0`` the Hill tensor of inclusion ``I``; for spheres
+``\mathbb{E}^0 = \mathbb{P}_0`` and the bracket is
+``\bar{\mathbb{T}}^{IK} + (\delta_{IK} - f_K)\,\mathbb{P}_0``.
 
 A **single** expression covers both the diagonal and the off-diagonal block, which is
 the practical dividend of the convention adopted here: in the opposite one the
@@ -123,7 +142,8 @@ closing both averages as above.
 
 ## 4. The Mori–Tanaka limit
 
-Reduce the cluster to its own receiver. Every ``\bar{\mathbb{T}}`` vanishes and
+Reduce the cluster to its own receiver. Every ``\bar{\mathbb{T}}`` vanishes and,
+for spheres,
 
 ```math
 \mathbb{M}_{II} = \mathbb{I} + (1-f_I)\,\mathbb{P}_0 : \Delta\mathbb{C}_I ,

@@ -14,7 +14,7 @@ lc_ti(k, l, m, n, p; axis = (0.0, 0.0, 1.0)) =
     TensND.ti_from_constants(k + m, k - m, l, n, p, axis)
 lc_K(t, a; axis = (0.0, 0.0, 1.0)) = TensND.TensTI{2}(t, a, axis)
 lc_cc(t) = TensND.canonical_components(t)
-lc_data(t) = collect(TensND.get_data(t))
+lc_data(t) = collect(TensND.coefficients(t))
 lc_iso(λ, μ) = TensISO{3}(3 * (λ + 2μ / 3), 2μ)
 
 # Fiber, coating and reference used throughout (Hill moduli written out).

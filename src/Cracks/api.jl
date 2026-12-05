@@ -11,7 +11,7 @@ parallel to the third axis (the crack normal) of the crack-local basis
 `ℬ_crack`.
 
 NB: this is the actual TI symmetry axis (`TensND.axis(C₀)`), not the
-third basis vector of `TensND.get_basis(C₀)` (which is always ``\\underline{e}_3`` for
+third basis vector of `TensND.basis(C₀)` (which is always ``\\underline{e}_3`` for
 a `TensTI{4}` since the underlying basis is canonical — the symmetry
 axis is stored separately in the structured container).
 
@@ -150,12 +150,12 @@ function _apply_interface_stiffness(
         K::TensND.AbstractTens{2, dim}, b::Real
     ) where {dim}
     # In the basis `B` is written in (the crack's): only `K`, a 3×3, changes
-    # basis, and the result stays in that basis. `get_array(K)` was read there
+    # basis, and the result stays in that basis. `components(K)` was read there
     # as if it were, and the result was relabeled canonical, so an oriented
     # crack with an interface stiffness came back in the wrong frame.
     # The algebra below is matrix algebra, right in an orthonormal basis only:
     # the orthonormal one `B` is written in (read as it is), or its parent.
-    ℬ = TensND.relevant_OrthonormalBasis(TensND.get_basis(B))
+    ℬ = TensND.relevant_OrthonormalBasis(TensND.basis(B))
     B_M = Array(TensND.components(B, ℬ))
     K_M = Array(TensND.components(K, ℬ))
     M = LinearAlgebra.I + b .* (K_M * B_M)
@@ -218,10 +218,10 @@ end
 
 # Analytical dispatch: iso vs aniso.
 _cod_thermal(crack::EllipticCrack, K₀::TensND.TensISO{2, 3}) =
-    _cod_iso_ellipse_thermal(crack, first(TensND.get_data(K₀)))
+    _cod_iso_ellipse_thermal(crack, first(TensND.coefficients(K₀)))
 
 _cod_thermal(crack::RibbonCrack, K₀::TensND.TensISO{2, 3}) =
-    _cod_iso_ribbon_thermal(crack, first(TensND.get_data(K₀)))
+    _cod_iso_ribbon_thermal(crack, first(TensND.coefficients(K₀)))
 
 _cod_thermal(crack::EllipticCrack, K₀::TensND.AbstractTens{2, 3}) =
     _cod_aniso_ellipse_thermal(crack, K₀)

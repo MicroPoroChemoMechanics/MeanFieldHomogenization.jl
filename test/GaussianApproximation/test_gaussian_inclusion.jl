@@ -46,7 +46,7 @@ _gi_mandel(t) = SMatrix{6, 6}(TensND.mandel(t, CanonicalBasis{3, Float64}()))
     # relative size H/ρ² in elasticity
     for Δ in ((12, 5, -7), (20, 0, 0), (9, 9, 9))
         x = collect(float.(Δ))
-        @test GI.smoothed_green_operator(GI_K, Δ, H) ≈ TensND.get_array(green_operator_iso(GI_K, x)) rtol = 1.0e-12
+        @test GI.smoothed_green_operator(GI_K, Δ, H) ≈ TensND.components(green_operator_iso(GI_K, x)) rtol = 1.0e-12
         exact = _gi_mandel(green_operator_iso(GI_C, x))
         @test norm(GI.smoothed_green_operator(GI_C, Δ, H) - exact) / norm(exact) < 4 * H / sum(abs2, Δ)
     end
@@ -109,8 +109,8 @@ end
     # one solve gives both tensors, and is kept
     @test fe_assembly_count(sphere) == 4
     # no contrast: the heterogeneity is the matrix, exactly
-    @test TensND.get_array(gradient_gradient_concentration(sphere, GI_K, GI_K)) == I
-    @test TensND.get_array(flux_gradient_concentration(sphere, GI_K, GI_K)) == 2.0 * I
+    @test TensND.components(gradient_gradient_concentration(sphere, GI_K, GI_K)) == I
+    @test TensND.components(flux_gradient_concentration(sphere, GI_K, GI_K)) == 2.0 * I
 
     # a tilted ellipsoid, given by the shape or by a region and its angles
     ang = (0.4, 0.9, 0.2)
@@ -155,7 +155,7 @@ end
 
     # the concentration tensor depends on the ratio of the conductivities only:
     # k₁ ∂A/∂k₁ + k₀ ∂A/∂k₀ = 0, exactly for the discrete system
-    A11(k₁, k₀) = TensND.get_array(gradient_gradient_concentration(GaussianInclusion(Ellipsoid(1.0, 1.0, 0.6); n = 10), TensISO{3}(k₁), TensISO{3}(k₀)))[1, 1]
+    A11(k₁, k₀) = TensND.components(gradient_gradient_concentration(GaussianInclusion(Ellipsoid(1.0, 1.0, 0.6); n = 10), TensISO{3}(k₁), TensISO{3}(k₀)))[1, 1]
     ∂ = ForwardDiff.gradient(v -> A11(v[1], v[2]), [20.0, 2.0])
     @test abs(20.0 * ∂[1] + 2.0 * ∂[2]) < 1.0e-8 * abs(20.0 * ∂[1])
     @test abs(∂[1]) > 1.0e-4

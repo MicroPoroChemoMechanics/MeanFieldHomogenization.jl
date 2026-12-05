@@ -23,8 +23,8 @@ const νm = 0.3
 const Em = 1.0
 const C₀ = iso_stiffness(Em / (3 * (1 - 2νm)), Em / (2 * (1 + νm)))
 
-c1111(C) = get_array(C)[1, 1, 1, 1]
-c3333(C) = get_array(C)[3, 3, 3, 3]
+c1111(C) = components(C)[1, 1, 1, 1]
+c3333(C) = components(C)[3, 3, 3, 3]
 
 # ## What the crack has to implement
 #

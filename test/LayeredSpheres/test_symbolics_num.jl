@@ -23,13 +23,13 @@ import Symbolics
     )
     # one layer: Eshelby's sphere, in closed form
     s₁ = LayeredSphere((R,), (C(k₁, μ₁),))
-    α, β = TensND.get_data(gradient_gradient_concentration(s₁, C(k₀, μ₀), C(k₀, μ₀)))
+    α, β = TensND.coefficients(gradient_gradient_concentration(s₁, C(k₀, μ₀), C(k₀, μ₀)))
     @test zero_expr(α - (3k₀ + 4μ₀) / (3k₁ + 4μ₀))
     β_ref = 5μ₀ * (3k₀ + 4μ₀) / (μ₀ * (9k₀ + 8μ₀) + 6μ₁ * (k₀ + 2μ₀))
     @test num(β, vals) ≈ num(β_ref, vals) rtol = 1.0e-12
     # a grain bonded by springs: its bulk modulus becomes k₁/(1 + 3k₁/(kₙR))
     grain = LayeredSphere((R,), (C(k₁, μ₁),); interfaces = (SpringInterface(kₙ, kₜ),))
-    αg = TensND.get_data(gradient_gradient_concentration(grain, C(k₀, μ₀), C(k₀, μ₀)))[1]
+    αg = TensND.coefficients(gradient_gradient_concentration(grain, C(k₀, μ₀), C(k₀, μ₀)))[1]
     @test zero_expr(αg - (3k₀ + 4μ₀) / (3k₁ / (1 + 3k₁ / (kₙ * R)) + 4μ₀))
     # two layers with a spring and a membrane: every tensor against the numbers
     s₂ = LayeredSphere((a, R), (C(k₁, μ₁), C(k₂, μ₂)); interfaces = (SpringInterface(kₙ, kₜ), MembraneInterface(κˢ, μˢ)))
@@ -39,26 +39,26 @@ import Symbolics
     )
     C₀, C₀n = C(k₀, μ₀), C(2.0, 1.5)
     for g in (gradient_gradient_concentration, flux_gradient_concentration, MeanFieldHomogenization.property_contribution)
-        @test [num(x, vals) for x in TensND.get_data(g(s₂, C₀, C₀))] ≈ collect(TensND.get_data(g(n₂, C₀n, C₀n))) rtol = 1.0e-10
+        @test [num(x, vals) for x in TensND.coefficients(g(s₂, C₀, C₀))] ≈ collect(TensND.coefficients(g(n₂, C₀n, C₀n))) rtol = 1.0e-10
     end
     for k in 1:2
-        @test [num(x, vals) for x in TensND.get_data(gradient_gradient_concentration(s₂, C₀; layer = k, external = true))] ≈
-            collect(TensND.get_data(gradient_gradient_concentration(n₂, C₀n; layer = k, external = true))) rtol = 1.0e-10
+        @test [num(x, vals) for x in TensND.coefficients(gradient_gradient_concentration(s₂, C₀; layer = k, external = true))] ≈
+            collect(TensND.coefficients(gradient_gradient_concentration(n₂, C₀n; layer = k, external = true))) rtol = 1.0e-10
     end
     # conduction: Kapitza grain k₁/(1 + ρk₁/R), conducting surface k₁ + 2κ/R
     K(x) = TensISO{3}(x)
-    αK = TensND.get_data(gradient_gradient_concentration(LayeredSphere((R,), (K(c₁),); interfaces = (KapitzaInterface(ρ),)), K(c₀), K(c₀)))[1]
+    αK = TensND.coefficients(gradient_gradient_concentration(LayeredSphere((R,), (K(c₁),); interfaces = (KapitzaInterface(ρ),)), K(c₀), K(c₀)))[1]
     @test zero_expr(αK - 3c₀ / (2c₀ + c₁ / (1 + ρ * c₁ / R)))
-    NS = TensND.get_data(MeanFieldHomogenization.property_contribution(LayeredSphere((R,), (K(c₁),); interfaces = (SurfaceConductiveInterface(κ),)), K(c₀)))[1]
+    NS = TensND.coefficients(MeanFieldHomogenization.property_contribution(LayeredSphere((R,), (K(c₁),); interfaces = (SurfaceConductiveInterface(κ),)), K(c₀)))[1]
     @test zero_expr(NS - (c₁ + 2κ / R - c₀) * 3c₀ / (2c₀ + c₁ + 2κ / R))
     sK = LayeredSphere((a, R), (K(c₁), K(c₂)); interfaces = (KapitzaInterface(ρ), SurfaceConductiveInterface(κ)))
     nK = LayeredSphere((0.6, 1.0), (K(5.0), K(1.0)); interfaces = (KapitzaInterface(0.2), SurfaceConductiveInterface(0.3)))
-    @test num(TensND.get_data(MeanFieldHomogenization.property_contribution(sK, K(c₀)))[1], vals) ≈
-        TensND.get_data(MeanFieldHomogenization.property_contribution(nK, K(2.0)))[1] rtol = 1.0e-10
+    @test num(TensND.coefficients(MeanFieldHomogenization.property_contribution(sK, K(c₀)))[1], vals) ≈
+        TensND.coefficients(MeanFieldHomogenization.property_contribution(nK, K(2.0)))[1] rtol = 1.0e-10
     # pointwise fields: the region is named, a symbolic radius is refused
     f = LayeredSphereFields(s₂, C₀)
     @test_throws ArgumentError local_gradient_gradient_concentration(f, a / 2, 0.4, 0.9)
-    @test_throws ArgumentError get_layer(s₂, a / 2)
+    @test_throws ArgumentError layer_index(s₂, a / 2)
     A_loc = local_gradient_gradient_concentration(f, a / 2, 0.4, 0.9; layer = 1)
     A_num = local_gradient_gradient_concentration(LayeredSphereFields(n₂, C₀n), 0.3, 0.4, 0.9)
     @test [num(x, vals) for x in TensND.walpole_coeffs(A_loc)] ≈ collect(TensND.walpole_coeffs(A_num)) rtol = 1.0e-10
@@ -73,7 +73,7 @@ end
     @test radii == (1.5, 2.0)
     @test eltype(moduli[1]) == Symbolics.Num
     value(x) = Symbolics.value(Symbolics.substitute(x, Dict(k => 2.0, Δ => 3.0)))
-    @test value(TensND.get_data(moduli[2])[1]) ≈ 2 + 3 / 1.75
+    @test value(TensND.coefficients(moduli[2])[1]) ≈ 2 + 3 / 1.75
     # symbolic ends of the zone
     Symbolics.@variables a
     edges, _ = graded_layers(r -> TensISO{3}(r), a, 2a, 2)

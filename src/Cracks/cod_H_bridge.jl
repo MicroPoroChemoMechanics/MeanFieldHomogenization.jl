@@ -44,7 +44,7 @@ function _B_from_H(H, k, ℬ::TensND.AbstractBasis)
 end
 
 """
-    cod_from_compliance(H, crack, ℬ=get_basis(H)) -> Tens{2,3}
+    cod_from_compliance(H, crack, ℬ=basis(H)) -> Tens{2,3}
 
 Extract the size-independent COD tensor ``\\boldsymbol{B}`` from the crack
 compliance contribution tensor ``\\mathbb{H}`` using
@@ -58,42 +58,38 @@ with ``k = 3/4`` for an elliptic crack and ``k = 2/\\pi`` for a ribbon, and
 [`inverse_property_contribution`](@ref). The exact inverse of
 [`compliance_from_cod`](@ref).
 
-Dispatches on the shape family of the crack. ``\boldsymbol{B}`` is normalized by
+Dispatches on the shape family of the crack. ``\\boldsymbol{B}`` is normalized by
 the half-width ``b`` [barthelemyIJSS2026](@cite), and the factor ``k`` is derived
 in [From B to the compliance H](@ref th-cod-compliance) [kachanov1992](@cite).
 """
-cod_from_compliance(H, crack::MFH_Core.AbstractCrack, ℬ::TensND.AbstractBasis = TensND.get_basis(H)) =
+cod_from_compliance(H, crack::MFH_Core.AbstractCrack, ℬ::TensND.AbstractBasis = TensND.basis(H)) =
     _B_from_H(H, _H_over_B_factor(crack, eltype(H)), ℬ)
 
 """
-    cod_from_compliance(H, ℬ=get_basis(H)) -> Tens{2,3}
+    cod_from_compliance(H, ℬ=basis(H)) -> Tens{2,3}
 
 Elliptic / 3D default: identical to `cod_from_compliance(H, EllipticCrack-like, ℬ)`
 with the Kachanov factor ``k = 3/4``.  For code that does not carry the crack object.  For a ribbon, pass the
 `RibbonCrack` explicitly.
 """
-cod_from_compliance(H, ℬ::TensND.AbstractBasis = TensND.get_basis(H)) =
+cod_from_compliance(H, ℬ::TensND.AbstractBasis = TensND.basis(H)) =
     _B_from_H(H, _H_over_B_factor(EllipticShape, eltype(H)), ℬ)
 
-const BfromH = cod_from_compliance
-
 """
-    compliance_from_cod(B, crack, ℬ=get_basis(B)) -> Tens{4,3}
+    compliance_from_cod(B, crack, ℬ=basis(B)) -> Tens{4,3}
 
 ``\\mathbb{H} = k\\,\\underline{n}\\stackrel{s}{\\otimes}\\boldsymbol{B}\\stackrel{s}{\\otimes}\\underline{n}``,
 with the crack-shape-dependent factor ``k`` and ``\\underline{n}`` the third
 vector of `ℬ`: what [`inverse_property_contribution`](@ref) returns from
 [`cod_tensor`](@ref), and the exact inverse of [`cod_from_compliance`](@ref).
 """
-compliance_from_cod(B, crack::MFH_Core.AbstractCrack, ℬ::TensND.AbstractBasis = TensND.get_basis(B)) =
+compliance_from_cod(B, crack::MFH_Core.AbstractCrack, ℬ::TensND.AbstractBasis = TensND.basis(B)) =
     _H_from_B(B, _H_over_B_factor(crack, eltype(B)), ℬ)
 
 """
-    compliance_from_cod(B, ℬ=get_basis(B)) -> Tens{4,3}
+    compliance_from_cod(B, ℬ=basis(B)) -> Tens{4,3}
 
 Elliptic / 3D default: identical to `compliance_from_cod(B, EllipticCrack-like, ℬ)`.
 """
-compliance_from_cod(B, ℬ::TensND.AbstractBasis = TensND.get_basis(B)) =
+compliance_from_cod(B, ℬ::TensND.AbstractBasis = TensND.basis(B)) =
     _H_from_B(B, _H_over_B_factor(EllipticShape, eltype(B)), ℬ)
-
-const HfromB = compliance_from_cod

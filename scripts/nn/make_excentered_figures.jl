@@ -88,7 +88,7 @@ for α in ALPHAS
         A_nn = gradient_gradient_concentration(gn, C0, C0)
         push!(
             tens_err,
-            maximum(abs, get_array(A_nn) .- get_array(A_fe)) / maximum(abs, get_array(A_fe))
+            maximum(abs, components(A_nn) .- components(A_fe)) / maximum(abs, components(A_fe))
         )
         push!(fe, young(gf))
         push!(nn, young(gn))

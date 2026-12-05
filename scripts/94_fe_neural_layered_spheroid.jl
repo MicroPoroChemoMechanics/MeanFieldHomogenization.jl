@@ -33,7 +33,7 @@ import Ferrite, FerriteGmsh, Gmsh
 const NI = MeanFieldHomogenization.NeuralInclusions
 const CAN = TensND.CanonicalBasis{3, Float64}()
 
-arr(t) = Array(TensND.get_array(TensND.express(t, CAN)))
+arr(t) = Array(TensND.components(TensND.express(t, CAN)))
 reldiff(a, b) = norm(arr(a) - arr(b)) / norm(arr(b))
 ce(E, ν) = iso_stiffness(E / (3 * (1 - 2ν)), E / (2 * (1 + ν)))
 
@@ -354,7 +354,7 @@ supplies no stress side, so half of level B exists only through the cell.""")
 \n  And the derivative by the morphology, which is most of the reason to train
   one. The cell solves in Float64 and memoizes on the reference medium alone, so
   a derivative through it would come back a silent zero — it raises instead.""")
-        idx = C -> Array(get_array(C))[1, 1, 1, 1]
+        idx = C -> Array(components(C))[1, 1, 1, 1]
         @printf("\n  %-10s %16s %16s\n", "w", "AD", "finite differences")
         for w0 in (0.30, 0.45, 0.60)
             d = derivative(

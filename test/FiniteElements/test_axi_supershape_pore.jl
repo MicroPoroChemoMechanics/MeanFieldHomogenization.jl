@@ -21,7 +21,7 @@ const _FEA = MeanFieldHomogenization.FiniteElements
 const _COA = MeanFieldHomogenization.Core
 
 # Canonical components, never the tensor's own basis: `Spheroid` sorts its
-# semi-axes and permutes its basis, so comparing `get_array` of two tensors
+# semi-axes and permutes its basis, so comparing `components` of two tensors
 # that disagree on their frame is the classic way to invent a bug.
 _kmc(t) = TensND.mandel(Array(TensND.canonical_components(t)); symmetrize = true)
 _mc(t) = TensND.canonical_components(t)

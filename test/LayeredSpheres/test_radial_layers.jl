@@ -37,7 +37,7 @@ rl_E = Tens(Symmetric([1.0 0.2 0.1; 0.2 -0.5 0.3; 0.1 0.3 0.7]))
 rl_shell = radial_ti(SphericalChart(); n = 12.0, l = 5.0, k = 19.0, m = 11.0, p = 4.0)
 # A positive definite modulus whose deviatoric modes oscillate (complex exponents).
 rl_oscillating = radial_ti(SphericalChart(); n = 0.768, l = 0.622, k = 1.2855, m = 1.2335, p = 3.6)
-rl_data(t) = collect(TensND.get_data(t))
+rl_data(t) = collect(TensND.coefficients(t))
 rl_unit(i, n) = ntuple(j -> float(i == j), n)
 
 # ∫ g(x) dV over ra < |x| < rb, divided by the volume of the unit ball.
@@ -74,7 +74,7 @@ end
         n = Tens(x / norm(x))
         @test n ⋅ (n ⋅ T ⋅ n) ⋅ n ≈ 12.0
         # The same field from its Walpole coefficients.
-        @test radial_ti(SphericalChart(), TensND.get_data(rl_shell.pattern)...) == rl_shell
+        @test radial_ti(SphericalChart(), TensND.coefficients(rl_shell.pattern)...) == rl_shell
         # Names: the components of the local frame, or the Walpole coefficients.
         for (sel, v) in ((:Crrrr, 13.0), (:Cθθθθ, 31.0), (:Cθθφφ, 7.0), (:Crrθθ, 4.5), (:Crθrθ, 3.5), (:ℓ₃, 2.0))
             d = set_coefficient(rl_shell, sel, v)
@@ -105,9 +105,9 @@ end
         # One radial layer makes every layer one; a tensor of fixed axes is refused.
         @test LayeredSphere(rl_radii, (rl_C[1], rl_shell)) isa RL.RadialLayeredSphere
         @test !(LayeredSphere(rl_radii, rl_C) isa RL.RadialLayeredSphere)
-        @test_throws ArgumentError LayeredSphere(rl_radii, (TensTI{4}(TensND.get_data(rl_shell.pattern)..., [0.0, 0.0, 1.0]), rl_shell))
+        @test_throws ArgumentError LayeredSphere(rl_radii, (TensTI{4}(TensND.coefficients(rl_shell.pattern)..., [0.0, 0.0, 1.0]), rl_shell))
         # A field of another axis of the local frame, or of another chart, is refused as well.
-        @test_throws ArgumentError LayeredSphere(rl_radii, (rl_C[1], ChartTens(TensTI{4}(TensND.get_data(rl_shell.pattern)..., (1.0, 0.0, 0.0)), SphericalChart())))
+        @test_throws ArgumentError LayeredSphere(rl_radii, (rl_C[1], ChartTens(TensTI{4}(TensND.coefficients(rl_shell.pattern)..., (1.0, 0.0, 0.0)), SphericalChart())))
         @test_throws ArgumentError LayeredSphere(rl_radii, (rl_C[1], radial_ti(CylindricalChart(); n = 12.0, l = 5.0, k = 19.0, m = 11.0, p = 4.0)))
     end
 
@@ -192,13 +192,13 @@ end
         # The same with symbols.
         sr, st = SymPyPythonCall.symbols("k_r k_t"; positive = true)
         s✶ = sr / 2 * (-1 + sqrt(1 + 8st / sr))
-        N = only(TensND.get_data(property_contribution(LayeredSphere((1,), (radial_ti(SphericalChart(), st, sr),)), TensISO{3}(s✶))))
+        N = only(TensND.coefficients(property_contribution(LayeredSphere((1,), (radial_ti(SphericalChart(), st, sr),)), TensISO{3}(s✶))))
         @test iszero(SymPyPythonCall.simplify(N))
         # Elasticity, spherical part: u = r^s, neutral when 3k₀ = n s + 2l.
         h = RL._hill_moduli(rl_shell)
         s = -1 / 2 + sqrt(1 / 4 + 2 * (2 * h.k - h.l) / h.n)
         N = property_contribution(LayeredSphere((1.0,), (rl_shell,)), rl_C₀, iso_stiffness((h.n * s + 2 * h.l) / 3, 6.0))
-        @test abs(TensND.get_data(N)[1]) < 1.0e-12
+        @test abs(TensND.coefficients(N)[1]) < 1.0e-12
     end
 
     @testset "derivatives, against those of closed forms" begin
@@ -209,7 +209,7 @@ end
         k₀ = 1.3
         apparent(kₜ, kᵣ) = kᵣ / 2 * (-1 + sqrt(1 + 8kₜ / kᵣ))
         closed(kₜ, kᵣ) = (k✶ = apparent(kₜ, kᵣ); 3k₀ * (k✶ - k₀) / (k✶ + 2k₀))
-        computed(kₜ, kᵣ) = only(TensND.get_data(property_contribution(LayeredSphere((1.0,), (radial_ti(SphericalChart(), kₜ, kᵣ),)), TensISO{3}(k₀))))
+        computed(kₜ, kᵣ) = only(TensND.coefficients(property_contribution(LayeredSphere((1.0,), (radial_ti(SphericalChart(), kₜ, kᵣ),)), TensISO{3}(k₀))))
         ∂(f, x) = ForwardDiff.derivative(f, x)
         @test ∂(x -> computed(x, 2.0), 5.0) ≈ ∂(x -> closed(x, 2.0), 5.0) rtol = 1.0e-12
         @test ∂(x -> computed(5.0, x), 2.0) ≈ ∂(x -> closed(5.0, x), 2.0) rtol = 1.0e-12
@@ -219,7 +219,7 @@ end
             k✶ = (n * (-1 / 2 + sqrt(1 / 4 + 2 * (2k - l) / n)) + 2l) / 3
             return 3 * (k✶ - K₀) * (3K₀ + 4μ₀) / (3k✶ + 4μ₀)
         end
-        computed_bulk(n, l, k) = TensND.get_data(
+        computed_bulk(n, l, k) = TensND.coefficients(
             property_contribution(LayeredSphere((1.0,), (radial_ti(SphericalChart(); n, l, k, m = 11.0, p = 4.0),)), rl_C₀, rl_C₀)
         )[1]
         @test computed_bulk(12.0, 5.0, 19.0) ≈ closed_bulk(12.0, 5.0, 19.0) rtol = 1.0e-12
@@ -231,7 +231,7 @@ end
         # Through the deviatoric system (exponential and projector): the contribution is
         # homogeneous of degree one in the moduli and of degree zero in the radii.
         sphere(t, s) = LayeredSphere(s .* rl_radii, (t * rl_C[1], t * rl_shell); interfaces = (SpringInterface(; sn = 0.02 * s / t, st = 0.05 * s / t), PerfectInterface()))
-        dev(t, s) = TensND.get_data(property_contribution(sphere(t, s), t * rl_C₀, t * rl_C₀))[2]
+        dev(t, s) = TensND.coefficients(property_contribution(sphere(t, s), t * rl_C₀, t * rl_C₀))[2]
         @test ∂(t -> dev(t, 1.0), 1.0) ≈ dev(1.0, 1.0) rtol = 1.0e-10
         @test abs(∂(s -> dev(1.0, s), 1.0)) < 1.0e-10 * abs(dev(1.0, 1.0))
         @test abs(∂(t -> ∂(u -> dev(u, 1.0), t), 1.0)) < 1.0e-8 * abs(dev(1.0, 1.0))
@@ -262,7 +262,7 @@ end
         end
         # The contribution is an analytic function of the moduli: an imaginary
         # increment of a modulus gives its derivative, the one of the dual numbers.
-        contribution(n) = TensND.get_data(
+        contribution(n) = TensND.coefficients(
             property_contribution(LayeredSphere(rl_radii, (rl_C[1], radial_ti(SphericalChart(); n, l = 5.0, k = 19.0, m = 11.0, p = 4.0))), rl_C₀, rl_C₀)
         )
         for i in 1:2
@@ -288,8 +288,8 @@ end
         @test rl_data(property_contribution(LayeredSphere((0.6, 0.8, 1.0), (rl_C[1], rl_shell, rl_shell)), rl_C₀, rl_C₀)) ≈
             rl_data(property_contribution(LayeredSphere(rl_radii, (rl_C[1], rl_shell)), rl_C₀, rl_C₀)) rtol = 1.0e-10
         # A derivative goes through the complex modes: N is homogeneous of degree one in the moduli.
-        scaled(t) = TensND.get_data(property_contribution(LayeredSphere(rl_radii, (t * rl_C[1], t * rl_oscillating)), t * rl_C₀, t * rl_C₀))[2]
-        @test ForwardDiff.derivative(scaled, 1.0) ≈ TensND.get_data(N)[2] rtol = 1.0e-10
+        scaled(t) = TensND.coefficients(property_contribution(LayeredSphere(rl_radii, (t * rl_C[1], t * rl_oscillating)), t * rl_C₀, t * rl_C₀))[2]
+        @test ForwardDiff.derivative(scaled, 1.0) ≈ TensND.coefficients(N)[2] rtol = 1.0e-10
     end
 
     @testset "in the schemes, and the parameters of a layer" begin
@@ -313,7 +313,7 @@ end
         @test derivative(rve, MoriTanaka(), geometry(:I, :radii, 1); indexer = bulk) ≈ ForwardDiff.derivative(radius, 0.6) rtol = 1.0e-12
         # Conduction.
         rveK = rl_cell(LayeredSphere(rl_radii, (rl_K[1], radial_ti(SphericalChart(), 0.2, 0.6))); key = :K, P₀ = TensISO{3}(1.0))
-        cond(K) = only(TensND.get_data(K))
+        cond(K) = only(TensND.coefficients(K))
         @test cond(homogenize(rveK, Reuss(), :K)) < cond(homogenize(rveK, MoriTanaka(), :K)) < cond(homogenize(rveK, Voigt(), :K))
         @test derivative(rveK, MoriTanaka(), layer_param(:I, 2, :radial); output = :K, indexer = cond) > 0
 

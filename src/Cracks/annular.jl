@@ -239,7 +239,7 @@ function cod_tensor(
         α_interface::Union{Nothing, Real} = nothing,
         method::Symbol = :rice, reltol = 1.0e-8, kw...
     )
-    k₀ = first(TensND.get_data(_iso_matrix(K₀, crack)))
+    k₀ = first(TensND.coefficients(_iso_matrix(K₀, crack)))
     b = method === :rice ? _annular_cod_thermal(Val(:rice), crack, K₀, k₀, reltol) :
         method === :opening ? _annular_cod_thermal(Val(:opening), crack, K₀, k₀, reltol) :
         _annular_method_error(method)

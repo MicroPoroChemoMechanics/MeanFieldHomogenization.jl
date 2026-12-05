@@ -13,15 +13,13 @@ using LinearAlgebra
 # the test that pins the formula down.
 
 const CS_FAM = TensISO{3}(3 * 30.0, 2 * 18.0)
-const CANON_FAM = TensND.CanonicalBasis{3, Float64}()
 
-# Components in the CANONICAL frame. Indexing (and `get_array`) return a TensND
+# Components in the CANONICAL frame. Indexing (and `components`) return a TensND
 # tensor's OWN-basis components; the scheme-corrected `𝕊_i` and the estimate
 # `C_hom` are carried in bases inherited from the crack orientations, so any
 # comparison between them — or against a canonically-built reference — has to
 # put both in one frame first. Comparing raw arrays silently compares two
 # different frames and, for a family at 45°, merely permutes the axes.
-_g(t) = get_array(TensND.express(t, CANON_FAM))
 
 # Three non-coaxial penny families: the reference medium is genuinely
 # anisotropic, so the correction factor cannot be hidden by an isotropic
@@ -57,11 +55,11 @@ end
     @test Set(keys(dec.families)) == Set((:F1, :F2, :F3))
 
     S_hom = inv(C_hom)
-    @test _g(_assemble(rve, dec)) ≈ _g(S_hom) rtol = 1.0e-9
+    @test TensND.canonical_components(_assemble(rve, dec)) ≈ TensND.canonical_components(S_hom) rtol = 1.0e-9
     @test crack_family_residual(rve, sc, C_hom) < 1.0e-9
 
     # The solid part of a single-matrix RVE is the matrix compliance.
-    @test _g(dec.solid) ≈ _g(inv(CS_FAM)) rtol = 1.0e-9
+    @test TensND.canonical_components(dec.solid) ≈ TensND.canonical_components(inv(CS_FAM)) rtol = 1.0e-9
 end
 
 @testset "SelfConsistent — the correction factor is not the identity" begin
@@ -82,7 +80,7 @@ end
         acc_naive = acc_naive + delta_inverse_property(rve.phases[name].geometry, H, crack_density(rve, name))
     end
     res_naive = sqrt(
-        sum(abs2, _g(inv(C_hom)) .- _g(acc_naive)) / sum(abs2, _g(inv(C_hom)))
+        sum(abs2, TensND.canonical_components(inv(C_hom)) .- TensND.canonical_components(acc_naive)) / sum(abs2, TensND.canonical_components(inv(C_hom)))
     )
     @test res_naive > 1.0e-3
     # …and the corrected one is orders of magnitude better.
@@ -98,9 +96,9 @@ end
     # contributions are evaluated in the matrix.
     for name in (:F1, :F2, :F3)
         H = inverse_property_contribution(rve.phases[name].geometry, CS_FAM)
-        @test _g(dec.families[name]) ≈ _g(H) rtol = 1.0e-12
+        @test TensND.canonical_components(dec.families[name]) ≈ TensND.canonical_components(H) rtol = 1.0e-12
     end
-    @test _g(_assemble(rve, dec)) ≈ _g(inv(C_hom)) rtol = 1.0e-12
+    @test TensND.canonical_components(_assemble(rve, dec)) ≈ TensND.canonical_components(inv(C_hom)) rtol = 1.0e-12
     @test crack_family_residual(rve, MoriTanaka(), C_hom) < 1.0e-12
 end
 
@@ -124,7 +122,7 @@ end
     # In the dilute limit the correction factor tends to the identity, so the
     # per-family compliance tends to the bare ℍ evaluated in the matrix.
     H_ref = inverse_property_contribution(rve.phases[:F1].geometry, CS_FAM)
-    @test _g(dec.families[:F1]) ≈ _g(H_ref) rtol = 1.0e-6
+    @test TensND.canonical_components(dec.families[:F1]) ≈ TensND.canonical_components(H_ref) rtol = 1.0e-6
 end
 
 @testset "guards" begin
@@ -175,13 +173,13 @@ end
         C_hom = homogenize(cell, scheme)
         dec = crack_family_compliances(cell, scheme, C_hom)
         @test Set(keys(dec.families)) == Set((:F1, :F2, :F3))
-        @test _g(_assemble(cell, dec)) ≈ _g(inv(C_hom)) rtol = 1.0e-12
+        @test TensND.canonical_components(_assemble(cell, dec)) ≈ TensND.canonical_components(inv(C_hom)) rtol = 1.0e-12
         @test crack_family_residual(cell, scheme, C_hom) < 1.0e-12
     end
     # DiluteDual: the share of a family is its contribution in the matrix.
     C_hom = homogenize(rve, DiluteDual(:M))
     dec = crack_family_compliances(rve, DiluteDual(:M), C_hom)
-    @test _g(dec.families[:F2]) ≈ _g(inverse_property_contribution(rve.phases[:F2].geometry, CS_FAM)) rtol = 1.0e-12
+    @test TensND.canonical_components(dec.families[:F2]) ≈ TensND.canonical_components(inverse_property_contribution(rve.phases[:F2].geometry, CS_FAM)) rtol = 1.0e-12
 end
 
 # The differential scheme: the share of a family is the strain of its openings,
@@ -194,12 +192,12 @@ end
     C_hom = homogenize(rve, diff)
     dec = crack_family_compliances(rve, diff, C_hom)
     @test Set(keys(dec.families)) == Set((:F1, :F2, :F3))
-    @test _g(dec.solid) ≈ _g(inv(CS_FAM)) rtol = 1.0e-8
+    @test TensND.canonical_components(dec.solid) ≈ TensND.canonical_components(inv(CS_FAM)) rtol = 1.0e-8
     @test crack_family_residual(rve, diff, C_hom) < 1.0e-12
     # Small densities: the share of a family is its contribution in the matrix.
     rve₀ = _fractured_rve(; densities = (1.0e-7, 1.0e-7, 1.0e-7))
     dec₀ = crack_family_compliances(rve₀, diff, homogenize(rve₀, diff))
-    @test _g(dec₀.families[:F2]) ≈ _g(inverse_property_contribution(rve₀.phases[:F2].geometry, CS_FAM)) rtol = 1.0e-5
+    @test TensND.canonical_components(dec₀.families[:F2]) ≈ TensND.canonical_components(inverse_property_contribution(rve₀.phases[:F2].geometry, CS_FAM)) rtol = 1.0e-5
     # With a solid inclusion the solid part carries its share too.
     add_phase!(rve, :I, Ellipsoid(1.0, 0.6, 0.4), Dict(:C => TensISO{3}(3 * 60.0, 2 * 30.0)); fraction = 0.15)
     C_mixed = homogenize(rve, diff)

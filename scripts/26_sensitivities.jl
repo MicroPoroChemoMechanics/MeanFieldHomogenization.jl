@@ -42,7 +42,7 @@ display(rve)
 println()
 
 # Canonical indexer: the (1,1,1,1) component of the effective tensor.
-const idxC = C -> get_array(C)[1, 1, 1, 1]
+const idxC = C -> components(C)[1, 1, 1, 1]
 
 # ── 1) Scalar sensitivity w.r.t. the volume fraction ────────────────────────
 ∂_f = derivative(rve, MoriTanaka(), amount(:I); indexer = idxC)
@@ -83,7 +83,7 @@ k_i, μ_i = 40.0, 20.0
 ζm = k_m + 4 * μ_m / 3
 Δk = k_i - k_m
 bulk = C -> begin
-    a = get_array(C)
+    a = components(C)
     s = zero(eltype(a))
     for i in 1:3, j in 1:3
         s += a[i, i, j, j]

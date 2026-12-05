@@ -144,7 +144,7 @@ _probe(s, k₀, trans) = real(LSpd.spheroid_state_sequence(s, k₀, trans)[1][1]
             r = RVE()
             add_phase!(r, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:K => _K(2.0)); fraction = :rest)
             add_phase!(r, :I, s, Dict(:K => _K(5.0)); fraction = 0.15)
-            return get_array(homogenize(r, MoriTanaka(), :K))[1, 1]
+            return components(homogenize(r, MoriTanaka(), :K))[1, 1]
         end
         @test ForwardDiff.derivative(f, 1.0) ≈ _cdiff(f, 1.0) rtol = 1.0e-5
     end

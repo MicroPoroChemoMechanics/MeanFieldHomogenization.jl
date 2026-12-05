@@ -30,7 +30,7 @@
 # =============================================================================
 
 @inline function _spheroid_layer_moduli(s::LayeredSpheroid{T, N}) where {T, N}
-    return ntuple(k -> first(TensND.get_data(layer_modulus(s, k))), Val(N))
+    return ntuple(k -> first(TensND.coefficients(layer_modulus(s, k))), Val(N))
 end
 
 """
@@ -42,7 +42,7 @@ to call the public API, matching `gradient_gradient_concentration`'s own `K₀`
 convention).
 """
 @inline _as_scalar_k(k₀::Number) = k₀
-@inline _as_scalar_k(k₀) = first(TensND.get_data(k₀))
+@inline _as_scalar_k(k₀) = first(TensND.coefficients(k₀))
 
 """
     _spheroid_tables(s::LayeredSpheroid, m, degrees) -> NamedTuple
@@ -253,7 +253,6 @@ The two ratios ``b^0_{N+1,1}/a^0_{N+1,1}`` and ``b^1_{N+1,1}/a^1_{N+1,1}``
 tensors. Kept in their native (possibly complex, for the oblate
 substitution ``q = \\mathrm{i}\\tau``) type — casting to real is only valid on the
 FINAL shape-function product (``(b/a)\\,\\mathcal{T}(q_N)`` or ``(b/a)\\,\\mathcal{U}(q_N)``, done in
-`spheroid_gradient_gradient` / `spheroid_flux_gradient` /
 `_spheroid_concentration`), never on ``b/a`` alone.
 """
 function spheroid_ba_ratios(s::LayeredSpheroid{T, N}, k₀) where {T, N}
@@ -263,41 +262,4 @@ function spheroid_ba_ratios(s::LayeredSpheroid{T, N}, k₀) where {T, N}
     ba_a = Xa[end][𝒩 + 1] / Xa[end][1]
     ba_t = Xt[end][𝒩 + 1] / Xt[end][1]
     return ba_a, ba_t
-end
-
-"""
-    spheroid_gradient_gradient(s, k₀) -> (αt, αa)
-
-Real axial/transverse gradient-concentration scalars
-``\\alpha_a = 1 + (b/a)|_a\\,\\mathcal{T}_a(q_N)``, ``\\alpha_t = 1 + (b/a)|_t\\,\\mathcal{T}_t(q_N)``
-(eq:avgradTN/eq:transavgradTN, unit remote field), such that
-``\\langle\\underline{\\operatorname{grad}}\\,T\\rangle_\\Omega = \\mathrm{diag}(\\alpha_t, \\alpha_t, \\alpha_a)\\cdot\\underline{\\operatorname{grad}}\\,T^{\\infty}`` in the spheroid's own (axis-aligned)
-frame.
-"""
-function spheroid_gradient_gradient(s::LayeredSpheroid{T, N}, k₀) where {T, N}
-    qN = s.q[N]
-    ba_a, ba_t = spheroid_ba_ratios(s, k₀)
-    αa = real(1 + ba_a * _shape_Ta(qN))
-    αt = real(1 + ba_t * _shape_Tt(qN))
-    return αt, αa
-end
-
-"""
-    spheroid_flux_gradient(s, k₀) -> (βt, βa)
-
-Real axial/transverse flux-concentration scalars
-``\\beta_a = 1 + (b/a)|_a\\,\\mathcal{U}_a(q_N)``, ``\\beta_t = 1 + (b/a)|_t\\,\\mathcal{U}_t(q_N)``
-(eq:avuN/eq:transavuN), such that
-``\\langle\\boldsymbol{K}\\cdot\\underline{\\operatorname{grad}}\\,T\\rangle_\\Omega = k_0\\,\\mathrm{diag}(\\beta_t, \\beta_t, \\beta_a)\\cdot\\underline{\\operatorname{grad}}\\,T^{\\infty}`` in the spheroid's own frame
-(before any surface-conductive-interface flux correction — none is
-needed here: the HC surface-flux term is already folded into ``(b/a)``
-through the transfer-matrix recurrence, unlike `LayeredSphere` where it
-is a separate additive term).
-"""
-function spheroid_flux_gradient(s::LayeredSpheroid{T, N}, k₀) where {T, N}
-    qN = s.q[N]
-    ba_a, ba_t = spheroid_ba_ratios(s, k₀)
-    βa = real(1 + ba_a * _shape_Ua(qN))
-    βt = real(1 + ba_t * _shape_Ut(qN))
-    return βt, βa
 end

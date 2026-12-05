@@ -87,10 +87,6 @@ function Base.show(io::IO, ct::ConcentrationTensors)
     return nothing
 end
 
-# Order-agnostic composition: double contraction at order 4, single at order 2.
-_compose(A::TensND.AbstractTens{4}, B) = A ⊡ B
-_compose(A::TensND.AbstractTens{2}, B) = A ⋅ B
-
 const _ConcentrationTensors4 = ConcentrationTensors{<:TensND.AbstractTens{4}}
 const _ConcentrationTensors2 = ConcentrationTensors{<:TensND.AbstractTens{2}}
 
@@ -182,26 +178,13 @@ _phase_weight(::AbstractAmount, rve::RVE, name::Symbol) = volume_fraction(rve, n
 
 # Compliance (resistivity) contribution of a crack family per unit density,
 # geometric prefactor included.
-function _crack_compliance_per_density(
-        rve::RVE, name::Symbol, P_ref::TensND.AbstractTens{4}; kw...
-    )
+function _crack_compliance_per_density(rve::RVE, name::Symbol, P_ref::TensND.AbstractTens; kw...)
     geom = rve.phases[name].geometry
     sym = phase_symmetrize(rve, name)
     H = inverse_property_contribution(
-        geom, _project_matrix(P_ref, sym); K_interface = _crack_interface_K4(rve, name), kw...
+        geom, _project_matrix(P_ref, sym); _crack_interface_kw(rve, name, P_ref)..., kw...
     )
-    return _apply_symmetrize(delta_inverse_property(geom, H, one(eltype(H))), sym)
-end
-
-function _crack_compliance_per_density(
-        rve::RVE, name::Symbol, P_ref::TensND.AbstractTens{2}; kw...
-    )
-    geom = rve.phases[name].geometry
-    sym = phase_symmetrize(rve, name)
-    R = inverse_property_contribution(
-        geom, _project_matrix(P_ref, sym); α_interface = _crack_interface_α(rve, name), kw...
-    )
-    return _apply_symmetrize(delta_inverse_property(geom, R, one(eltype(R))), sym)
+    return _apply_symmetrize(_delta_dual(geom, H), sym)
 end
 
 # Dilute strain and stress concentration tensors of a phase in the reference
@@ -214,9 +197,16 @@ _dilute_pair(::AbstractAmount, rve::RVE, name::Symbol, prop::Symbol, P_ref; kw..
     _phase_dilute_and_stress_average(rve, name, prop, P_ref; kw...)
 
 function _dilute_pair(::CrackDensity, rve::RVE, name::Symbol, ::Symbol, P_ref; kw...)
+    geom = rve.phases[name].geometry
+    _carries_flux(geom, P_ref) && return (zero(P_ref), _flux_per_density(geom, P_ref, phase_symmetrize(rve, name)))
     H = _crack_compliance_per_density(rve, name, P_ref; kw...)
     return (_compose(H, P_ref), zero(P_ref))
 end
+
+# A family that carries a flux (`_carries_flux`): per unit density, the flux
+# κ 𝒌(P_ref) and no gradient.
+_flux_per_density(geom, P_ref, sym) =
+    _delta_primal(geom, _flux_crack_contribution(geom, P_ref, sym))
 
 # One-site assembly around a matrix `m` of property `P_m`: every other phase is
 # loaded by `𝔼 : E`, the matrix takes the rest of the mean strain and obeys its own
@@ -432,6 +422,7 @@ function _diff_phase_bundle(
     )
     geom = rve.phases[name].geometry
     sym = phase_symmetrize(rve, name)
+    _carries_flux(geom, Cτ) && return _flux_phase_bundle(_flux_per_density(geom, Cτ, sym), Cτ, dual)
     P₀ = _project_matrix(Cτ, sym)
     H_raw, N_raw = MFH_Core.inverse_and_property_contribution(
         geom, P₀; _crack_interface_kw(rve, name, P₀)..., kw...
@@ -441,22 +432,19 @@ function _diff_phase_bundle(
     return kernel, _compose(H, Cτ), zero(Cτ)
 end
 
+# A family that carries a flux, per unit density: no gradient, the flux of its
+# contribution.
+_flux_phase_bundle(N, Cτ, dual::Bool) = (dual ? _dual_contribution(N, Cτ) : N, zero(Cτ), N)
+
 # The compliance form of a contribution: ℍ = −𝕊₀ : ℕ : 𝕊₀, 𝑹 = −𝑲₀⁻¹ · 𝑵 · 𝑲₀⁻¹.
 function _dual_contribution(N, P₀)
     S₀ = inv(P₀)
     return -_compose(_compose(S₀, N), S₀)
 end
 
-_crack_interface_kw(rve::RVE, name::Symbol, ::TensND.AbstractTens{4}) =
-    (; K_interface = _crack_interface_K4(rve, name))
-_crack_interface_kw(rve::RVE, name::Symbol, ::TensND.AbstractTens{2}) =
-    (; α_interface = _crack_interface_α(rve, name))
-
 # A crack contribution per unit density, geometric prefactor included.
-_delta_primal(geom, N::TensND.AbstractTens{4}) = MFH_Core.delta_property(geom, N, one(eltype(N)))
-_delta_primal(geom, N::TensND.AbstractTens{2}) = MFH_Core.delta_property(geom, N, one(eltype(N)))
-_delta_dual(geom, H::TensND.AbstractTens{4}) = delta_inverse_property(geom, H, one(eltype(H)))
-_delta_dual(geom, H::TensND.AbstractTens{2}) = delta_inverse_property(geom, H, one(eltype(H)))
+_delta_primal(geom, N) = MFH_Core.delta_property(geom, N, one(eltype(N)))
+_delta_dual(geom, H) = delta_inverse_property(geom, H, one(eltype(H)))
 
 # The block of phase `k` in the state: its strain (part 0) or stress (part 1)
 # concentration tensor, weighted by its amount per unit target amount, as a
@@ -469,7 +457,7 @@ end
 
 # Kelvin–Mandel matrix in the canonical basis at order 4, components at order 2.
 _flat_matrix(t::TensND.AbstractTens{4}) =
-    Matrix(TensND.mandel(t, TensND.CanonicalBasis{TensND.get_dim(t), eltype(t)}()))
+    Matrix(TensND.mandel(t, TensND.CanonicalBasis{TensND.dimension(t), eltype(t)}()))
 _flat_matrix(t::TensND.AbstractTens{2}) = Matrix(TensND.canonical_components(t))
 
 _from_flat(M::AbstractMatrix, ::TensND.AbstractTens{4}) = TensND.from_mandel(Matrix(M))
@@ -708,8 +696,8 @@ _load_contract(x::TensND.AbstractTens{2}, A::TensND.AbstractTens{4}) = x ⊡ A
 _load_contract(x::TensND.AbstractTens{1}, A::TensND.AbstractTens{2}) = x ⋅ A
 
 # The zero of the macroscopic load, in the element type of the estimate.
-_zero_load(ct::_ConcentrationTensors4) = zero(TensND.tens_Id2(Val(TensND.get_dim(ct.effective)), Val(eltype(ct.effective))))
-_zero_load(ct::_ConcentrationTensors2) = TensND.Tens(zeros(eltype(ct.effective), TensND.get_dim(ct.effective)))
+_zero_load(ct::_ConcentrationTensors4) = zero(TensND.tens_Id2(Val(TensND.dimension(ct.effective)), Val(eltype(ct.effective))))
+_zero_load(ct::_ConcentrationTensors2) = TensND.Tens(zeros(eltype(ct.effective), TensND.dimension(ct.effective)))
 
 function _check_material_phase(ct::ConcentrationTensors, name::Symbol)
     _check_phase(ct, name) in ct.cracks && throw(

@@ -29,7 +29,7 @@ pointwise API gives the field itself:
   `local_flux_flux_concentration` for a remote stress;
 - [`local_gradient`](@ref), [`local_flux`](@ref),
   [`local_displacement`](@ref) — the fields for one loading;
-- [`get_layer`](@ref)`(sphere, r; side)` — which region a radius belongs
+- [`layer_index`](@ref)`(sphere, r; side)` — which region a radius belongs
   to, and which limit is meant exactly on an interface.
 
 ``\mathbb{A}(\underline x)`` is transversely isotropic about ``\underline n = \underline x/r``
@@ -246,7 +246,7 @@ println("\nlayer   α_k (pointwise)   α_k (averaged)   β_k (pointwise)   β_k 
 for k in 1:layer_count(sphere)
     αp, βp = shell_concentration(sol, k)
     A = gradient_gradient_concentration(sphere, C₀; layer = k)
-    αa, βa = TensND.get_data(A)
+    αa, βa = TensND.coefficients(A)
     @printf "  %d      %14.10f   %14.10f   %14.10f   %14.10f\n" k αp αa βp βa
 end
 ````

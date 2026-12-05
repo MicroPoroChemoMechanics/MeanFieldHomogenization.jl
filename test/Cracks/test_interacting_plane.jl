@@ -87,7 +87,7 @@ end
 end
 
 @testset "interacting cracks of an anisotropic plane" begin
-    C_gen = Tens(Array(get_array(TensND.express(C0_IP, TensND.CanonicalBasis{2, Float64}()))))
+    C_gen = Tens(Array(components(TensND.express(C0_IP, TensND.CanonicalBasis{2, Float64}()))))
     C_ort = from_mandel([10.0 2.0 0.0; 2.0 3.0 0.0; 0.0 0.0 3.0])
     Σ = Tens([0.2 0.3; 0.3 1.0])
     cfg = [[0.0, 0.0] => RibbonCrack(0.5; angle = 0.3), [0.4, 0.9] => RibbonCrack(0.4; angle = 1.1)]
@@ -105,7 +105,7 @@ end
     # the whole body turned, its stiffness included
     θ = 0.8
     R = [cos(θ) -sin(θ); sin(θ) cos(θ)]
-    C_rot = Tens(Array(get_array(TensND.express(C_ort, TensND.RotatedBasis(-θ)))))
+    C_rot = Tens(Array(components(TensND.express(C_ort, TensND.RotatedBasis(-θ)))))
     turned = [R * [0.0, 0.0] => RibbonCrack(0.5; angle = 0.3 + θ), R * [0.4, 0.9] => RibbonCrack(0.4; angle = 1.1 + θ)]
     r0, r1 = sif(cfg, C_ort, Σ), sif(turned, C_rot, Tens(R * Matrix(canonical_components(Σ)) * transpose(R)))
     @test all(r0[k].plus ≈ r1[k].plus && r0[k].minus ≈ r1[k].minus for k in 1:2)

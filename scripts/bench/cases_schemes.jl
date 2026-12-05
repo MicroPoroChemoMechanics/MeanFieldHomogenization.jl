@@ -1,10 +1,9 @@
 # =============================================================================
 #  cases_schemes.jl — homogenization schemes and ForwardDiff sensitivities.
 #
-#  Mori-Tanaka / SelfConsistent / AsymmetricSelfConsistent(stiffness) are the
-#  schemes touched by the de-duplication tier.  Dilute, DiluteDual, Maxwell,
-#  PCW, Differential, Voigt and Reuss call only ONE of the two duplicated
-#  helpers, so they are exact controls for that tier.
+#  The schemes on reference cells. Dilute, DiluteDual, Maxwell, Voigt and Reuss
+#  on a two-phase isotropic cell are closed forms that allocate little: they
+#  are the controls of this file.
 # =============================================================================
 
 # ── Mori-Tanaka ─────────────────────────────────────────────────────────────
@@ -114,7 +113,7 @@ bcase(
     setup = () -> rve_iso2(),
     body = rve -> derivative(
         rve, MoriTanaka(), amount(:I);
-        indexer = C -> TensND.get_array(C)[1, 1, 1, 1]
+        indexer = C -> TensND.components(C)[1, 1, 1, 1]
     ),
     checksum = r -> Float64[r],
 )
@@ -125,7 +124,7 @@ bcase(
     setup = () -> rve_porous_sc(; φ = 0.2, shape = 1.0),
     body = rve -> derivative(
         rve, SelfConsistent(; SC_OPTS...), property(:M, :C, :α);
-        indexer = C -> TensND.get_array(C)[1, 1, 1, 1]
+        indexer = C -> TensND.components(C)[1, 1, 1, 1]
     ),
     checksum = r -> Float64[r],
 )
@@ -136,13 +135,13 @@ bcase(
     group = :schemes, tags = [:forwarddiff, :sc, :symmetrize],
     setup = () -> nothing,
     body = _ -> FD.derivative(
-        x -> TensND.get_array(homogenize(rve_multi_axis_ti(x), SelfConsistent(), :C))[3, 3, 3, 3],
+        x -> TensND.components(homogenize(rve_multi_axis_ti(x), SelfConsistent(), :C))[3, 3, 3, 3],
         1.0
     ),
     checksum = r -> Float64[r],
 )
 
-# ── Controls: schemes untouched by the de-duplication tier ──────────────────
+# ── Controls ────────────────────────────────────────────────────────────────
 
 # Maxwell reads the envelope of the distribution, which an RVE has to declare;
 # a spherical one makes it coincide with Mori-Tanaka, which is all a control
@@ -150,7 +149,7 @@ bcase(
 for (nm, sch) in (
         ("voigt", Voigt()), ("reuss", Reuss()),
         ("dilute", Dilute()), ("dilute_dual", DiluteDual()),
-        ("maxwell", Maxwell()), ("differential", DifferentialScheme()),
+        ("maxwell", Maxwell()),
     )
     bcase(
         "control/$nm.iso2";
@@ -159,3 +158,10 @@ for (nm, sch) in (
         body = rve -> homogenize(rve, sch, :C),
     )
 end
+
+# Not a control: an integration of 71 KiB per call, whose time follows the
+# state of the heap (15 % between two selections of cases on the same sources).
+bcase(
+    "schemes/differential.iso2"; group = :schemes, tags = [:scheme, :differential],
+    setup = () -> rve_iso2(), body = rve -> homogenize(rve, DifferentialScheme(), :C),
+)

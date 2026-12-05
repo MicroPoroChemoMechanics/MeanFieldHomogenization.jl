@@ -30,7 +30,7 @@ Core.gradient_gradient_concentration(
 ) = _plane_concentration(h, C₀)
 
 function _plane_concentration(h::ConformalHole, C₀::TensND.TensISO{4, 2})
-    α, β = TensND.get_data(C₀)                            # 2k and 2μ
+    α, β = TensND.coefficients(C₀)                            # 2k and 2μ
     a, b, o = (α + β) / 2, (α - β) / 2, zero(α)
     C = SMatrix{3, 3}(a, b, o, b, a, o, o, o, β)
     return TensND.from_mandel(((4 * (inv(α) + inv(β))) * h.compliance) * C)

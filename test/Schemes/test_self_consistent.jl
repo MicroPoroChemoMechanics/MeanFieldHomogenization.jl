@@ -50,9 +50,9 @@ end
         fraction = 0.3
     )
 
-    Vv = get_array(homogenize(rve, Voigt()))[1, 1, 1, 1]
-    Vr = get_array(homogenize(rve, Reuss()))[1, 1, 1, 1]
-    Vsc = get_array(homogenize(rve, SelfConsistent()))[1, 1, 1, 1]
+    Vv = components(homogenize(rve, Voigt()))[1, 1, 1, 1]
+    Vr = components(homogenize(rve, Reuss()))[1, 1, 1, 1]
+    Vsc = components(homogenize(rve, SelfConsistent()))[1, 1, 1, 1]
     @test Vr - RTOL_SC * abs(Vr) ≤ Vsc ≤ Vv + RTOL_SC * abs(Vv)
 end
 
@@ -93,9 +93,9 @@ end
     )
     C_asc = homogenize(rve, AsymmetricSelfConsistent())
     # Bracketed by Voigt/Reuss
-    Vv = get_array(homogenize(rve, Voigt()))[1, 1, 1, 1]
-    Vr = get_array(homogenize(rve, Reuss()))[1, 1, 1, 1]
-    Va = get_array(C_asc)[1, 1, 1, 1]
+    Vv = components(homogenize(rve, Voigt()))[1, 1, 1, 1]
+    Vr = components(homogenize(rve, Reuss()))[1, 1, 1, 1]
+    Va = components(C_asc)[1, 1, 1, 1]
     @test Vr - RTOL_SC * abs(Vr) ≤ Va ≤ Vv + RTOL_SC * abs(Vv)
 end
 
@@ -106,9 +106,9 @@ end
         rve, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(8.0));
         fraction = 0.3
     )
-    Kv = get_array(homogenize(rve, Voigt(); property = :K))[1, 1]
-    Kr = get_array(homogenize(rve, Reuss(); property = :K))[1, 1]
-    Ksc = get_array(homogenize(rve, SelfConsistent(); property = :K))[1, 1]
+    Kv = components(homogenize(rve, Voigt(); property = :K))[1, 1]
+    Kr = components(homogenize(rve, Reuss(); property = :K))[1, 1]
+    Ksc = components(homogenize(rve, SelfConsistent(); property = :K))[1, 1]
     @test Kr - RTOL_SC * abs(Kr) ≤ Ksc ≤ Kv + RTOL_SC * abs(Kv)
 end
 
@@ -121,7 +121,7 @@ end
             rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
             fraction = f
         )
-        get_array(homogenize(rve, SelfConsistent()))[1, 1, 1, 1]
+        components(homogenize(rve, SelfConsistent()))[1, 1, 1, 1]
     end
     df = ForwardDiff.derivative(f_sc, 0.3)
     @test isfinite(df)
@@ -141,7 +141,7 @@ end
         add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = f)
         return r
     end
-    C11(f, alg; init = nothing) = get_array(homogenize(rve_f(f), SelfConsistent(; algorithm = alg, init)))[1, 1, 1, 1]
+    C11(f, alg; init = nothing) = components(homogenize(rve_f(f), SelfConsistent(; algorithm = alg, init)))[1, 1, 1, 1]
     f0 = 0.3
     d_ref = ForwardDiff.derivative(f -> C11(f, NewtonDefault()), f0)
     d2_ref = ForwardDiff.derivative(g -> ForwardDiff.derivative(f -> C11(f, NewtonDefault()), g), f0)
@@ -182,7 +182,7 @@ end
         rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
-    idxC = C -> get_array(C)[1, 1, 1, 1]
+    idxC = C -> components(C)[1, 1, 1, 1]
 
     d_incl_modulus = derivative(
         rve, SelfConsistent(; algorithm = NewtonDefault()),
@@ -376,7 +376,7 @@ end
                 maxiters = 3, select_best = true
             ), :C
         )
-        @test all(isfinite, get_array(C_short))
+        @test all(isfinite, components(C_short))
         @test k_mu(C_short)[1] > 0
     end
 end
@@ -396,7 +396,7 @@ end
 
     for T in (C_iso, C_ti)
         w = S._sc_param_weights(T)
-        L = length(TensND.get_data(T))
+        L = length(TensND.coefficients(T))
         @test length(w) == L
         @test all(>(0), w)
         # ‖w ⊙ p‖₂ == ‖rebuild(p)‖_F, on a vector aligned with no single axis.
@@ -425,8 +425,8 @@ end
     # were rebuilt in Float64, which a dual axis does not convert to, and the
     # caught error fell back to unit weights.
     D = ForwardDiff.Dual{:sc_w}(1.0, 1.0)
-    C_dual = TensND.TensTI{4, typeof(D), length(TensND.get_data(C_ti))}(
-        map(x -> D * x, TensND.get_data(C_ti)), map(x -> D * x, TensND.axis(C_ti))
+    C_dual = TensND.TensTI{4, typeof(D), length(TensND.coefficients(C_ti))}(
+        map(x -> D * x, TensND.coefficients(C_ti)), map(x -> D * x, TensND.axis(C_ti))
     )
     @test S._sc_param_weights(C_dual) ≈ S._sc_param_weights(C_ti) rtol = 1.0e-12
 end
@@ -443,7 +443,7 @@ end
         add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(k_m)); fraction = :rest)
         add_phase!(rve, :F, PennyCrack(1.0), Dict(:K => TensISO{3}(k_m)); density = ε, symmetrize = :iso)
         K = homogenize(rve, AsymmetricSelfConsistent(); property = :K)
-        @test get_array(K)[1, 1] ≈ k_m * (1 - 8ε / 9) rtol = 1.0e-7
+        @test components(K)[1, 1] ≈ k_m * (1 - 8ε / 9) rtol = 1.0e-7
     end
 end
 
@@ -452,7 +452,7 @@ end
     # as a generic tensor, the estimate lost its class and the Hill tensor of a
     # coaxial spheroid went through a cubature at every iterate (4 ms against
     # 46 µs). Projected within the class, it keeps the closed form.
-    canon = P -> TensND.get_array(TensND.canonical(P))
+    canon = P -> TensND.components(TensND.canonical(P))
     C₀ = TensISO{3}(3 * 30.0, 2 * 18.0)
     C₁ = TensISO{3}(3 * 70.0, 2 * 40.0)
     for shape in (Ellipsoid(3.0, 1.0, 1.0), Ellipsoid(1.0, 1.0, 0.3), Ellipsoid(3.0, 1.0, 1.0; euler_angles = (0.3, 0.7, 0.0)))
@@ -510,19 +510,19 @@ end
     @test y12 isa TensND.TensOrtho{4, 3, Float64, 12}
     # Order 2, diagonal in its frame: its coefficients are its eigenvalues.
     o2 = S._sc_pd_guard_apply(TensND.TensOrtho{2}(-1.0, 2.0, 3.0, R), ε)
-    @test TensND.get_data(o2) == (ε, 2.0, 3.0)
+    @test TensND.coefficients(o2) == (ε, 2.0, 3.0)
     @test TensND.frame(o2) == R
     check_clamped(TensISO{3}(-3.0, 2.0))
     check_clamped(TensND.cubic_from_constants(10.0, 12.0, 2.0, TensND.CanonicalBasis{3, Float64}()))
     t2 = S._sc_pd_guard_apply(TensTI{2}(-1.0, 2.0, 0.5, n), ε)
-    @test TensND.get_data(t2) == (ε, 2.0, 0.5)
+    @test TensND.coefficients(t2) == (ε, 2.0, 0.5)
 
     # Only the clamped coefficient changes: the other keeps its imaginary part
     # and its derivative.
-    @test TensND.get_data(S._sc_pd_guard_apply(TensISO{3}(-1.0 + 0.5im, 2.0 + 0.3im), ε)) == (ε + 0im, 2.0 + 0.3im)
+    @test TensND.coefficients(S._sc_pd_guard_apply(TensISO{3}(-1.0 + 0.5im, 2.0 + 0.3im), ε)) == (ε + 0im, 2.0 + 0.3im)
     d = ForwardDiff.Dual(2.0, 1.0)
     iso_d = @inferred S._sc_pd_guard_apply(TensISO{3}(-one(d), d), ε)
-    @test TensND.get_data(iso_d)[2] === d
+    @test TensND.coefficients(iso_d)[2] === d
     @inferred S._sc_pd_guard_apply(TensTI{4}(d, 30.0, -40.0, 9.0, 12.0, n), ε)
 
     # A class without that structure is passed through.
@@ -541,7 +541,7 @@ end
     estimates = map((AndersonDefault(), NewtonDefault())) do algorithm
         C = homogenize(rve, SelfConsistent(; algorithm, abstol = 1.0e-12, reltol = 1.0e-12, maxiters = 300))
         @test C isa TensND.TensTI{4, Float64, 5}
-        @test TensND.get_data(C)[3] < 0
+        @test TensND.coefficients(C)[3] < 0
         @test S._sc_step(rve, C, :C) ≈ C rtol = 1.0e-11
         C
     end
@@ -554,28 +554,28 @@ end
 
     # A map that leaves β where it is: the Jacobian has a zero column, the LU
     # factorization fails, and the Tikhonov-regularized step solves for α alone.
-    step_singular(x) = ((α, β) = TensND.get_data(x); TensISO{3}(α + (7.0 - α) / 2, β))
+    step_singular(x) = ((α, β) = TensND.coefficients(x); TensISO{3}(α + (7.0 - α) / 2, β))
     x = @test_logs (:debug, r"singular Jacobian") min_level = debug match_mode = :any S._solve_sc(
         NewtonDefault(), step_singular, TensISO{3}(1.0, 2.0)
     )
-    @test TensND.get_data(x)[1] ≈ 7.0 rtol = 1.0e-9
-    @test TensND.get_data(x)[2] == 2.0
+    @test TensND.coefficients(x)[1] ≈ 7.0 rtol = 1.0e-9
+    @test TensND.coefficients(x)[2] == 2.0
 
     # No fixed point in α, and a residual 1 + 1e-12 sin(1e12 α), under 1 % of the
     # iterate so that Newton starts at once, that no step of the line search reduces
     # by the Armijo fraction: every iteration falls back on a Picard step, so two
     # iterations return step(step(x₀)).
-    step_flat(x) = ((α, β) = TensND.get_data(x); TensISO{3}(α + 1 + 1.0e-12 * sin(1.0e12 * α), β + (200.0 - β) / 2))
+    step_flat(x) = ((α, β) = TensND.coefficients(x); TensISO{3}(α + 1 + 1.0e-12 * sin(1.0e12 * α), β + (200.0 - β) / 2))
     x₀ = TensISO{3}(500.0, 200.0)
     x = @test_logs (:info, r"line search failed") match_mode = :any S._solve_sc(
         NewtonDefault(), step_flat, x₀; maxiters = 2, verbose = true
     )
-    @test collect(TensND.get_data(x)) ≈ collect(TensND.get_data(step_flat(step_flat(x₀)))) rtol = 1.0e-14
+    @test collect(TensND.coefficients(x)) ≈ collect(TensND.coefficients(step_flat(step_flat(x₀)))) rtol = 1.0e-14
     # A residual of the size of the iterate: the Picard steps that choose the basin
     # take the whole budget, so that two iterations are still two Picard steps.
-    step_far(x) = ((α, β) = TensND.get_data(x); TensISO{3}(α + 1, β))
+    step_far(x) = ((α, β) = TensND.coefficients(x); TensISO{3}(α + 1, β))
     x = S._solve_sc(NewtonDefault(), step_far, TensISO{3}(5.0, 2.0); maxiters = 2)
-    @test collect(TensND.get_data(x)) ≈ [7.0, 2.0] rtol = 1.0e-14
+    @test collect(TensND.coefficients(x)) ≈ [7.0, 2.0] rtol = 1.0e-14
 
     # A step that fails at the seed fails in the main loop too, with its own error.
     @test_throws ErrorException("boom") S._solve_sc(NewtonDefault(), x -> error("boom"), x₀)
@@ -594,7 +594,7 @@ end
     add_phase!(rK, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(k₁)); fraction = :rest)
     add_phase!(rK, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(k₂)); fraction = f)
     K = homogenize(rK, SelfConsistent(algorithm = NewtonDefault(), reltol = 1.0e-13), :K)
-    @test TensND.get_data(K)[1] ≈ (b + sqrt(b^2 + 8k₁ * k₂)) / 4 rtol = 1.0e-12
+    @test TensND.coefficients(K)[1] ≈ (b + sqrt(b^2 + 8k₁ * k₂)) / 4 rtol = 1.0e-12
     Cm, Ci = TensISO{3}(30.0, 12.0), TensISO{3}(3.0e4, 1.4e4)
     for ε in (0.0, 0.3)
         r = RVE()
@@ -603,7 +603,7 @@ end
         ε > 0 && add_phase!(r, :F, PennyCrack(1.0), Dict(:C => Cm); density = ε, symmetrize = :iso)
         picard = homogenize(r, SelfConsistent(reltol = 1.0e-14, abstol = 0.0, maxiters = 2000), :C)
         newton = homogenize(r, SelfConsistent(algorithm = NewtonDefault(), reltol = 1.0e-13), :C)
-        @test collect(TensND.get_data(newton)) ≈ collect(TensND.get_data(picard)) rtol = 1.0e-11
+        @test collect(TensND.coefficients(newton)) ≈ collect(TensND.coefficients(picard)) rtol = 1.0e-11
     end
 end
 

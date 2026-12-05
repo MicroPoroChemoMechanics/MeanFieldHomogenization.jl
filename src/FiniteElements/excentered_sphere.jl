@@ -209,7 +209,7 @@ end
 transport one (conductivity tensors). Fixed at construction by the pair of
 properties handed in.
 """
-tensor_order(s::FEExcenteredSphere) = TensND.get_order(s.props[1])
+tensor_order(s::FEExcenteredSphere) = ndims(s.props[1])
 
 """
     ExcenteredSphereShape

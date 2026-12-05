@@ -12,7 +12,7 @@ import Symbolics
 # =============================================================================
 
 const CANON_DT = TensND.CanonicalBasis{3, Float64}()
-canon(t) = get_array(TensND.express(t, CANON_DT))
+canon(t) = components(TensND.express(t, CANON_DT))
 
 # Three non-coaxial families of circular cracks.
 families_dt() = [

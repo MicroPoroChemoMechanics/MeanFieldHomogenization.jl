@@ -117,25 +117,14 @@ _mem_sphere(geom::LayeredSpheres.LayeredSphere, asm, name::Symbol, prop::Symbol)
 # A ball: `_mem_kind` sends here only an `Ellipsoid` of equal semi-axes.
 function _mem_sphere(geom::Elasticity.Ellipsoid{3}, asm, name::Symbol, prop::Symbol)
     P = particle_property(asm, name, prop)
-    P isa TensND.TensISO || throw(
-        ArgumentError(
-            "MultipoleExpansion: particle :$(name) has a $(nameof(typeof(P))) property " *
-                ":$(prop); the spheres of the expansion are isotropic (TensISO)"
-        )
-    )
+    MFH_Core._require_isotropic(P, "MultipoleExpansion", "property :$(prop) of the sphere :$(name)", "")
     return LayeredSpheres.LayeredSphere((geom.semi_axes[1],), (P,))
 end
 
 # The matrix property, checked to be isotropic.
-function _mem_isotropic(P₀)
-    P₀ isa TensND.TensISO || throw(
-        ArgumentError(
-            "MultipoleExpansion: the matrix property is a $(nameof(typeof(P₀))); the " *
-                "expansion in solid harmonics is written for an isotropic matrix (TensISO)"
-        )
-    )
-    return P₀
-end
+_mem_isotropic(P₀) = MFH_Core._require_isotropic(
+    P₀, "MultipoleExpansion", "matrix property", "The expansion in solid harmonics is written for an isotropic matrix."
+)
 
 # ─── Conduction ──────────────────────────────────────────────────────────────
 
@@ -230,21 +219,41 @@ function _mem_scalar_system(R::Vector{T}, ζ̂::Matrix{T}, X::Vector, boundary, 
     M = zeros(Complex{T}, N * n, N * n)
     B = zeros(Complex{T}, N * n, 3)
     norms = [solid_harmonic_norm(n, m) for n in 1:nmax for m in (-n):n]
+    # What a particle receives from its own images does not depend on where it
+    # stands: one table for every diagonal block.
+    Y_self = _mem_translation(boundary, zero(first(X)), true, 2 * nmax)
     for q in 1:N
         oq = (q - 1) * n
         for i in 1:n
             M[oq + i, oq + i] = one(T)
         end
         _mem_remote_gradient!(B, oq, R[q])
-        for p in 1:N
-            Y = _mem_translation(boundary, X[q] - X[p], p == q, 2 * nmax)
-            Y === nothing && continue
-            _mem_couple!(M, oq, (p - 1) * n, Y, R[q], R[p], view(ζ̂, p, :), norms, nmax)
-            _mem_background!(M, oq, (p - 1) * n, boundary, ζ̂[p, 1] * R[q] * R[p]^2)
+        _mem_exchange!(M, q, q, Y_self, R, ζ̂, boundary, norms, nmax)
+        for p in 1:(q - 1)
+            Y = _mem_translation(boundary, X[q] - X[p], false, 2 * nmax)
+            _mem_exchange!(M, q, p, Y, R, ζ̂, boundary, norms, nmax)
+            _mem_exchange!(M, p, q, _mem_opposite(boundary, Y, X[p] - X[q], 2 * nmax), R, ζ̂, boundary, norms, nmax)
         end
     end
     return M \ B
 end
+
+# What particle q receives from particle p, whose harmonics are tabulated in
+# `Y` at the vector from p to q.
+_mem_exchange!(M, q::Int, p::Int, ::Nothing, R, ζ̂, boundary, norms, nmax::Int) = M
+function _mem_exchange!(M, q::Int, p::Int, Y, R, ζ̂, boundary, norms, nmax::Int)
+    n = _mem_block(nmax)
+    _mem_couple!(M, (q - 1) * n, (p - 1) * n, Y, R[q], R[p], view(ζ̂, p, :), norms, nmax)
+    return _mem_background!(M, (q - 1) * n, (p - 1) * n, boundary, ζ̂[p, 1] * R[q] * R[p]^2)
+end
+
+# Table of the opposite vector. A solid harmonic of degree n has the parity of
+# n, and so has its sum over a lattice, which inversion leaves unchanged: the
+# sum, the costly part of a periodic system, is taken once per pair. A finite
+# assembly evaluates its closed form again.
+_mem_opposite(::MixedBC, Y, r, nmax::Int) = irregular_solid_harmonics(r, nmax)
+_mem_opposite(::PeriodicBox, Y::SolidHarmonicTable, r, nmax::Int) =
+    SolidHarmonicTable(Y.nmax, [isodd(n) ? -Y[n, m] : Y[n, m] for n in 0:Y.nmax for m in 0:n])
 
 """
     _mem_received_gradient(sol, q) -> Matrix

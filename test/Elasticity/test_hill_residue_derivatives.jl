@@ -28,7 +28,7 @@ const _RD_KM = [
     3.0 -1.0 2.0 1.5 -1.0 55.0
 ]
 const _RD_TIGHT = (abstol = 1.0e-13, reltol = 1.0e-11)
-_rd_canon(P) = TensND.get_array(TensND.canonical(P))
+_rd_canon(P) = TensND.components(TensND.canonical(P))
 _rd_rel(a, b) = norm(a - b) / norm(b)
 _rd_stiffness(KM) = TensND.from_mandel(KM, TensND.CanonicalBasis{3, eltype(KM)}())
 _rd_hill(ell, C, method) = _rd_canon(hill_tensor(ell, C; method = method, _RD_TIGHT...))
@@ -36,7 +36,7 @@ _rd_hill(ell, C, method) = _rd_canon(hill_tensor(ell, C; method = method, _RD_TI
 _rd_hill_decuhr(ell, C) = _rd_canon(hill_tensor(ell, C; method = :decuhr, abstol = 1.0e-10, reltol = 1.0e-8))
 # An isotropic stiffness entered as a general tensor, which the anisotropic
 # algorithms take as it is.
-_rd_general(C) = TensND.Tens(Array(get_array(C)), TensND.CanonicalBasis{3, eltype(C)}())
+_rd_general(C) = TensND.Tens(Array(components(C)), TensND.CanonicalBasis{3, eltype(C)}())
 # Centered difference with the step that balances truncation (h² f‴/6) and
 # rounding (ε f/h), h = ε^(1/3) × the scale of the variable: a reference only.
 function _rd_centered(f, x, scale = max(abs(x), 1.0))

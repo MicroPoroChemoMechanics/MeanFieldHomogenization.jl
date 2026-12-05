@@ -80,7 +80,7 @@ can hide anything:
 ```@example spheroid_elastic
 using TensND, SymPyPythonCall, LinearAlgebra
 S = coorsys_spheroidal()
-ϕ, p, q = get_coords(S)
+ϕ, p, q = coordinates(S)
 c = symbols("c", positive = true)
 μ = symbols("mu", positive = true)
 ν = symbols("nu", real = true)
@@ -90,7 +90,7 @@ nothing # hide
 
 ```@example spheroid_elastic
 Cart = coorsys_cartesian()
-X, Y, Z = get_coords(Cart)
+X, Y, Z = coordinates(Cart)
 f = ntuple(i -> SymFunction("f$(i-1)")(X, Y, Z), 4)
 φv = Tens([f[2], f[3], f[4]])
 Φc = f[1] + X * f[2] + Y * f[3] + Z * f[4]

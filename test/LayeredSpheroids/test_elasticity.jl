@@ -37,7 +37,7 @@ function _eshelby(ω, C₁, C₀, εa, εt)
     Ep = TensND.Tens(
         TensND.SymmetricTensor{2, 3}((i, j) -> i != j ? 0.0 : (i == 1 ? εa : εt))
     )
-    e = get_array(A ⊡ Ep)
+    e = components(A ⊡ Ep)
     return e[1, 1], e[2, 2]
 end
 

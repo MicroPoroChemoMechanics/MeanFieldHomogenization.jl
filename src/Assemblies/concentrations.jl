@@ -28,11 +28,12 @@ function Schemes._concentration_tensors(asm::ParticleAssembly, scheme::ClusterMo
 end
 
 function Schemes._concentration_tensors(
-        asm::ParticleAssembly, scheme::EquivalentInclusion, v::Val{p}; kw...
+        asm::ParticleAssembly, scheme::EquivalentInclusion, ::Val{p}; kw...
     ) where {p}
-    P_hom = Schemes._evaluate(asm, scheme, v; kw...)
+    # One solve of the N-body system gives the polarizations, hence the estimate.
     P₀ = matrix_property(asm, p)
     τ, names = _eim_polarizations(asm, P₀, p, scheme; kw...)
+    P_hom = _eim_effective(asm, P₀, p, τ, names)
     weights = Dict(n => particle_volume_fraction(asm, n) for n in names)
     properties = Dict{Symbol, TensND.AbstractTens}(n => particle_property(asm, n, p) for n in names)
     strain = Dict{Symbol, TensND.AbstractTens}(

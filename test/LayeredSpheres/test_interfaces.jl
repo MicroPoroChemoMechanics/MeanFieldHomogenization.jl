@@ -119,7 +119,7 @@ end
             interfaces = (PerfectInterface(), MembraneInterface(κs, μs)),
         )
         A = gradient_gradient_concentration(s, C₁, C₀)
-        a, b = TensND.get_data(A)                  # (Σf α, Σf β)
+        a, b = TensND.coefficients(A)                  # (Σf α, Σf β)
         @test a ≈ bulk rtol = 1.0e-8
         @test b ≈ shear rtol = 1.0e-8
     end

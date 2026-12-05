@@ -43,7 +43,7 @@ using SymPyPythonCall
     # …and the lift to a fourth-order tensor stays symbolic.
     C = carson_relaxation(iso_rheology(Spring(kk), m), p)
     @test C isa TensISO
-    @test isequal(Symbolics.simplify(get_data(C)[1] - 3kk), 0)
+    @test isequal(Symbolics.simplify(coefficients(C)[1] - 3kk), 0)
 end
 
 @testset "Symbolics: a numeric model still accepts a symbolic p" begin

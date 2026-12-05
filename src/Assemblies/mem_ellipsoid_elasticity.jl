@@ -161,11 +161,7 @@ function _mem_elastic_particles(::Val{:ellipsoid}, asm, C₀, prop::Symbol, name
     )
     raw = map(zip(names, geometries, axes)) do (nm, geom, (semi, _))
         P = particle_property(asm, nm, prop)
-        P isa TensND.TensISO || throw(
-            ArgumentError(
-                "MultipoleExpansion: in elasticity the ellipsoid :$(nm) has isotropic moduli (TensISO)"
-            )
-        )
+        MFH_Core._require_isotropic(P, "MultipoleExpansion", "stiffness of the ellipsoid :$(nm)", "")
         _mem_elastic_ellipsoid(semi, κ₀, μ₀, ν₀, TensND.k_mu(P)..., _mem_interface(geom), nmax)
     end
     C = mapreduce(d -> eltype(d.Ẑ), promote_type, raw)

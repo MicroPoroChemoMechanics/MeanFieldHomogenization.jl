@@ -473,8 +473,8 @@ the transverse plane being isotropic — so the studio emits the third vector of
 the frame:
 
 ```julia
-hoenig_stiffness(30.0, 0.3, 0.2, 0.25, 0.5, vecbasis(RotatedBasis(π/4, 0.7, 0.0))[:, 3])
-TensTI{2}(1.0, 5.0, vecbasis(RotatedBasis(π/4, 0.7, 0.0))[:, 3])
+hoenig_stiffness(30.0, 0.3, 0.2, 0.25, 0.5, basis_vectors(RotatedBasis(π/4, 0.7, 0.0))[:, 3])
+TensTI{2}(1.0, 5.0, basis_vectors(RotatedBasis(π/4, 0.7, 0.0))[:, 3])
 ```
 
 An orthotropic or a cubic tensor needs all three directions, and takes the basis

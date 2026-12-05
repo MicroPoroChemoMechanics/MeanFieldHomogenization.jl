@@ -136,7 +136,7 @@ rve = RVE()
 add_phase!(rve, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:K => K0); fraction = :rest)
 add_phase!(rve, :I, s, Dict(:K => K1); fraction = 0.15)
 
-get_array(homogenize(rve, MoriTanaka(), :K))
+components(homogenize(rve, MoriTanaka(), :K))
 ````
 
 ## Effective conductivity vs. the interface parameter

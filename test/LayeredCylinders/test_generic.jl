@@ -115,14 +115,14 @@ end
     vals = Dict(k₁ => 30.0, l₁ => 12.0, m₁ => 9.0, n₁ => 150.0, p₁ => 14.0, k₂ => 4.0, l₂ => 2.0, m₂ => 1.5, n₂ => 7.0, p₂ => 1.5, a => 0.6)
     A_sym = gradient_gradient_concentration(cyl, lc_ti(k₂, l₂, m₂, n₂, p₂; axis = ez), lc_ti(k₂, l₂, m₂, n₂, p₂; axis = ez))
     A_num = gradient_gradient_concentration(LayeredCylinder((0.6, 1.0), (lc_tensor(LC_F), lc_tensor(LC_M))), lc_tensor(LC_M), lc_tensor(LC_M))
-    @test [num(x, vals) for x in TensND.get_data(A_sym)] ≈ lc_data(A_num) rtol = 1.0e-10
+    @test [num(x, vals) for x in TensND.coefficients(A_sym)] ≈ lc_data(A_num) rtol = 1.0e-10
     # conduction with a Kapitza resistance: the fiber k₁/(1 + ρ k₁/R)
     kc = LayeredCylinder((R,), (lc_K(k₁, l₁; axis = ez),); interfaces = (KapitzaInterface(ρ),))
-    α = TensND.get_data(gradient_gradient_concentration(kc, lc_K(k₂, l₂; axis = ez), lc_K(k₂, l₂; axis = ez)))[1]
+    α = TensND.coefficients(gradient_gradient_concentration(kc, lc_K(k₂, l₂; axis = ez), lc_K(k₂, l₂; axis = ez)))[1]
     @test isequal(Symbolics.simplify(α - 2k₂ / (k₂ + k₁ / (1 + ρ * k₁ / R)); expand = true), 0)
     # a conducting surface: k₁ + κ/R
     sc = LayeredCylinder((R,), (lc_K(k₁, l₁; axis = ez),); interfaces = (SurfaceConductiveInterface(κ),))
-    N_sc = TensND.get_data(MeanFieldHomogenization.property_contribution(sc, lc_K(k₂, l₂; axis = ez)))
+    N_sc = TensND.coefficients(MeanFieldHomogenization.property_contribution(sc, lc_K(k₂, l₂; axis = ez)))
     kq = k₁ + κ / R
     @test isequal(Symbolics.simplify(N_sc[1] - (kq - k₂) * 2k₂ / (k₂ + kq); expand = true), 0)
     @test isequal(Symbolics.simplify(N_sc[2] - (l₁ + 2κ / R - l₂); expand = true), 0)

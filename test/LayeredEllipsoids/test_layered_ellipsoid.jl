@@ -94,15 +94,15 @@ _le_k(x) = TensISO{3}(x)
         a, b = MeanFieldHomogenization.Core.concentration_and_flux_average(ellipsoid, K₀, K₀)
         @test _le_c(a) ≈ A && _le_c(b) ≈ B
         @test @inferred(gradient_gradient_concentration(ellipsoid, K₀, K₀)) isa TensND.AbstractTens{2, 3}
-        @test first(TensND.get_data(MeanFieldHomogenization.LayeredSpheres.layer_property_average(ellipsoid, K₀))) ≈ sum(fractions .* (50.0, 0.2, 4.0))
-        @test first(TensND.get_data(MeanFieldHomogenization.LayeredSpheres.layer_inverse_property_average(ellipsoid, Val(2)))) ≈ sum(fractions ./ (50.0, 0.2, 4.0))
+        @test first(TensND.coefficients(MeanFieldHomogenization.LayeredSpheres.layer_property_average(ellipsoid, K₀))) ≈ sum(fractions .* (50.0, 0.2, 4.0))
+        @test first(TensND.coefficients(MeanFieldHomogenization.LayeredSpheres.layer_inverse_property_average(ellipsoid, Val(2)))) ≈ sum(fractions ./ (50.0, 0.2, 4.0))
     end
 
     @testset "in a rotated basis" begin
         rng = Xoshiro(20261123)
         basis = TensND.random_basis(rng)
         rotated = layered_ellipsoid_from_fractions(core, fractions, ks; basis)
-        R = Matrix(TensND.vecbasis(basis))
+        R = Matrix(TensND.basis_vectors(basis))
         for f in (gradient_gradient_concentration, property_contribution)
             @test _le_c(f(rotated, K₀, K₀)) ≈ R * _le_c(f(ellipsoid, K₀, K₀)) * transpose(R) rtol = 1.0e-11
         end
@@ -144,7 +144,7 @@ _le_k(x) = TensISO{3}(x)
         @test_throws "finite and positive" LayeredEllipsoid(((0.5, -0.8, 1.3),), (ks[1],))
         @test_throws "one isotropic conductivity" LayeredEllipsoid((core, core), (ks[1],))
         @test_throws "positive and sum to 1" layered_ellipsoid_from_fractions(core, (0.5, 0.6), (ks[1], ks[2]))
-        @test_throws "must be isotropic" gradient_gradient_concentration(ellipsoid, K₀, TensND.Tens([1.0 0.0 0.0; 0.0 2.0 0.0; 0.0 0.0 3.0]))
+        @test_throws "needs an isotropic surrounding medium" gradient_gradient_concentration(ellipsoid, K₀, TensND.Tens([1.0 0.0 0.0; 0.0 2.0 0.0; 0.0 0.0 3.0]))
         @test_throws "does not exist" gradient_gradient_concentration(ellipsoid, K₀; layer = 4)
     end
 end

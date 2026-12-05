@@ -90,7 +90,7 @@ ps_law(k₀ = 10.0) = ViscoLaw(
     @testset "derivatives with respect to a modulus" begin
         g(k₀) = Matrix(plane_stress_stiffness(VolterraOperator(ps_law(k₀), PS_TIMES)))[end, end]
         # An independent check of the derivative: the elastic case, λ* = 2λμ/(λ + 2μ), α₂ = 2λ* + 2μ.
-        h(k) = (C = iso_stiffness(k, 5.0); first(TensND.get_data(plane_stress_stiffness(C))))
+        h(k) = (C = iso_stiffness(k, 5.0); first(TensND.coefficients(plane_stress_stiffness(C))))
         # The same coefficient α = 2λ* + 2μ of the plane, read from the first block of the operator.
         hv(k) = first(plane_stress_stiffness(VolterraOperator(iso_stiffness(k, 5.0), PS_TIMES)).blocks)[1, 1]
         @test ForwardDiff.derivative(hv, 12.0) ≈ ForwardDiff.derivative(h, 12.0) rtol = 1.0e-12

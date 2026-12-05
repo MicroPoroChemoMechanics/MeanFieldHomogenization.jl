@@ -44,7 +44,7 @@ end
 "The symmetry axis of a transversely isotropic tensor: the third vector of the frame."
 function axis_expr(euler, axis = nothing)
     a = padded_angles(euler)
-    isempty(a) || return "vecbasis($(frame_expr(a)))[:, 3]"
+    isempty(a) || return "basis_vectors($(frame_expr(a)))[:, 3]"
     axis isa AbstractVector && length(axis) == 3 && return tuple_expr(julia_float(x) for x in axis)
     return "(0.0, 0.0, 1.0)"
 end

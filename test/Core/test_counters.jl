@@ -36,7 +36,7 @@ const MC = MeanFieldHomogenization.Core
     @test MC.read_counters().hill_calls == 1
     P_counted = MC.with_integrand_counting(() -> hill_tensor(ell, C; method = :nestedquadgk))
     @test MC.read_counters().integrand_evals > 0
-    @test get_array(P_counted) == get_array(P)
+    @test components(P_counted) == components(P)
     MC.reset_counters!()
 end
 

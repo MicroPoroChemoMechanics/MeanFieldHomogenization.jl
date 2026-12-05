@@ -31,9 +31,22 @@
 #  symmetry-refined specializations.
 # =============================================================================
 
+# ─── The symbols of the `method` keyword ─────────────────────────────────────
+
+# What a Hill or crack kernel understands. Where the closed form is the only
+# algorithm (isotropic reference, plane elasticity, conduction) each of them
+# selects it; any other symbol is a mistake, refused by name.
+const _KERNEL_METHODS = (:auto, :analytical, :residues, :decuhr, :nestedquadgk)
+
+_closed_form(::Val{M}) where {M} = M in _KERNEL_METHODS ? Analytical() : _unknown_method(M, _KERNEL_METHODS)
+
+_unknown_method(M::Symbol, known) = throw(
+    ArgumentError("unknown method :$M; expected one of " * join((":" * String(k) for k in known), ", "))
+)
+
 # ─── TensISO (any kind) → Analytical — most specific on symmetry ───────────
 
-_resolve_algo(::Val, ::AbstractInclusion, ::TensND.TensISO) = Analytical()
+_resolve_algo(m::Val, ::AbstractInclusion, ::TensND.TensISO) = _closed_form(m)
 _resolve_algo(::Val{:auto}, ::AbstractInclusion, ::TensND.TensISO) = Analytical()
 _resolve_algo(::Val{:residues}, ::AbstractInclusion, ::TensND.TensISO) = Analytical()
 _resolve_algo(::Val{:decuhr}, ::AbstractInclusion, ::TensND.TensISO) = Analytical()
@@ -41,13 +54,13 @@ _resolve_algo(::Val{:nestedquadgk}, ::AbstractInclusion, ::TensND.TensISO) = Ana
 
 # Specific inclusion + TensISO — keep the same rule (needed to avoid
 # ambiguity with the inclusion-refined 3D-aniso methods below).
-_resolve_algo(::Val, ::AbstractEllipsoidalInclusion, ::TensND.TensISO) = Analytical()
+_resolve_algo(m::Val, ::AbstractEllipsoidalInclusion, ::TensND.TensISO) = _closed_form(m)
 _resolve_algo(::Val{:auto}, ::AbstractEllipsoidalInclusion, ::TensND.TensISO) = Analytical()
 _resolve_algo(::Val{:residues}, ::AbstractEllipsoidalInclusion, ::TensND.TensISO) = Analytical()
 _resolve_algo(::Val{:decuhr}, ::AbstractEllipsoidalInclusion, ::TensND.TensISO) = Analytical()
 _resolve_algo(::Val{:nestedquadgk}, ::AbstractEllipsoidalInclusion, ::TensND.TensISO) = Analytical()
 
-_resolve_algo(::Val, ::AbstractCrack, ::TensND.TensISO) = Analytical()
+_resolve_algo(m::Val, ::AbstractCrack, ::TensND.TensISO) = _closed_form(m)
 _resolve_algo(::Val{:auto}, ::AbstractCrack, ::TensND.TensISO) = Analytical()
 _resolve_algo(::Val{:residues}, ::AbstractCrack, ::TensND.TensISO) = Analytical()
 _resolve_algo(::Val{:decuhr}, ::AbstractCrack, ::TensND.TensISO) = Analytical()
@@ -55,15 +68,15 @@ _resolve_algo(::Val{:nestedquadgk}, ::AbstractCrack, ::TensND.TensISO) = Analyti
 
 # ─── 2D elasticity → Analytical ──────────────────────────────────────────────
 
-_resolve_algo(::Val, ::AbstractInclusion, ::TensND.AbstractTens{4, 2}) = Analytical()
-_resolve_algo(::Val, ::AbstractEllipsoidalInclusion, ::TensND.AbstractTens{4, 2}) = Analytical()
+_resolve_algo(m::Val, ::AbstractInclusion, ::TensND.AbstractTens{4, 2}) = _closed_form(m)
+_resolve_algo(m::Val, ::AbstractEllipsoidalInclusion, ::TensND.AbstractTens{4, 2}) = _closed_form(m)
 
 # ─── Conductivity (2nd-order) → Analytical ───────────────────────────────────
 
-_resolve_algo(::Val, ::AbstractInclusion, ::TensND.AbstractTens{2, 3}) = Analytical()
-_resolve_algo(::Val, ::AbstractEllipsoidalInclusion, ::TensND.AbstractTens{2, 3}) = Analytical()
-_resolve_algo(::Val, ::AbstractInclusion, ::TensND.AbstractTens{2, 2}) = Analytical()
-_resolve_algo(::Val, ::AbstractEllipsoidalInclusion, ::TensND.AbstractTens{2, 2}) = Analytical()
+_resolve_algo(m::Val, ::AbstractInclusion, ::TensND.AbstractTens{2, 3}) = _closed_form(m)
+_resolve_algo(m::Val, ::AbstractEllipsoidalInclusion, ::TensND.AbstractTens{2, 3}) = _closed_form(m)
+_resolve_algo(m::Val, ::AbstractInclusion, ::TensND.AbstractTens{2, 2}) = _closed_form(m)
+_resolve_algo(m::Val, ::AbstractEllipsoidalInclusion, ::TensND.AbstractTens{2, 2}) = _closed_form(m)
 
 # ─── 3D anisotropic elasticity ───────────────────────────────────────────────
 
@@ -102,9 +115,8 @@ _resolve_algo(::Val{:residues}, ::AbstractInclusion, ::TensND.AbstractTens{4, 3}
 _resolve_algo(::Val{:decuhr}, ::AbstractInclusion, ::TensND.AbstractTens{4, 3}) = DECUHR()
 _resolve_algo(::Val{:nestedquadgk}, ::AbstractInclusion, ::TensND.AbstractTens{4, 3}) = NestedQuadGK()
 
-# Plain catch-all for the cases where a sub-module passes `method` symbols
-# we don't know about (e.g. a user extension): default to Analytical.
-_resolve_algo(::Val, ::AbstractInclusion, ::TensND.AbstractTens) = Analytical()
+# Any other shape of reference: the closed form, for a known symbol.
+_resolve_algo(m::Val, ::AbstractInclusion, ::TensND.AbstractTens) = _closed_form(m)
 
 # ─── Public helper ───────────────────────────────────────────────────────────
 

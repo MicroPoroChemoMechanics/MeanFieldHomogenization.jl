@@ -550,6 +550,11 @@ function _avg_strain(
         groups, amps, q_out, q_in, c, μ, ν, ::Type{T}; kw...
     ) where {T}
     E = _surface_moment(groups, amps, q_out, c, μ, ν, T; kw...)
+    return _shell_average(E, groups, amps, q_out, q_in, c, μ, ν, T; kw...)
+end
+
+# The average over the shell from the moment `E` of its outer surface.
+function _shell_average(E, groups, amps, q_out, q_in, c, μ, ν, ::Type{T}; kw...) where {T}
     # `abs`, not `>`: the degenerate inner limit is `q = 1` for a prolate
     # spheroid and `q = 0` for an oblate one (`q = iτ` with `τ → 0`), and
     # `dS ∝ q̄ = √(q²-1)` vanishes at both.
@@ -571,6 +576,13 @@ function _whole_strain(::SpringInterface, r, remote, s, μN, νN, μ₀, ν₀, 
     outside = vcat(r.amplitudes[end], [((gi, :regular, n), amp) for ((gi, n), amp) in remote])
     return _avg_strain(r.groups, outside, s.q[end], one(s.q[end]), s.c, μ₀, ν₀, T)
 end
+
+# The same, the moment `E` of the outer layer on the outer surface being known:
+# through a perfect interface it is the only integral the average needs.
+_whole_strain(::PerfectInterface, E, r, remote, s, μN, νN, μ₀, ν₀, ::Type{T}) where {T} =
+    _shell_average(E, r.groups, r.amplitudes[end - 1], s.q[end], one(s.q[end]), s.c, μN, νN, T)
+_whole_strain(itf::SpringInterface, E, r, remote, s, μN, νN, μ₀, ν₀, ::Type{T}) where {T} =
+    _whole_strain(itf, r, remote, s, μN, νN, μ₀, ν₀, T)
 
 """
     _realify(M, ::Type{T}; scale) -> Matrix
@@ -739,16 +751,20 @@ function spheroid_layer_strain_concentration(
         remote = _case_remote(case, c, κ₀, μ₀, args...)
         r = _solve_elastic(s, C₀, case, remote; D, kw...)
         Xc[:, kk] .= mandel(E)
+        E_out = zero(SMatrix{3, 3, Tp})
         for ℓ in 1:N
             κℓ, μℓ = κμ[ℓ]
             νℓ = TensND.poisson_ratio(κℓ, μℓ)
             q_in = ℓ == 1 ? one(qs[1]) : qs[ℓ - 1]
-            εk = _avg_strain(r.groups, r.amplitudes[ℓ], qs[ℓ], q_in, c, μℓ, νℓ, Tp)
+            E_out = _surface_moment(r.groups, r.amplitudes[ℓ], qs[ℓ], c, μℓ, νℓ, Tp)
+            εk = _shell_average(E_out, r.groups, r.amplitudes[ℓ], qs[ℓ], q_in, c, μℓ, νℓ, Tp)
             Yl[ℓ][:, kk] .= mandel(TensND.Tens(TensND.SymmetricTensor{2, 3}((i, j) -> εk[i, j])))
         end
+        # The moment of the outer layer on the outer surface, just computed,
+        # is that of the whole particle.
         κN, μN = κμ[N]
         εt = _whole_strain(
-            layer_interface(s, N), r, remote, s, μN, TensND.poisson_ratio(κN, μN), μ₀, TensND.poisson_ratio(κ₀, μ₀), Tp
+            layer_interface(s, N), E_out, r, remote, s, μN, TensND.poisson_ratio(κN, μN), μ₀, TensND.poisson_ratio(κ₀, μ₀), Tp
         )
         Yt[:, kk] .= mandel(TensND.Tens(TensND.SymmetricTensor{2, 3}((i, j) -> εt[i, j])))
         resids[kk] = r.residual

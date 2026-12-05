@@ -25,7 +25,7 @@ using ForwardDiff
 
 const _LF_RNG = Xoshiro(20261101)
 _lf_spd(n, s) = (A = randn(_LF_RNG, n, n); s * (A * transpose(A) + n * I))
-_lf_C(M) = TensND.Tens(TensND.get_array(TensND.from_mandel(M)))
+_lf_C(M) = TensND.Tens(TensND.components(TensND.from_mandel(M)))
 _lf_canonC(X) = TensND.mandel(TensND.canonical_components(X); symmetrize = true)
 _lf_canonK(X) = Matrix(TensND.canonical_components(X))
 const _LF_TIMES = [0.0, 0.5, 1.5, 3.0]
@@ -43,7 +43,7 @@ end
 @testset "Laminate in any frame — elasticity, conduction, aging, both orders" begin
     n = length(_LF_TIMES)
     for angles in ((0.7, 0.4, 0.0), (1.1, 2.3, 0.9), (0.3, -0.8, 2.0))
-        R = vecbasis(RotatedBasis(angles...))
+        R = basis_vectors(RotatedBasis(angles...))
         Q = TensND.mandel_rotation(angles...)
         rotC(M) = Q * M * transpose(Q)
         rotK(M) = R * M * transpose(R)
@@ -89,7 +89,7 @@ end
     angles = (0.7, 0.4, 0.0)
     m = ViscoLaw((t, tp) -> t >= tp ? TensISO{3}(3 * (5 + 3exp(-(t - tp))), 2 * (3 + 2exp(-(t - tp)))) : TensISO{3}(0.0, 0.0))
     mk = ViscoLaw((t, tp) -> t >= tp ? TensISO{3}(1.0 + exp(-(t - tp))) : TensISO{3}(0.0))
-    R = vecbasis(RotatedBasis(angles...))
+    R = basis_vectors(RotatedBasis(angles...))
     Q = TensND.mandel_rotation(angles...)
     for (prop, matrix_law, values, τ) in (
             (:C, m, _lf_C.((Q * _LF_CA * transpose(Q), Q * _LF_CB * transpose(Q))), 0.8),

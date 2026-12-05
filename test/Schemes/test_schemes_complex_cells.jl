@@ -30,7 +30,7 @@ using JSON
 const _SCC = JSON.parsefile(joinpath(@__DIR__, "echoes_schemes_complex_cells.json"))
 
 _scc_mat(rows) = [Float64(rows[i][j]) for i in eachindex(rows), j in eachindex(rows[1])]
-_scc_medium(prop, rows) = prop === :C ? TensND.Tens(TensND.get_array(TensND.from_mandel(_scc_mat(rows)))) : TensND.Tens(_scc_mat(rows))
+_scc_medium(prop, rows) = prop === :C ? TensND.Tens(TensND.components(TensND.from_mandel(_scc_mat(rows)))) : TensND.Tens(_scc_mat(rows))
 _scc_canon(X, prop) = prop === :C ? TensND.mandel(TensND.canonical_components(X); symmetrize = true) : Matrix(TensND.canonical_components(X))
 
 const _SCC_SCHEMES = Dict(

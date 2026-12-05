@@ -168,11 +168,11 @@ tensor of space.
 
 ```@example manplane
 Cₒ = TensOrtho(10.0, 8.0, 9.0, 3.0, 2.0, 4.0, 2.5, 3.0, 1.5, CanonicalBasis{3, Float64}())   # C₁₁₁₁ … C₁₂₁₂
-get_data(plane_strain_stiffness(Cₒ, 1)), get_data(plane_stress_stiffness(Cₒ, 1))
+coefficients(plane_strain_stiffness(Cₒ, 1)), coefficients(plane_stress_stiffness(Cₒ, 1))
 ```
 
 ```@example manplane
-TensND.mandel(plane_stress_block(Cₒ, 1)) ≈ TensND.mandel(plane_stress_stiffness(Cₒ, 1)), get_data(plane_strain_stiffness(Cₜ, Val(:axial)))
+TensND.mandel(plane_stress_block(Cₒ, 1)) ≈ TensND.mandel(plane_stress_stiffness(Cₒ, 1)), coefficients(plane_strain_stiffness(Cₜ, Val(:axial)))
 ```
 
 ## The cell of a plane medium
@@ -403,8 +403,8 @@ is computed by a quadrature over the unit circle
 
 ```@example manplane
 a, d = 0.05, [3.0, 1.0]
-T = TensND.get_array(interaction_tensor(Ellipsoid(a, a), Ellipsoid(a, a), d, c₀))
-norm(T - π * a^2 * TensND.get_array(green_operator(c₀, d))) / norm(T)
+T = TensND.components(interaction_tensor(Ellipsoid(a, a), Ellipsoid(a, a), d, c₀))
+norm(T - π * a^2 * TensND.components(green_operator(c₀, d))) / norm(T)
 ```
 
 ## Conduction
@@ -497,7 +497,7 @@ sheet is ``1-k/k_s`` on the bulk moduli of the plane:
 ```@example manplane
 solid = plane_strain_stiffness(C)
 drained = homogenize(sheet(solid, 0.2), MoriTanaka(), :C)
-only(TensND.get_data(biot_tensor(drained, solid))), 1 - bulk_modulus(drained) / bulk_modulus(solid)
+only(TensND.coefficients(biot_tensor(drained, solid))), 1 - bulk_modulus(drained) / bulk_modulus(solid)
 ```
 
 ## A cell is of one dimension
