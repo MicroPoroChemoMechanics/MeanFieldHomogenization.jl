@@ -1,25 +1,24 @@
 # Changelog
 
-## v0.33.1 — the stress side of the elastic layered spheroid
+## v0.34.0 — spheres that do not share a center, membranes on the elastic spheroid, extended precision
+
+### Breaking
+
+- **TensND 0.21 is required** (`[compat] TensND = "0.21"`): the excentered sphere
+  rests on the translations of solid harmonics it adds, and the ellipsoids of
+  the multipole expansion on its Lamé functions, whose type is now
+  `LameFunction{T}`. No function of this package changes its signature.
+- **`MultipoleExpansion` on ellipsoids: `Float64` results move in their last
+  digits.** The spherical form of the ellipsoidal harmonics is read on a rule
+  whose points lie off the planes ``x_2 = 0`` and ``x_3 = 0``, where the
+  ellipsoidal coordinates have no derivative with respect to the semi-axes.
+  The results move by 2e-16 at most in conduction (far pairs and periodic
+  cells of ellipsoids) and by 3e-11 at most for elastic ellipsoids, one of
+  which now agrees with Mori–Tanaka to 2e-13; every other result is unchanged
+  to the bit.
 
 ### Added
 
-- **The average stress of an elastic `LayeredSpheroid` was refused**, so
-  `flux_gradient_concentration` and `flux_flux_concentration` raised an
-  `ArgumentError`, and so did what reads the stress of a phase: the
-  self-consistent schemes and the per-phase concentration tensors of an RVE
-  could not take an elastic composite spheroid. The average stress is now the sum
-  over the layers, ``\sum_k f_k\,\mathbb C_k:\mathbb A_k``, from the layer
-  strains the module already computes; a spring interface transmits the
-  traction, so its opening adds strain and no stress. It agrees with the stress
-  measured by `FEAxiLayeredSpheroid` on the same body to the tolerance of the
-  strain side (3e-4 prolate, 5e-4 oblate), and reduces to Eshelby's
-  ``\mathbb C_1:\mathbb A`` for one layer. `property_contribution` is unchanged
-  up to rounding: it is now this tensor minus ``\mathbb C_0:\mathbb A``.
-- **`Sphere(r = 1.0)` and `Circle(r = 1.0)`**, the sphere and the circle under
-  the name of their shape, next to `Spheroid`: the same objects as
-  `Ellipsoid(r)` and `Ellipsoid(r; dim = 2)`, which keep working. The
-  documentation, the scripts and the tests use them.
 - **`ExcenteredSphere`: nested spheres that do not share a center, in
   conduction and in elasticity.** A core off the center of its coating, and
   more generally `N` spheres each strictly inside the next, with isotropic
@@ -55,9 +54,44 @@
   and a nearly spherical spheroid tends to the `LayeredSphere` with the same
   membranes. The surface moduli and the layer moduli accept nested dual
   numbers.
+- **The average stress of an elastic `LayeredSpheroid` was refused**, so
+  `flux_gradient_concentration` and `flux_flux_concentration` raised an
+  `ArgumentError`, and so did what reads the stress of a phase: the
+  self-consistent schemes and the per-phase concentration tensors of an RVE
+  could not take an elastic composite spheroid. The average stress is now the sum
+  over the layers, ``\sum_k f_k\,\mathbb C_k:\mathbb A_k``, from the layer
+  strains the module already computes; a spring interface transmits the
+  traction, so its opening adds strain and no stress. It agrees with the stress
+  measured by `FEAxiLayeredSpheroid` on the same body to the tolerance of the
+  strain side (3e-4 prolate, 5e-4 oblate), and reduces to Eshelby's
+  ``\mathbb C_1:\mathbb A`` for one layer. `property_contribution` is unchanged
+  up to rounding: it is now this tensor minus ``\mathbb C_0:\mathbb A``.
 - `inverse_property_contribution` of an elastic `LayeredSpheroid` is tested
   against the product ``(\mathbb S_1-\mathbb S_0):\mathbb A_{\sigma\sigma}`` of the
   equivalent homogeneous spheroid.
+- **`MultipoleExpansion`: the geometry of the particles may carry
+  derivatives.** The semi-axes of spheroids and ellipsoids, the radius of a
+  crack and of a sphere of anisotropic conductivity, and the conductivity of an
+  anisotropic matrix (which sets the shapes of the particles once mapped) take
+  `ForwardDiff` dual numbers, nested ones included, in conduction and in
+  elasticity. One particle agrees with the Mori–Tanaka or Maxwell estimate
+  differentiated itself to 1e-14 (1e-12 for an elastic ellipsoid); pairs and
+  periodic cells agree with centered differences to 1e-8. Two semi-axes equal
+  in value whose derivatives differ are refused.
+- **`MultipoleExpansion` in extended precision beyond spheres.** In
+  conduction, one spheroid, one crack, one perfectly bonded isotropic
+  ellipsoid, one sphere or spheroid of anisotropic conductivity in a finite
+  domain, and a sphere in a transversely isotropic matrix are solved at the
+  precision of the data: 1e-62 for the ellipsoid and 1e-76 for the others at
+  256 bits. What stays at the rounding of `Float64` is refused with its reason
+  instead of being returned with digits that mean nothing: several spheroids,
+  cracks or ellipsoids or one in a periodic cell (also when only the moduli are
+  `BigFloat`), an ellipsoid with a Kapitza interface or an anisotropic
+  conductivity, and spheroids, cracks and ellipsoids in elasticity.
+- **`Sphere(r = 1.0)` and `Circle(r = 1.0)`**, the sphere and the circle under
+  the name of their shape, next to `Spheroid`: the same objects as
+  `Ellipsoid(r)` and `Ellipsoid(r; dim = 2)`, which keep working. The
+  documentation, the scripts and the tests use them.
 
 ### Fixed
 
@@ -83,9 +117,18 @@
   are unchanged.
 - **`MultipoleExpansion`: `BigFloat` semi-axes of an ellipsoid were rounded to
   `Float64` without a word**, and the result came back as a `BigFloat` whose
-  digits beyond the sixteenth meant nothing. Such semi-axes are now refused
-  with the reason: the Lamé functions of the ellipsoid rest on a LAPACK
-  decomposition.
+  digits beyond the sixteenth meant nothing. They are now either carried at
+  their precision or refused with the reason (see above).
+- `MultipoleExpansion`: an anisotropic particle in a matrix whose isotropic
+  conductivity carries a derivative raised a `MethodError`; the derivative now
+  agrees with that of Mori–Tanaka to 1e-15.
+- `MultipoleExpansion`: the ordering of the semi-axes of an ellipsoid and the
+  choice between the near and the far forms compared dual numbers, which
+  ForwardDiff orders by their partials when the values are equal; they compare
+  values.
+- A `ParticleAssembly` of two cracks whose radii are `BigFloat` raised a
+  `MethodError` in the overlap check; the assembly is built, and
+  `MultipoleExpansion` answers with its refusal.
 - The reference route `coupling_matrices(q, N; method = :series)` ignored the
   precision of its argument and worked at about 20 digits. It is now carried at
   the precision of `q` plus the ``0.8\,(2\mathcal N-1)`` digits the alternating
@@ -99,7 +142,7 @@
   finite elements, aging laws through `ViscoLaw(t, t′)`, spring interfaces on
   the elastic spheroid).
 - The manual of layered inclusions no longer says that the elastic spheroid
-  takes no imperfect interface: it takes springs, not membranes.
+  takes no imperfect interface: it takes springs and membranes.
 
 ## v0.33.0 — corrections found by reading the sources, repeated work removed, five names retired
 
