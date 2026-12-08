@@ -4,6 +4,7 @@ using TensND
 using LinearAlgebra
 using ForwardDiff
 using JSON
+isdefined(@__MODULE__, :rotate4) || include(joinpath(@__DIR__, "..", "common.jl"))
 
 # =============================================================================
 #  Multipole expansion method — penny-shaped cracks.
@@ -18,6 +19,9 @@ const _MCR = MeanFieldHomogenization.Assemblies
 const _MCR_K0 = Dict(:K => TensISO{3}(1.0))
 _mcr_literature() = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "kushch2013.json"))
 _mcr_k33(asm, nmax) = canonical_components(homogenize(asm, MultipoleExpansion(; nmax), :K))[3, 3]
+# One tag for the derivatives of the expansion: each closure handed to
+# `ForwardDiff.derivative` would compile it again for a tag of its own.
+const _MCR_TAG = typeof(ForwardDiff.Tag(_mcr_k33, Float64))
 
 function _mcr_single(a, R)
     asm = ParticleAssembly(; boundary = MixedBC(R))
@@ -47,19 +51,20 @@ end
 
 @testset "MEM cracks — radius carrying a derivative, extended precision" begin
     # the radius of a crack next to another one, in the near and far forms and
-    # in a periodic cell, against centered differences
-    h = 1.0e-5
-    pair(x, z, boundary) = begin
-        asm = ParticleAssembly(; boundary)
+    # in a periodic cell. Every length carries the dual of one tag, `s(:q)`
+    # stretching the length q (see `DualSeeds`): K is unchanged when every
+    # length is multiplied by λ, so that the derivative along the radius
+    # balances the derivative along all the other lengths
+    pair(s, z, boundary) = begin
+        asm = ParticleAssembly(; boundary = boundary(s))
         add_matrix!(asm, _MCR_K0)
-        add_particle!(asm, :a, (0.0, 0.0, 0.0), EllipticCrack(0.7 + x, 0.7 + x), Dict{Symbol, Any}())
-        add_particle!(asm, :b, (0.2, 0.1, z), EllipticCrack(0.7, 0.7), Dict{Symbol, Any}())
+        add_particle!(asm, :a, (0.0, 0.0, 0.0) .* s(:xa), EllipticCrack(0.7 * s(:ra), 0.7 * s(:ra)), Dict{Symbol, Any}())
+        add_particle!(asm, :b, (0.2 * s(:xb), 0.1 * s(:yb), z * s(:zb)), EllipticCrack(0.7 * s(:rb), 0.7 * s(:rb)), Dict{Symbol, Any}())
         canonical_components(homogenize(asm, MultipoleExpansion(; nmax = 3), :K))
     end
-    tag = typeof(ForwardDiff.Tag(pair, Float64))
-    for (z, boundary) in ((0.6, MixedBC(4.0)), (3.6, MixedBC(8.0)), (0.8, PeriodicBox((3.0, 3.0, 1.6))))
-        # one tag for the three: a closure of its own would compile the expansion again
-        @test ForwardDiff.partials.(pair(ForwardDiff.Dual{tag}(0.0, 1.0), z, boundary), 1) ≈ (pair(h, z, boundary) - pair(-h, z, boundary)) / 2h rtol = 1.0e-6
+    boundaries = (s -> MixedBC(4.0 * s(:L)), s -> MixedBC(8.0 * s(:L)), s -> PeriodicBox((3.0, 3.0, 1.6) .* s(:L)))
+    for (z, boundary) in zip((0.6, 3.6, 0.8), boundaries)
+        @test euler_residual(s -> pair(s, z, boundary), _MCR_TAG, (:ra,), (:xa, :rb, :xb, :yb, :zb, :L)) ≤ 1.0e-13
     end
     # extended precision: one crack in a ball is Maxwell's closed form
     setprecision(BigFloat, 256) do
@@ -192,8 +197,7 @@ _mcr_mandel(C) = TensND.mandel(C, TensND.CanonicalBasis{3, Float64}())
     end
     # the derivative along the radius of the crack: that of Maxwell's estimate
     # of the cracked RVE, differentiated itself
-    tag = typeof(ForwardDiff.Tag(_mcr_mandel, Float64))
-    derivative(f, x) = ForwardDiff.partials.(f(ForwardDiff.Dual{tag}(x, one(x))), 1)
+    derivative(f, x) = ForwardDiff.partials.(f(ForwardDiff.Dual{_MCR_TAG}(x, one(x))), 1)
     mandel(C) = TensND.mandel(C, TensND.CanonicalBasis{3, eltype(TensND.components(C))}())
     cracked(x) = begin
         asmx = ParticleAssembly(; boundary = MixedBC(R))
@@ -208,16 +212,16 @@ _mcr_mandel(C) = TensND.mandel(C, TensND.CanonicalBasis{3, Float64}())
         mandel(homogenize(rvex, Maxwell()))
     end
     @test derivative(cracked, a) ≈ derivative(reference, a) rtol = 1.0e-11
-    # and next to another crack, against a centered difference
-    h = 1.0e-5
-    beside(x) = begin
-        asmx = ParticleAssembly(; boundary = MixedBC(4.0))
+    # and next to another crack: the lengths multiplied by λ, every length
+    # carrying the dual, the moduli plain numbers
+    beside(s) = begin
+        asmx = ParticleAssembly(; boundary = MixedBC(4.0 * s(:L)))
         add_matrix!(asmx, _MCR_C0)
-        add_particle!(asmx, :a, (0.0, 0.0, 0.0), EllipticCrack(0.7 + x, 0.7 + x), Dict{Symbol, Any}())
-        add_particle!(asmx, :b, (0.3, 0.0, 0.9), EllipticCrack(0.6, 0.6), Dict{Symbol, Any}())
+        add_particle!(asmx, :a, (0.0, 0.0, 0.0) .* s(:xa), EllipticCrack(0.7 * s(:ra), 0.7 * s(:ra)), Dict{Symbol, Any}())
+        add_particle!(asmx, :b, (0.3 * s(:xb), 0.0 * s(:xb), 0.9 * s(:zb)), EllipticCrack(0.6 * s(:rb), 0.6 * s(:rb)), Dict{Symbol, Any}())
         mandel(homogenize(asmx, MultipoleExpansion(; nmax = 2), :C))
     end
-    @test derivative(beside, 0.0) ≈ (beside(h) - beside(-h)) / 2h rtol = 1.0e-6
+    @test euler_residual(beside, _MCR_TAG, (:ra,), (:xa, :rb, :xb, :zb, :L)) ≤ 1.0e-13
     # a radius in extended precision: the spherical form would not gain a digit
     precise = ParticleAssembly(; boundary = MixedBC(big"2.0"))
     add_matrix!(precise, Dict(:C => _mcr_iso(big"1.0", big"1.0")))
@@ -226,16 +230,20 @@ _mcr_mandel(C) = TensND.mandel(C, TensND.CanonicalBasis{3, Float64}())
 end
 
 @testset "MEM cracks, elasticity — derivative with respect to a position" begin
-    # the position of a crack next to another one, against a centered difference
-    function pair(z)
-        asm = ParticleAssembly(; boundary = MixedBC(4.0))
+    # the position of a crack next to another one: the lengths multiplied by
+    # λ, and both cracks shifted along e₃ by `s(:tz…) - 1`
+    function pair(s)
+        asm = ParticleAssembly(; boundary = MixedBC(4.0 * s(:L)))
         add_matrix!(asm, _MCR_C0)
-        add_particle!(asm, :a, (0.0, 0.0, 0.0), EllipticCrack(0.7, 0.7), Dict{Symbol, Any}())
-        add_particle!(asm, :b, [0.3, 0.0, z], EllipticCrack(0.6, 0.6), Dict{Symbol, Any}())
-        return _mcr_mandel(homogenize(asm, MultipoleExpansion(; nmax = 2), :C))[3, 3]
+        add_particle!(asm, :a, (0.0 * s(:xa), 0.0 * s(:xa), s(:tza) - 1), EllipticCrack(0.7 * s(:ra), 0.7 * s(:ra)), Dict{Symbol, Any}())
+        add_particle!(asm, :b, [0.3 * s(:xb), 0.0 * s(:xb), 0.9 * s(:zb) + s(:tzb) - 1], EllipticCrack(0.6 * s(:rb), 0.6 * s(:rb)), Dict{Symbol, Any}())
+        C = homogenize(asm, MultipoleExpansion(; nmax = 2), :C)
+        return TensND.mandel(C, TensND.CanonicalBasis{3, eltype(TensND.components(C))}())
     end
-    h = 1.0e-5
-    @test ForwardDiff.derivative(pair, 0.9) ≈ (pair(0.9 + h) - pair(0.9 - h)) / 2h rtol = 1.0e-6
+    # the derivative is a thousandth of the stiffness, whose rounding (7e-14
+    # relative to the derivative, measured) the two terms carry
+    @test euler_residual(pair, _MCR_TAG, (:zb,), (:xa, :ra, :rb, :xb, :L)) ≤ 1.0e-12
+    @test translation_residual(pair, _MCR_TAG, :tza, :tzb) ≤ 1.0e-14
 end
 
 @testset "MEM cracks, elasticity — the near and far readings agree where both hold" begin
