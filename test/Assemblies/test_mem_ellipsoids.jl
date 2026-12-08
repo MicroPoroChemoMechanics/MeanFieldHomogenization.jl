@@ -132,6 +132,11 @@ end
     add_particle!(mixed, :a, (0.0, 0.0, 0.0), Ellipsoid(1.5, 1.0, 0.5), Dict(:K => TensISO{3}(5.0)))
     add_particle!(mixed, :b, (4.0, 0.0, 0.0), Ellipsoid(0.5), Dict(:K => TensISO{3}(5.0)))
     @test_throws ArgumentError homogenize(mixed, MultipoleExpansion(), :K)
+    # semi-axes beyond machine precision are refused, not rounded
+    precise = ParticleAssembly(; boundary = MixedBC(big(8.0)))
+    add_matrix!(precise, Dict(:K => TensISO{3}(big(1.0))))
+    add_particle!(precise, :p, big.((0.0, 0.0, 0.0)), Ellipsoid(big(1.5), big(1.0), big(0.5)), Dict(:K => TensISO{3}(big(5.0))))
+    @test_throws ArgumentError homogenize(precise, MultipoleExpansion(), :K)
     for intf in (SurfaceConductiveInterface(1.0), SpringInterface(1.0, 1.0))
         bad = base()
         add_particle!(bad, :p, (0.0, 0.0, 0.0), InterfacedEllipsoid(1.5, 1.0, 0.5, intf), Dict(:K => TensISO{3}(5.0)))

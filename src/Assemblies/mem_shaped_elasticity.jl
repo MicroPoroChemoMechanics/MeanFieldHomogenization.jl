@@ -132,7 +132,9 @@ function _mem_values_tractions(P, Q, J, n, κ, μ)
     nc = size(P, 2)
     ν = LayeredSpheres._lame_poisson(κ, μ)
     λ = κ - 2μ / 3
-    out = zeros(Complex{promote_type(typeof(κ), typeof(μ))}, 6, nc)
+    # the point may carry a derivative that the moduli do not (a position)
+    T = promote_type(typeof(κ), typeof(μ), real(eltype(P)), real(eltype(Q)), eltype(J), eltype(n))
+    out = zeros(Complex{T}, 6, nc)
     # rows of the Jacobian for component a of column j: part offset + (j−1)·3 + a
     block(off, j) = view(J, (off + 3 * (j - 1) + 1):(off + 3 * j), :)
     L = 3 * nc

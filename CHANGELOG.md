@@ -45,6 +45,16 @@
   512 bits to 1e-71, about 70 times faster than the default order would. In
   `Float64` nothing changes. Under dual numbers the nodes stay plain floats,
   also when the dual wraps a `BigFloat`.
+- **`MultipoleExpansion`: the derivative with respect to the position of an
+  elastic crack or spheroid next to another one failed** with a conversion
+  error, the tractions being written to a buffer typed on the moduli alone. The
+  buffer now takes its element type from the point as well; the derivative
+  agrees with a centered difference to 1e-9 and the values are unchanged.
+- **`MultipoleExpansion`: `BigFloat` semi-axes of an ellipsoid were rounded to
+  `Float64` without a word**, and the result came back as a `BigFloat` whose
+  digits beyond the sixteenth meant nothing. Such semi-axes are now refused
+  with the reason: the Lamé functions of the ellipsoid rest on a LAPACK
+  decomposition.
 - The reference route `coupling_matrices(q, N; method = :series)` ignored the
   precision of its argument and worked at about 20 digits. It is now carried at
   the precision of `q` plus the ``0.8\,(2\mathcal N-1)`` digits the alternating

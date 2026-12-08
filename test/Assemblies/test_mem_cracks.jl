@@ -156,6 +156,19 @@ _mcr_mandel(C) = TensND.mandel(C, TensND.CanonicalBasis{3, Float64}())
     @test_throws ArgumentError homogenize(asmd, MultipoleExpansion(; nmax = 2), :C)
 end
 
+@testset "MEM cracks, elasticity — derivative with respect to a position" begin
+    # the position of a crack next to another one, against a centered difference
+    function pair(z)
+        asm = ParticleAssembly(; boundary = MixedBC(4.0))
+        add_matrix!(asm, _MCR_C0)
+        add_particle!(asm, :a, (0.0, 0.0, 0.0), EllipticCrack(0.7, 0.7), Dict{Symbol, Any}())
+        add_particle!(asm, :b, [0.3, 0.0, z], EllipticCrack(0.6, 0.6), Dict{Symbol, Any}())
+        return _mcr_mandel(homogenize(asm, MultipoleExpansion(; nmax = 2), :C))[3, 3]
+    end
+    h = 1.0e-5
+    @test ForwardDiff.derivative(pair, 0.9) ≈ (pair(0.9 + h) - pair(0.9 - h)) / 2h rtol = 1.0e-6
+end
+
 @testset "MEM cracks, elasticity — the near and far readings agree where both hold" begin
     ν₀ = _MCR_NU0
     κ₀ = 2 * (1 + ν₀) / (3 * (1 - 2ν₀))

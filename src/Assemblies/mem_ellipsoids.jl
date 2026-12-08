@@ -77,12 +77,13 @@ _mem_convert(d::_MemEllipsoid, ::Type{C}) where {C} = _MemEllipsoid{C, real(C)}(
 # axes that orders them, a₁ along the first axis of the frame.
 function _mem_ellipsoid_axes(geom::Elasticity.Ellipsoid{3}, name::Symbol)
     # the Lamé functions are built on eigenvalues and on the roots of a cubic,
-    # compared with one another: the semi-axes are plain numbers
-    eltype(geom.semi_axes) <: AbstractFloat || throw(
+    # compared with one another, by a LAPACK decomposition: the semi-axes are
+    # machine numbers, which neither carry a derivative nor exceed 16 digits
+    eltype(geom.semi_axes) <: Base.IEEEFloat || throw(
         ArgumentError(
             "MultipoleExpansion: the semi-axes of the ellipsoid :$(name) are " *
-                "$(eltype(geom.semi_axes)); an ellipsoid of three different semi-axes takes plain " *
-                "numbers (the positions and the conductivities may carry derivatives)"
+                "$(eltype(geom.semi_axes)); an ellipsoid of three different semi-axes takes machine " *
+                "floating-point numbers (the positions and the conductivities may carry derivatives)"
         )
     )
     A = TensND.primal.(Array(TensND.canonical_components(MFH_Core.shape_tensor(geom))))
