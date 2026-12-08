@@ -171,7 +171,7 @@ function _mem_vector_system(particles::Vector, X::Vector, ν₀, boundary, nmax:
     M = zeros(C, N * n, N * n)
     rhs = zeros(C, N * n, 6)
     K = maximum(d -> _mem_sent_degree(d, nmax), particles)
-    norms = [solid_harmonic_norm(k, m) for k in 0:K for m in (-k):k]
+    norms = [_mem_norm(T, k, m) for k in 0:K for m in (-k):k]
     for q in 1:N
         rows = ((q - 1) * n + 1):(q * n)
         for i in rows
@@ -207,12 +207,15 @@ end
 # Position of N_nm in the table of the norms, degree 0 included.
 @inline _mem_norm_index(n::Integer, m::Integer) = n * n + n + m + 1
 
+# The norms N_2m, m = 0, 1, 2, of the harmonics of the uniform strain.
+_mem_degree2_norms(::Type{T}) where {T} = ntuple(m -> _mem_norm(T, 2, m - 1), 3)
+
 # Right-hand side of the six unit strains of the Kelvin-Mandel basis
 # (11, 22, 33, √2·23, √2·13, √2·12) on the rows of one sphere.
 function _mem_remote_strain!(rhs::Matrix{Complex{T}}, oq::Int, R::T, ν₀::T) where {T}
     γ₀ = (4 * ν₀ - 2) / 3
     h = sqrt(T(2)) / 2                                  # the shear of a unit Mandel strain
-    N₂ = (solid_harmonic_norm(2, 0), solid_harmonic_norm(2, 1), solid_harmonic_norm(2, 2))
+    N₂ = _mem_degree2_norms(T)
     row(m) = oq + _mem_eindex(1, 2, m)
     # the dilatation: tr E = 1 for the three normal strains
     for m in 1:3
@@ -294,18 +297,19 @@ _mem_vector_translation(b::PeriodicBox, r, self::Bool, nmax::Int) =
 _mem_vector_background!(M, rows, cols, ::MixedBC, Rq, Rp, Ẑp, ν₀) = M
 function _mem_vector_background!(M, rows, cols, b::PeriodicBox, Rq, Rp, Ẑp, ν₀)
     V = prod(box_periods(b))
-    c = 2π / (3 * V)
+    πV = _mem_pi(V)
+    c = 2 * πV / (3 * V)
     γ₀ = (4 * ν₀ - 2) / 3
     # (sent i, n′; received j, n; factor without N²): the order m is kept
     _mem_background_term!(M, rows, cols, Rq, Rp, Ẑp, 1, 0, 3, 0, 0, 2 * c / γ₀)
     for m in -1:1
-        N² = solid_harmonic_norm(1, m)^2
+        N² = _mem_norm(typeof(V), 1, m)^2
         _mem_background_term!(M, rows, cols, Rq, Rp, Ẑp, 1, 1, 1, 1, m, -2 * c * N²)
         _mem_background_term!(M, rows, cols, Rq, Rp, Ẑp, 2, 1, 2, 1, m, 4 * c * N²)
     end
     for m in -2:2
-        N² = solid_harmonic_norm(2, m)^2
-        _mem_background_term!(M, rows, cols, Rq, Rp, Ẑp, 3, 2, 1, 2, m, 8π / (45 * V) * (5 * ν₀ - 4) * N²)
+        N² = _mem_norm(typeof(V), 2, m)^2
+        _mem_background_term!(M, rows, cols, Rq, Rp, Ẑp, 3, 2, 1, 2, m, 8 * πV / (45 * V) * (5 * ν₀ - 4) * N²)
     end
     return M
 end
@@ -313,10 +317,34 @@ end
 # The received coefficient a⁽ʲ⁾_nm of q gains β b⁽ⁱ⁾_n′m of p, in the scaled
 # unknowns of `_mem_vector_system`.
 function _mem_background_term!(M, rows, cols, Rq, Rp, Ẑp, i, n′, j, n, m, β)
-    N = solid_harmonic_norm(n, m)
-    w = β * Rq^(n - 2 + j) * Rp^(n′ + 3 - i) / (N * N)
+    w = β * Rq^(n - 2 + j) * Rp^(n′ + 3 - i) / _mem_norm(typeof(Rq), n, m)^2
     @views M[rows[_mem_eindex(j, n, m)], cols] .-= w .* Ẑp[_mem_eindex(i, n′, m), :]
     return M
+end
+
+# Integral of the polarization σ − ℂ₀:ε over a particle, in Kelvin-Mandel
+# components and per column of loading, from the scaled coefficients b̂ of the
+# decaying solutions it sends about a center, scaled on the radius R: only the
+# dipoles have one, the center of dilatation b⁽¹⁾_00 = b̂ R² and the five
+# b⁽³⁾_2m = b̂ R² / N_2m (kushch2013, Eq. (5.75)).
+function _mem_dipole_polarization(b̂::AbstractMatrix, R::T, μ₀, ν₀) where {T}
+    N₂ = _mem_degree2_norms(T)
+    R² = R^2
+    h = sqrt(T(2))
+    π₀ = _mem_pi(μ₀)
+    b₀ = R² .* view(b̂, _mem_eindex(1, 0, 0), :)
+    b₂(m) = (R² / N₂[m + 1]) .* view(b̂, _mem_eindex(3, 2, m), :)
+    tr_τ = 24 * π₀ * μ₀ * (1 - ν₀) / (1 - 2 * ν₀) .* real.(b₀)
+    dev = -32 * π₀ * μ₀ * (1 - ν₀) .* real.(b₂(0))           # 2τ₃₃ − τ₁₁ − τ₂₂
+    q₁ = -16 * π₀ * μ₀ * (1 - ν₀) .* b₂(1)                  # τ₁₃ − i τ₂₃
+    q₂ = -64 * π₀ * μ₀ * (1 - ν₀) .* b₂(2)                  # τ₁₁ − τ₂₂ − 2i τ₁₂
+    τ₃₃ = (tr_τ .+ dev) ./ 3
+    return transpose(
+        hcat(
+            (tr_τ .- τ₃₃ .+ real.(q₂)) ./ 2, (tr_τ .- τ₃₃ .- real.(q₂)) ./ 2, τ₃₃,
+            -h .* imag.(q₁), h .* real.(q₁), -h .* imag.(q₂) ./ 2,
+        )
+    )
 end
 
 """
@@ -335,26 +363,11 @@ function _mem_contribution(
     κ₀, μ₀ = TensND.k_mu(C₀)
     ν₀ = LayeredSpheres._lame_poisson(κ₀, μ₀)
     n = _mem_eblock(sol.nmax)
-    N₂ = (solid_harmonic_norm(2, 0), solid_harmonic_norm(2, 1), solid_harmonic_norm(2, 2))
     Σ = zeros(T, 6, 6)
-    h = sqrt(T(2))
     for q in eachindex(sol.names)
-        R² = sol.radii[q]^2
-        # the sent coefficients, b⁽¹⁾_00 = b̂ R² and b⁽³⁾_2m = b̂ R² / N_2m
+        # the sent coefficients of the particle, scaled on its sphere
         b̂ = sol.responses[q] * view(sol.received, ((q - 1) * n + 1):(q * n), :)
-        b₀ = R² .* view(b̂, _mem_eindex(1, 0, 0), :)
-        b₂(m) = (R² / N₂[m + 1]) .* view(b̂, _mem_eindex(3, 2, m), :)
-        tr_τ = 24π * μ₀ * (1 - ν₀) / (1 - 2 * ν₀) .* real.(b₀)
-        dev = -32π * μ₀ * (1 - ν₀) .* real.(b₂(0))               # 2τ₃₃ − τ₁₁ − τ₂₂
-        q₁ = -16π * μ₀ * (1 - ν₀) .* b₂(1)                      # τ₁₃ − i τ₂₃
-        q₂ = -64π * μ₀ * (1 - ν₀) .* b₂(2)                      # τ₁₁ − τ₂₂ − 2i τ₁₂
-        τ₃₃ = (tr_τ .+ dev) ./ 3
-        Σ[1, :] .+= (tr_τ .- τ₃₃ .+ real.(q₂)) ./ 2
-        Σ[2, :] .+= (tr_τ .- τ₃₃ .- real.(q₂)) ./ 2
-        Σ[3, :] .+= τ₃₃
-        Σ[4, :] .+= -h .* imag.(q₁)
-        Σ[5, :] .+= h .* real.(q₁)
-        Σ[6, :] .+= -h .* imag.(q₂) ./ 2
+        Σ .+= _mem_dipole_polarization(b̂, sol.radii[q], μ₀, ν₀)
     end
     Σ ./= assembly_volume(asm)
     # back to the frame of the assembly; major-symmetric by reciprocity, the

@@ -160,6 +160,19 @@ end
     @test box_periods(big.boundary) == (2.0, 2.0, 2.0)
 end
 
+@testset "MEM conduction — extended precision" begin
+    # the dipoles alone on a simple cubic array are the Maxwell formula, to the
+    # digits of the data: the lattice sums, π and the norms of the harmonics all
+    # follow them
+    setprecision(BigFloat, 256) do
+        c, k = big(3) / 10, big(10)
+        asm = cubic_lattice(:sc, Dict(:K => TensISO{3}(big(1))), Dict(:K => TensISO{3}(k)); fraction = c, period = big(1), T = BigFloat)
+        K = canonical_components(homogenize(asm, MultipoleExpansion(; nmax = 1), :K))[1, 1]
+        @test K isa BigFloat
+        @test abs(K / ((1 + 2c * (k - 1) / (k + 2)) / (1 - c * (k - 1) / (k + 2))) - 1) < 1.0e-70
+    end
+end
+
 @testset "MEM conduction — derivatives" begin
     M = Dict(:K => _MEM_K0)
     # contrast, periodic dipoles: the Maxwell formula differentiated

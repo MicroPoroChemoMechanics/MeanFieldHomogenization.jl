@@ -30,7 +30,7 @@ Five families are shipped, and they share their whole surface:
 | Type | Geometry | Layers | Physics |
 |:--|:--|:--|:--|
 | [`LayeredSphere`](@ref MeanFieldHomogenization.LayeredSpheres.LayeredSphere) | concentric spheres | isotropic or transversely isotropic about the radius, uniform or graded | elasticity, conduction, aging viscoelasticity |
-| [`ExcenteredSphere`](@ref MeanFieldHomogenization.ExcenteredSpheres.ExcenteredSphere) | nested spheres of different centers | isotropic | conduction |
+| [`ExcenteredSphere`](@ref MeanFieldHomogenization.ExcenteredSpheres.ExcenteredSphere) | nested spheres of different centers | isotropic | elasticity and conduction |
 | [`LayeredCylinder`](@ref MeanFieldHomogenization.LayeredCylinders.LayeredCylinder) | coaxial infinite cylinders | isotropic, transversely isotropic about the axis or about the radius, uniform or graded | elasticity, conduction, aging viscoelasticity |
 | [`LayeredSpheroid`](@ref MeanFieldHomogenization.LayeredSpheroids.LayeredSpheroid) | **confocal** spheroids | isotropic | elasticity and conduction |
 | [`LayeredEllipsoid`](@ref MeanFieldHomogenization.LayeredEllipsoids.LayeredEllipsoid) | **confocal** ellipsoids of three unequal axes | isotropic | conduction |
@@ -404,13 +404,26 @@ add_phase!(rve, :grains, off, Dict(:K => core); fraction = 0.3)
 canonical_components(homogenize(rve, MoriTanaka(), :K))
 ```
 
+Elasticity takes the same particle with stiffnesses, and the springs and
+membranes of the layered sphere on its interfaces:
+
+```@example manlayered_excentered
+grain = ExcenteredSphere((0.5, 1.0), ((0.0, 0.0, 0.3), (0.0, 0.0, 0.0)),
+    (iso_stiffness(50.0, 30.0), iso_stiffness(2.0, 1.0));
+    interfaces = (SpringInterface(100.0, 50.0), PerfectInterface{Float64}()))
+cell = RVE()
+add_phase!(cell, :paste, Sphere(), Dict(:C => iso_stiffness(10.0, 6.0)); fraction = :rest)
+add_phase!(cell, :grains, grain, Dict(:C => iso_stiffness(50.0, 30.0)); fraction = 0.3)
+round.(mandel(homogenize(cell, MoriTanaka(), :C), CanonicalBasis{3, Float64}())[[1, 3], [1, 3]]; digits = 4)
+```
+
 The solution is a series of solid harmonics about the successive centers,
-truncated at the degree `nmax` (12 by default), which every function above
-takes as a keyword. The error decreases geometrically with it, and more slowly
-as two spheres come close
-([Excentered sphere, section 5](@ref th-excentered-sphere)). The layers are
-isotropic and the problem is conduction; with equal centers, use
-`LayeredSphere`, whose solution is closed.
+truncated at the degree `nmax` (12 by default in conduction, 8 in elasticity),
+which every function above takes as a keyword. The error decreases
+geometrically with it, and more slowly as two spheres come close
+([Excentered sphere, sections 5 and 6](@ref th-excentered-sphere)). The layers
+and the reference medium are isotropic; with equal centers, use `LayeredSphere`,
+whose solution is closed.
 
 ### [Coaxial cylinders](@id man-layered-cylinders)
 

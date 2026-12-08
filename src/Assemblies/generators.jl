@@ -86,7 +86,7 @@ function cubic_lattice(
                     ":$(kind) lattice of equal spheres (maximum $(round(fmax; digits = 4)))"
             )
         )
-        period * cbrt(3 * fraction / (4π * nsites))
+        period * cbrt(3 * fraction / (4 * _mem_pi(fraction) * nsites))
     else
         radius
     end
@@ -161,12 +161,12 @@ end
 # Radius achieving a prescribed volume fraction, given the measure of the cell
 # the boundary defines.
 function _radius_for_fraction(b::PeriodicBox, fraction, n, dim, period)
-    return dim == 3 ? period * cbrt(3 * fraction / (4π * n)) : period * sqrt(fraction / (π * n))
+    return dim == 3 ? period * cbrt(3 * fraction / (4 * _mem_pi(fraction) * n)) : period * sqrt(fraction / (_mem_pi(fraction) * n))
 end
 
 function _radius_for_fraction(b::MixedBC, fraction, n, dim, period)
     V = Interactions._inclusion_volume(b.shape)
-    return dim == 3 ? cbrt(3 * fraction * V / (4π * n)) : sqrt(fraction * V / (π * n))
+    return dim == 3 ? cbrt(3 * fraction * V / (4 * _mem_pi(V) * n)) : sqrt(fraction * V / (_mem_pi(V) * n))
 end
 
 # Hard-particle Metropolis sampler.  The initial state is a regular grid inside

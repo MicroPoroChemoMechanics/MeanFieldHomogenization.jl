@@ -430,6 +430,7 @@ end
 
     rungroup("ExcenteredSpheres") && @testset "ExcenteredSpheres" begin
         include("ExcenteredSpheres/test_excentered_conduction.jl")
+        include("ExcenteredSpheres/test_excentered_elasticity.jl")
     end
 
     rungroup("LayeredSpheroids") && @testset "LayeredSpheroids" begin

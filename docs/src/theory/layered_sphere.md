@@ -968,7 +968,7 @@ homogenize_alv(rve_alv, MoriTanaka(), :C; times)
 
 The next page, [Excentered sphere](@ref th-excentered-sphere), lets the
 interfaces have different centers: the harmonics then couple, and the transfer
-matrices give way to a series, in conduction.
+matrices give way to a series.
 [Layered cylinder](@ref th-layered-cylinder) solves the problem of this page
 for a coated fiber, by the same two strategies; its layers may be
 transversely isotropic about its axis as well.

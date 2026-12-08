@@ -3,8 +3,9 @@
 !!! info "Before this page"
     [Layered sphere](@ref th-layered-sphere), whose layers, interfaces and
     state per harmonic are kept here, and
-    [The multipole expansion method](@ref th-mem), sections A.1 and A.3, for the
-    solid harmonics and their expansion about another center.
+    [The multipole expansion method](@ref th-mem), sections A.1 and A.3 for the
+    solid harmonics and their expansion about another center, and
+    [part B](@ref th-mem-elasticity) for the solutions of the Lamé equation.
 
 [`ExcenteredSphere`](@ref) is a layered sphere whose spherical interfaces do
 not share a center: a core that sits off the center of its coating, a pore
@@ -20,8 +21,10 @@ spheres ``k-1`` and ``k``, and the matrix lies outside the last one. With equal
 centers the particle is the [layered sphere](@ref th-layered-sphere), whose
 solution is closed: each harmonic keeps to itself and three transfer matrices
 are enough. Off center no coordinate system fits two interfaces at once, and
-the solution is a series. This page builds it in conduction, for isotropic
-layers and the interfaces of the layered sphere.
+the solution is a series. This page builds it for isotropic layers and the
+interfaces of the layered sphere: in conduction first, where one harmonic
+function is at stake, then [in elasticity](@ref th-excentered-elasticity), by
+the same steps.
 
 ![Two spheres that do not share a center: a point of the outer interface is seen from the two centers, and the decaying harmonics about the inner center expand on those about the outer one outside the dashed sphere.](../assets/geometry/excentered_sphere.svg)
 
@@ -246,16 +249,108 @@ The number type is that of the data: dual numbers in the radii, the centers,
 the conductivities and the interface parameters, nested or not, and extended
 precision, to which the series converges if ``n_{\max}`` is raised with it.
 
-## 6. Scope
+## [6. Elasticity](@id th-excentered-elasticity)
 
-The layers and the matrix are isotropic, and the problem is conduction. Each
+Nothing changes in the construction; the harmonic function gives way to the
+displacement, and each harmonic to the three solutions of the Lamé equation
+that [the multipole expansion method](@ref th-mem-elasticity) builds on it,
+regular ``\underline u^{(j)}_{nm}`` and decaying ``\underline U^{(i)}_{nm}``.
+
+**The fields.** In layer ``k``, of shear modulus ``\mu_k`` and Poisson ratio
+``\nu_k``,
+
+```math
+\underline u_k(\underline x) = \sum_{j,n,m} b^{(k)j}_{nm}\;\underline u^{(j)}_{nm}(\underline x - \underline O_k)
+   + \sum_{i,n,m} c^{(k)i}_{nm}\;\underline U^{(i)}_{nm}(\underline x - \underline O_{k-1}) ,
+```
+
+the regular part of the matrix being the remote strain
+``\boldsymbol E\cdot\underline x``. The degree 0 holds one regular solution, the
+dilatation, and one decaying one, the center of dilatation. At the degree 1 the
+regular solutions are the rigid motions of a layer, which the continuity of the
+displacement fixes, and the decaying ones a force and a torque, which
+equilibrium sets to zero without their being removed.
+
+**From one center to the next.** The two expansions of section 2 hold for the
+solutions of the Lamé equation, a solution of the family ``i`` bringing in those
+of the families ``j \le i``
+([`lame_solution_translation`](@extref TensND TensND.lame_solution_translation)).
+The third family depends on the Poisson ratio: the coefficient is
+``a + 4(1-\nu)\,b``, with ``\nu`` that of the layer the solutions live in. It also
+reaches two degrees above its own, so that the regular-to-regular expansion,
+still a finite sum, is cut at ``n_{\max}`` like the other one.
+
+**The conditions of an interface.** On the sphere ``k`` the displacement and
+the traction of a solution about ``\underline O_k`` are combinations of the three
+vector surface harmonics of its degree and order, the tangential gradient, the
+tangential rotation and the normal: a state of six components, three of
+displacement and three of traction, which the
+[layered sphere](@ref th-layered-sphere-interfaces) already carries from one
+side of an interface to the other. A spring adds its compliances times the
+traction to the displacement; a membrane adds the surface divergence of its
+stress to the traction, which on the harmonic of degree ``n`` is algebraic.
+Both are again diagonal about the center of their own sphere. The unknowns are
+scaled as in conduction, each solution by its size on the sphere it is centered
+on.
+
+**What a scheme reads.** The stress polarization of the particle,
+``\boldsymbol\sigma - \mathbb C_0:\boldsymbol\varepsilon`` averaged over its
+volume, is carried by the dipoles of the decaying series of the matrix: the
+center of dilatation and the five solutions of the third family at the degree
+2, by the formulas of [the multipole expansion method](@ref th-mem-elasticity).
+It is the stiffness contribution tensor ``\mathbb N``, the stress of the
+membranes included. The average strain is the moment
+``\tfrac1V\oint \underline u\stackrel{s}{\otimes}\underline n\,\mathrm dS`` of the
+displacement on the matrix side of the outer sphere, which counts the openings
+of the springs; of the decaying series only the degrees 0 and 2 have one. Hence
+``\mathbb A`` and ``\mathbb B = \mathbb N + \mathbb C_0:\mathbb A``.
+[`excentered_strain_and_polarization`](@ref) returns ``\mathbb A`` and
+``\mathbb N`` as Kelvin–Mandel matrices.
+
+A stiff core behind a spring, in a coating bounded by a membrane, moved off the
+center in a direction of no symmetry; the contribution tensor is major-symmetric
+by reciprocity, which the solve does not impose, and it converges geometrically:
+
+```@example excentered
+iso(k, μ) = TensISO{3}(3k, 2μ)
+C₀ = iso(1.0, 0.6)
+grain = ExcenteredSphere((0.5, 1.0), ((0.12, -0.2, 0.3), (0.0, 0.0, 0.0)), (iso(5.0, 2.0), iso(2.0, 1.5));
+    interfaces = (SpringInterface(3.0, 2.0), MembraneInterface(0.2, 0.5)))
+reference = last(excentered_strain_and_polarization(grain, C₀; nmax = 12))
+[(n, (N = last(excentered_strain_and_polarization(grain, C₀; nmax = n));
+        (error = round(norm(N - reference) / norm(reference); sigdigits = 2),
+         asymmetry = round(norm(N - N') / norm(N); sigdigits = 2)))) for n in (3, 5, 8)]
+```
+
+The default is ``n_{\max} = 8`` in elasticity, the system being nine times as
+costly to factor as in conduction. The references of section 5 hold here too:
+the [layered sphere](@ref th-layered-sphere) with its springs and membranes
+when the centers coincide, Eshelby's sphere when the layers have one stiffness,
+and the conditions of the interfaces checked point by point on the fields
+rebuilt from their series. A fourth one is independent of any series: the
+finite-element inclusion [`FEExcenteredSphere`](@ref) agrees with the tensors
+above to its own accuracy.
+
+```@example excentered
+C₁, C₂ = iso(5.0, 2.0), iso(2.0, 1.5)
+springs = (SpringInterface(3.0, 2.0), PerfectInterface{Float64}())
+centered = ExcenteredSphere((0.5, 1.0), ((0.0, 0.0, 0.0), (0.0, 0.0, 0.0)), (C₁, C₂); interfaces = springs)
+plain = ExcenteredSphere((0.5, 1.0), ((0.1, 0.2, 0.3), (0.0, 0.0, 0.0)), (C₁, C₁))
+canon(t) = mandel(t, CanonicalBasis{3, Float64}())
+(canon(property_contribution(centered, C₁, C₀)) ≈ canon(property_contribution(LayeredSphere((0.5, 1.0), (C₁, C₂); interfaces = springs), C₁, C₀)),
+ canon(property_contribution(plain, C₁, C₀)) ≈ canon(property_contribution(Sphere(), C₁, C₀)))
+```
+
+## 7. Scope
+
+The layers and the matrix are isotropic. Each
 sphere is strictly inside the next; as two of them come close, the harmonics of
 high degree are needed in the thin gap and ``n_{\max}`` has to grow: with the
-particle above, 16 degrees give ``2\times10^{-16}`` for a gap of 0.2,
+particle of section 4, 16 degrees give ``2\times10^{-16}`` for a gap of 0.2,
 ``2\times10^{-11}`` for 0.05 and ``8\times10^{-10}`` for 0.01. The
 finite-element inclusion
-[`FEExcenteredSphere`](@ref) covers a core in a shell with transversely
-isotropic constituents, in elasticity.
+[`FEExcenteredSphere`](@ref) covers a core in a shell whose constituents are
+transversely isotropic about the line of the centers.
 
 ## Where to go next
 

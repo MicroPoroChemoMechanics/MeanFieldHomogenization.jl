@@ -115,8 +115,8 @@ function excentered_conduction_solve(s::ExcenteredSphere{T, N}, k₀, remote::Ab
             J = _cond_interface_T(n, layer_interface(s, k), k_in, r)
             A[rows(i), offb(k) + i] .-= J * _regular_state(n, r, k_in)
             A[rows(i), offc(k + 1) + i] .+= _irregular_state(n, r, k_out)
-            _carried!(A, rows(i), offc(k), -(J * _irregular_state(n, r, k_in)), II, i)
-            _carried!(A, rows(i), offb(k + 1), _regular_state(n, r, k_out), RR, i)
+            _carried!(A, rows(i), offc(k), -(J * _irregular_state(n, r, k_in)), II, i:i)
+            _carried!(A, rows(i), offb(k + 1), _regular_state(n, r, k_out), RR, i:i)
             k == N && (rhs[rows(i), :] .-= _regular_state(n, r, k_out) * (_regular_value(n, m, r) .* transpose(view(remote, i, :))))
         end
     end
@@ -132,10 +132,11 @@ function excentered_conduction_solve(s::ExcenteredSphere{T, N}, k₀, remote::Ab
 end
 
 # The contribution to the rows of one harmonic of a family carried from another
-# center by the matrix M (none at the two ends of the stack).
-_carried!(A, rows, off, state, ::Nothing, i) = A
-function _carried!(A, rows, off, state, M::AbstractMatrix, i)
-    A[rows, (off + 1):(off + size(M, 2))] .+= state * transpose(view(M, i, :))
+# center by the matrix M, whose rows `cols` are the coefficients of that
+# harmonic (none at the two ends of the stack).
+_carried!(A, rows, off, state, ::Nothing, cols) = A
+function _carried!(A, rows, off, state, M::AbstractMatrix, cols)
+    A[rows, (off + 1):(off + size(M, 2))] .+= state * view(M, cols, :)
     return A
 end
 

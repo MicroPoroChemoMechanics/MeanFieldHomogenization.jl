@@ -21,22 +21,25 @@
   `Ellipsoid(r)` and `Ellipsoid(r; dim = 2)`, which keep working. The
   documentation, the scripts and the tests use them.
 - **`ExcenteredSphere`: nested spheres that do not share a center, in
-  conduction.** A core off the center of its coating, and more generally `N`
-  spheres each strictly inside the next, with isotropic layers and the
-  interfaces of the layered sphere (Kapitza resistance, surface conductance).
-  The temperature of each layer is a series of solid harmonics about the
+  conduction and in elasticity.** A core off the center of its coating, and
+  more generally `N` spheres each strictly inside the next, with isotropic
+  layers and the interfaces of the layered sphere (Kapitza resistance and
+  surface conductance, springs and membranes). The field of each layer is a
+  series of solid harmonics, or of solutions of the Lamé equation, about the
   centers of the two spheres that bound it; each interface, diagonal in the
   harmonics about its own center, is reached by the two addition theorems that
-  TensND 0.20.1 adds (regular to regular, a finite sum, and decaying to
-  decaying). The schemes read the average gradient and the average flux of the
-  particle from the dipole of its far field. The error decreases geometrically
-  with the truncation degree `nmax`: 6e-11 at the default of 12 for a core
-  moved by 0.4 in a coating of radius 1. With equal centers the result is that
-  of `LayeredSphere` to rounding; with one conductivity it is the homogeneous
-  sphere wherever the inner spheres sit; the fields rebuilt from their series
-  satisfy the interface conditions point by point. Radii, centers,
-  conductivities and interface parameters accept nested dual numbers and
-  `BigFloat`.
+  TensND adds (regular to regular, a finite sum, and decaying to decaying). The
+  schemes read the average gradient and the average flux of the particle from
+  the dipoles of its far field. The error decreases geometrically with the
+  truncation degree `nmax`: in conduction, 6e-11 at the default of 12 for a core
+  moved by 0.4 in a coating of radius 1; in elasticity, 2e-7 at the default of
+  8 for a core moved by 0.38. With equal centers the result is that of
+  `LayeredSphere` to rounding, imperfect interfaces included; with one property
+  in every layer it is the homogeneous sphere wherever the inner spheres sit;
+  the fields rebuilt from their series satisfy the interface conditions point
+  by point; and the finite-element `FEExcenteredSphere` agrees to its own
+  accuracy. Radii, centers, moduli and interface parameters accept nested dual
+  numbers and `BigFloat`.
 - **Membrane interfaces on the elastic `LayeredSpheroid`.** A
   `MembraneInterface(κs, μs)`, which the elastic solve refused, is now taken on
   any interface of a confocal spheroid, alone or with springs. The displacement
@@ -71,6 +74,13 @@
   error, the tractions being written to a buffer typed on the moduli alone. The
   buffer now takes its element type from the point as well; the derivative
   agrees with a centered difference to 1e-9 and the values are unchanged.
+- **`MultipoleExpansion` on spheres: extended precision was capped at 1e-16**
+  by constants taken in `Float64` (``\pi`` in the dipole formulas, the volumes
+  and the lattice background; the norms of the harmonics). They follow the
+  precision of the data: with `BigFloat` moduli, radii, centers and period, the
+  dipoles of a simple cubic array give the Maxwell formula to 1e-77 at 256 bits,
+  and one elastic sphere in a ball gives Mori–Tanaka to 1e-60. `Float64` results
+  are unchanged.
 - **`MultipoleExpansion`: `BigFloat` semi-axes of an ellipsoid were rounded to
   `Float64` without a word**, and the result came back as a `BigFloat` whose
   digits beyond the sixteenth meant nothing. Such semi-axes are now refused

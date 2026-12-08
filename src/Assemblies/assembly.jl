@@ -564,9 +564,9 @@ Interactions._inclusion_volume(crack::Cracks.EllipticCrack) = zero(crack.a)
 # A layered sphere occupies its outer ball: that is the region the fractions
 # and the overlap check are about.
 Interactions._inclusion_volume(sphere::LayeredSpheres.LayeredSphere) =
-    4 * π * LayeredSpheres.outer_radius(sphere)^3 / 3
+    (r = LayeredSpheres.outer_radius(sphere); 4 * _mem_pi(r) * r^3 / 3)
 Interactions._inclusion_volume(spheroid::LayeredSpheroids.LayeredSpheroid) =
-    4 * π * prod(LayeredSpheroids.outer_semiaxes(spheroid) .^ (1, 2)) / 3
+    (v = prod(LayeredSpheroids.outer_semiaxes(spheroid) .^ (1, 2)); 4 * _mem_pi(v) * v / 3)
 _bounding_radius(incl::MFH_Core.AbstractInclusion) = throw(
     ArgumentError(
         "ParticleAssembly: no bounding radius is defined for a " *

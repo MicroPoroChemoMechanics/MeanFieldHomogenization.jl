@@ -112,6 +112,47 @@ end
     @test ax_mandel(N) ≈ Nid rtol = 1.0e-10
 end
 
+
+@testset "Off-center core against the series of solid harmonics (elasticity)" begin
+    # The two solutions share nothing: finite elements on a meridian mesh on one
+    # side, a series of solutions of the Lamé equation about the two centers on
+    # the other (`ExcenteredSphere`). The tensors do not depend on the sense of
+    # the offset along the axis.
+    FE = MeanFieldHomogenization.FiniteElements
+    for α in (0.4, 0.8)
+        incl = FEExcenteredSphere(
+            1.0, (AX_C_CORE, AX_C_SHELL); core_fraction = AX_W,
+            eccentricity = α, nradial = 24, radius_ratio = 4.0
+        )
+        A, B = fe_axi_concentration(incl, AX_C_MAT)
+        series = ExcenteredSphere(
+            (FE.core_radius(incl), 1.0), ((0.0, 0.0, FE.core_offset(incl)), (0.0, 0.0, 0.0)), (AX_C_CORE, AX_C_SHELL)
+        )
+        Aex = ax_mandel(gradient_gradient_concentration(series, AX_C_MAT, AX_C_MAT; nmax = 10))
+        Bex = ax_mandel(flux_gradient_concentration(series, AX_C_MAT, AX_C_MAT; nmax = 10))
+        @test norm(ax_mandel(A) - Aex) ≤ 3.0e-3 * norm(Aex)
+        @test norm(ax_mandel(B) - Bex) ≤ 3.0e-3 * norm(Bex)
+        # the offset is seen by both: the tensors are transversely isotropic, not isotropic
+        @test abs(Aex[3, 3] - Aex[1, 1]) > 1.0e-4 * abs(Aex[1, 1])
+    end
+end
+
+@testset "Off-center core against the series of solid harmonics (conduction)" begin
+    FE = MeanFieldHomogenization.FiniteElements
+    incl = FEExcenteredSphere(
+        1.0, (AX_K_CORE, AX_K_SHELL); core_fraction = AX_W,
+        eccentricity = 0.8, nradial = 24, radius_ratio = 4.0
+    )
+    A, B = fe_axi_concentration(incl, AX_K_MAT)
+    series = ExcenteredSphere(
+        (FE.core_radius(incl), 1.0), ((0.0, 0.0, FE.core_offset(incl)), (0.0, 0.0, 0.0)), (AX_K_CORE, AX_K_SHELL)
+    )
+    Aex = TensND.canonical_components(gradient_gradient_concentration(series, AX_K_MAT, AX_K_MAT; nmax = 20))
+    Bex = TensND.canonical_components(flux_gradient_concentration(series, AX_K_MAT, AX_K_MAT; nmax = 20))
+    @test norm(TensND.canonical_components(A) - Aex) ≤ 2.0e-3 * norm(Aex)
+    @test norm(TensND.canonical_components(B) - Bex) ≤ 2.0e-3 * norm(Bex)
+end
+
 @testset "Concentric limit reproduces LayeredSphere (conduction)" begin
     incl = FEExcenteredSphere(
         1.0, (AX_K_CORE, AX_K_SHELL); core_fraction = AX_W,

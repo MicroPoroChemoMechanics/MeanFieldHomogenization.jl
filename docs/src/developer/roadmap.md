@@ -23,14 +23,14 @@ package already does is described in the [manual](@ref man-index) and the
 - **Multi-layer extensions.** Layers of a sphere transversely isotropic about
   the radius ship ([theory](@ref th-layered-sphere-radial)); a layer of general
   anisotropy with fixed axes does not have the symmetry of the sphere and is
-  refused. Spheres that do not share a center ship in conduction
-  ([`ExcenteredSphere`](@ref), a series of solid harmonics about the successive
-  centers, [theory](@ref th-excentered-sphere)). Open: layers of general
-  anisotropy; the excentered sphere in elasticity, by the same series on the
-  solutions of the Lamé equation, which only the finite-element
-  [`FEExcenteredSphere`](@ref) reaches today; and its pointwise fields, the
-  coefficients of every layer being already returned by
-  [`excentered_conduction_solve`](@ref).
+  refused. Spheres that do not share a center ship in conduction and in
+  elasticity ([`ExcenteredSphere`](@ref), a series of solid harmonics about the
+  successive centers, [theory](@ref th-excentered-sphere)). Open: layers of
+  general anisotropy; the pointwise fields of the excentered sphere and its
+  averages per layer, the coefficients of every layer being already returned by
+  [`excentered_conduction_solve`](@ref) and
+  [`excentered_elasticity_solve`](@ref); the excentered sphere as a particle of a
+  `MultipoleExpansion`, its answer to any harmonic being the same solve.
 - **Laminate extensions:** viscoelastic *interface* laws (the interface types
   carry `Number` fields, so an aging interface needs a different carrier).
 - `PairwiseDistribution` envelope [willis1982](@cite) for the PCW scheme.

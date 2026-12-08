@@ -25,6 +25,20 @@ const _MEL_C0 = _mel_C(1.0, 0.3)
     end
 end
 
+@testset "MEM elasticity — extended precision" begin
+    # one sphere in a ball is Mori-Tanaka to the digits of the data
+    setprecision(BigFloat, 256) do
+        C(μ, ν) = TensISO{3}(2μ * (1 + ν) / (1 - 2ν), 2μ)
+        asm = ParticleAssembly(; boundary = MixedBC(big(2)))
+        add_matrix!(asm, Dict(:C => C(big(1), big(3) / 10)))
+        add_particle!(asm, :p, big.((0.25, -0.125, 0.0)), Sphere(big(11) / 10), Dict(:C => C(big(100), big(1) / 5)))
+        m(t) = mandel(t, CanonicalBasis{3, BigFloat}())
+        a, b = m(homogenize(asm, MultipoleExpansion(; nmax = 2), :C)), m(homogenize(asm, MoriTanaka(), :C))
+        @test eltype(a) === BigFloat
+        @test norm(a - b) < 1.0e-60 * norm(b)
+    end
+end
+
 # Simple cubic block of n³ equal spheres of total fraction c inside the ball of
 # the same fraction (the finite-cluster model of kushch2013, appendix A.3).
 function _mel_cubic_cluster(n, c, C₁; a = 1.0)

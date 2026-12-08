@@ -54,6 +54,14 @@
 @inline _mem_index(n::Integer, m::Integer) = n * n + n + m
 @inline _mem_block(nmax::Integer) = nmax * (nmax + 2)
 
+# The constants of the method in the precision of the data: π, and the norm
+# N_nm = √((n−m)!(n+m)!) of a harmonic. Both are plain numbers under dual
+# numbers, and in `Float64` the values the computations have always used.
+_mem_pi(x) = oftype(float(x), π)
+_mem_norm(::Type{Float64}, n::Integer, m::Integer) = solid_harmonic_norm(n, m)
+_mem_norm(::Type{T}, n::Integer, m::Integer) where {T <: AbstractFloat} = solid_harmonic_norm(T, n, m)
+_mem_norm(::Type{D}, n::Integer, m::Integer) where {D <: ForwardDiff.Dual} = _mem_norm(TensND.primal_type(D), n, m)
+
 function MFH_Core.validate_cell(asm::ParticleAssembly, scheme::MultipoleExpansion)
     validate_assembly(asm)
     _assembly_dimension(asm) == 3 || throw(
@@ -218,7 +226,7 @@ function _mem_scalar_system(R::Vector{T}, ζ̂::Matrix{T}, X::Vector, boundary, 
     _check_system_size(N * n, Complex{T}, N, nmax)
     M = zeros(Complex{T}, N * n, N * n)
     B = zeros(Complex{T}, N * n, 3)
-    norms = [solid_harmonic_norm(n, m) for n in 1:nmax for m in (-n):n]
+    norms = [_mem_norm(T, n, m) for n in 1:nmax for m in (-n):n]
     # What a particle receives from its own images does not depend on where it
     # stands: one table for every diagonal block.
     Y_self = _mem_translation(boundary, zero(first(X)), true, 2 * nmax)
@@ -285,7 +293,7 @@ function _mem_contribution(asm::ParticleAssembly, K₀::TensND.AbstractTens{2, 3
             for q in eachindex(sol.names)
     )
     # symmetric by reciprocity; the rounding of the solve is taken off
-    return TensND.Tens((-4π * k₀ / assembly_volume(asm)) .* (D .+ transpose(D)) ./ 2)
+    return TensND.Tens((-4 * _mem_pi(k₀) * k₀ / assembly_volume(asm)) .* (D .+ transpose(D)) ./ 2)
 end
 
 # Right-hand side of the three unit gradients on the degree-1 rows of one
@@ -333,7 +341,8 @@ _mem_translation(b::PeriodicBox, r, self::Bool, nmax::Int) =
 # entries of the block, `w` being ζ̂₁^(p) R_q R_p².
 _mem_background!(M, oq::Int, op::Int, ::MixedBC, w) = M
 function _mem_background!(M, oq::Int, op::Int, b::PeriodicBox, w)
-    g = 4π / (3 * prod(box_periods(b)))
+    V = prod(box_periods(b))
+    g = 4 * _mem_pi(V) / (3 * V)
     for m in -1:1
         M[oq + _mem_index(1, m), op + _mem_index(1, m)] += w * g
     end
@@ -447,7 +456,7 @@ function multipole_coefficients(
     n = _mem_block(sol.nmax)
     # b_nm = ζ̂_n R^(n+1) â_nm / N_nm
     scale(q) = [
-        sol.responses[q, n] * sol.radii[q]^(n + 1) / solid_harmonic_norm(n, m)
+        sol.responses[q, n] * sol.radii[q]^(n + 1) / _mem_norm(eltype(sol.radii), n, m)
             for n in 1:sol.nmax for m in (-n):n
     ]
     values = [
