@@ -186,7 +186,10 @@ _mem_is_cavity(κ₁, μ₁) = iszero(TensND.primal(μ₁)) && iszero(TensND.pri
 # The least-squares system for the emitted columns `sent` and the received
 # columns `received`: unknowns the emitted coefficients and, for an inclusion,
 # those of the inner field; one block of rows per point, weighted by √w and
-# the traction by `tscale`; (sₙ, sₜ) the compliances of the interface.
+# the traction by `tscale`; (sₙ, sₜ) the compliances of the interface. The
+# weight `tscale`, a length over the shear modulus of the matrix, chooses which
+# least-squares problem is solved: it carries the derivatives of both, or the
+# derivative would be that of a problem other than the one evaluated.
 function _mem_interface_system(rows, sent, received, w, tscale, compliances)
     blocks = [
         _mem_interface_block(r.out[:, sent], r.remote[:, received], r.inner, received, r.n, sqrt(wk), tscale, compliances)

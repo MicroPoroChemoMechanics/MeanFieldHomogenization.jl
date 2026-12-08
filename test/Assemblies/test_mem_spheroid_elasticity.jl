@@ -4,6 +4,7 @@ using TensND
 using LinearAlgebra
 using ForwardDiff
 using JSON
+isdefined(@__MODULE__, :rotate4) || include(joinpath(@__DIR__, "..", "common.jl"))
 
 # =============================================================================
 #  Multipole expansion method — assemblies of spheroids in elasticity.
@@ -19,6 +20,21 @@ _mse_iso(κ, μ) = TensISO{3}(3κ, 2μ)
 _mse_mandel(t) = TensND.mandel(t, TensND.CanonicalBasis{3, eltype(TensND.components(t))}())
 _mse_C(asm, scheme) = _mse_mandel(homogenize(asm, scheme, :C))
 const _MSE_C0 = _mse_iso(1.0, 0.6)
+# One tag for the derivatives of the expansion: each closure handed to
+# `ForwardDiff.derivative` would compile it again for a tag of its own.
+const _MSE_TAG = typeof(ForwardDiff.Tag(_mse_C, Float64))
+_mse_derivative(f, x) = ForwardDiff.partials.(f(ForwardDiff.Dual{_MSE_TAG}(x, one(x))), 1)
+# Two spheroids, every number carrying the dual of `_MSE_TAG`: `s(:q)`
+# stretches the quantity q (see `DualSeeds`), `s(:tz…) - 1` shifts a center
+# along e₃.
+function _mse_pair(s, z, boundary)
+    asm = ParticleAssembly(; boundary = boundary(s))
+    add_matrix!(asm, Dict(:C => s(:c₀) * _MSE_C0))
+    add_particle!(asm, :a, (0.0 * s(:xa), 0.0 * s(:xa), s(:tza) - 1), Ellipsoid(s(:da), s(:da), 0.5 * s(:ca)), Dict(:C => s(:c₁) * _mse_iso(10.0, 6.0)))
+    add_particle!(asm, :b, (0.2 * s(:xb), 0.0 * s(:xb), z * s(:zb) + s(:tzb) - 1), Ellipsoid(s(:db), s(:db), 0.5 * s(:cb)), Dict(:C => s(:c₁) * _mse_iso(10.0, 6.0)))
+    return _mse_C(asm, MultipoleExpansion(; nmax = 2))
+end
+const _MSE_LENGTHS = (:da, :ca, :db, :cb, :xa, :xb, :zb, :L)
 
 function _mse_one(semi, P; boundary = MixedBC(Ellipsoid((2 .* semi)...)), C₀ = _MSE_C0)
     asm = ParticleAssembly(; boundary)
@@ -86,52 +102,49 @@ end
 end
 
 @testset "MEM elastic spheroids — derivatives" begin
-    h = 1.0e-5
-    # with respect to the shear modulus of the spheroid, and to that of the matrix on a lattice
-    k(μ₁) = _mse_C(_mse_one((1.0, 1.0, 0.5), _mse_iso(10.0, μ₁)), MultipoleExpansion(; nmax = 2))[3, 3]
-    @test ForwardDiff.derivative(k, 6.0) ≈ (k(6.0 + h) - k(6.0 - h)) / 2h rtol = 1.0e-6
-    g(μ₀) = _mse_C(_mse_one((1.0, 1.0, 0.5), _mse_iso(10.0, 6.0); boundary = PeriodicBox((3.0, 3.0, 2.0)), C₀ = _mse_iso(1.0, μ₀)), MultipoleExpansion(; nmax = 2))[1, 3]
-    @test ForwardDiff.derivative(g, 0.6) ≈ (g(0.6 + h) - g(0.6 - h)) / 2h rtol = 1.0e-5
-    # with respect to a position, near and far
-    kz(z) = begin
-        asm = ParticleAssembly(; boundary = MixedBC(10.0))
-        add_matrix!(asm, Dict(:C => _MSE_C0))
-        add_particle!(asm, :a, (0.0, 0.0, 0.0), Ellipsoid(1.0, 1.0, 0.5), Dict(:C => _mse_iso(10.0, 6.0)))
-        add_particle!(asm, :b, (0.2, 0.0, z), Ellipsoid(1.0, 1.0, 0.5), Dict(:C => _mse_iso(10.0, 6.0)))
-        _mse_C(asm, MultipoleExpansion(; nmax = 2))[3, 3]
+    # with respect to the shear modulus of the spheroid, alone in a domain of
+    # its shape: Mori-Tanaka, differentiated itself
+    sheared(scheme, μ₁) = _mse_C(_mse_one((1.0, 1.0, 0.5), _mse_iso(10.0, μ₁)), scheme)
+    @test _mse_derivative(μ₁ -> sheared(MultipoleExpansion(; nmax = 2), μ₁), 6.0) ≈ _mse_derivative(μ₁ -> sheared(MoriTanaka(), μ₁), 6.0) rtol = 1.0e-11
+    # with respect to the shear modulus of the matrix on a lattice: C(λ moduli)
+    # = λC, so that μ₀ ∂C/∂μ₀ = C minus the derivative along the other moduli,
+    # taken by another seed
+    function lattice(s)
+        asm = _mse_one((1.0, 1.0, 0.5) .* s(:L), _mse_iso(10.0 * s(:c₁), 6.0 * s(:c₁)); boundary = PeriodicBox((3.0, 3.0, 2.0) .* s(:L)), C₀ = _mse_iso(s(:κ₀), 0.6 * s(:μ₀)))
+        return _mse_C(asm, MultipoleExpansion(; nmax = 2))
     end
+    @test euler_residual(lattice, _MSE_TAG, (:μ₀,), (:κ₀, :c₁); degree = 1) ≤ 1.0e-13
+    # with respect to a position, near and far: the lengths multiplied by λ,
+    # and both spheroids shifted along e₃; and with respect to the stiffness
+    # of the spheroids, C(λ moduli) = λC (each derivative is 1e-3 to 1e-5 of
+    # the stiffness, whose rounding the sums carry: up to 1.6e-13 relative to
+    # the target, measured)
     for z in (1.3, 5.0)
-        @test ForwardDiff.derivative(kz, z) ≈ (kz(z + h) - kz(z - h)) / 2h rtol = 1.0e-5
+        near(s) = _mse_pair(s, z, s -> MixedBC(10.0 * s(:L)))
+        @test euler_residual(near, _MSE_TAG, (:zb,), filter(!=(:zb), _MSE_LENGTHS)) ≤ 1.0e-12
+        @test translation_residual(near, _MSE_TAG, :tza, :tzb) ≤ 1.0e-14
+        @test euler_residual(near, _MSE_TAG, (:c₁,), (:c₀,); degree = 1) ≤ 1.0e-12
     end
 end
 
 @testset "MEM elastic spheroids — semi-axes carrying a derivative" begin
-    # one tag for these derivatives: a closure of its own handed to
-    # `ForwardDiff.derivative` would compile the expansion again
-    tag = typeof(ForwardDiff.Tag(_mse_C, Float64))
-    derivative(f, x) = ForwardDiff.partials.(f(ForwardDiff.Dual{tag}(x, one(x))), 1)
     # one spheroid in a domain of its shape is Mori-Tanaka, differentiated
     # itself with respect to each semi-axis: oblate, prolate, a cavity
     for (axis, P) in ((0.5, _mse_iso(10.0, 6.0)), (2.0, _mse_iso(10.0, 6.0)), (0.5, _mse_iso(0.0, 0.0)))
         for (along, across) in ((1, 0), (0, 1))
             own(scheme, x) = _mse_C(_mse_one((1.0 + across * x, 1.0 + across * x, axis + along * x), P), scheme)
-            @test derivative(x -> own(MultipoleExpansion(; nmax = 2), x), 0.0) ≈ derivative(x -> own(MoriTanaka(), x), 0.0) rtol = 1.0e-11
+            @test _mse_derivative(x -> own(MultipoleExpansion(; nmax = 2), x), 0.0) ≈ _mse_derivative(x -> own(MoriTanaka(), x), 0.0) rtol = 1.0e-11
         end
         # the values are those of plain semi-axes: the least squares do not depend on the arithmetic
-        carried = _mse_C(_mse_one((1.0, 1.0, ForwardDiff.Dual{tag}(axis, 1.0)), P), MultipoleExpansion(; nmax = 2))
+        carried = _mse_C(_mse_one((1.0, 1.0, ForwardDiff.Dual{_MSE_TAG}(axis, 1.0)), P), MultipoleExpansion(; nmax = 2))
         @test ForwardDiff.value.(carried) ≈ _mse_C(_mse_one((1.0, 1.0, axis), P), MultipoleExpansion(; nmax = 2)) rtol = 1.0e-13
     end
-    # a pair in its near and far forms and a periodic cell, against centered differences
-    h = 1.0e-5
-    pair(x, z, boundary) = begin
-        asm = ParticleAssembly(; boundary)
-        add_matrix!(asm, Dict(:C => _MSE_C0))
-        add_particle!(asm, :a, (0.0, 0.0, 0.0), Ellipsoid(1.0, 1.0, 0.5 + x), Dict(:C => _mse_iso(10.0, 6.0)))
-        add_particle!(asm, :b, (0.2, 0.0, z), Ellipsoid(1.0, 1.0, 0.5), Dict(:C => _mse_iso(10.0, 6.0)))
-        _mse_C(asm, MultipoleExpansion(; nmax = 2))
-    end
-    for (z, boundary) in ((1.3, MixedBC(10.0)), (5.0, MixedBC(10.0)), (2.05, PeriodicBox((3.0, 3.0, 4.0))))
-        @test derivative(x -> pair(x, z, boundary), 0.0) ≈ (pair(h, z, boundary) - pair(-h, z, boundary)) / 2h rtol = 1.0e-6
+    # a pair in its near and far forms and a periodic cell: C is unchanged when
+    # every length is multiplied by λ, so that the derivative along the axis
+    # of one spheroid balances the derivative along all the other lengths
+    boundaries = (s -> MixedBC(10.0 * s(:L)), s -> MixedBC(10.0 * s(:L)), s -> PeriodicBox((3.0, 3.0, 4.0) .* s(:L)))
+    for (z, boundary) in zip((1.3, 5.0, 2.05), boundaries)
+        @test euler_residual(s -> _mse_pair(s, z, boundary), _MSE_TAG, (:ca,), filter(!=(:ca), _MSE_LENGTHS)) ≤ 1.0e-13
     end
 end
 

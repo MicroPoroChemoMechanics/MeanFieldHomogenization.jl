@@ -119,6 +119,15 @@
   `Float64` without a word**, and the result came back as a `BigFloat` whose
   digits beyond the sixteenth meant nothing. They are now either carried at
   their precision or refused with the reason (see above).
+- **`MultipoleExpansion` in elasticity: the derivative with respect to the
+  moduli of the matrix was wrong for spheroids and ellipsoids**, by 2 % for an
+  ellipsoid with spring interfaces and by 2e-6 for a pair of bonded spheroids.
+  The response of such a particle is a least-squares fit whose tractions are
+  weighted by a length over the shear modulus of the matrix; the weight was
+  taken without its derivative, so that the derivative returned was that of
+  another fit than the one evaluated. It now satisfies the homogeneity of the
+  effective stiffness in the moduli to 1e-14; the values are unchanged to the
+  bit.
 - `MultipoleExpansion`: an anisotropic particle in a matrix whose isotropic
   conductivity carries a derivative raised a `MethodError`; the derivative now
   agrees with that of Mori–Tanaka to 1e-15.

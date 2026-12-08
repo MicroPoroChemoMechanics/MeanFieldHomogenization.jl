@@ -106,7 +106,7 @@ _mem_order_columns(nmax::Int, m::Int, families) =
 function _mem_spheroid_elastic_response(c, ρ₀, z₀, κ₀, μ₀, κ₁, μ₁, compliances, nmax::Int)
     points, normals, w = _mem_meridian(ρ₀, z₀, 2 * nmax + 24)
     rows = _mem_interface_rows(y -> _mem_emitted(_MemSpheroidShape(c), y, nmax), points, normals, κ₀, μ₀, κ₁, μ₁, nmax)
-    return _mem_orderwise_response(rows, w, max(ρ₀, z₀) / TensND.primal(μ₀), compliances, nmax)
+    return _mem_orderwise_response(rows, w, max(ρ₀, z₀) / μ₀, compliances, nmax)
 end
 
 # The response from the rows of the interface conditions at the points of one

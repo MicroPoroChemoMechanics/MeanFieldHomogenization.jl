@@ -148,7 +148,7 @@ function _mem_elastic_ellipsoid(semi, κ₀, μ₀, ν₀, κ₁, μ₁, interfa
     # it makes the four potentials nearly redundant: kept at all of them, the
     # stiffness differs by 1e-6 between plain and dual arithmetic, 1e-13 here
     sent = [c for c in 1:nout if c % 4 != 0 || isqrt(c ÷ 4 - 1) == 2]
-    A, b = _mem_interface_system(rows, sent, 1:_mem_eblock(nmax), w, g.a[1] / TensND.primal(μ₀), _mem_compliances(interface))
+    A, b = _mem_interface_system(rows, sent, 1:_mem_eblock(nmax), w, g.a[1] / μ₀, _mem_compliances(interface))
     sol = _mem_column_scaled_solve(A, b)
     Z = zeros(eltype(sol), nout, size(sol, 2))
     Z[sent, :] .= sol[1:length(sent), :]
