@@ -16,7 +16,7 @@ centers `centers` (points of the canonical frame), the sphere `k` strictly
 inside the sphere `k + 1`:
 ``\\|\\underline{O}_{k+1} - \\underline{O}_k\\| + r_k < r_{k+1}``. `moduli[k]` is the property
 of layer `k`, from the core outward, and `interfaces[k]` the law of the
-interface `k`, as for [`LayeredSphere`](@ref).
+interface `k`, as for [`LayeredSphere`](@ref MeanFieldHomogenization.LayeredSpheres.LayeredSphere).
 
 The fields are series of solid harmonics about the centers, carried from one
 center to the next by their addition theorems
