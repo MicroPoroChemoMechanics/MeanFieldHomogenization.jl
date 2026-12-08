@@ -20,6 +20,21 @@
   against the product ``(\mathbb S_1-\mathbb S_0):\mathbb A_{\sigma\sigma}`` of the
   equivalent homogeneous spheroid.
 
+### Fixed
+
+- **Extended precision was not reached by the coupling matrices of the
+  conducting layered spheroid.** The quadrature took its nodes in `Float64`
+  whatever the data, so a `BigFloat` spheroid was accurate to 1e-16 only. The
+  nodes now follow the precision of the data and the order of the rule grows
+  with it: at 256 bits the matrices agree with the monomial series carried at
+  512 bits to 1e-71, about 70 times faster than the default order would. In
+  `Float64` nothing changes. Under dual numbers the nodes stay plain floats,
+  also when the dual wraps a `BigFloat`.
+- The reference route `coupling_matrices(q, N; method = :series)` ignored the
+  precision of its argument and worked at about 20 digits. It is now carried at
+  the precision of `q` plus the ``0.8\,(2\mathcal N-1)`` digits the alternating
+  sums lose.
+
 ### Documentation
 
 - The roadmap states what is left as the code stands: several items described

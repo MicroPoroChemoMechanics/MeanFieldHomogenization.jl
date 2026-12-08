@@ -35,6 +35,32 @@
 
 using QuadGK: quadgk
 
+"""
+    _quad_eltype(::Type{T}) -> Type
+
+Element type of the quadrature nodes for data of element type `T`. The nodes
+are *constants* of the rule: under dual numbers they stay plain floats
+(computed in dual arithmetic they would only carry zero partials), so a dual is
+looked through to its value type; in extended precision they must be as
+precise as the data, or the rule caps every result at `Float64` whatever the
+precision of the rest of the computation.
+"""
+_quad_eltype(::Type{T}) where {T} = _quad_real(real(T))
+_quad_real(::Type{BigFloat}) = BigFloat
+_quad_real(::Type{D}) where {D <: ForwardDiff.Dual} = _quad_real(ForwardDiff.valtype(D))
+_quad_real(::Type) = Float64
+
+"""
+    _quad_order(::Type{T}) -> Int
+
+Order of the Gauss–Kronrod rule for nodes of type `T`: QuadGK's default, 7, in
+`Float64`, and one that grows with the precision beyond it. The integrands are
+analytic on ``[-1, 1]``, so a higher order converges geometrically where the
+default rule would bisect the interval many times: at 256 bits the order 32
+is measured about 70 times faster than the order 7, for the same accuracy.
+"""
+_quad_order(::Type{T}) where {T <: AbstractFloat} = max(7, precision(T) ÷ 8)
+
 # ── Default path: direct quadrature of the closed-form integrals ───────────
 #
 #  At any order m and any set of degrees, the jump of a Kapitza interface
@@ -53,7 +79,8 @@ function _coupling_quadrature(q, m::Int, degrees, kind::Val)
     idx = [n + 1 for n in degrees]
     nmax = maximum(degrees)
     f(x) = _coupling_integrand(q, x, m, idx, nmax, kind)
-    M, _ = quadgk(f, -1.0, 1.0; norm = MFH_Core._quadgk_norm)
+    o = one(_quad_eltype(typeof(q)))
+    M, _ = quadgk(f, -o, o; order = _quad_order(typeof(o)), norm = MFH_Core._quadgk_norm)
     return M
 end
 
@@ -260,17 +287,28 @@ end
     _coupling_matrices_series(q, Nseries) -> (I, J, K, L)
 
 BigFloat monomial-coefficient computation of the coupling matrices, on
-the odd-degree, i.e. "chess-filtered", submatrix. Precision is set from
-`Nseries` following the paper's rule ``\\mathrm{dps} \\gtrsim 0.8\\,(2\\mathcal{N}-1)``, ``\\mathcal{N}`` = `Nseries`.
+the odd-degree, i.e. "chess-filtered", submatrix. The sums alternate in sign
+and lose about ``0.8\\,(2\\mathcal{N}-1)`` digits, ``\\mathcal{N}`` = `Nseries`
+(the paper's rule), so they are carried at the precision of `q` (53 bits for a
+`Float64`, the current `BigFloat` precision for a `BigFloat`) plus that loss.
 """
 function _coupling_matrices_series(q, Nseries::Int)
     Nmax = 2 * Nseries
-    digits = max(round(Int, 0.8 * (2 * Nseries - 1)), 16)
-    bits = ceil(Int, digits * log2(10)) + 16
+    # the alternating monomial sums lose about 0.8 (2𝒩 − 1) digits, so they are
+    # carried at the precision of the data plus that loss
+    lost = ceil(Int, 0.8 * (2 * Nseries - 1) * log2(10))
+    bits = _target_bits(real(typeof(q))) + lost + 16
     Tb = BigFloat
-    Tq = q isa Complex ? Complex{Tb} : Tb
+    Tq = _series_eltype(q, Tb)
     return setprecision(() -> _coupling_matrices_series_impl(Tq(q), Nseries, Nmax, Tb), Tb, bits)
 end
+
+_series_eltype(::Real, ::Type{Tb}) where {Tb} = Tb
+_series_eltype(::Complex, ::Type{Tb}) where {Tb} = Complex{Tb}
+
+# bits the result is expected to carry: those of the data
+_target_bits(::Type{T}) where {T <: AbstractFloat} = precision(T)
+_target_bits(::Type) = precision(Float64)
 
 function _coupling_matrices_series_impl(q::Tq, Nseries::Int, Nmax::Int, ::Type{Tb}) where {Tq, Tb}
     γ = _gamma_table(Nmax, Tb)

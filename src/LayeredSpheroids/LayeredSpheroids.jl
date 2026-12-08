@@ -38,6 +38,7 @@ module LayeredSpheroids
 
 using LinearAlgebra
 using QuadGK
+import ForwardDiff
 using StaticArrays: SMatrix, SVector
 using TensND
 
