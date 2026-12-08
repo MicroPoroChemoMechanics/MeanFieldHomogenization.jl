@@ -1,5 +1,35 @@
 # Changelog
 
+## v0.33.1 — the stress side of the elastic layered spheroid
+
+### Added
+
+- **The average stress of an elastic `LayeredSpheroid` was refused**, so
+  `flux_gradient_concentration` and `flux_flux_concentration` raised an
+  `ArgumentError`, and so did what reads the stress of a phase: the
+  self-consistent schemes and the per-phase concentration tensors of an RVE
+  could not take an elastic composite spheroid. The average stress is now the sum
+  over the layers, ``\sum_k f_k\,\mathbb C_k:\mathbb A_k``, from the layer
+  strains the module already computes; a spring interface transmits the
+  traction, so its opening adds strain and no stress. It agrees with the stress
+  measured by `FEAxiLayeredSpheroid` on the same body to the tolerance of the
+  strain side (3e-4 prolate, 5e-4 oblate), and reduces to Eshelby's
+  ``\mathbb C_1:\mathbb A`` for one layer. `property_contribution` is unchanged
+  up to rounding: it is now this tensor minus ``\mathbb C_0:\mathbb A``.
+- `inverse_property_contribution` of an elastic `LayeredSpheroid` is tested
+  against the product ``(\mathbb S_1-\mathbb S_0):\mathbb A_{\sigma\sigma}`` of the
+  equivalent homogeneous spheroid.
+
+### Documentation
+
+- The roadmap states what is left as the code stands: several items described
+  pieces that ship (the FEniCSx driver, depth-4 Anderson in the material laws,
+  layers transversely isotropic about the radius, nested coaxial spheroids by
+  finite elements, aging laws through `ViscoLaw(t, t′)`, spring interfaces on
+  the elastic spheroid).
+- The manual of layered inclusions no longer says that the elastic spheroid
+  takes no imperfect interface: it takes springs, not membranes.
+
 ## v0.33.0 — corrections found by reading the sources, repeated work removed, five names retired
 
 A release without a new capability. The sources were read in full against the
