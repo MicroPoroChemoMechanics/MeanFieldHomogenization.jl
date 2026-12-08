@@ -231,6 +231,40 @@ function gradient_gradient_concentration(
 end
 
 """
+    flux_gradient_concentration(s::LayeredSpheroid, C₁, C₀; D, kw...) -> Tens{4,3}
+
+Average stress over an elastic composite spheroid per unit remote strain,
+
+```math
+\\langle\\boldsymbol{\\sigma}\\rangle = \\mathbb{A}_{\\sigma\\varepsilon}:\\boldsymbol{E},
+\\qquad
+\\mathbb{A}_{\\sigma\\varepsilon} = \\sum_k f_k\\,\\mathbb{C}_k : \\mathbb{A}_k ,
+```
+
+the stress of layer ``k`` averaging to ``\\mathbb{C}_k:\\mathbb{A}_k:\\boldsymbol{E}``. A spring interface
+transmits the traction, so its opening adds to the average strain but not to
+the average stress. It is *not* ``\\mathbb{C}_1:\\mathbb{A}``, which the generic method would
+return for a homogeneous inclusion. [`flux_flux_concentration`](@ref) follows
+from it, and [`property_contribution`](@ref) is
+``\\mathbb{A}_{\\sigma\\varepsilon} - \\mathbb{C}_0:\\mathbb{A}``. `C₁` is ignored; `D` as in
+[`gradient_gradient_concentration`](@ref).
+"""
+function flux_gradient_concentration(
+        s::LayeredSpheroid{T, N},
+        ::TensND.AbstractTens{4, 3},
+        C₀::TensND.TensISO{4, 3};
+        D::Int = _default_degrees(s), kw...,
+    ) where {T, N}
+    MFH_Core._bump!(MFH_Core.LAYER_RECURRENCES)
+    return _layer_stress_sum(s, spheroid_layer_strain_concentration(s, C₀; D, kw...))
+end
+
+# ∑ₖ fₖ ℂₖ : 𝔸ₖ, the average stress of the particle per unit remote strain, from
+# the layer strains of `spheroid_layer_strain_concentration`.
+_layer_stress_sum(s::LayeredSpheroid{T, N}, r) where {T, N} =
+    sum(layer_volume_fraction(s, k) * (layer_modulus(s, k) ⊡ r.layers[k]) for k in 1:N)
+
+"""
     property_contribution(s::LayeredSpheroid, C₁, C₀; D, kw...) -> Tens{4,3}
 
 Size-independent **stiffness contribution tensor** of a composite spheroid,
@@ -268,9 +302,5 @@ function MFH_Core.concentration_and_contribution(
     ) where {T, N}
     MFH_Core._bump!(MFH_Core.LAYER_RECURRENCES)
     r = spheroid_layer_strain_concentration(s, C₀; D, kw...)
-    acc = layer_volume_fraction(s, 1) * (layer_modulus(s, 1) ⊡ r.layers[1]) - C₀ ⊡ r.A
-    for k in 2:N
-        acc += layer_volume_fraction(s, k) * (layer_modulus(s, k) ⊡ r.layers[k])
-    end
-    return (r.A, acc)
+    return (r.A, _layer_stress_sum(s, r) - C₀ ⊡ r.A)
 end

@@ -131,7 +131,7 @@ function _no_generic_stress_side(incl, generic::AbstractString, formula::Abstrac
                 "declares `is_homogeneous_inclusion == false`, so there is no " *
                 "single stiffness for which `$formula` holds, and its average " *
                 "stress has to be assembled from the local fields. The type must " *
-                "supply its own method — `LayeredSphere`, `FEExcenteredSphere` " *
+                "supply its own method — `LayeredSphere`, `LayeredSpheroid`, `FEExcenteredSphere` " *
                 "and `FEAxiLayeredSpheroid` do. Returning the generic value here " *
                 "would be wrong by order one, not by a discretization error."
         )

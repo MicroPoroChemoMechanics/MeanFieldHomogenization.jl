@@ -517,3 +517,67 @@ end
     Symbolics.@variables ωs
     @test_throws ArgumentError confocal_layer_radii(ωs, 1.0, (0.3, 0.7))
 end
+
+@testset "the stress side: average stress, compliance contribution" begin
+    # A one-layer spheroid is a homogeneous spheroid, so the generic stress side
+    # of the `Ellipsoid` (ℂ₁ : 𝔸 with Eshelby's 𝔸) is an independent reference
+    # for the layer-by-layer sum, and the literal product (𝕊₁ − 𝕊₀) : 𝔸_σσ one
+    # for the compliance contribution, which the package evaluates as
+    # −𝕊₀ : ℕ : 𝕊₀ instead.
+    C₀, C₁ = _Ce(1.0, 0.6), _Ce(5.0, 3.0)
+    rel(X, Y) = maximum(abs, X .- Y) / maximum(abs, Y)
+    for ω in (2.0, 0.5)
+        s, ell, R = ω > 1 ? (_sph((1.0,), (C₁,), ω), Ellipsoid(ω, 1.0, 1.0), _R) :
+            (LayeredSpheroid((1.0,), (1 / ω,), (C₁,); Nseries = 5), Ellipsoid(1.0, 1.0, ω), Matrix(1.0I, 3, 3))
+        B = rotate4(components(flux_gradient_concentration(s, C₁, C₀)), R)
+        @test rel(B, components(flux_gradient_concentration(ell, C₁, C₀))) < 1.0e-11
+        Bσ = rotate4(components(flux_flux_concentration(s, C₁, C₀)), R)
+        Bσ_ref = flux_flux_concentration(ell, C₁, C₀)
+        @test rel(Bσ, components(Bσ_ref)) < 1.0e-11
+        H = rotate4(components(inverse_property_contribution(s, C₁, C₀)), R)
+        @test rel(H, components((inv(C₁) - inv(C₀)) ⊡ Bσ_ref)) < 1.0e-10
+    end
+
+    # Layered: a shell with the core's moduli is invisible on the stress side
+    # too, which checks the layer fractions and layer strains entering the sum.
+    ω = 1.5
+    one_layer = _sph((1.0,), (C₁,), ω)
+    two_layers = _sph((0.9, 1.0), (C₁, C₁), ω)
+    @test rel(
+        components(flux_gradient_concentration(two_layers, C₁, C₀)),
+        components(flux_gradient_concentration(one_layer, C₁, C₀))
+    ) < 1.0e-10
+
+    # And the three tensors a scheme reads are one consistent set, for a genuine
+    # composite and through a spring interface, whose opening adds strain but
+    # no stress: ℕ = 𝔸_σε − ℂ₀ : 𝔸.
+    for s in (
+            _sph((0.9, 1.0), (C₁, _Ce(0.5, 0.3)), ω),
+            LayeredSpheroid((0.5,), (1.0,), (C₁,); interfaces = (SpringInterface(2.0, 3.0),)),
+        )
+        A = gradient_gradient_concentration(s, C₁, C₀)
+        B = flux_gradient_concentration(s, C₁, C₀)
+        N = property_contribution(s, C₁, C₀)
+        @test rel(components(N), components(B - C₀ ⊡ A)) < 1.0e-12
+        @test rel(components(flux_flux_concentration(s, C₁, C₀)), components(B ⊡ inv(C₀))) < 1.0e-12
+    end
+
+    # The self-consistent scheme reads the average stress of each phase, so it
+    # takes a layered spheroid only through this method: one layer must give
+    # the scheme's answer for the equivalent `Ellipsoid`. The confocal solution
+    # is written in an isotropic matrix, hence the projected reference.
+    function rve(geom)
+        r = RVE()
+        add_phase!(r, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => C₀); fraction = :rest)
+        add_phase!(r, :I, geom, Dict(:C => C₁); fraction = 0.2, symmetrize = IsoSymmetrize())
+        return r
+    end
+    C_sc = rotate4(components(homogenize(rve(_sph((1.0,), (C₁,), 2.0)), SelfConsistent(), :C)), _R)
+    @test rel(C_sc, components(homogenize(rve(Ellipsoid(2.0, 1.0, 1.0)), SelfConsistent(), :C))) < 1.0e-9
+
+    # Derivative with respect to a modulus of the core, against the same
+    # derivative through Eshelby's closed form.
+    b33(κ) = components(flux_gradient_concentration(_sph((1.0,), (_Ce(κ, 3.0),), 2.0), C₁, C₀))[3, 3, 3, 3]
+    b11(κ) = components(flux_gradient_concentration(Ellipsoid(2.0, 1.0, 1.0), _Ce(κ, 3.0), C₀))[1, 1, 1, 1]
+    @test ForwardDiff.derivative(b33, 5.0) ≈ ForwardDiff.derivative(b11, 5.0) rtol = 1.0e-9
+end

@@ -732,12 +732,24 @@ do not cancel: they leave the opening ``[\![\underline u]\!]`` of the spring, an
 the moment taken on the side of the matrix of the outer surface counts all the
 openings, which is the convention of the package for a particle with
 imperfect interfaces. A **single layer's** average is the difference of the two
-moments on its own boundaries, and the stiffness contribution tensor follows
-from the average stress of the layers and the average strain of the whole
-particle,
+moments on its own boundaries.
+
+The stress has no such term. The particle is the union of its layers, and an
+interface has no volume, so the average stress is that of the layers,
+``\langle\boldsymbol\sigma\rangle = \mathbb A_{\sigma\varepsilon}:\boldsymbol E`` with
 
 ```math
-\mathbb N_C = \sum_k f_k\,\mathbb C_k:\mathbb A_k - \mathbb C_0:\mathbb A ,
+\mathbb A_{\sigma\varepsilon} = \sum_k f_k\,\mathbb C_k:\mathbb A_k ,
+```
+
+whether the interfaces are perfect or springs. It is the tensor the
+self-consistent schemes read, and not ``\mathbb C_1:\mathbb A`` for any single
+``\mathbb C_1``. The stiffness contribution tensor follows from it and from the
+average strain of the whole particle,
+
+```math
+\mathbb N_C = \mathbb A_{\sigma\varepsilon} - \mathbb C_0:\mathbb A
+  = \sum_k f_k\,\mathbb C_k:\mathbb A_k - \mathbb C_0:\mathbb A ,
 ```
 
 which reduces to ``\sum_k f_k\,(\mathbb C_k - \mathbb C_0):\mathbb A_k`` with perfect
@@ -881,7 +893,7 @@ runs into. Both relations, checked:
 
 ## 12. What is left to implement
 
-Not cases II and III — they are in. What is left is smaller:
+Two pieces are left:
 
 - **Pointwise fields.** The solver returns the harmonic amplitudes, so
   ``\underline u``, ``\boldsymbol\varepsilon`` and ``\boldsymbol\sigma`` at a
@@ -890,8 +902,6 @@ Not cases II and III — they are in. What is left is smaller:
 - **An arbitrary axis.** The elementary problems are written about
   ``\underline e_3``; a spheroid tilted in the global frame needs the result
   rotated, which the solver does not yet do for you.
-- **A stiffness rather than a strain concentration.** `property_contribution`
-  is assembled layer by layer; the compliance-side twin is not written.
 
 [The roadmap](@ref dev-elastic-spheroid) carries the numerical traps that apply
 throughout.
