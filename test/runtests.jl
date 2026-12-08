@@ -111,7 +111,11 @@ const TEST_PARTS = Dict(
     # the quasi-elastic and finite-element files, `affine-laws` took 50 to 80
     # minutes and `material-laws` 29 to 30: those three files went back.
     "affine-laws" => ("AffineLaws",),
-    "schemes" => ("Schemes", "Assemblies", "CustomInclusions"),
+    "schemes" => ("Schemes", "CustomInclusions"),
+    # Its own part since 0.34.0: the multipole expansion on every particle
+    # shape, mostly compilation, took `schemes` from 40 to 50 minutes to 86 and
+    # past the 90-minute timeout on the minimum Julia version.
+    "assemblies" => ("Assemblies",),
     # Its own part since 0.25.0: mostly compilation, half of `schemes`, which a slow
     # runner took past the timeout on the prerelease of Julia.
     "polycrystals" => ("Polycrystals",),
