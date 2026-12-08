@@ -116,7 +116,8 @@ const TEST_PARTS = Dict(
     # runner took past the timeout on the prerelease of Julia.
     "polycrystals" => ("Polycrystals",),
     "patterns" => (
-        "LayeredSpheres", "LayeredCylinders", "Laminates", "LayeredSpheroids", "LayeredEllipsoids", "Superspheres",
+        "LayeredSpheres", "LayeredCylinders", "Laminates", "LayeredSpheroids", "ExcenteredSpheres", "LayeredEllipsoids",
+        "Superspheres",
         "FiniteElementInclusions", "GaussianApproximation",
     ),
     "visco-neural" => ("Viscoelasticity", "NeuralInclusions"),
@@ -425,6 +426,10 @@ end
     rungroup("LayeredEllipsoids") && @testset "LayeredEllipsoids" begin
         include("LayeredEllipsoids/test_layered_ellipsoid.jl")
         HAS_SYMBOLIC_BACKENDS && include("LayeredEllipsoids/test_layered_ellipsoid_symbolic.jl")
+    end
+
+    rungroup("ExcenteredSpheres") && @testset "ExcenteredSpheres" begin
+        include("ExcenteredSpheres/test_excentered_conduction.jl")
     end
 
     rungroup("LayeredSpheroids") && @testset "LayeredSpheroids" begin

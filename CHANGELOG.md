@@ -16,6 +16,23 @@
   strain side (3e-4 prolate, 5e-4 oblate), and reduces to Eshelby's
   ``\mathbb C_1:\mathbb A`` for one layer. `property_contribution` is unchanged
   up to rounding: it is now this tensor minus ``\mathbb C_0:\mathbb A``.
+- **`ExcenteredSphere`: nested spheres that do not share a center, in
+  conduction.** A core off the center of its coating, and more generally `N`
+  spheres each strictly inside the next, with isotropic layers and the
+  interfaces of the layered sphere (Kapitza resistance, surface conductance).
+  The temperature of each layer is a series of solid harmonics about the
+  centers of the two spheres that bound it; each interface, diagonal in the
+  harmonics about its own center, is reached by the two addition theorems that
+  TensND 0.20.1 adds (regular to regular, a finite sum, and decaying to
+  decaying). The schemes read the average gradient and the average flux of the
+  particle from the dipole of its far field. The error decreases geometrically
+  with the truncation degree `nmax`: 6e-11 at the default of 12 for a core
+  moved by 0.4 in a coating of radius 1. With equal centers the result is that
+  of `LayeredSphere` to rounding; with one conductivity it is the homogeneous
+  sphere wherever the inner spheres sit; the fields rebuilt from their series
+  satisfy the interface conditions point by point. Radii, centers,
+  conductivities and interface parameters accept nested dual numbers and
+  `BigFloat`.
 - **Membrane interfaces on the elastic `LayeredSpheroid`.** A
   `MembraneInterface(κs, μs)`, which the elastic solve refused, is now taken on
   any interface of a confocal spheroid, alone or with springs. The displacement

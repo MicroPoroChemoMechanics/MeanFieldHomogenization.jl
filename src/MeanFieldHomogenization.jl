@@ -96,6 +96,7 @@ include("Conductivity/Conductivity.jl")
 include("Interactions/Interactions.jl")
 include("LayeredSpheres/LayeredSpheres.jl")
 include("LayeredSpheroids/LayeredSpheroids.jl")
+include("ExcenteredSpheres/ExcenteredSpheres.jl")
 include("LayeredEllipsoids/LayeredEllipsoids.jl")
 include("LayeredCylinders/LayeredCylinders.jl")
 include("Schemes/Schemes.jl")
@@ -125,6 +126,7 @@ using .Conductivity
 using .Interactions
 using .LayeredSpheres
 using .LayeredSpheroids
+using .ExcenteredSpheres
 using .LayeredEllipsoids
 using .LayeredCylinders
 using .Schemes
@@ -337,6 +339,8 @@ export cylinder_gradient_average, cylinder_flux_average,
 
 # ── LayeredSpheroid (Barthélémy-Bignonnet confocal spheroid, conduction and elasticity)
 export LayeredSpheroid, layered_spheroid_from_fractions, confocal_layer_radii
+# ── ExcenteredSphere (nested spheres of different centers, series of solid harmonics)
+export ExcenteredSphere, excentered_dipole, excentered_conduction_solve
 # ── LayeredEllipsoid (confocal ellipsoid of three unequal axes, conduction)
 export LayeredEllipsoid, layered_ellipsoid_from_fractions
 export layer_q, layer_semiaxes, outer_semiaxes

@@ -25,16 +25,17 @@ scheme needs — the family enters through
 [level B](@ref man-custom-inclusions), supplying both concentration tensors
 directly.
 
-Four families are shipped, and they share their whole surface:
+Five families are shipped, and they share their whole surface:
 
 | Type | Geometry | Layers | Physics |
 |:--|:--|:--|:--|
 | [`LayeredSphere`](@ref MeanFieldHomogenization.LayeredSpheres.LayeredSphere) | concentric spheres | isotropic or transversely isotropic about the radius, uniform or graded | elasticity, conduction, aging viscoelasticity |
+| [`ExcenteredSphere`](@ref MeanFieldHomogenization.ExcenteredSpheres.ExcenteredSphere) | nested spheres of different centers | isotropic | conduction |
 | [`LayeredCylinder`](@ref MeanFieldHomogenization.LayeredCylinders.LayeredCylinder) | coaxial infinite cylinders | isotropic, transversely isotropic about the axis or about the radius, uniform or graded | elasticity, conduction, aging viscoelasticity |
 | [`LayeredSpheroid`](@ref MeanFieldHomogenization.LayeredSpheroids.LayeredSpheroid) | **confocal** spheroids | isotropic | elasticity and conduction |
 | [`LayeredEllipsoid`](@ref MeanFieldHomogenization.LayeredEllipsoids.LayeredEllipsoid) | **confocal** ellipsoids of three unequal axes | isotropic | conduction |
 
-The general syntax comes first below; the four geometries, and what is
+The general syntax comes first below; the five geometries, and what is
 specific to each, come after.
 
 ## The general syntax
@@ -273,7 +274,7 @@ fiber = LayeredCylinder((0.8, 1.0), (carbon, iso_stiffness(4.0, 1.5)))
 hill_moduli(best_fit_ti(property_contribution(fiber, iso_stiffness(3.0, 1.2)), ez))
 ```
 
-## The four geometries
+## The five geometries
 
 ### Concentric spheres
 
@@ -377,6 +378,39 @@ fields are not available with them. An elastic zone whose bulk and shear
 moduli are functions of the radius, with a spring and a membrane at chosen
 radii, is worked through in
 [Graded isotropic layers with interfaces at given radii](@ref tut-graded-layers-interfaces).
+
+### [Spheres that do not share a center](@id man-excentered-sphere)
+
+[`ExcenteredSphere`](@ref MeanFieldHomogenization.ExcenteredSpheres.ExcenteredSphere)
+takes one more tuple than the layered sphere, the centers of its interfaces,
+each sphere strictly inside the next. A core of radius 0.5 moved by 0.3 along
+``\underline e_3`` inside a coating of radius 1, behind a Kapitza resistance:
+
+```@example manlayered_excentered
+using MeanFieldHomogenization, TensND
+core, coating, K₀ = TensISO{3}(10.0), TensISO{3}(2.0), TensISO{3}(1.0)
+off = ExcenteredSphere((0.5, 1.0), ((0.0, 0.0, 0.3), (0.0, 0.0, 0.0)), (core, coating);
+    interfaces = (KapitzaInterface(0.1), PerfectInterface{Float64}()))
+canonical_components(property_contribution(off, core, K₀))
+```
+
+The tensors are no longer isotropic: the line of the centers is an axis of the
+particle. It enters the schemes as the other families do:
+
+```@example manlayered_excentered
+rve = RVE()
+add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:K => K₀); fraction = :rest)
+add_phase!(rve, :grains, off, Dict(:K => core); fraction = 0.3)
+canonical_components(homogenize(rve, MoriTanaka(), :K))
+```
+
+The solution is a series of solid harmonics about the successive centers,
+truncated at the degree `nmax` (12 by default), which every function above
+takes as a keyword. The error decreases geometrically with it, and more slowly
+as two spheres come close
+([Excentered sphere, section 5](@ref th-excentered-sphere)). The layers are
+isotropic and the problem is conduction; with equal centers, use
+`LayeredSphere`, whose solution is closed.
 
 ### [Coaxial cylinders](@id man-layered-cylinders)
 

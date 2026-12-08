@@ -66,6 +66,45 @@ function layered_sphere()
 end
 
 """
+    excentered_sphere()
+
+Nested spheres that do not share a center: the layer ``k`` between the spheres
+``k-1`` and ``k``, a point of the interface ``k`` seen from the two centers, and
+the sphere about ``O_k`` through ``O_{k-1}``, outside which the decaying
+harmonics about ``O_{k-1}`` expand on those about ``O_k``.
+"""
+function excentered_sphere()
+    return sheet("geometry/excentered_sphere", 640, 420) do
+        unbounded_box(Point(320, 225), 600, 370; label_tensor = "k_0")
+        o₂, o₁ = Point(270, 228), Point(318, 204)
+        r₂, r₁ = 150.0, 62.0
+        disk(o₂, r₂; fill = tint(BLUE, 0.72), stroke = INK, lw = 1.4)
+        disk(o₁, r₁; fill = tint(BLUE, 0.3), stroke = INK, lw = 1.4)
+        # outside this sphere the harmonics about O₁ are carried to O₂
+        disk(o₂, distance(o₁, o₂); fill = nothing, stroke = MUTED, lw = 1.2, dash = [5, 4])
+        # a point of the outer interface, seen from the two centers
+        x = o₂ + r₂ * Point(cos(1.107), sin(1.107))
+        arrow_ab(o₂, x; color = VECTOR, lw = 1.6)
+        arrow_ab(o₁, x; color = RED, lw = 1.6)
+        arrow_ab(o₁, o₂; color = INK, lw = 1.6)
+        for o in (o₁, o₂, x)
+            @layer (setcolor(INK); circle(o, 3, :fill))
+        end
+        label(m("O_1"), o₁ + Point(16, -10); size = 17, color = "#ffffff")
+        label(m("O_2"), o₂ + Point(-20, 4); size = 17)
+        label(m("underline(x)"), x + Point(12, 14); size = 17)
+        label(m("underline(r)"), (o₂ + x) / 2 + Point(-16, 6); size = 17, color = VECTOR)
+        label(m("underline(r) + underline(R)"), (o₁ + x) / 2 + Point(40, 22); size = 16, color = RED)
+        label(m("underline(R)"), (o₁ + o₂) / 2 + Point(-6, -14); size = 16, color = "#ffffff")
+        label(m("k_1"), o₁ + Point(30, 26); size = 18, color = "#ffffff")
+        label(m("k_2"), o₂ + Point(-92, -30); size = 18)
+        label(m("r_1"), o₁ + Point(0, -74); size = 16)
+        label(m("r_2"), o₂ + Point(-124, -112); size = 16)
+        remote_loading(Point(560, 60), "underline(G)"; len = 30)
+    end
+end
+
+"""
 The n-layer cylinder: its section (left), with the radii and the interfaces,
 and a cut along its axis (right), the layers running to infinity along e₃.
 """
@@ -392,6 +431,7 @@ function arc_crack()
 end
 
 geometry_figures() = (
-    eshelby_inclusion(), eshelby_inhomogeneity(), layered_sphere(), layered_cylinder(), layered_ellipsoid(),
+    eshelby_inclusion(), eshelby_inhomogeneity(), layered_sphere(), excentered_sphere(), layered_cylinder(),
+    layered_ellipsoid(),
     levin_prestress(), levin_free_strain(), annular_crack(), arc_crack(),
 )

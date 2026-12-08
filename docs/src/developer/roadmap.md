@@ -23,12 +23,14 @@ package already does is described in the [manual](@ref man-index) and the
 - **Multi-layer extensions.** Layers of a sphere transversely isotropic about
   the radius ship ([theory](@ref th-layered-sphere-radial)); a layer of general
   anisotropy with fixed axes does not have the symmetry of the sphere and is
-  refused. Open: such layers, and a series solution of the excentered sphere,
-  which only the finite-element [`FEExcenteredSphere`](@ref) reaches. No closed
-  form exists, but the problem is exact up to truncation, as for the confocal
-  spheroid: the core and the envelope are two coordinate surfaces of
-  bispherical coordinates, in which Laplace's equation separates, and the
-  solid harmonics about the two centers can be re-expanded into one another.
+  refused. Spheres that do not share a center ship in conduction
+  ([`ExcenteredSphere`](@ref), a series of solid harmonics about the successive
+  centers, [theory](@ref th-excentered-sphere)). Open: layers of general
+  anisotropy; the excentered sphere in elasticity, by the same series on the
+  solutions of the Lamé equation, which only the finite-element
+  [`FEExcenteredSphere`](@ref) reaches today; and its pointwise fields, the
+  coefficients of every layer being already returned by
+  [`excentered_conduction_solve`](@ref).
 - **Laminate extensions:** viscoelastic *interface* laws (the interface types
   carry `Number` fields, so an aging interface needs a different carrier).
 - `PairwiseDistribution` envelope [willis1982](@cite) for the PCW scheme.
