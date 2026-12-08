@@ -145,7 +145,7 @@ function _mem_elastic_spheroid(crack::Cracks.EllipticCrack, name::Symbol, κ₀,
             n = n,
         ) for (ξ, n) in ((SVector(0.0, pk, 0.0), SVector(0.0, 0.0, sign(pk))) for pk in p)
     ]
-    Z = _mem_orderwise_response(rows, w, a / TensND.primal(μ₀), (false, false), nmax)
+    Z = _mem_orderwise_response(rows, w, a / μ₀, (false, false), nmax)
     K = nmax + _MEM_ELASTIC_EXTRA
     lip, coords = _mem_lip_points(a, nmax)
     return _mem_elastic_shaped(
