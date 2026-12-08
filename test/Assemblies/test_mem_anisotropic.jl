@@ -92,6 +92,17 @@ end
         _man_K(_man_one(TensISO{3}(1.0), Ellipsoid(1.0, 1.0, 0.5), P, Ellipsoid(2.0, 2.0, 1.0)), MultipoleExpansion(; nmax = 2))[1, 2]
     end
     @test ForwardDiff.derivative(k, 5.0) ≈ (k(5.0 + h) - k(5.0 - h)) / 2h rtol = 1.0e-6
+    # with respect to a semi-axis of an anisotropic ellipsoid in a domain of its
+    # shape, and to the conductivity of the matrix around it: Mori-Tanaka,
+    # differentiated itself
+    P = Tens(Q * Diagonal([5.0, 2.0, 8.0]) * transpose(Q))
+    for i in (1, 3)
+        semi(x) = ntuple(j -> (1.5, 1.0, 0.5)[j] + (i == j) * x, 3)
+        own(scheme, x) = _man_K(_man_one(TensISO{3}(1.0), Ellipsoid(semi(x)...), P, Ellipsoid((2 .* semi(x))...)), scheme)
+        @test ForwardDiff.derivative(x -> own(MultipoleExpansion(; nmax = 2), x), 0.0) ≈ ForwardDiff.derivative(x -> own(MoriTanaka(), x), 0.0) rtol = 1.0e-10
+    end
+    around(scheme, k₀) = _man_K(_man_one(TensISO{3}(k₀), Ellipsoid(1.5, 1.0, 0.5), P, Ellipsoid(3.0, 2.0, 1.0)), scheme)
+    @test ForwardDiff.derivative(k₀ -> around(MultipoleExpansion(; nmax = 2), k₀), 1.0) ≈ ForwardDiff.derivative(k₀ -> around(MoriTanaka(), k₀), 1.0) rtol = 1.0e-11
     # with respect to a position in an anisotropic matrix, two anisotropic spheres
     kz(z) = begin
         asm = ParticleAssembly(; boundary = MixedBC(8.0))

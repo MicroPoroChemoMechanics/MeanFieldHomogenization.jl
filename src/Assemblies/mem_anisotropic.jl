@@ -93,7 +93,11 @@ _mem_mapped_shape(geom, L::Diagonal, name::Symbol) = throw(
 # ─── The response of an anisotropic particle ─────────────────────────────────
 
 # Tag of the derivatives of the decaying harmonics along the surface normal.
+# The point is seeded last, around whatever derivative the geometry carries:
+# its tag comes after every other one.
 struct _MemSurfaceTag end
+ForwardDiff.:≺(::Type{<:ForwardDiff.Tag}, ::Type{_MemSurfaceTag}) = true
+ForwardDiff.:≺(::Type{_MemSurfaceTag}, ::Type{<:ForwardDiff.Tag}) = false
 
 # The data `d` of the particle with its response replaced by that of the
 # perfectly bonded conductivity K₁ (canonical matrix in the frame of `d`), the
@@ -103,12 +107,15 @@ function _mem_anisotropic(d, K₁::AbstractMatrix, k₀, nmax::Int)
     a = _mem_semi_axes(d)
     Λ = cholesky(Symmetric(K₁)).L
     npts = size(d.surface, 2)
-    C = Complex{promote_type(eltype(K₁), typeof(k₀))}
+    # the number type of the surface: that of the geometry, which may carry a
+    # derivative as the conductivities do
+    R = eltype(d.surface)
+    C = Complex{promote_type(eltype(K₁), typeof(k₀), R)}
     # values and derivatives along 𝐁 x of the incoming y, outgoing F and inner g
-    y, ∂y = zeros(ComplexF64, npts, nb), zeros(ComplexF64, npts, nb)
-    F, ∂F = zeros(ComplexF64, npts, nb), zeros(ComplexF64, npts, nb)
+    y, ∂y = zeros(Complex{R}, npts, nb), zeros(Complex{R}, npts, nb)
+    F, ∂F = zeros(Complex{R}, npts, nb), zeros(Complex{R}, npts, nb)
     g, ∂g = zeros(C, npts, nb), zeros(C, npts, nb)
-    buffer = Vector{Complex{ForwardDiff.Dual{_MemSurfaceTag, Float64, 3}}}(undef, nb)
+    buffer = Vector{Complex{ForwardDiff.Dual{_MemSurfaceTag, R, 3}}}(undef, nb)
     for col in 1:npts
         x = SVector{3}(view(d.surface, :, col))
         n = x ./ SVector{3}(a .^ 2)
@@ -135,8 +142,8 @@ function _mem_anisotropic(d, K₁::AbstractMatrix, k₀, nmax::Int)
 end
 
 # A point seeded with the three unit directions.
-_mem_seeded(x::SVector{3, Float64}) = SVector{3}(
-    ntuple(i -> ForwardDiff.Dual{_MemSurfaceTag}(x[i], ntuple(j -> Float64(i == j), Val(3))), Val(3))
+_mem_seeded(x::SVector{3, R}) where {R} = SVector{3}(
+    ntuple(i -> ForwardDiff.Dual{_MemSurfaceTag}(x[i], ntuple(j -> R(i == j), Val(3))), Val(3))
 )
 
 # The value of a complex dual and its derivative along n.

@@ -51,22 +51,24 @@ end
 #   Π        what the particle reads at the points `surface` (3 rows per
 #            point) → received â: the displacements, or for a crack the
 #            tractions on its plane (`_MemNormalTraction`).
-struct _MemElasticShaped{C, T, S, D <: Union{_MemValues, _MemNormalTraction}}
+# G is the number type of the geometry (R and the points of the surface),
+# which may carry a derivative.
+struct _MemElasticShaped{C, T, S, D <: Union{_MemValues, _MemNormalTraction}, G}
     shape::S
-    R::Float64
+    R::G
     K::Int
     ν₀::T
     Ẑ::Matrix{C}
     W::Matrix{C}
     Π::Matrix{C}
-    surface::Matrix{Float64}
+    surface::Matrix{G}
     reading::D
 end
 
 _mem_sent_degree(d::_MemElasticShaped, nmax::Int) = d.K
 _mem_focal(d::_MemElasticShaped) = _mem_focal(d.shape)
-_mem_convert(d::_MemElasticShaped{<:Any, T, S, D}, ::Type{C}) where {C, T, S, D} =
-    _MemElasticShaped{C, T, S, D}(d.shape, d.R, d.K, d.ν₀, d.Ẑ, d.W, d.Π, d.surface, d.reading)
+_mem_convert(d::_MemElasticShaped{<:Any, T, S, D, G}, ::Type{C}) where {C, T, S, D, G} =
+    _MemElasticShaped{C, T, S, D, G}(d.shape, d.R, d.K, d.ν₀, d.Ẑ, d.W, d.Π, d.surface, d.reading)
 
 # The data from the natural response Z (received a → emitted coefficients) and
 # the spherical form μ of the emitted solutions (emitted → sent b, degree ≤ K).
@@ -75,7 +77,8 @@ function _mem_elastic_shaped(shape, Z, μ, R, K::Int, ν₀, surface, weights, n
     Ẑ = _mem_sent_scales(R, K) .* (μ * W)
     Π = _mem_near_projection(reading, surface, weights, R, ν₀, nmax)
     C = promote_type(eltype(Ẑ), eltype(W), eltype(Π))
-    return _MemElasticShaped{C, typeof(ν₀), typeof(shape), typeof(reading)}(shape, R, K, ν₀, Ẑ, W, Π, surface, reading)
+    G = promote_type(typeof(R), eltype(surface))
+    return _MemElasticShaped{C, typeof(ν₀), typeof(shape), typeof(reading), G}(shape, R, K, ν₀, Ẑ, W, Π, surface, reading)
 end
 
 # ─── Spherical solutions ─────────────────────────────────────────────────────

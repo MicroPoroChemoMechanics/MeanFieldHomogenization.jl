@@ -27,6 +27,19 @@
 #  The ellipsoids of an assembly share their orientation; the problem is
 #  solved in the frame of their axes, ordered by decreasing semi-axis, and the
 #  effective conductivity is turned back to the frame of the assembly.
+#
+#  NUMBER TYPES. The semi-axes may be `ForwardDiff.Dual` numbers, as the
+#  conductivities, the interface and the centers: the Lamé functions of
+#  TensND follow the type of the chart, the quadratures take their points in
+#  the floating-point type under the data and every decision (ordering of the
+#  semi-axes, near or far form) reads the values. In extended precision one
+#  perfectly bonded ellipsoid of isotropic conductivity in a finite domain is
+#  solved to the rounding of its type: its response holds the Lamé functions
+#  alone, whose quadrature grows with the precision (`_mem_lame_nodes`). What
+#  reads the surface rule (a Kapitza interface, an anisotropic conductivity)
+#  or a translation (several ellipsoids, a periodic cell) stays at the
+#  rounding of `Float64` and is refused there (`_mem_surface_precision`,
+#  `_mem_check_precision`).
 # =============================================================================
 
 # Degrees of the spherical harmonics beyond `nmax` in the far translation of
@@ -34,67 +47,96 @@
 # below the rounding at the threshold `_MEM_NEAR` for this many degrees.
 const _MEM_ELLIPSOID_EXTRA = 30
 
-# The geometry of an ellipsoid of semi-axes a₁ > a₂ > a₃: its semi-axes, its
-# ellipsoidal chart (h₂² = a₁² − a₃², h₃² = a₁² − a₂²) and h₁² = h₂² − h₃². The
-# Lamé functions are built on eigenvalues compared with one another: plain
-# numbers.
-struct _MemEllipsoidGeometry
-    a::NTuple{3, Float64}
-    chart::TensND.EllipsoidalChart{Float64}
-    h1::Float64
-    h2::Float64
-    h3::Float64
-end
-function _mem_ellipsoid_geometry(a₁::Real, a₂::Real, a₃::Real)
-    a₁ > a₂ > a₃ > 0 || throw(
-        ArgumentError("MultipoleExpansion: the semi-axes of an ellipsoid satisfy a₁ > a₂ > a₃ > 0, got ($a₁, $a₂, $a₃)")
-    )
-    a = Float64.((a₁, a₂, a₃))
-    h₂, h₃ = sqrt(a[1]^2 - a[3]^2), sqrt(a[1]^2 - a[2]^2)
-    return _MemEllipsoidGeometry(a, TensND.EllipsoidalChart(h₂, h₃), sqrt(h₂^2 - h₃^2), h₂, h₃)
+# The Gauss–Legendre rule on [0, 1] of the Lamé functions of the second kind
+# up to the degree nmax, in the floating-point type P under the geometry type
+# T: nmax + 24 points reach the rounding of `Float64`, and the 24 grow in
+# proportion of the precision beyond, as the digits gained on an analytic
+# integrand do (the default rule of `lame_second_kind`).
+function _mem_lame_nodes(::Type{T}, nmax::Int) where {T}
+    P = LayeredSpheroids._quad_eltype(T)
+    return LayeredSpheroids.QuadGK.gauss(P, nmax + cld(24 * precision(P), precision(Float64)), zero(P), one(P))
 end
 
-struct _MemEllipsoid{C, R}
-    g::_MemEllipsoidGeometry
-    lame::Vector{TensND.LameFunction{Float64}}   # by unknown index
+# The surface rule of an ellipsoid (`_mem_ellipsoid_projection`) integrates
+# functions that are not polynomials with a number of points that reaches the
+# rounding of `Float64`: what reads it is refused in extended precision.
+_mem_surface_precision(::Type{T}, what::String) where {T} = LayeredSpheroids._quad_eltype(T) === Float64 || throw(
+    ArgumentError(
+        "MultipoleExpansion: $(what) is integrated on the surface of the ellipsoid at the " *
+            "precision of Float64; got numbers of type $(real(T)) (a perfectly bonded ellipsoid " *
+            "of isotropic conductivity is solved at their precision)"
+    )
+)
+
+# The geometry of an ellipsoid of semi-axes a₁ > a₂ > a₃ in their number type
+# T: its semi-axes, its ellipsoidal chart (h₂² = a₁² − a₃², h₃² = a₁² − a₂²)
+# and h₁² = h₂² − h₃².
+struct _MemEllipsoidGeometry{T}
+    a::NTuple{3, T}
+    chart::TensND.EllipsoidalChart{T}
+    h1::T
+    h2::T
+    h3::T
+end
+function _mem_ellipsoid_geometry(a₁::Real, a₂::Real, a₃::Real)
+    # an order between values: dual numbers of equal values would be ordered by
+    # their derivatives, and two semi-axes equal in value make a spheroid,
+    # whose harmonics are not those of this file
+    TensND.primal(a₁) > TensND.primal(a₂) > TensND.primal(a₃) > 0 || throw(
+        ArgumentError("MultipoleExpansion: the semi-axes of an ellipsoid satisfy a₁ > a₂ > a₃ > 0, got ($a₁, $a₂, $a₃)")
+    )
+    # the precision of `Float64` at the least: an integer or a `Float32` is taken there
+    T = promote_type(Float64, typeof(a₁), typeof(a₂), typeof(a₃))
+    a = (T(a₁), T(a₂), T(a₃))
+    h₂, h₃ = sqrt(a[1]^2 - a[3]^2), sqrt(a[1]^2 - a[2]^2)
+    return _MemEllipsoidGeometry{T}(a, TensND.EllipsoidalChart(h₂, h₃), sqrt(h₂^2 - h₃^2), h₂, h₃)
+end
+
+# Everything the expansion needs of one ellipsoid: C the element type of its
+# response, R its real type, T the number type of its geometry and P the
+# floating-point type under it.
+struct _MemEllipsoid{C, R, T, P}
+    g::_MemEllipsoidGeometry{T}
+    lame::Vector{TensND.LameFunction{T}}   # by unknown index
     scales::Vector{R}
     Z::Matrix{C}
     Π::Matrix{C}
     surface::Matrix{R}
     dipole::Matrix{C}
     gradient::Matrix{C}
-    nodes::Tuple{Vector{Float64}, Vector{Float64}}   # quadrature of the Lamé functions of the second kind
+    nodes::Tuple{Vector{P}, Vector{P}}   # quadrature of the Lamé functions of the second kind
     μ::Matrix{C}        # 𝔽 → spherical Y, rows by spherical index (empty without far pairs)
     ν::Matrix{C}        # spherical y → 𝔼 (empty without far pairs)
 end
 
-_mem_focal(d::_MemEllipsoid) = d.g.h2
-_mem_convert(d::_MemEllipsoid, ::Type{C}) where {C} = _MemEllipsoid{C, real(C)}(
+# a threshold on distances, compared: a value
+_mem_focal(d::_MemEllipsoid) = TensND.primal(d.g.h2)
+_mem_convert(d::_MemEllipsoid{<:Any, <:Any, T, P}, ::Type{C}) where {C, T, P} = _MemEllipsoid{C, real(C), T, P}(
     d.g, d.lame, d.scales, d.Z, d.Π, d.surface, d.dipole, d.gradient, d.nodes, d.μ, d.ν
 )
 
 # The semi-axes of an aligned ellipsoid and the permutation of the canonical
 # axes that orders them, a₁ along the first axis of the frame.
 function _mem_ellipsoid_axes(geom::Elasticity.Ellipsoid{3}, name::Symbol)
-    # the Lamé functions are built on eigenvalues and on the roots of a cubic,
-    # compared with one another, by a LAPACK decomposition: the semi-axes are
-    # machine numbers, which neither carry a derivative nor exceed 16 digits
-    eltype(geom.semi_axes) <: Base.IEEEFloat || throw(
+    # the semi-axes are ordered and the Lamé functions built on eigenvalues
+    # sorted by value: numbers, with or without derivatives, not symbols
+    TensND.is_hard_numeric(eltype(geom.semi_axes)) || throw(
         ArgumentError(
             "MultipoleExpansion: the semi-axes of the ellipsoid :$(name) are " *
-                "$(eltype(geom.semi_axes)); an ellipsoid of three different semi-axes takes machine " *
-                "floating-point numbers (the positions and the conductivities may carry derivatives)"
+                "$(eltype(geom.semi_axes)); an ellipsoid of three different semi-axes takes numbers " *
+                "(floating-point ones of any precision, or ForwardDiff duals), which are compared"
         )
     )
-    A = TensND.primal.(Array(TensND.canonical_components(MFH_Core.shape_tensor(geom))))
-    iszero(A[1, 2]) && iszero(A[1, 3]) && iszero(A[2, 3]) || throw(
+    A = Array(TensND.canonical_components(MFH_Core.shape_tensor(geom)))
+    all(iszero ∘ TensND.primal, (A[1, 2], A[1, 3], A[2, 3])) || throw(
         ArgumentError(
             "MultipoleExpansion: the ellipsoid :$(name) is not aligned with the axes of the " *
                 "assembly; the ellipsoids of an assembly are aligned with e₁, e₂, e₃"
         )
     )
     d = (A[1, 1], A[2, 2], A[3, 3])
-    order = sortperm(collect(d); rev = true)
+    # ordered by value, the semi-axes keeping their derivatives
+    order = sortperm(collect(TensND.primal.(d)); rev = true)
     return d[order], Tuple(order)
 end
 
@@ -105,16 +147,17 @@ _mem_ellipsoid_axes(ie::InterfacedEllipsoid, name::Symbol) = _mem_ellipsoid_axes
 
 function _mem_ellipsoid_data(semi, k̃, nmax::Int, far::Bool, interface = LayeredSpheres.PerfectInterface{Float64}(), k₁ = k̃)
     g = _mem_ellipsoid_geometry(semi...)
+    Tg = eltype(g.a)
     nb = _mem_block(nmax)
     a₁ = g.a[1]
-    # the interface parameter may carry a derivative of its own
-    T = promote_type(typeof(k̃), typeof(k₁), eltype(interface))
+    # the semi-axes, the conductivities and the interface parameter may each
+    # carry a derivative of their own
+    T = promote_type(Tg, typeof(k̃), typeof(k₁), eltype(interface))
     C = Complex{T}
-    lame = Vector{TensND.LameFunction{Float64}}(undef, nb)
-    E₀ = zeros(nb)
+    lame = Vector{TensND.LameFunction{Tg}}(undef, nb)
+    E₀, dE, F₀, dF = zeros(Tg, nb), zeros(Tg, nb), zeros(Tg, nb), zeros(Tg, nb)
     Z = zeros(C, nb, nb)
-    dE, F₀, dF = zeros(nb), zeros(nb), zeros(nb)
-    nodes = LayeredSpheroids.QuadGK.gauss(nmax + 24, 0.0, 1.0)
+    nodes = _mem_lame_nodes(Tg, nmax)
     for n in 1:nmax, (j, E) in enumerate(lame_functions(g.chart, n))
         i = _mem_index(n, j - n - 1)
         lame[i] = E
@@ -132,28 +175,30 @@ function _mem_ellipsoid_data(semi, k̃, nmax::Int, far::Bool, interface = Layere
         D[j, i] = factor
         G[i, j] = 1 / factor
     end
-    μ, ν = far ? _mem_ellipsoid_far_maps(g, lame, nodes, Π, surface, nmax) : (zeros(ComplexF64, 0, 0), zeros(ComplexF64, 0, 0))
-    return _MemEllipsoid{C, real(C)}(g, lame, scales, Z, C.(Π), surface, D, G, nodes, μ, ν)
+    μ, ν = far ? _mem_ellipsoid_far_maps(g, lame, nodes, Π, surface, nmax) : (zeros(Complex{Tg}, 0, 0), zeros(Complex{Tg}, 0, 0))
+    return _MemEllipsoid{C, T, Tg, eltype(nodes[1])}(g, lame, scales, Z, C.(Π), surface, D, G, nodes, μ, ν)
 end
 
 # Quadrature of the surface ρ = a₁, μ² = h₃² + (h₂² − h₃²) sin²α (α ∈ [0, π],
 # Gauss–Legendre on an even number of points, none at α = π/2), ν = h₃ sin β
 # (β ∈ [0, 2π), trapezoidal), weight (μ² − ν²)/(μ √(h₂² − ν²)) dα dβ, and the
 # projection a_n^m = Σ w u S_n^m / (E_n^m(a₁) γ_n^m), γ = Σ w S².
-function _mem_ellipsoid_projection(g, lame, E₀, nmax::Int)
+function _mem_ellipsoid_projection(g::_MemEllipsoidGeometry{T}, lame, E₀, nmax::Int) where {T}
+    P = LayeredSpheroids._quad_eltype(T)
     nα = 2 * nmax + 24
     nβ = 2 * nα
-    xα, wα = LayeredSpheroids.QuadGK.gauss(nα, 0.0, π)
+    xα, wα = LayeredSpheroids.QuadGK.gauss(P, nα, zero(P), P(π))
+    twoπ = 2 * P(π)
     h₁, h₂, h₃ = g.h1, g.h2, g.h3
     ρ = g.a[1]
     nb = length(lame)
-    S = zeros(nb, nα * nβ)
-    w = zeros(nα * nβ)
-    surface = zeros(3, nα * nβ)
+    S = zeros(T, nb, nα * nβ)
+    w = zeros(T, nα * nβ)
+    surface = zeros(T, 3, nα * nβ)
     for (i, (α, wa)) in enumerate(zip(xα, wα)), j in 1:nβ
         # half a step off the planes ν = 0 and ν = ±h₃, where the coordinates,
         # smooth in the harmonics, have square roots without derivative
-        β = 2π * (j - 0.5) / nβ
+        β = twoπ * (j - 0.5) / nβ
         μ = sqrt(h₃^2 + (h₂^2 - h₃^2) * sin(α)^2)
         ν = h₃ * sin(β)
         c = (;
@@ -162,7 +207,7 @@ function _mem_ellipsoid_projection(g, lame, E₀, nmax::Int)
             ν3 = h₃ * cos(β), ν2 = sqrt(h₂^2 - ν^2),
         )
         col = (i - 1) * nβ + j
-        w[col] = wa * (2π / nβ) * (μ^2 - ν^2) / (μ * c.ν2)
+        w[col] = wa * (twoπ / nβ) * (μ^2 - ν^2) / (μ * c.ν2)
         surface[:, col] .= (ρ * μ * ν / (h₂ * h₃), c.ρ3 * c.μ3 * c.ν3 / (h₁ * h₃), c.ρ2 * c.μ2 * c.ν2 / (h₁ * h₂))
         for (k, E) in enumerate(lame)
             S[k, col] = lame_value(E, c, 2)[1] * lame_value(E, c, 3)[1]
@@ -194,6 +239,7 @@ function _mem_ellipsoid_response!(Z, ::LayeredSpheres.PerfectInterface, k̃, k�
     return Z
 end
 function _mem_ellipsoid_response!(Z, intf::LayeredSpheres.KapitzaInterface, k̃, k₁, E, dE, F, dF, S, w, hρ)
+    _mem_surface_precision(eltype(Z), "a Kapitza interface")
     γ = S .^ 2 * w
     Mρ = (S .* transpose(w ./ hρ)) * transpose(S)
     J = Diagonal(γ .* E) + intf.resistance * k₁ .* Mρ .* transpose(dE)   # acting on d
@@ -225,22 +271,29 @@ end
 # evaluated in place by f!(values, x)) on the decaying spherical harmonics
 # Y_k^l, 0 ≤ k ≤ K, rows k² + k + l + 1, read on that sphere where the χ_k^l are
 # orthogonal: f = Σ μ_kl Y_k^l, μ_kl = r₀^{k+1} (2k+1)/(4π (k+|l|)!) ∫ f conj(χ_k^l) dΩ.
-function _mem_sphere_coefficients(f!::F, nf::Int, r₀, K::Int) where {F}
-    nθ = K + 4
+# The values of the f are in the number type T of r₀, that of the geometry
+# they are built on.
+function _mem_sphere_coefficients(f!::F, nf::Int, r₀::T, K::Int) where {F, T}
+    P = LayeredSpheroids._quad_eltype(T)
+    # an even number of points in θ and half a step in φ keep them off the
+    # planes x₃ = 0 and x₂ = 0, where the ellipsoidal coordinates have square
+    # roots without derivative with respect to the semi-axes
+    nθ = K + 4 + isodd(K)
     nφ = 2K + 4
-    xs, ws = LayeredSpheroids.QuadGK.gauss(nθ)
-    Y = zeros(ComplexF64, nθ * nφ, (K + 1)^2)
-    values = zeros(nθ * nφ, nf)
-    f = zeros(nf)
+    xs, ws = LayeredSpheroids.QuadGK.gauss(P, nθ)
+    twoπ = 2 * P(π)
+    Y = zeros(Complex{T}, nθ * nφ, (K + 1)^2)
+    values = zeros(T, nθ * nφ, nf)
+    f = zeros(T, nf)
     for (i, (t, wt)) in enumerate(zip(xs, ws)), j in 1:nφ
-        φ = 2π * (j - 1) / nφ
-        x̂ = [sqrt(1 - t^2) * cos(φ), sqrt(1 - t^2) * sin(φ), t]
+        φ = twoπ * (j - 0.5) / nφ
+        x̂ = SVector(sqrt(1 - t^2) * cos(φ), sqrt(1 - t^2) * sin(φ), t)
         row = (i - 1) * nφ + j
         values[row, :] .= f!(f, r₀ .* x̂)
         # χ_k^l = (k + |l|)! y_k^l on the unit sphere, the factorial canceling
         y = regular_solid_harmonics(x̂, K)
         for k in 0:K, l in (-k):k
-            Y[row, k^2 + k + l + 1] = wt * 2π / nφ * r₀^(k + 1) * (2k + 1) / 4π * conj(y[k, l])
+            Y[row, k^2 + k + l + 1] = wt * twoπ / nφ * r₀^(k + 1) * (2k + 1) / (2 * twoπ) * conj(y[k, l])
         end
     end
     return transpose(Y) * values
@@ -259,7 +312,7 @@ function _mem_ellipsoid_far_maps(g, lame, nodes, Π, surface, nmax::Int; r₀ = 
     # the degree 0, which no 𝔽 of degree 1 or more carries, left out
     μ = _mem_sphere_coefficients((f, x) -> _mem_ellipsoidal_irregular!(f, x, g, lame, nodes), length(lame), r₀, K)[2:end, :]
     # ν = Π y, the regular harmonics on the points of the surface
-    Ys = zeros(ComplexF64, size(surface, 2), ns)
+    Ys = zeros(Complex{eltype(surface)}, size(surface, 2), ns)
     for col in axes(surface, 2)
         y = regular_solid_harmonics(surface[:, col], K)
         for k in 1:K, l in (-k):k
@@ -294,6 +347,8 @@ function _mem_ellipsoid_solve(asm::ParticleAssembly, K₀, names, geometries, pr
                 "largest semi-axis along the same axis for all"
         )
     )
+    # refused on the semi-axes already, before the far maps are built on them
+    _mem_check_precision(asm.boundary, length(names), mapreduce(a -> promote_type(map(typeof, first(a))...), promote_type, axes))
     # the spherical maps serve the far pairs alone: those of a periodic cell, or
     # of a finite assembly whose particles are far enough apart
     centers = [collect(particle_center(asm, nm))[collect(order)] for nm in names]
@@ -319,6 +374,7 @@ function _mem_ellipsoid_carrying(P::TensND.AbstractTens{2, 3}, semi, k₀, nmax:
         )
     )
     K = Array(TensND.canonical_components(P))[collect(order), collect(order)]
+    _mem_surface_precision(promote_type(eltype(K), typeof(k₀), map(typeof, semi)...), "an anisotropic conductivity")
     return _mem_anisotropic(_mem_ellipsoid_data(semi, one(k₀), nmax, far), K, k₀, nmax)
 end
 
@@ -330,6 +386,6 @@ _mem_permuted(b::PeriodicBox, order) = PeriodicBox(Tuple(box_periods(b)[collect(
 # the largest focal distances (bounded by the semi-axes).
 _mem_needs_far(::PeriodicBox, centers, radii) = true
 function _mem_needs_far(::MixedBC, centers, radii)
-    r = 2 * _MEM_NEAR * maximum(radii)
+    r = 2 * _MEM_NEAR * maximum(TensND.primal, radii)
     return any(norm(TensND.primal.(centers[i] - centers[j])) ≥ r for i in eachindex(centers), j in eachindex(centers) if i < j)
 end

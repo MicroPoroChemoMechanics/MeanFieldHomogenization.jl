@@ -96,6 +96,29 @@ end
         _mee_C(asm, MultipoleExpansion(; nmax = 2))[3, 3]
     end
     @test ForwardDiff.derivative(kz, 1.4) ≈ (kz(1.4 + h) - kz(1.4 - h)) / 2h rtol = 1.0e-5
+    # with respect to a semi-axis: one ellipsoid in a domain of its shape is
+    # Mori-Tanaka, differentiated itself
+    moved(i, x) = ntuple(j -> semi[j] + (i == j) * x, 3)
+    for i in (1, 3)
+        own(scheme, x) = _mee_C(_mee_one(Ellipsoid(moved(i, x)...), _mee_iso(100.0, 0.2); semi = moved(i, x)), scheme)
+        @test ForwardDiff.derivative(x -> own(MultipoleExpansion(; nmax = 2), x), 0.0) ≈ ForwardDiff.derivative(x -> own(MoriTanaka(), x), 0.0) rtol = 1.0e-9
+    end
+    # and of a pair, near and far, against a centered difference
+    ka(x, z) = begin
+        asm = ParticleAssembly(; boundary = MixedBC(20.0))
+        add_matrix!(asm, Dict(:C => _MEE_C0))
+        add_particle!(asm, :a, (0.0, 0.0, 0.0), Ellipsoid(moved(2, x)...), Dict(:C => _mee_iso(10.0, 0.2)))
+        add_particle!(asm, :b, (0.2, 0.0, z), Ellipsoid(semi...), Dict(:C => _mee_iso(10.0, 0.2)))
+        _mee_C(asm, MultipoleExpansion(; nmax = 2))[3, 3]
+    end
+    for z in (1.4, 9.0)
+        @test ForwardDiff.derivative(x -> ka(x, z), 0.0) ≈ (ka(h, z) - ka(-h, z)) / 2h rtol = 1.0e-6
+    end
+    # semi-axes in extended precision: the spherical form stops at the rounding of Float64
+    precise = ParticleAssembly(; boundary = MixedBC(big"6.0"))
+    add_matrix!(precise, Dict(:C => _mee_iso(big"1.0", big"0.3")))
+    add_particle!(precise, :p, (big"0.0", big"0.0", big"0.0"), Ellipsoid(big"1.5", big"1.0", big"0.5"), Dict(:C => _mee_iso(big"10.0", big"0.2")))
+    @test_throws ArgumentError homogenize(precise, MultipoleExpansion(; nmax = 2), :C)
     # a Kapitza interface, an anisotropic stiffness, ellipsoids oriented differently
     @test_throws ArgumentError homogenize(_mee_one(InterfacedEllipsoid(semi..., KapitzaInterface(1.0)), _mee_iso(10.0, 0.2)), MultipoleExpansion(), :C)
     @test_throws ArgumentError homogenize(_mee_one(Ellipsoid(semi...), TensTI{4}(10.0, 6.0, 8.0, 5.0, 2.0, (0.0, 0.0, 1.0))), MultipoleExpansion(), :C)
