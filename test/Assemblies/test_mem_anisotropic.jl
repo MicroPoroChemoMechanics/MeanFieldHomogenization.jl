@@ -5,6 +5,7 @@ using LinearAlgebra
 using ForwardDiff
 using JSON
 import Symbolics
+isdefined(@__MODULE__, :rotate4) || include(joinpath(@__DIR__, "..", "common.jl"))
 
 # =============================================================================
 #  Multipole expansion method — anisotropic constituents in conduction.
@@ -91,14 +92,11 @@ end
 end
 
 @testset "MEM anisotropic — derivatives" begin
-    h = 1.0e-5
-    # with respect to one component of the conductivity of an anisotropic particle
+    # with respect to one principal conductivity of an anisotropic spheroid in
+    # a domain of its shape: Mori-Tanaka, differentiated itself
     Q = _man_rotation(0.4)
-    k(x) = begin
-        P = Tens(Q * Diagonal([x, 2.0, 8.0]) * transpose(Q))
-        _man_K(_man_one(TensISO{3}(1.0), Ellipsoid(1.0, 1.0, 0.5), P, Ellipsoid(2.0, 2.0, 1.0)), MultipoleExpansion(; nmax = 2))[1, 2]
-    end
-    @test ForwardDiff.derivative(k, 5.0) ≈ (k(5.0 + h) - k(5.0 - h)) / 2h rtol = 1.0e-6
+    principal(scheme, x) = _man_K(_man_one(TensISO{3}(1.0), Ellipsoid(1.0, 1.0, 0.5), Tens(Q * Diagonal([x, 2.0, 8.0]) * transpose(Q)), Ellipsoid(2.0, 2.0, 1.0)), scheme)
+    @test _man_derivative(x -> principal(MultipoleExpansion(; nmax = 2), x), 5.0) ≈ _man_derivative(x -> principal(MoriTanaka(), x), 5.0) rtol = 1.0e-11
     # with respect to a semi-axis of an anisotropic ellipsoid in a domain of its
     # shape, and to the conductivity of the matrix around it: Mori-Tanaka,
     # differentiated itself
@@ -116,40 +114,48 @@ end
     @test _man_derivative(x -> spheroid(MultipoleExpansion(; nmax = 2), x), 0.0) ≈ _man_derivative(x -> spheroid(MoriTanaka(), x), 0.0) rtol = 1.0e-11
     ball(scheme, x) = _man_K(_man_one(TensISO{3}(1.0), Sphere(1.0 + x), P, Sphere(2.0)), scheme)
     @test _man_derivative(x -> ball(MultipoleExpansion(; nmax = 2), x), 0.0) ≈ _man_derivative(x -> ball(MoriTanaka(), x), 0.0) rtol = 1.0e-11
-    # the radius of an anisotropic sphere next to another one, against a centered difference
-    kr(x) = begin
-        asm = ParticleAssembly(; boundary = MixedBC(8.0))
-        add_matrix!(asm, Dict(:K => TensISO{3}(1.0)))
-        add_particle!(asm, :a, (0.0, 0.0, 0.0), Sphere(1.0 + x), Dict(:K => P))
-        add_particle!(asm, :b, (0.2, 0.1, 2.3), Sphere(), Dict(:K => P))
-        _man_K(asm, MultipoleExpansion(; nmax = 2))
+    # the radius of an anisotropic sphere next to another one. Every number
+    # carries the dual of one tag, `s(:q)` stretching the quantity q: K is
+    # unchanged when every length is multiplied by λ, so that the derivative
+    # along the radius balances the derivative along all the other lengths
+    function kr(s)
+        Ps = Tens(Q * Diagonal([5.0, 2.0, 8.0] .* s(:k₁)) * transpose(Q))
+        asm = ParticleAssembly(; boundary = MixedBC(8.0 * s(:L)))
+        add_matrix!(asm, Dict(:K => TensISO{3}(s(:k₀))))
+        add_particle!(asm, :a, (0.0, 0.0, 0.0) .* s(:xa), Sphere(s(:ra)), Dict(:K => Ps))
+        add_particle!(asm, :b, (0.2 * s(:xb), 0.1 * s(:yb), 2.3 * s(:zb)), Sphere(s(:rb)), Dict(:K => Ps))
+        return _man_K(asm, MultipoleExpansion(; nmax = 2))
     end
-    @test _man_derivative(kr, 0.0) ≈ (kr(h) - kr(-h)) / 2h rtol = 1.0e-6
+    @test euler_residual(kr, _MAN_TAG, (:ra,), (:xa, :rb, :xb, :yb, :zb, :L)) ≤ 1.0e-13
     # with respect to the anisotropy of the matrix, which sets the shapes of
     # the particles once mapped: a sphere in a transversely isotropic matrix and
     # an anisotropic ellipsoid in an orthotropic one, each against Mori-Tanaka
-    # differentiated itself, and a periodic cell against a centered difference
-    # of the expansion
+    # differentiated itself, and a periodic cell, whose conductivity is
+    # homogeneous of degree 1 in the conductivities
     in_ti(scheme, κ) = _man_K(_man_one(TensTI{2}(1.0, κ, (0.0, 0.0, 1.0)), Sphere(), TensISO{3}(10.0), Sphere(2.0)), scheme)
     @test _man_derivative(κ -> in_ti(MultipoleExpansion(; nmax = 2), κ), 4.0) ≈ _man_derivative(κ -> in_ti(MoriTanaka(), κ), 4.0) rtol = 1.0e-11
     in_ortho(scheme, κ) = _man_K(_man_one(Tens(Matrix(Diagonal([1.0, κ, 3.0]))), Ellipsoid(1.5, 1.0, 0.5), P, Ellipsoid(3.0, 2.0, 1.0)), scheme)
     @test _man_derivative(κ -> in_ortho(MultipoleExpansion(; nmax = 2), κ), 2.0) ≈ _man_derivative(κ -> in_ortho(MoriTanaka(), κ), 2.0) rtol = 1.0e-11
-    cell(κ) = begin
-        asm = ParticleAssembly(; boundary = PeriodicBox(2.5))
-        add_matrix!(asm, Dict(:K => TensTI{2}(1.0, κ, (0.0, 0.0, 1.0))))
-        add_particle!(asm, :p, (0.0, 0.0, 0.0), Sphere(), Dict(:K => TensISO{3}(10.0)))
-        _man_K(asm, MultipoleExpansion(; nmax = 3))
+    # K(λk₀, λκ, λk₁) = λK: κ ∂K/∂κ = K minus the derivative along the other
+    # conductivities, taken by another seed
+    function cell(s)
+        asm = ParticleAssembly(; boundary = PeriodicBox(2.5 * s(:L)))
+        add_matrix!(asm, Dict(:K => TensTI{2}(s(:k₀), 0.5 * s(:κ), (0.0, 0.0, 1.0))))
+        add_particle!(asm, :p, (0.0, 0.0, 0.0) .* s(:L), Sphere(s(:L)), Dict(:K => TensISO{3}(10.0 * s(:k₁))))
+        return _man_K(asm, MultipoleExpansion(; nmax = 3))
     end
-    @test _man_derivative(cell, 0.5) ≈ (cell(0.5 + h) - cell(0.5 - h)) / 2h rtol = 1.0e-6
-    # with respect to a position in an anisotropic matrix, two anisotropic spheres
-    kz(z) = begin
-        asm = ParticleAssembly(; boundary = MixedBC(8.0))
-        add_matrix!(asm, Dict(:K => TensTI{2}(1.0, 2.0, (0.0, 0.0, 1.0))))
-        add_particle!(asm, :a, (0.0, 0.0, 0.0), Sphere(), Dict(:K => Tens(Q * Diagonal([5.0, 2.0, 8.0]) * transpose(Q))))
-        add_particle!(asm, :b, (0.2, 0.0, z), Sphere(), Dict(:K => TensISO{3}(6.0)))
-        _man_K(asm, MultipoleExpansion(; nmax = 2))[3, 3]
+    @test euler_residual(cell, _MAN_TAG, (:κ,), (:k₀, :k₁); degree = 1) ≤ 1.0e-13
+    # with respect to a position in an anisotropic matrix, two anisotropic
+    # spheres: the lengths multiplied by λ, and both spheres shifted along e₃
+    function kz(s)
+        asm = ParticleAssembly(; boundary = MixedBC(8.0 * s(:L)))
+        add_matrix!(asm, Dict(:K => TensTI{2}(s(:k₀), 2.0 * s(:k₀), (0.0, 0.0, 1.0))))
+        add_particle!(asm, :a, (0.0 * s(:xa), 0.0 * s(:xa), s(:tza) - 1), Sphere(s(:ra)), Dict(:K => Tens(Q * Diagonal([5.0, 2.0, 8.0] .* s(:k₀)) * transpose(Q))))
+        add_particle!(asm, :b, (0.2 * s(:xb), 0.0 * s(:xb), 3.0 * s(:zb) + s(:tzb) - 1), Sphere(s(:rb)), Dict(:K => TensISO{3}(6.0 * s(:k₀))))
+        return _man_K(asm, MultipoleExpansion(; nmax = 2))
     end
-    @test ForwardDiff.derivative(kz, 3.0) ≈ (kz(3.0 + h) - kz(3.0 - h)) / 2h rtol = 1.0e-5
+    @test euler_residual(kz, _MAN_TAG, (:zb,), (:xa, :ra, :rb, :xb, :L)) ≤ 1.0e-13
+    @test translation_residual(kz, _MAN_TAG, :tza, :tzb) ≤ 1.0e-14
 end
 
 @testset "MEM anisotropic — refusals" begin
