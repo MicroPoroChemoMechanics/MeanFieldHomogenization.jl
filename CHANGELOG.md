@@ -16,6 +16,21 @@
   strain side (3e-4 prolate, 5e-4 oblate), and reduces to Eshelby's
   ``\mathbb C_1:\mathbb A`` for one layer. `property_contribution` is unchanged
   up to rounding: it is now this tensor minus ``\mathbb C_0:\mathbb A``.
+- **Membrane interfaces on the elastic `LayeredSpheroid`.** A
+  `MembraneInterface(κs, μs)`, which the elastic solve refused, is now taken on
+  any interface of a confocal spheroid, alone or with springs. The displacement
+  is continuous and the traction jumps by the surface divergence of the surface
+  stress, ``[\![\boldsymbol\sigma]\!]\cdot\underline e_q = -\operatorname{div}_{\mathrm s}\boldsymbol\sigma^{\mathrm s}``;
+  the average stress of the particle counts the stress the film carries,
+  ``\tfrac1V\oint\boldsymbol\sigma^{\mathrm s}\,\mathrm dS``. Like the spring, the
+  membrane is solved by a truncated projection, 16 degrees per family by
+  default: the major asymmetry of the contribution tensor is 4e-6 for a prolate
+  spheroid of aspect ratio 3 and 9e-6 for an oblate one of 1/3. The surface
+  divergence is checked against a Cartesian computation from the displacement
+  alone, the membrane without stiffness gives the perfect interface exactly,
+  and a nearly spherical spheroid tends to the `LayeredSphere` with the same
+  membranes. The surface moduli and the layer moduli accept nested dual
+  numbers.
 - `inverse_property_contribution` of an elastic `LayeredSpheroid` is tested
   against the product ``(\mathbb S_1-\mathbb S_0):\mathbb A_{\sigma\sigma}`` of the
   equivalent homogeneous spheroid.

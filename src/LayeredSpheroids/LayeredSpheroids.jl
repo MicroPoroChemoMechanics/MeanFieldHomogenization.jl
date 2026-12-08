@@ -47,6 +47,7 @@ using ..Core
 const MFH_Core = Core
 
 import ..LayeredSpheres: PerfectInterface, KapitzaInterface, SurfaceConductiveInterface, SpringInterface,
+    MembraneInterface,
     AbstractInterface, interfaces_eltype,
     layer_property_average, layer_inverse_property_average,
     layer_conductivity_average, layer_resistivity_average,
@@ -72,6 +73,7 @@ include("harmonic_response.jl") # response to the harmonics of any degree and or
 include("pn_modes.jl")           # one PN harmonic mode -> u and traction
 include("elasticity.jl")         # elastic case I closed forms (cross-check reference)
 include("elastic_cases.jl")     # the three elementary problems -> concentration
+include("elastic_membrane.jl")  # membrane interfaces: surface stress and its divergence
 include("localfields.jl")        # pointwise T, ∇T, flux reconstruction
 include("scheme_integration.jl") # concentration tensors → mean-field schemes
 

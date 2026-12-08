@@ -108,15 +108,19 @@ the module and the traps that apply to it.
 
 ### Imperfect interfaces
 
-A spring interface (`SpringInterface`) ships, but it does not fit the exact
-scheme of the perfect interface: the spring law puts an *odd* power of the
-metric factor ``w = \sqrt{q^2-p^2}`` into the matching condition, which then
-stops being a polynomial identity in ``p``. The projection is a truncated one
-and the banding is lost; the number of degrees kept per family is the
-parameter to watch, and its convergence is measured on
-[the theory page](@ref th-spheroid-imperfect). A thin confocal interphase is
-not a substitute for a uniform spring: such a shell is exactly ``\omega`` times
+Springs (`SpringInterface`) and membranes (`MembraneInterface`) ship, but they
+do not fit the exact scheme of the perfect interface: either law brings a
+length of its own into the matching condition, which then stops being a
+polynomial identity in ``p``. The projection is a truncated one and the banding
+is lost; the number of degrees kept per family is the parameter to watch, and
+its convergence is measured on the theory page, for
+[the spring](@ref th-spheroid-imperfect) and for
+[the membrane](@ref th-spheroid-membrane). A thin confocal interphase is not a
+substitute for a uniform interface: such a shell is exactly ``\omega`` times
 thicker at the equator than at the pole.
+
+Open: the membrane on a spheroid inside a `MultipoleExpansion`, which takes
+springs only.
 
 ### The four traps, each of which shipped once
 

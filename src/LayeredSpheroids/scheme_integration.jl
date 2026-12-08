@@ -262,7 +262,7 @@ end
 # ∑ₖ fₖ ℂₖ : 𝔸ₖ, the average stress of the particle per unit remote strain, from
 # the layer strains of `spheroid_layer_strain_concentration`.
 _layer_stress_sum(s::LayeredSpheroid{T, N}, r) where {T, N} =
-    sum(layer_volume_fraction(s, k) * (layer_modulus(s, k) ⊡ r.layers[k]) for k in 1:N)
+    sum(layer_volume_fraction(s, k) * (layer_modulus(s, k) ⊡ r.layers[k]) for k in 1:N) + r.surface
 
 """
     property_contribution(s::LayeredSpheroid, C₁, C₀; D, kw...) -> Tens{4,3}

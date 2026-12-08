@@ -479,6 +479,28 @@ conduction: the confocal surfaces are not homothetic, so the harmonic degrees
 couple across a *perfect* interface too, and one global system is assembled
 rather than a chain of transfer matrices. `Nseries` sets the truncation.
 
+In elasticity the interfaces are perfect, springs or membranes. An imperfect
+one turns the exact matching into a truncated projection, which converges
+geometrically with the number `D` of degrees kept per family (16 by default,
+6 when every interface is perfect); the asymmetry of the contribution tensor,
+zero for the exact solution, tells how far the truncation is:
+
+```@example layered
+using LinearAlgebra: norm
+soft, stiff = iso_stiffness(10.0, 6.0), iso_stiffness(60.0, 30.0)
+filmed = LayeredSpheroid((2.0,), (1.0,), (stiff,); interfaces = (MembraneInterface(5.0, 3.0),))
+asymmetry(D) = (N = mandel(property_contribution(filmed, stiff, soft; D), CanonicalBasis{3, Float64}());
+    norm(N - N') / norm(N))
+[(D, round(asymmetry(D); sigdigits = 2)) for D in (6, 10, 16)]
+```
+
+The membrane carries part of the stress of the particle, which
+`flux_gradient_concentration` and `property_contribution` count.
+[The spring](@ref th-spheroid-imperfect) and
+[the membrane](@ref th-spheroid-membrane) are derived on the theory page. A
+thin confocal interphase is not a substitute for a uniform interface: such a
+shell is exactly ``\omega`` times thicker at the equator than at the pole.
+
 ### Confocal ellipsoids
 
 [`LayeredEllipsoid`](@ref MeanFieldHomogenization.LayeredEllipsoids.LayeredEllipsoid)
@@ -507,15 +529,6 @@ perfect; the conductivities may be symbols.
 
 ## What is not available, and why
 
-- **Membrane interfaces on the elastic spheroid.** It takes perfect and
-  spring interfaces. A spring law puts an *odd* power of the metric factor
-  ``w = \sqrt{q^2-p^2}`` into the matching condition, which stops being a
-  polynomial identity in ``p``: the solve becomes a truncated projection, whose
-  convergence in the number of degrees is measured on
-  [the theory page](@ref th-spheroid-imperfect). A membrane law is refused by
-  the elastic solve. A thin confocal interphase is not a substitute for a uniform
-  interface: such a shell is exactly ``\omega`` times thicker at the equator
-  than at the pole.
 - **Pointwise elastic fields on the spheroid**, and an arbitrary symmetry axis:
   the solver returns harmonic amplitudes and the sums are simply not written
   yet. Conduction already has them.
