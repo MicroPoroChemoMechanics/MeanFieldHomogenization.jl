@@ -45,6 +45,40 @@ end
         ForwardDiff.derivative(a -> _mcr_maxwell(a, 2.0), 0.7) rtol = 1.0e-10
 end
 
+@testset "MEM cracks — radius carrying a derivative, extended precision" begin
+    # the radius of a crack next to another one, in the near and far forms and
+    # in a periodic cell, against centered differences
+    h = 1.0e-5
+    pair(x, z, boundary) = begin
+        asm = ParticleAssembly(; boundary)
+        add_matrix!(asm, _MCR_K0)
+        add_particle!(asm, :a, (0.0, 0.0, 0.0), EllipticCrack(0.7 + x, 0.7 + x), Dict{Symbol, Any}())
+        add_particle!(asm, :b, (0.2, 0.1, z), EllipticCrack(0.7, 0.7), Dict{Symbol, Any}())
+        canonical_components(homogenize(asm, MultipoleExpansion(; nmax = 3), :K))
+    end
+    tag = typeof(ForwardDiff.Tag(pair, Float64))
+    for (z, boundary) in ((0.6, MixedBC(4.0)), (3.6, MixedBC(8.0)), (0.8, PeriodicBox((3.0, 3.0, 1.6))))
+        # one tag for the three: a closure of its own would compile the expansion again
+        @test ForwardDiff.partials.(pair(ForwardDiff.Dual{tag}(0.0, 1.0), z, boundary), 1) ≈ (pair(h, z, boundary) - pair(-h, z, boundary)) / 2h rtol = 1.0e-6
+    end
+    # extended precision: one crack in a ball is Maxwell's closed form
+    setprecision(BigFloat, 256) do
+        a, R = big"0.7", big"2.0"
+        asm = ParticleAssembly(; boundary = MixedBC(R))
+        add_matrix!(asm, Dict(:K => TensISO{3}(big"1.0")))
+        add_particle!(asm, :c, (big"0.0", big"0.0", big"0.0"), EllipticCrack(a, a), Dict{Symbol, Any}())
+        σ = -8 * a^3 / (3 * (4 * big(π) * R^3 / 3))
+        for nmax in (1, 3)
+            @test canonical_components(homogenize(asm, MultipoleExpansion(; nmax), :K))[3, 3] ≈ 1 + σ / (1 - σ / 3) rtol = 1.0e-70
+        end
+        # in a periodic cell the lattice sums stop near 1e-9: refused
+        cell = ParticleAssembly(; boundary = PeriodicBox((big"3.0", big"3.0", big"2.0")))
+        add_matrix!(cell, Dict(:K => TensISO{3}(big"1.0")))
+        add_particle!(cell, :c, (big"0.0", big"0.0", big"0.0"), EllipticCrack(a, a), Dict{Symbol, Any}())
+        @test_throws ArgumentError homogenize(cell, MultipoleExpansion(; nmax = 1), :K)
+    end
+end
+
 @testset "MEM cracks — the near and far translations agree where both hold" begin
     K₀ = TensISO{3}(1.0)
     nmax = 6

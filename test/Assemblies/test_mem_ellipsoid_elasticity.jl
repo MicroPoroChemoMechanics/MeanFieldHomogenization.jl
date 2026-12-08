@@ -99,9 +99,12 @@ end
     # with respect to a semi-axis: one ellipsoid in a domain of its shape is
     # Mori-Tanaka, differentiated itself
     moved(i, x) = ntuple(j -> semi[j] + (i == j) * x, 3)
+    # one tag for these derivatives: a closure of its own would compile the expansion again
+    tag = typeof(ForwardDiff.Tag(moved, Float64))
+    derivative(f) = ForwardDiff.partials.(f(ForwardDiff.Dual{tag}(0.0, 1.0)), 1)
     for i in (1, 3)
         own(scheme, x) = _mee_C(_mee_one(Ellipsoid(moved(i, x)...), _mee_iso(100.0, 0.2); semi = moved(i, x)), scheme)
-        @test ForwardDiff.derivative(x -> own(MultipoleExpansion(; nmax = 2), x), 0.0) ≈ ForwardDiff.derivative(x -> own(MoriTanaka(), x), 0.0) rtol = 1.0e-9
+        @test derivative(x -> own(MultipoleExpansion(; nmax = 2), x)) ≈ derivative(x -> own(MoriTanaka(), x)) rtol = 1.0e-9
     end
     # and of a pair, near and far, against a centered difference
     ka(x, z) = begin
@@ -112,7 +115,7 @@ end
         _mee_C(asm, MultipoleExpansion(; nmax = 2))[3, 3]
     end
     for z in (1.4, 9.0)
-        @test ForwardDiff.derivative(x -> ka(x, z), 0.0) ≈ (ka(h, z) - ka(-h, z)) / 2h rtol = 1.0e-6
+        @test derivative(x -> ka(x, z)) ≈ (ka(h, z) - ka(-h, z)) / 2h rtol = 1.0e-6
     end
     # semi-axes in extended precision: the spherical form stops at the rounding of Float64
     precise = ParticleAssembly(; boundary = MixedBC(big"6.0"))

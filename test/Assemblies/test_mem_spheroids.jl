@@ -111,6 +111,51 @@ end
     @test ForwardDiff.derivative(k, 10.0) ≈ (k(10.0 + h) - k(10.0 - h)) / 2h rtol = 1.0e-6
 end
 
+@testset "MEM spheroids — semi-axes carrying a derivative, extended precision" begin
+    one_in(disk, axis, P = TensISO{3}(8.0)) = begin
+        asm = ParticleAssembly(; boundary = MixedBC(Ellipsoid(2disk, 2disk, 2axis)))
+        add_matrix!(asm, Dict(:K => TensISO{3}(one(disk))))
+        add_particle!(asm, :p, (zero(disk), zero(disk), zero(disk)), Ellipsoid(disk, disk, axis), Dict(:K => P))
+        asm
+    end
+    K(asm, scheme) = canonical_components(homogenize(asm, scheme, :K))
+    # one tag for these derivatives: each closure handed to `ForwardDiff.derivative`
+    # compiles the whole expansion again for its own tag
+    tag = typeof(ForwardDiff.Tag(K, Float64))
+    derivative(f) = ForwardDiff.partials.(f(ForwardDiff.Dual{tag}(0.0, 1.0)), 1)
+    # one spheroid in a domain of its shape is Mori-Tanaka, differentiated
+    # itself with respect to each semi-axis; oblate, then prolate
+    for (disk, axis) in ((0.5, 0.2), (0.3, 0.6)), (δd, δa) in ((1, 0), (0, 1))
+        own(scheme, x) = K(one_in(disk + δd * x, axis + δa * x), scheme)
+        @test derivative(x -> own(MultipoleExpansion(; nmax = 2), x)) ≈ derivative(x -> own(MoriTanaka(), x)) rtol = 1.0e-12
+    end
+    # pairs in their near and far forms and a periodic cell, against centered differences
+    h = 1.0e-5
+    pair(x, z, boundary) = begin
+        asm = ParticleAssembly(; boundary)
+        add_matrix!(asm, _MSP_K0)
+        add_particle!(asm, :a, (0.0, 0.0, 0.0), Ellipsoid(0.5, 0.5, 0.2 + x), Dict(:K => TensISO{3}(20.0)))
+        add_particle!(asm, :b, (0.2, 0.1, z), Ellipsoid(0.5, 0.5, 0.2), Dict(:K => TensISO{3}(20.0)))
+        K(asm, MultipoleExpansion(; nmax = 3))
+    end
+    for (z, boundary) in ((0.9, MixedBC(6.0)), (3.5, MixedBC(6.0)), (0.5, PeriodicBox((1.6, 1.6, 1.0))))
+        @test derivative(x -> pair(x, z, boundary)) ≈ (pair(h, z, boundary) - pair(-h, z, boundary)) / 2h rtol = 1.0e-6
+    end
+    # extended precision: one spheroid is Mori-Tanaka carried at the same
+    # precision; several, whose translations are truncated at the rounding of
+    # Float64, are refused
+    setprecision(BigFloat, 256) do
+        asm = one_in(big"0.5", big"0.2", TensISO{3}(big"8.0"))
+        for nmax in (1, 3)
+            k = K(asm, MultipoleExpansion(; nmax))
+            @test eltype(k) == BigFloat
+            @test k ≈ K(asm, MoriTanaka()) rtol = 1.0e-70
+        end
+        add_particle!(asm, :q, (big"0.0", big"0.0", big"0.5"), Ellipsoid(big"0.3", big"0.3", big"0.1"), Dict(:K => TensISO{3}(big"8.0")))
+        @test_throws ArgumentError homogenize(asm, MultipoleExpansion(; nmax = 1), :K)
+    end
+end
+
 @testset "MEM spheroids — refusals" begin
     tilted = ParticleAssembly(; boundary = MixedBC(3.0))
     add_matrix!(tilted, _MSP_K0)

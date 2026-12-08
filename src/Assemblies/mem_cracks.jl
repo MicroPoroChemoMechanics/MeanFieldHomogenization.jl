@@ -86,7 +86,7 @@ end
 function _mem_lip_points(a::R, nmax::Int) where {R}
     nη = 2 * nmax + 24
     nφ = 2 * nη
-    xg, wg = LayeredSpheroids.QuadGK.gauss(nη)
+    xg, wg = LayeredSpheroids.QuadGK.gauss(LayeredSpheroids._quad_eltype(R), nη)
     lip = zeros(R, 3, nη * nφ)
     coords = Vector{NTuple{3, R}}(undef, nη * nφ)          # (η, φ, weight)
     for j in 1:nη, i in 1:nφ

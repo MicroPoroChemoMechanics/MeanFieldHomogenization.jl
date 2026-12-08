@@ -151,8 +151,9 @@ end
 _MemSpheroid{C, R}(c, ξ₀, scales, Z, Π, surface, dipole, gradient) where {C, R} =
     _MemSpheroid{C, R, _MemValues}(c, ξ₀, scales, Z, Π, surface, dipole, gradient, _MemValues())
 
-# The radius of the sphere that holds the singularities of the decaying harmonics.
-_mem_focal(d::_MemSpheroid) = abs(d.c)
+# The radius of the sphere that holds the singularities of the decaying
+# harmonics: a threshold on distances, compared, hence a value.
+_mem_focal(d::_MemSpheroid) = TensND.primal(abs(d.c))
 _mem_far_degree(::_MemSpheroid, nmax::Int) = 2 * (nmax + _MEM_FAR_TERMS)
 
 # The same in another element type, to bring the particles of an assembly to one.
@@ -207,7 +208,8 @@ function _mem_surface_projection(c::C, ξ₀::C, nmax::Int) where {C}
     R = real(C)
     nη = 2 * nmax + 24
     nφ = 2 * nη
-    xg, wg = LayeredSpheroids.QuadGK.gauss(nη)
+    # the nodes in the floating-point type under the data: plain under duals
+    xg, wg = LayeredSpheroids.QuadGK.gauss(LayeredSpheroids._quad_eltype(R), nη)
     nb = _mem_block(nmax)
     Π = zeros(C, nb, nη * nφ)
     surface = zeros(R, 3, nη * nφ)
@@ -273,7 +275,7 @@ end
 
 # The spheroidal chart of TensND of a focal distance c: real, a prolate one;
 # −i·f, an oblate one.
-_mem_chart(c) = iszero(imag(c)) ? TensND.ProlateSpheroidalChart(real(c)) : TensND.OblateSpheroidalChart(abs(imag(c)))
+_mem_chart(c) = iszero(TensND.primal(imag(c))) ? TensND.ProlateSpheroidalChart(real(c)) : TensND.OblateSpheroidalChart(abs(imag(c)))
 
 _mem_spheroidal_scale(c, t::Int) = c^(t + 1) / LayeredSpheroids._double_factorial(real(typeof(c)), 2t + 1)
 

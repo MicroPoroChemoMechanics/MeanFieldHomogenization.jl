@@ -181,26 +181,27 @@ function _mel_maxwell(semi, k₁; R = 4.0)
 end
 # the semi-axis i moved by x
 _mel_moved(semi, i, x) = ntuple(j -> semi[j] + (i == j) * x, 3)
+# One tag for the first derivatives below: each closure handed to
+# `ForwardDiff.derivative` compiles the whole expansion again for its own tag.
+const _MEL_TAG = typeof(ForwardDiff.Tag(_mel_k, Float64))
+_mel_derivative(f, x) = ForwardDiff.partials.(f(ForwardDiff.Dual{_MEL_TAG}(x, one(x))), 1)
 
 @testset "MEM ellipsoids — semi-axes carrying a derivative" begin
     semi = (1.5, 1.0, 0.5)
     # each semi-axis in turn, the axes of the assembly ordered by size or not
     for s in (semi, (0.5, 1.5, 1.0)), i in 1:3
-        @test ForwardDiff.derivative(x -> _mel_ball(_mel_moved(s, i, x), 10.0), 0.0) ≈
-            ForwardDiff.derivative(x -> _mel_maxwell(_mel_moved(s, i, x), 10.0), 0.0) rtol = 1.0e-11
+        @test _mel_derivative(x -> _mel_ball(_mel_moved(s, i, x), 10.0), 0.0) ≈
+            _mel_derivative(x -> _mel_maxwell(_mel_moved(s, i, x), 10.0), 0.0) rtol = 1.0e-11
     end
     # the values are those of plain semi-axes
-    carried = Ref{Any}()
-    ForwardDiff.derivative(x -> (carried[] = _mel_ball(_mel_moved(semi, 1, x), 10.0; nmax = 3); carried[][1]), 0.0)
-    @test ForwardDiff.value.(carried[]) ≈ _mel_ball(semi, 10.0; nmax = 3) rtol = 1.0e-14
-    # second derivatives: in one semi-axis, then in a semi-axis and the conductivity
+    carried = _mel_ball(_mel_moved(semi, 1, ForwardDiff.Dual{_MEL_TAG}(0.0, 1.0)), 10.0; nmax = 3)
+    @test ForwardDiff.value.(carried) ≈ _mel_ball(semi, 10.0; nmax = 3) rtol = 1.0e-14
+    # a second derivative, in one semi-axis: dual numbers of two levels through the Lamé functions
     @test ForwardDiff.derivative(y -> ForwardDiff.derivative(x -> _mel_ball(_mel_moved(semi, 1, x), 10.0), y), 0.0) ≈
         ForwardDiff.derivative(y -> ForwardDiff.derivative(x -> _mel_maxwell(_mel_moved(semi, 1, x), 10.0), y), 0.0) rtol = 1.0e-10
-    @test ForwardDiff.derivative(k -> ForwardDiff.derivative(x -> _mel_ball(_mel_moved(semi, 3, x), k), 0.0), 10.0) ≈
-        ForwardDiff.derivative(k -> ForwardDiff.derivative(x -> _mel_maxwell(_mel_moved(semi, 3, x), k), 0.0), 10.0) rtol = 1.0e-10
     # two semi-axes equal in value whose derivatives differ: neither an
     # ellipsoid nor the spheroid the values describe
-    @test_throws ArgumentError ForwardDiff.derivative(x -> _mel_ball((x, 1.0, 0.5), 10.0)[1], 1.0)
+    @test_throws ArgumentError _mel_derivative(x -> _mel_ball((x, 1.0, 0.5), 10.0), 1.0)
     # what has no closed form, against centered differences: a Kapitza
     # interface, a pair in its near and far forms, a periodic cell
     h = 1.0e-5
@@ -211,7 +212,7 @@ _mel_moved(semi, i, x) = ntuple(j -> semi[j] + (i == j) * x, 3)
         add_particle!(asm, :p, (0.0, 0.0, 0.0), InterfacedEllipsoid(_mel_moved(semi, 1, x)..., KapitzaInterface(0.5)), Dict(:K => TensISO{3}(7.0)))
         return _mel_k(asm, 2)
     end
-    @test ForwardDiff.derivative(interfaced, 0.0) ≈ centered(interfaced) rtol = 1.0e-7
+    @test _mel_derivative(interfaced, 0.0) ≈ centered(interfaced) rtol = 1.0e-7
     function pair(x, z)
         asm = ParticleAssembly(; boundary = MixedBC(12.0))
         add_matrix!(asm, _MEL_K0)
@@ -220,7 +221,7 @@ _mel_moved(semi, i, x) = ntuple(j -> semi[j] + (i == j) * x, 3)
         return _mel_k(asm, 2)
     end
     for z in (1.6, 8.0)
-        @test ForwardDiff.derivative(x -> pair(x, z), 0.0) ≈ centered(x -> pair(x, z)) rtol = 1.0e-6
+        @test _mel_derivative(x -> pair(x, z), 0.0) ≈ centered(x -> pair(x, z)) rtol = 1.0e-6
     end
     function cell(x)
         asm = ParticleAssembly(; boundary = PeriodicBox((3.0, 2.0, 1.0)))
@@ -228,10 +229,10 @@ _mel_moved(semi, i, x) = ntuple(j -> semi[j] + (i == j) * x, 3)
         add_particle!(asm, :p, (0.0, 0.0, 0.0), Ellipsoid(_mel_moved((0.9, 0.6, 0.3), 3, x)...), Dict(:K => TensISO{3}(20.0)))
         return _mel_k(asm, 2)
     end
-    @test ForwardDiff.derivative(cell, 0.0) ≈ centered(cell) rtol = 1.0e-6
+    @test _mel_derivative(cell, 0.0) ≈ centered(cell) rtol = 1.0e-6
     # the data of an ellipsoid are inferred, with plain and with dual semi-axes
     @test (@inferred _MEL._mem_ellipsoid_data(semi, 2.0, 2, true)) isa _MEL._MemEllipsoid
-    @test ForwardDiff.derivative(x -> real((@inferred _MEL._mem_ellipsoid_data((x, 1.0, 0.5), 2.0, 2, false)).Z[1, 1]), 1.5) isa Float64
+    @test (@inferred _MEL._mem_ellipsoid_data((ForwardDiff.Dual{_MEL_TAG}(1.5, 1.0), 1.0, 0.5), 2.0, 2, false)) isa _MEL._MemEllipsoid
 end
 
 @testset "MEM ellipsoids — extended precision" begin

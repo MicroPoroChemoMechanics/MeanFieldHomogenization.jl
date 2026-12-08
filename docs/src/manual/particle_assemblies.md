@@ -353,6 +353,53 @@ add_particle!(aniso, :p, (0.0, 0.0, 0.0), Sphere(), Dict(:K => TensISO{3}(10.0))
 diag(canonical_components(homogenize(aniso, MultipoleExpansion(; nmax = 4), :K)))
 ```
 
+### Derivatives and extended precision
+
+The moduli, the interfaces, the centers and the geometry of the particles may
+carry derivatives (`ForwardDiff` dual numbers, nested ones included): the radius
+of a sphere or of a crack, the semi-axes of a spheroid or of an ellipsoid, and
+the conductivity of an anisotropic matrix, which sets the shapes of the
+particles once mapped. Here the derivative of a conductivity with respect to
+the largest semi-axis of an ellipsoid:
+
+```@example mem_manual
+using ForwardDiff
+
+function k₁₁(a)
+    one_ellipsoid = ParticleAssembly(; boundary = MixedBC(4.0))
+    add_matrix!(one_ellipsoid, Dict(:K => TensISO{3}(1.0)))
+    add_particle!(one_ellipsoid, :p, (0.0, 0.0, 0.0), Ellipsoid(a, 1.0, 0.5), Dict(:K => TensISO{3}(10.0)))
+    return canonical_components(homogenize(one_ellipsoid, MultipoleExpansion(; nmax = 2), :K))[1, 1]
+end
+ForwardDiff.derivative(k₁₁, 1.5)
+```
+
+Two cases are refused with their reason: in elasticity, the semi-axes of a
+spheroid and the radius of a crack are plain numbers; and two semi-axes equal
+in value whose derivatives differ describe neither a spheroid nor an
+ellipsoid.
+
+In extended precision (`BigFloat`), what is solved to the rounding of the
+numbers is: spheres in conduction, isolated or on a lattice, and one sphere in
+elasticity; and, in conduction, one spheroid, one crack or one ellipsoid in a
+finite domain (the ellipsoid perfectly bonded and isotropic), a sphere in a
+transversely isotropic matrix being such a spheroid once mapped:
+
+```@example mem_manual
+precise = ParticleAssembly(; boundary = MixedBC(Ellipsoid(big"3.0", big"2.0", big"1.0")))
+add_matrix!(precise, Dict(:K => TensISO{3}(big"1.0")))
+add_particle!(precise, :p, (big"0.0", big"0.0", big"0.0"), Ellipsoid(big"1.5", big"1.0", big"0.5"), Dict(:K => TensISO{3}(big"10.0")))
+k(scheme) = canonical_components(homogenize(precise, scheme, :K))[1, 1]
+Float64(abs(k(MultipoleExpansion(; nmax = 2)) / k(MoriTanaka()) - 1))
+```
+
+Several spheroids, cracks or ellipsoids, one of them in a periodic cell, an
+ellipsoid with a Kapitza interface or an anisotropic conductivity, and the
+spheroids, cracks and ellipsoids of elasticity are solved at the precision of
+`Float64`, where their translations, their surface integrals or their
+spherical forms are truncated: such numbers are refused there, rather than
+returned with digits that mean nothing.
+
 ### Fields of the particles
 
 The fields of this section are available in conduction, for spheres.
