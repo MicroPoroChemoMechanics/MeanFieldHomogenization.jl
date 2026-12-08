@@ -183,11 +183,39 @@ _mcr_mandel(C) = TensND.mandel(C, TensND.CanonicalBasis{3, Float64}())
     for nmax in (2, 4)
         @test _mcr_mandel(homogenize(asm, MultipoleExpansion(; nmax), :C)) ≈ ref rtol = 1.0e-12
     end
-    # the radius of a crack is a plain number in elasticity
-    asmd = ParticleAssembly(; boundary = MixedBC(R))
-    add_matrix!(asmd, _MCR_C0)
-    add_particle!(asmd, :c, (0.0, 0.0, 0.0), EllipticCrack(ForwardDiff.Dual(a, 1.0), a), Dict{Symbol, Any}())
-    @test_throws ArgumentError homogenize(asmd, MultipoleExpansion(; nmax = 2), :C)
+    # the derivative along the radius of the crack: that of Maxwell's estimate
+    # of the cracked RVE, differentiated itself
+    tag = typeof(ForwardDiff.Tag(_mcr_mandel, Float64))
+    derivative(f, x) = ForwardDiff.partials.(f(ForwardDiff.Dual{tag}(x, one(x))), 1)
+    mandel(C) = TensND.mandel(C, TensND.CanonicalBasis{3, eltype(TensND.components(C))}())
+    cracked(x) = begin
+        asmx = ParticleAssembly(; boundary = MixedBC(R))
+        add_matrix!(asmx, _MCR_C0)
+        add_particle!(asmx, :c, (0.0, 0.0, 0.0), EllipticCrack(x, x), Dict{Symbol, Any}())
+        mandel(homogenize(asmx, MultipoleExpansion(; nmax = 2), :C))
+    end
+    reference(x) = begin
+        rvex = RVE(; distribution_shape = Sphere())
+        add_phase!(rvex, :M, Sphere(), _MCR_C0; fraction = :rest)
+        add_phase!(rvex, :F, PennyCrack(1.0), _MCR_C0; density = x^3 / (4π * R^3 / 3))
+        mandel(homogenize(rvex, Maxwell()))
+    end
+    @test derivative(cracked, a) ≈ derivative(reference, a) rtol = 1.0e-11
+    # and next to another crack, against a centered difference
+    h = 1.0e-5
+    beside(x) = begin
+        asmx = ParticleAssembly(; boundary = MixedBC(4.0))
+        add_matrix!(asmx, _MCR_C0)
+        add_particle!(asmx, :a, (0.0, 0.0, 0.0), EllipticCrack(0.7 + x, 0.7 + x), Dict{Symbol, Any}())
+        add_particle!(asmx, :b, (0.3, 0.0, 0.9), EllipticCrack(0.6, 0.6), Dict{Symbol, Any}())
+        mandel(homogenize(asmx, MultipoleExpansion(; nmax = 2), :C))
+    end
+    @test derivative(beside, 0.0) ≈ (beside(h) - beside(-h)) / 2h rtol = 1.0e-6
+    # a radius in extended precision: the spherical form would not gain a digit
+    precise = ParticleAssembly(; boundary = MixedBC(big"2.0"))
+    add_matrix!(precise, Dict(:C => _mcr_iso(big"1.0", big"1.0")))
+    add_particle!(precise, :c, (big"0.0", big"0.0", big"0.0"), EllipticCrack(big"0.7", big"0.7"), Dict{Symbol, Any}())
+    @test_throws ArgumentError homogenize(precise, MultipoleExpansion(; nmax = 2), :C)
 end
 
 @testset "MEM cracks, elasticity — derivative with respect to a position" begin

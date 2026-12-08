@@ -29,6 +29,18 @@
 # decrease at least as 5^{−n′}.
 const _MEM_ELASTIC_EXTRA = 12
 
+# The response of a particle other than a sphere is fitted by least squares
+# and its spherical form truncated at `_MEM_ELASTIC_EXTRA` degrees, both at the
+# rounding of `Float64`: a geometry in extended precision would not gain a
+# digit, and is refused. T is the number type of the geometry.
+_mem_elastic_precision(::Type{T}, what::String) where {T} = LayeredSpheroids._quad_eltype(T) === Float64 || throw(
+    ArgumentError(
+        "MultipoleExpansion: in elasticity $(what) are machine floating-point numbers, with " *
+            "or without derivatives (got $(real(T))): the spherical form of the response is " *
+            "truncated at the rounding of Float64"
+    )
+)
+
 # A point given by its coordinates (φ, p, τ) on the oblate chart of focal
 # distance a, where the lips of a penny-shaped crack are τ = 0, p ≷ 0.
 struct _MemOnChart{C}
@@ -127,7 +139,7 @@ _mem_values_tractions(fields::F, x::SVector{3}, n, κ, μ) where {F} =
 # The same at the point of coordinates ξ on a chart (`_MemOnChart`), the fields
 # being functions of ξ: the gradients are ∂/∂ξ · (∂x/∂ξ)⁻¹, which holds where
 # the Cartesian coordinates do not tell the point (the two lips of a crack).
-function _mem_values_tractions(fields::F, ξ::SVector{3, Float64}, on::_MemOnChart, n, κ, μ) where {F}
+function _mem_values_tractions(fields::F, ξ::SVector{3}, on::_MemOnChart, n, κ, μ) where {F}
     Jξ = ForwardDiff.jacobian(y -> _mem_packed_parts(fields(y)...), ξ)
     return _mem_values_tractions(fields(ξ)..., Jξ / _mem_chart_jacobian(on, ξ), n, κ, μ)
 end

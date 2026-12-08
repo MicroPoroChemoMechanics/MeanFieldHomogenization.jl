@@ -132,14 +132,9 @@ end
 #  lip, the only part of it the crack answers.
 
 function _mem_elastic_spheroid(crack::Cracks.EllipticCrack, name::Symbol, κ₀, μ₀, ν₀, nmax::Int)
-    a = crack.a
-    a isa Float64 || throw(
-        ArgumentError(
-            "MultipoleExpansion: the radius of the crack :$(name) is a plain floating-point " *
-                "number in elasticity, got $(typeof(a))"
-        )
-    )
-    shape = _MemSpheroidShape(complex(0.0, -a))
+    a = float(crack.a)
+    _mem_elastic_precision(typeof(a), "the radius of the crack :$(name)")
+    shape = _MemSpheroidShape(complex(zero(a), -a))
     on = _MemOnChart(TensND.OblateSpheroidalChart(a))
     p, w = LayeredSpheroids.QuadGK.gauss(2 * nmax + 24)
     rows = [

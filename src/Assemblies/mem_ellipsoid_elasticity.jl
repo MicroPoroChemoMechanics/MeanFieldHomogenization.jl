@@ -135,15 +135,7 @@ end
 function _mem_elastic_ellipsoid(semi, κ₀, μ₀, ν₀, κ₁, μ₁, interface, nmax::Int)
     g = _mem_ellipsoid_geometry(semi...)
     T = eltype(g.a)
-    # the spherical form of the response is truncated at `_MEM_ELASTIC_EXTRA`
-    # degrees, the rounding of `Float64`: digits beyond would not be gained
-    LayeredSpheroids._quad_eltype(T) === Float64 || throw(
-        ArgumentError(
-            "MultipoleExpansion: in elasticity the semi-axes of an ellipsoid are machine " *
-                "floating-point numbers, with or without derivatives (got $(T)): the spherical " *
-                "form of its response is truncated at the rounding of Float64"
-        )
-    )
+    _mem_elastic_precision(T, "the semi-axes of an ellipsoid")
     shape = _MemEllipsoidShape(g, _mem_lame_through(g, nmax), _mem_lame_nodes(T, nmax))
     higher = shape.lame[2:end]
     _, surface, _, w, _ = _mem_ellipsoid_projection(g, higher, ones(T, length(higher)), nmax)

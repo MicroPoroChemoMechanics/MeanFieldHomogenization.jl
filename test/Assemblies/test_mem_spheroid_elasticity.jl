@@ -105,6 +105,36 @@ end
     end
 end
 
+@testset "MEM elastic spheroids — semi-axes carrying a derivative" begin
+    # one tag for these derivatives: a closure of its own handed to
+    # `ForwardDiff.derivative` would compile the expansion again
+    tag = typeof(ForwardDiff.Tag(_mse_C, Float64))
+    derivative(f, x) = ForwardDiff.partials.(f(ForwardDiff.Dual{tag}(x, one(x))), 1)
+    # one spheroid in a domain of its shape is Mori-Tanaka, differentiated
+    # itself with respect to each semi-axis: oblate, prolate, a cavity
+    for (axis, P) in ((0.5, _mse_iso(10.0, 6.0)), (2.0, _mse_iso(10.0, 6.0)), (0.5, _mse_iso(0.0, 0.0)))
+        for (along, across) in ((1, 0), (0, 1))
+            own(scheme, x) = _mse_C(_mse_one((1.0 + across * x, 1.0 + across * x, axis + along * x), P), scheme)
+            @test derivative(x -> own(MultipoleExpansion(; nmax = 2), x), 0.0) ≈ derivative(x -> own(MoriTanaka(), x), 0.0) rtol = 1.0e-11
+        end
+        # the values are those of plain semi-axes: the least squares do not depend on the arithmetic
+        carried = _mse_C(_mse_one((1.0, 1.0, ForwardDiff.Dual{tag}(axis, 1.0)), P), MultipoleExpansion(; nmax = 2))
+        @test ForwardDiff.value.(carried) ≈ _mse_C(_mse_one((1.0, 1.0, axis), P), MultipoleExpansion(; nmax = 2)) rtol = 1.0e-13
+    end
+    # a pair in its near and far forms and a periodic cell, against centered differences
+    h = 1.0e-5
+    pair(x, z, boundary) = begin
+        asm = ParticleAssembly(; boundary)
+        add_matrix!(asm, Dict(:C => _MSE_C0))
+        add_particle!(asm, :a, (0.0, 0.0, 0.0), Ellipsoid(1.0, 1.0, 0.5 + x), Dict(:C => _mse_iso(10.0, 6.0)))
+        add_particle!(asm, :b, (0.2, 0.0, z), Ellipsoid(1.0, 1.0, 0.5), Dict(:C => _mse_iso(10.0, 6.0)))
+        _mse_C(asm, MultipoleExpansion(; nmax = 2))
+    end
+    for (z, boundary) in ((1.3, MixedBC(10.0)), (5.0, MixedBC(10.0)), (2.05, PeriodicBox((3.0, 3.0, 4.0))))
+        @test derivative(x -> pair(x, z, boundary), 0.0) ≈ (pair(h, z, boundary) - pair(-h, z, boundary)) / 2h rtol = 1.0e-6
+    end
+end
+
 @testset "MEM elastic spheroids — refusals" begin
     one_in(geometry, P = _mse_iso(10.0, 6.0)) = begin
         asm = ParticleAssembly(; boundary = MixedBC(6.0))
@@ -112,9 +142,13 @@ end
         add_particle!(asm, :p, (0.0, 0.0, 0.0), geometry, Dict(:C => P))
         asm
     end
-    # an anisotropic spheroid, semi-axes carrying a derivative
+    # an anisotropic spheroid; semi-axes in extended precision, where the
+    # spherical form of the response would not gain a digit
     @test_throws ArgumentError homogenize(one_in(Ellipsoid(1.0, 1.0, 0.5), TensTI{4}(10.0, 6.0, 8.0, 5.0, 2.0, (0.0, 0.0, 1.0))), MultipoleExpansion(), :C)
-    @test_throws ArgumentError homogenize(one_in(Ellipsoid(1.0, 1.0, ForwardDiff.Dual(0.5, 1.0))), MultipoleExpansion(), :C)
+    precise = ParticleAssembly(; boundary = MixedBC(big"6.0"))
+    add_matrix!(precise, Dict(:C => _mse_iso(big"1.0", big"0.6")))
+    add_particle!(precise, :p, (big"0.0", big"0.0", big"0.0"), Ellipsoid(big"1.0", big"1.0", big"0.5"), Dict(:C => _mse_iso(big"10.0", big"6.0")))
+    @test_throws ArgumentError homogenize(precise, MultipoleExpansion(), :C)
     # a layered spheroid, and one behind a spring
     layered = ParticleAssembly(; boundary = MixedBC(6.0))
     add_matrix!(layered, Dict(:C => _MSE_C0))

@@ -34,12 +34,13 @@
 #  the near pairs are those of `mem_shaped_elasticity.jl`.
 # =============================================================================
 
-# The shape of a spheroid: its focal distance, complex for an oblate one.
-struct _MemSpheroidShape
-    c::ComplexF64
+# The shape of a spheroid: its focal distance, complex for an oblate one, in
+# the number type of the semi-axes, which may carry a derivative.
+struct _MemSpheroidShape{C <: Complex}
+    c::C
 end
 
-_mem_focal(s::_MemSpheroidShape) = abs(s.c)
+_mem_focal(s::_MemSpheroidShape) = TensND.primal(abs(s.c))
 
 # ─── The solutions about a spheroid ──────────────────────────────────────────
 
@@ -89,8 +90,8 @@ end
 # their unit normals and the Gauss weights in η.
 function _mem_meridian(ρ₀, z₀, npts::Int)
     η, w = LayeredSpheroids.QuadGK.gauss(npts)
-    points = [SVector(ρ₀ * sqrt(1 - e^2), 0.0, z₀ * e) for e in η]
-    normals = [normalize(SVector(p[1] / ρ₀^2, 0.0, p[3] / z₀^2)) for p in points]
+    points = [SVector(ρ₀ * sqrt(1 - e^2), zero(ρ₀), z₀ * e) for e in η]
+    normals = [normalize(SVector(p[1] / ρ₀^2, zero(ρ₀), p[3] / z₀^2)) for p in points]
     return points, normals, w
 end
 
@@ -130,10 +131,11 @@ _mem_inner_eltype(inner) = eltype(inner)
 # field of the V⁽ⁱ⁾_nm (degree ≤ nmax), fitted on the sphere of radius r₀.
 function _mem_spheroid_far_map(c, r₀, ν₀, nmax::Int, K::Int)
     θ, w = LayeredSpheroids.QuadGK.gauss(K + 24)
-    points = [SVector(r₀ * sqrt(1 - p^2), 0.0, r₀ * p) for p in θ]
+    points = [SVector(r₀ * sqrt(1 - p^2), zero(r₀), r₀ * p) for p in θ]
     V = [_mem_emitted(_MemSpheroidShape(c), x, nmax) for x in points]
     U = [_mem_spherical_lame_decaying(x, K) for x in points]
-    μ = zeros(Complex{promote_type(Float64, typeof(ν₀))}, _mem_eblock(K), _mem_eblock(nmax))
+    # the focal distance, the radius of the sphere and the Poisson ratio may each carry a derivative
+    μ = zeros(Complex{promote_type(real(typeof(c)), typeof(r₀), typeof(ν₀))}, _mem_eblock(K), _mem_eblock(nmax))
     for m in (-nmax):nmax
         sent = _mem_order_columns(nmax, m, _mem_sent)
         spherical = _mem_order_columns(K, m, _mem_sent)
@@ -147,18 +149,13 @@ end
 # ─── The spheroids of an assembly ────────────────────────────────────────────
 
 # The data of a one-layer spheroid of isotropic moduli in the matrix (κ₀, μ₀);
-# its geometry in floating point, which the harmonics of its shape are built in.
+# its semi-axes may carry derivatives.
 function _mem_elastic_spheroid(s::LayeredSpheroids.LayeredSpheroid, name::Symbol, κ₀, μ₀, ν₀, nmax::Int)
     length(s.q) == 1 || throw(
         ArgumentError("MultipoleExpansion: in elasticity the spheroid :$(name) is of a single phase")
     )
     c, ξ₀ = complex(s.c), complex(only(s.q))
-    real(typeof(c)) === Float64 && real(typeof(ξ₀)) === Float64 || throw(
-        ArgumentError(
-            "MultipoleExpansion: the semi-axes of the spheroid :$(name) are plain floating-point " *
-                "numbers in elasticity, got $(real(typeof(c)))"
-        )
-    )
+    _mem_elastic_precision(typeof(c), "the semi-axes of the spheroid :$(name)")
     κ₁, μ₁ = TensND.k_mu(only(s.moduli))
     ρ₀, z₀ = real(c * sqrt(ξ₀^2 - 1)), real(c * ξ₀)
     R = max(ρ₀, z₀)

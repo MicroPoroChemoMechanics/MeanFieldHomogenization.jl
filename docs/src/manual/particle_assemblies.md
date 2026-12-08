@@ -359,7 +359,7 @@ The moduli, the interfaces, the centers and the geometry of the particles may
 carry derivatives (`ForwardDiff` dual numbers, nested ones included): the radius
 of a sphere or of a crack, the semi-axes of a spheroid or of an ellipsoid, and
 the conductivity of an anisotropic matrix, which sets the shapes of the
-particles once mapped. Here the derivative of a conductivity with respect to
+particles once mapped, in conduction and in elasticity. Here the derivative of a conductivity with respect to
 the largest semi-axis of an ellipsoid:
 
 ```@example mem_manual
@@ -374,10 +374,8 @@ end
 ForwardDiff.derivative(k₁₁, 1.5)
 ```
 
-Two cases are refused with their reason: in elasticity, the semi-axes of a
-spheroid and the radius of a crack are plain numbers; and two semi-axes equal
-in value whose derivatives differ describe neither a spheroid nor an
-ellipsoid.
+Two semi-axes equal in value whose derivatives differ describe neither a
+spheroid nor an ellipsoid, and are refused.
 
 In extended precision (`BigFloat`), what is solved to the rounding of the
 numbers is: spheres in conduction, isolated or on a lattice, and one sphere in
