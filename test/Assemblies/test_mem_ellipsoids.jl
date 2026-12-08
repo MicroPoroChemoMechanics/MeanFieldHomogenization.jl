@@ -5,6 +5,7 @@ using LinearAlgebra
 using ForwardDiff
 using JSON
 import Symbolics
+isdefined(@__MODULE__, :rotate4) || include(joinpath(@__DIR__, "..", "common.jl"))
 
 # =============================================================================
 #  Multipole expansion method — conduction of assemblies of ellipsoids.
@@ -22,6 +23,31 @@ const _MEL = MeanFieldHomogenization.Assemblies
 const _MEL_K0 = Dict(:K => TensISO{3}(1.0))
 _mel_lit() = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "kushch2020.json"))
 _mel_k(asm, nmax) = diag(canonical_components(homogenize(asm, MultipoleExpansion(; nmax), :K)))
+# One tag for the derivatives: each closure handed to `ForwardDiff.derivative`
+# compiles the whole expansion again for its own tag.
+const _MEL_TAG = typeof(ForwardDiff.Tag(_mel_k, Float64))
+_mel_derivative(f, x) = ForwardDiff.partials.(f(ForwardDiff.Dual{_MEL_TAG}(x, one(x))), 1)
+
+# The assemblies whose derivatives no closed form gives, every number carrying
+# the dual of `_MEL_TAG`: `s(:q)` stretches the quantity q (see `DualSeeds`),
+# `s(:tz…) - 1` shifts a center along e₃. The Kapitza resistance ρ, a length
+# over a conductivity, is stretched as a length by `s(:ρℓ)` and divided as a
+# conductivity by `s(:ρk)`.
+function _mel_interfaced(s)
+    semi = (1.5 * s(:a1), 1.0 * s(:a2), 0.5 * s(:a3))
+    asm = ParticleAssembly(; boundary = MixedBC(Ellipsoid(((1.5, 1.0, 0.5) ./ cbrt(0.3) .* s(:L))...)))
+    add_matrix!(asm, Dict(:K => TensISO{3}(s(:k₀))))
+    particle = InterfacedEllipsoid(semi..., KapitzaInterface(0.5 * s(:ρℓ) / s(:ρk)))
+    add_particle!(asm, :p, (0.0, 0.0, 0.0) .* s(:L), particle, Dict(:K => TensISO{3}(7.0 * s(:k₁))))
+    return _mel_k(asm, 2)
+end
+function _mel_pair(s, z)
+    asm = ParticleAssembly(; boundary = MixedBC(12.0 * s(:L)))
+    add_matrix!(asm, Dict(:K => TensISO{3}(s(:k₀))))
+    add_particle!(asm, :a, (0.0 * s(:xa), 0.0 * s(:xa), s(:tza) - 1), Ellipsoid(1.5 * s(:a1), 1.0 * s(:a2), 0.5 * s(:a3)), Dict(:K => TensISO{3}(20.0 * s(:k₁))))
+    add_particle!(asm, :b, (0.2 * s(:xb), 0.1 * s(:yb), z * s(:zb) + s(:tzb) - 1), Ellipsoid(1.5 * s(:b1), 1.0 * s(:b2), 0.5 * s(:b3)), Dict(:K => TensISO{3}(20.0 * s(:k₁))))
+    return _mel_k(asm, 2)
+end
 
 @testset "MEM ellipsoids — one ellipsoid is Mori-Tanaka at any degree" begin
     # the last two elongated, where the Lamé functions of the second kind vary
@@ -110,22 +136,15 @@ end
 
 @testset "MEM ellipsoids — derivative and refusals" begin
     semi = (1.5, 1.0, 0.5)
-    k(k₁) = begin
-        asm = ParticleAssembly(; boundary = MixedBC(Ellipsoid((semi ./ cbrt(0.3))...)))
-        add_matrix!(asm, _MEL_K0)
-        add_particle!(asm, :p, (0.0, 0.0, 0.0), InterfacedEllipsoid(semi..., KapitzaInterface(0.5)), Dict(:K => TensISO{3}(k₁)))
-        canonical_components(homogenize(asm, MultipoleExpansion(; nmax = 2), :K))[1, 1]
-    end
-    h = 1.0e-5
-    @test ForwardDiff.derivative(k, 7.0) ≈ (k(7.0 + h) - k(7.0 - h)) / 2h rtol = 1.0e-6
-    # with respect to the Kapitza resistance, the conductivities staying plain numbers
-    kρ(ρ) = begin
-        asm = ParticleAssembly(; boundary = MixedBC(Ellipsoid((semi ./ cbrt(0.3))...)))
-        add_matrix!(asm, _MEL_K0)
-        add_particle!(asm, :p, (0.0, 0.0, 0.0), InterfacedEllipsoid(semi..., KapitzaInterface(ρ)), Dict(:K => TensISO{3}(7.0)))
-        canonical_components(homogenize(asm, MultipoleExpansion(; nmax = 2), :K))[1, 1]
-    end
-    @test ForwardDiff.derivative(kρ, 0.5) ≈ (kρ(0.5 + h) - kρ(0.5 - h)) / 2h rtol = 1.0e-6
+    # with respect to the conductivity of an ellipsoid with a Kapitza interface:
+    # K(λk₀, λk₁, ρ/λ) = λK, so that k₁ ∂K/∂k₁ = K − k₀ ∂K/∂k₀ + ρ ∂K/∂ρ, the
+    # latter taken by another seed
+    @test euler_residual(_mel_interfaced, _MEL_TAG, (:k₁,), (:k₀, :ρk); degree = 1) ≤ 1.0e-13
+    # with respect to the Kapitza resistance: K is unchanged when the lengths,
+    # ρ among them, are multiplied by λ, and the same homogeneity in the
+    # conductivities, ρ divided by λ, constrains it a second time
+    @test euler_residual(_mel_interfaced, _MEL_TAG, (:ρℓ,), (:a1, :a2, :a3, :L)) ≤ 1.0e-13
+    @test euler_residual(_mel_interfaced, _MEL_TAG, (:ρk,), (:k₀, :k₁); degree = 1) ≤ 1.0e-13
     base() = (a = ParticleAssembly(; boundary = MixedBC(6.0)); add_matrix!(a, _MEL_K0); a)
     tilted = base()
     add_particle!(tilted, :p, (0.0, 0.0, 0.0), Ellipsoid(1.5, 1.0, 0.5, [0.0 -1.0 0.0; 1.0 0.0 0.0; 0.0 0.0 1.0] * [cos(0.3) 0 sin(0.3); 0 1 0; -sin(0.3) 0 cos(0.3)]), Dict(:K => TensISO{3}(5.0)))
@@ -151,15 +170,11 @@ end
     # symbolic semi-axes: they are ordered, and the Lamé functions sorted by value
     Symbolics.@variables a b c
     @test_throws ArgumentError _MEL._mem_ellipsoid_axes(Ellipsoid(a, b, c), :p)
-    # with respect to a position, against a centered difference
-    kz(z) = begin
-        asm = ParticleAssembly(; boundary = MixedBC(12.0))
-        add_matrix!(asm, _MEL_K0)
-        add_particle!(asm, :a, (0.0, 0.0, 0.0), Ellipsoid(semi...), Dict(:K => TensISO{3}(5.0)))
-        add_particle!(asm, :b, (0.0, 0.0, z), Ellipsoid(semi...), Dict(:K => TensISO{3}(5.0)))
-        canonical_components(homogenize(asm, MultipoleExpansion(; nmax = 2), :K))[3, 3]
-    end
-    @test ForwardDiff.derivative(kz, 1.6) ≈ (kz(1.6 + h) - kz(1.6 - h)) / 2h rtol = 1.0e-5
+    # with respect to a position: the lengths multiplied by λ, and both
+    # ellipsoids shifted along e₃
+    near(s) = _mel_pair(s, 1.6)
+    @test euler_residual(near, _MEL_TAG, (:zb,), (:a1, :a2, :a3, :b1, :b2, :b3, :xa, :xb, :yb, :L)) ≤ 1.0e-13
+    @test translation_residual(near, _MEL_TAG, :tza, :tzb) ≤ 1.0e-14
     @test MeanFieldHomogenization.Core.dimension(InterfacedEllipsoid(1.5, 1.0, 0.5, KapitzaInterface(0.5))) == 3
     @test assembly_volume(interfaced) ≈ 4π * 6.0^3 / 3
 end
@@ -181,10 +196,6 @@ function _mel_maxwell(semi, k₁; R = 4.0)
 end
 # the semi-axis i moved by x
 _mel_moved(semi, i, x) = ntuple(j -> semi[j] + (i == j) * x, 3)
-# One tag for the first derivatives below: each closure handed to
-# `ForwardDiff.derivative` compiles the whole expansion again for its own tag.
-const _MEL_TAG = typeof(ForwardDiff.Tag(_mel_k, Float64))
-_mel_derivative(f, x) = ForwardDiff.partials.(f(ForwardDiff.Dual{_MEL_TAG}(x, one(x))), 1)
 
 @testset "MEM ellipsoids — semi-axes carrying a derivative" begin
     semi = (1.5, 1.0, 0.5)
@@ -202,34 +213,22 @@ _mel_derivative(f, x) = ForwardDiff.partials.(f(ForwardDiff.Dual{_MEL_TAG}(x, on
     # two semi-axes equal in value whose derivatives differ: neither an
     # ellipsoid nor the spheroid the values describe
     @test_throws ArgumentError _mel_derivative(x -> _mel_ball((x, 1.0, 0.5), 10.0), 1.0)
-    # what has no closed form, against centered differences: a Kapitza
-    # interface, a pair in its near and far forms, a periodic cell
-    h = 1.0e-5
-    centered(f) = (f(h) - f(-h)) / 2h
-    function interfaced(x)
-        asm = ParticleAssembly(; boundary = MixedBC(Ellipsoid((semi ./ cbrt(0.3))...)))
-        add_matrix!(asm, _MEL_K0)
-        add_particle!(asm, :p, (0.0, 0.0, 0.0), InterfacedEllipsoid(_mel_moved(semi, 1, x)..., KapitzaInterface(0.5)), Dict(:K => TensISO{3}(7.0)))
-        return _mel_k(asm, 2)
-    end
-    @test _mel_derivative(interfaced, 0.0) ≈ centered(interfaced) rtol = 1.0e-7
-    function pair(x, z)
-        asm = ParticleAssembly(; boundary = MixedBC(12.0))
-        add_matrix!(asm, _MEL_K0)
-        add_particle!(asm, :a, (0.0, 0.0, 0.0), Ellipsoid(_mel_moved(semi, 1, x)...), Dict(:K => TensISO{3}(20.0)))
-        add_particle!(asm, :b, (0.2, 0.1, z), Ellipsoid(semi...), Dict(:K => TensISO{3}(20.0)))
-        return _mel_k(asm, 2)
-    end
+    # what has no closed form: a Kapitza interface, a pair in its near and far
+    # forms, a periodic cell. K is unchanged when every length is multiplied by
+    # λ (the Kapitza resistance, the domain and the periods included), so that
+    # the derivative along the first semi-axis balances the derivative along
+    # all the other lengths
+    @test euler_residual(_mel_interfaced, _MEL_TAG, (:a1,), (:a2, :a3, :L, :ρℓ)) ≤ 1.0e-13
     for z in (1.6, 8.0)
-        @test _mel_derivative(x -> pair(x, z), 0.0) ≈ centered(x -> pair(x, z)) rtol = 1.0e-6
+        @test euler_residual(s -> _mel_pair(s, z), _MEL_TAG, (:a1,), (:a2, :a3, :b1, :b2, :b3, :xa, :xb, :yb, :zb, :L)) ≤ 1.0e-13
     end
-    function cell(x)
-        asm = ParticleAssembly(; boundary = PeriodicBox((3.0, 2.0, 1.0)))
-        add_matrix!(asm, _MEL_K0)
-        add_particle!(asm, :p, (0.0, 0.0, 0.0), Ellipsoid(_mel_moved((0.9, 0.6, 0.3), 3, x)...), Dict(:K => TensISO{3}(20.0)))
+    function cell(s)
+        asm = ParticleAssembly(; boundary = PeriodicBox((3.0, 2.0, 1.0) .* s(:L)))
+        add_matrix!(asm, Dict(:K => TensISO{3}(s(:k₀))))
+        add_particle!(asm, :p, (0.0, 0.0, 0.0) .* s(:L), Ellipsoid(0.9 * s(:a1), 0.6 * s(:a2), 0.3 * s(:a3)), Dict(:K => TensISO{3}(20.0 * s(:k₁))))
         return _mel_k(asm, 2)
     end
-    @test _mel_derivative(cell, 0.0) ≈ centered(cell) rtol = 1.0e-6
+    @test euler_residual(cell, _MEL_TAG, (:a3,), (:a1, :a2, :L)) ≤ 1.0e-13
     # the data of an ellipsoid are inferred, with plain and with dual semi-axes
     @test (@inferred _MEL._mem_ellipsoid_data(semi, 2.0, 2, true)) isa _MEL._MemEllipsoid
     @test (@inferred _MEL._mem_ellipsoid_data((ForwardDiff.Dual{_MEL_TAG}(1.5, 1.0), 1.0, 0.5), 2.0, 2, false)) isa _MEL._MemEllipsoid
