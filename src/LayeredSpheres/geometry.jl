@@ -12,9 +12,9 @@
 #  Storage: `radii::NTuple{N,T}` holds `(r₁, …, r_N)` — `r₀=0` is
 #  always implicit.  `moduli::Cs` is a `NTuple{N, …}` of per-layer
 #  stiffness (resp. conductivity) tensors — generally `TensISO{4,3}`
-#  (resp. `TensISO{2,3}`) for the isotropic case; anisotropic
-#  per-layer moduli are admitted by the type but trigger an error in
-#  the iso kernels.  `interfaces::NTuple{N,<:AbstractInterface}`
+#  (resp. `TensISO{2,3}`) for the isotropic case, or fields transversely
+#  isotropic about the radius (`radial_layers.jl`); a tensor of fixed
+#  axes is refused, as it breaks the spherical symmetry.  `interfaces::NTuple{N,<:AbstractInterface}`
 #  stores the condition at each radius `r_k`; by default all are
 #  `PerfectInterface()`.
 # =============================================================================

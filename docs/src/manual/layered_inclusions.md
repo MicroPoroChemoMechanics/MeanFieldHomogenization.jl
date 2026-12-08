@@ -507,15 +507,15 @@ perfect; the conductivities may be symbols.
 
 ## What is not available, and why
 
-- **Imperfect interfaces on the elastic spheroid.** They fit the sphere and the
-  spheroid in conduction, and not the elastic spheroid: a spring or membrane law
-  puts an *odd* power of the metric factor ``w = \sqrt{q^2-p^2}`` into the
-  matching condition, so it stops being a polynomial identity in ``p`` and takes
-  both the exactness of the projection and the banding with it. The workable
-  approach is a thin confocal interphase — an extra layer, already handled — but
-  not an *equivalent* one: such a shell is exactly ``\omega`` times thicker at
-  the equator than at the pole, so it models a compliance that varies along the
-  interface.
+- **Membrane interfaces on the elastic spheroid.** It takes perfect and
+  spring interfaces. A spring law puts an *odd* power of the metric factor
+  ``w = \sqrt{q^2-p^2}`` into the matching condition, which stops being a
+  polynomial identity in ``p``: the solve becomes a truncated projection, whose
+  convergence in the number of degrees is measured on
+  [the theory page](@ref th-spheroid-imperfect). A membrane law is refused by
+  the elastic solve. A thin confocal interphase is not a substitute for a uniform
+  interface: such a shell is exactly ``\omega`` times thicker at the equator
+  than at the pole.
 - **Pointwise elastic fields on the spheroid**, and an arbitrary symmetry axis:
   the solver returns harmonic amplitudes and the sums are simply not written
   yet. Conduction already has them.

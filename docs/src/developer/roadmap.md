@@ -11,21 +11,35 @@ package already does is described in the [manual](@ref man-index) and the
 
 ## Open
 
-- Extended-COD crack model in conduction, beyond what ships (a scalar
-  Kapitza-like resistance `α_interface` on insulating cracks of any shape, and
-  [`ConductiveCrack`](@ref) for the penny crack only): resistive cracks
-  (linear-spring analog) **and** conductive cracks (elastic-membrane analog) of any
-  shape and anisotropy, via a tensorial conduction COD.
-- Multi-layer extensions: anisotropic per-layer moduli in a sphere, and
-  an *analytic* excentered sphere (only the finite-element approach reaches that
-  morphology).
-- Laminate extensions: viscoelastic *interface* laws (the interface types
-  carry `Number` fields today, so an aging interface needs a different
-  carrier).
+- **Cracks in conduction.** A resistive (Kapitza-like) crack is the scalar
+  `α_interface`: exact inside the integral equation of a
+  [`PlanarCrack`](@ref) (any contour, any anisotropy), an approximation exact in
+  its two limits for the elliptic, ribbon and annular cracks
+  ([manual](@ref man-cracks)). A conductive crack is [`ConductiveCrack`](@ref),
+  for the penny crack only. Open: conductive cracks (elastic-membrane analog) of
+  any shape, with an anisotropic conductivity in the plane of the crack, through
+  a tensorial conduction COD; and an exact resistive COD for the elliptic,
+  ribbon and annular cracks.
+- **Multi-layer extensions.** Layers of a sphere transversely isotropic about
+  the radius ship ([theory](@ref th-layered-sphere-radial)); a layer of general
+  anisotropy with fixed axes does not have the symmetry of the sphere and is
+  refused. Open: such layers, and a series solution of the excentered sphere,
+  which only the finite-element [`FEExcenteredSphere`](@ref) reaches. No closed
+  form exists, but the problem is exact up to truncation, as for the confocal
+  spheroid: the core and the envelope are two coordinate surfaces of
+  bispherical coordinates, in which Laplace's equation separates, and the
+  solid harmonics about the two centers can be re-expanded into one another.
+- **Laminate extensions:** viscoelastic *interface* laws (the interface types
+  carry `Number` fields, so an aging interface needs a different carrier).
 - `PairwiseDistribution` envelope [willis1982](@cite) for the PCW scheme.
-- Native Anderson acceleration with memory > 1, replacing the current
-  `AndersonDefault` (currently Picard with relaxation, memory = 1).
-- Optional structured `TensTI{4,T,8}` fast path for the ALV TI schemes.
+- **Anderson acceleration with memory > 1 for the self-consistent schemes**,
+  replacing `AndersonDefault` (Picard with relaxation, memory = 1). The type-II
+  Anderson of the material laws (`_anderson`, depth 4, in
+  `src/MaterialLaws/algorithms.jl`) is the starting point; it has to act on the
+  canonical components of a tensor and carry dual numbers.
+- Optional structured `TensTI{4,T,8}` fast path for the ALV TI schemes: the
+  structured classes stop at five and six coefficients, so the exact azimuthal
+  average falls back to dense blocks.
 - **Laplace-Carson viscoelasticity** (see [the theory](@ref th-laplace-carson)
   and the [model manual](@ref man-rheological-models)):
   - **anisotropic tensor pairings.** Only [`IsoRheology`](@ref) exists; a
@@ -33,25 +47,30 @@ package already does is described in the [manual](@ref man-index) and the
     corresponding `TensTI` assembly.
   - **aging models in the catalog.** `LogarithmicCreep` is the non-aging
     skeleton of a law that is normally written with age-dependent `E`, `C` and
-    `τ`; expressing that family would need a second, two-argument interface.
+    `τ`. An aging law is written today as a two-argument [`ViscoLaw`](@ref)
+    `(t, t′)` for [`homogenize_alv`](@ref), which the Laplace-Carson route
+    cannot carry; the catalog has no ready-made one.
 - **Finite-element coupling** (see
   [Finite-element coupling](@ref fe-coupling)):
   - the **consolidation column** of [barthelemyARMA2011](@citet) § 3.1, models
-    M1/M2/M3 — the case where a family actually *closes* during the loading.
+    M1/M2/M3: the case where a family actually *closes* during the loading.
     Nothing new is needed for it: it is a driver, not a capability.
   - the paper's **self-consistent permeability**, whose matrix concentration factor
     (order-2 Hill tensor of the effective medium) the simpler estimate in
-    `fracture_permeability` omits. It is worth ≈ 50× on the ARMA microstructure
-    — the [well test](@ref fe-arma2011-scope) quantifies exactly what it costs.
-  - drivers for Gridap, FEniCSx and an Abaqus-shaped UMAT.
+    `fracture_permeability` omits. It is worth ≈ 50× on the ARMA microstructure;
+    the [well test](@ref fe-arma2011-scope) quantifies exactly what it costs.
+  - drivers for Gridap (the Gridap extension serves only the
+    [FE inclusions](@ref man-fe-inclusions)) and an Abaqus-shaped UMAT.
+    FEniCSx has its [backend](@ref fe-fenicsx).
 - **Finite-element inclusions**, behind the `FEBackend` interface (see
   [FE inclusions](@ref man-fe-inclusions)):
   - an **anisotropic reference medium**. The corrected boundary data needs
-    ``\operatorname{\mathbf{grad}}\,\mathbb G``, which `green_function_aniso` does not expose — the
+    ``\operatorname{\mathbf{grad}}\,\mathbb G``, which `green_function_aniso` does not expose; the
     Pan-Chou closed form in the transversely isotropic case, or a differentiated
     Barnett-Willis integral, would.
-  - more than one inclusion, or a **non-spherical envelope**, in the
-    axisymmetric cell.
+  - several off-center inclusions, or an off-center core in a
+    **non-spherical envelope**. Nested coaxial spheroids are
+    [`FEAxiLayeredSpheroid`](@ref).
   - **transport for the crack**, the 3 + 3 declination being elastic only.
   - **solid** supershape inclusions, which would need the inclusion meshed too
     and would enter level B with two measured tensors.
@@ -66,15 +85,11 @@ package already does is described in the [manual](@ref man-index) and the
   - **cracks that interact, or are not flat**: Gaussians in the tangent plane of
     each node, a dense system, and the cell in an effective field of
     Markov and Kanaun [markovkanaun2014, kanaunmarkov2014](@cite).
-  - intensity factors of a `PlanarCrack` within less than the percent they
-    reach, by a fit that knows the next term of the expansion at the front.
+  - intensity factors of a `PlanarCrack` within less than the 1 to 2 % that
+    the present fit of the opening near the front reaches.
 - **Neural-surrogate inclusions** (see
-  [Neural-surrogate inclusions](@ref man-neural-inclusions)):
-  - a `_reference_medium` for `GradientConcentrationTI` / `FluxConcentrationTI`, deliberately
-    absent because a heterogeneous morphology's reference has to be built from
-    contrast features and guessing it would train on corrupted labels.
-  - an **anisotropic reference medium**, which needs a feature set describing
-    it.
+  [Neural-surrogate inclusions](@ref man-neural-inclusions)): an
+  **anisotropic reference medium**, which needs a feature set describing it.
 
 ## [The elastic layered spheroid — what is left](@id dev-elastic-spheroid)
 
@@ -90,23 +105,18 @@ the module and the traps that apply to it.
 - **An arbitrary axis.** The elementary problems are written about `ê₃`;
   `spheroid_strain_concentration` refuses a tilted spheroid rather than
   rotating the result for you.
-- **A compliance-side contribution tensor**, the twin of
-  `property_contribution`. The stress-side concentration is what it needs:
-  `gradient_gradient_concentration` reaches the schemes, `flux_gradient_concentration` does not exist
-  for a `LayeredSpheroid`, and the generic `inverse_property_contribution` is written
-  in terms of it.
 
-### What will not happen
+### Imperfect interfaces
 
-**Imperfect interfaces do not fit this formulation**, and it is worth not
-attempting them: a uniform spring or membrane law puts an *odd* power of the
-metric factor ``w = \sqrt{q^2-p^2}`` into the matching condition, so it stops
-being a polynomial identity in ``p``, and the exactness of the projection and
-the banding go with it. A perfect interface escapes this only because every
-geometric factor there is shared across a confocal surface and cancels.
-[The theory page](@ref th-spheroid-imperfect) sets this out, along with why a
-thin confocal interphase is not a substitute — such a shell is exactly
-``\omega`` times thicker at the equator than at the pole.
+A spring interface (`SpringInterface`) ships, but it does not fit the exact
+scheme of the perfect interface: the spring law puts an *odd* power of the
+metric factor ``w = \sqrt{q^2-p^2}`` into the matching condition, which then
+stops being a polynomial identity in ``p``. The projection is a truncated one
+and the banding is lost; the number of degrees kept per family is the
+parameter to watch, and its convergence is measured on
+[the theory page](@ref th-spheroid-imperfect). A thin confocal interphase is
+not a substitute for a uniform spring: such a shell is exactly ``\omega`` times
+thicker at the equator than at the pole.
 
 ### The four traps, each of which shipped once
 
@@ -169,17 +179,20 @@ certify the field that produces them. So:
 
 ## Multipole expansion method — remaining pieces
 
-[`MultipoleExpansion`](@ref) treats spheres in an isotropic matrix: conduction
-on finite and periodic assemblies ([theory](@ref th-mem)), spheroids in
-conduction ([theory](@ref th-mem-spheroids)), ellipsoids in conduction
-([theory](@ref th-mem-ellipsoids)), anisotropic constituents in conduction
-with a matrix orthotropic in the axes of the assembly
-([theory](@ref th-mem-anisotropic)), spheres in elasticity
-([theory](@ref th-mem-elasticity)), spheroids in elasticity
-([theory](@ref th-mem-spheroids-elasticity)) and ellipsoids in elasticity with
-springs ([theory](@ref th-mem-ellipsoids-elasticity)), and penny-shaped cracks in conduction and
-in elasticity ([theory](@ref th-mem-cracks)). What the works of Kushch contain beyond
-that, in the order in which it is to be added:
+[`MultipoleExpansion`](@ref) treats three-dimensional assemblies in an
+isotropic matrix: spheres, layered or not, in conduction, finite or periodic
+([theory](@ref th-mem)), with their concentration tensors and
+`multipole_coefficients`; spheroids, layered or not, in conduction
+([theory](@ref th-mem-spheroids)); ellipsoids in conduction, perfectly bonded or
+with a Kapitza interface ([theory](@ref th-mem-ellipsoids)); spheres in
+elasticity ([theory](@ref th-mem-elasticity)); spheroids and ellipsoids in
+elasticity, perfectly bonded or with springs
+([theory](@ref th-mem-spheroids-elasticity),
+[theory](@ref th-mem-ellipsoids-elasticity)); penny-shaped cracks in conduction
+and in elasticity ([theory](@ref th-mem-cracks)). In conduction, the
+constituents may also be anisotropic, with a matrix orthotropic in the axes of
+the assembly ([theory](@ref th-mem-anisotropic)). What the works of Kushch
+contain beyond that, in the order in which it is to be added:
 
 - **Local fields** at a point of a sphere, from the regular field it receives,
   and the parameter lens of a radius for a layered sphere.
@@ -188,11 +201,12 @@ that, in the order in which it is to be added:
   non-zero mean strain over a ball, so the averages need the field inside each
   sphere and not the received uniform strain alone.
 - In assemblies of spheroids, the stress intensity factors of the cracks
-  (kushch2013, chapter 7), layers, and the stress concentrations at the interfaces of spheroids and
+  ([kushch2013](@cite), chapter 7), layers, and the stress concentrations at the interfaces of spheroids and
   ellipsoids; the fields of each spheroid and ellipsoid in conduction; particles whose axes differ from those of an
   anisotropic matrix, and imperfect interfaces with an anisotropic matrix
   [kushch2017](@cite).
-- A transversely isotropic elastic matrix, and fiber composites in 2D.
+- A transversely isotropic elastic matrix, and fiber composites in 2D (a
+  plane assembly is refused).
 
 ## N-body schemes — remaining pieces
 
@@ -201,8 +215,8 @@ and of the cluster model contain and the implementation does not. See
 [the theory page](@ref th-interaction) for the shared interaction kernel.
 
 - **The cost of the anisotropic operator in space.** It is a quadrature differentiated
-  twice with forward-mode AD: ~1.5 ms per interaction tensor against ~0.6 µs for
-  the isotropic closed form. Deriving the second gradient of the line integral
+  twice with forward-mode AD: about 50 µs per interaction tensor at 32 nodes
+  against about 0.4 µs for the isotropic closed form. Deriving the second gradient of the line integral
   analytically (the classical approach) would recover most of that, and would
   matter for assemblies of more than a few dozen particles in an anisotropic
   reference.
@@ -214,7 +228,8 @@ and of the cluster model contain and the implementation does not. See
   needs a polydisperse close-packing generator; `random_assembly` is
   monodisperse.
 - **The slender-fiber specialization** of [martin2023](@citet): the interaction
-  integrals are reachable through the `:quadrature` back-end, but the axial
+  integrals are reachable through the `:quadrature` back-end, with a prolate
+  `Ellipsoid` standing for the fiber, but the axial
   polynomial enrichment and the finite-element self-influence coefficients are
   not implemented, and `Cylinder` is not accepted by the pair kernel.
 
