@@ -197,8 +197,11 @@ elasticity, perfectly bonded or with springs
 [theory](@ref th-mem-ellipsoids-elasticity)); penny-shaped cracks in conduction
 and in elasticity ([theory](@ref th-mem-cracks)). In conduction, the
 constituents may also be anisotropic, with a matrix orthotropic in the axes of
-the assembly ([theory](@ref th-mem-anisotropic)). What the works of Kushch
-contain beyond that, in the order in which it is to be added:
+the assembly ([theory](@ref th-mem-anisotropic)). The geometry of every
+particle may carry derivatives; extended precision is reached for spheres and,
+in conduction, for one spheroid, crack or perfectly bonded isotropic ellipsoid
+in a finite domain. What the works of Kushch contain beyond that, in the order
+in which it is to be added:
 
 - **Local fields** at a point of a sphere, from the regular field it receives,
   and the parameter lens of a radius for a layered sphere.
@@ -213,6 +216,12 @@ contain beyond that, in the order in which it is to be added:
   [kushch2017](@cite).
 - A transversely isotropic elastic matrix, and fiber composites in 2D (a
   plane assembly is refused).
+- Extended precision for interacting spheroids, cracks and ellipsoids, for the
+  surface integrals of an ellipsoid (Kapitza interface, anisotropic
+  conductivity) and for the elastic responses of spheroids, cracks and
+  ellipsoids: the truncations of the translations, the surface rule and the
+  spherical form would have to follow the precision. Such numbers are refused
+  there.
 
 ## N-body schemes — remaining pieces
 

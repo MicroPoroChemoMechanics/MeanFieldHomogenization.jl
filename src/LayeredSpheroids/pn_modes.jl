@@ -374,8 +374,8 @@ end
 
 Strain of one unit-amplitude mode in the tangent plane of the confocal surface
 through the point, in the chart frame: the components of
-``2\\mu\\,\\boldsymbol{\\varepsilon} = \\operatorname{grad}\\operatorname{grad}\\Phi
-- 4(1-\\nu)\\operatorname{sym}\\operatorname{grad}\\underline{\\varphi}`` along
+``2\\mu\\,\\boldsymbol{\\varepsilon} = \\operatorname{grad}\\operatorname{grad}\\Phi -
+4(1-\\nu)\\operatorname{sym}\\operatorname{grad}\\underline{\\varphi}`` along
 ``\\underline{e}_\\varphi`` and ``\\underline{e}_p``. It is what a membrane interface
 reads ([`MembraneInterface`](@ref)).
 """

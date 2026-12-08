@@ -121,6 +121,7 @@ end
     @test _exc_canon(A) ≈ I + (D + transpose(D)) / 2 rtol = 1.0e-13
     @test _exc_canon(property_contribution(s, K₀, K₀; nmax = 24)) ≈ _exc_canon(B - k₀ * A) rtol = 1.0e-12
     @test layer_count(s) == 3
+    @test outer_radius(s) == last(_EXC_RADII)
     @test sum(layer_volume_fraction(s, k) for k in 1:3) ≈ 1
 end
 

@@ -359,8 +359,8 @@ The moduli, the interfaces, the centers and the geometry of the particles may
 carry derivatives (`ForwardDiff` dual numbers, nested ones included): the radius
 of a sphere or of a crack, the semi-axes of a spheroid or of an ellipsoid, and
 the conductivity of an anisotropic matrix, which sets the shapes of the
-particles once mapped, in conduction and in elasticity. Here the derivative of a conductivity with respect to
-the largest semi-axis of an ellipsoid:
+particles once mapped, in conduction and in elasticity. Here the derivative
+of a conductivity with respect to the largest semi-axis of an ellipsoid:
 
 ```@example mem_manual
 using ForwardDiff

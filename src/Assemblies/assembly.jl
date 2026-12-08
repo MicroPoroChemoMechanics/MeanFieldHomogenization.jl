@@ -494,9 +494,10 @@ _envelope(spheroid::LayeredSpheroids.LayeredSpheroid) = _envelope_matrix(spheroi
 _envelope(geom) = _bounding_radius(geom)
 
 # A flat crack is the degenerate ellipsoid a² ℓ⊗ℓ + b² m⊗m of normal n.
-struct _FlatEnvelope{M <: AbstractMatrix, V <: AbstractVector}
+# The frame is in plain numbers whatever the type of the radii.
+struct _FlatEnvelope{M <: AbstractMatrix, Q <: AbstractMatrix, V <: AbstractVector}
     A²::M
-    plane::M    # the columns ℓ, m
+    plane::Q    # the columns ℓ, m
     n::V
 end
 function _envelope(crack::Cracks.EllipticCrack)

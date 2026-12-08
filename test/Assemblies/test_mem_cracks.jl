@@ -76,6 +76,13 @@ end
         add_matrix!(cell, Dict(:K => TensISO{3}(big"1.0")))
         add_particle!(cell, :c, (big"0.0", big"0.0", big"0.0"), EllipticCrack(a, a), Dict{Symbol, Any}())
         @test_throws ArgumentError homogenize(cell, MultipoleExpansion(; nmax = 1), :K)
+        # two cracks: the assembly takes them (parallel, in different planes),
+        # the expansion refuses their translations, truncated at 1e-16
+        two = ParticleAssembly(; boundary = MixedBC(big"4.0"))
+        add_matrix!(two, Dict(:K => TensISO{3}(big"1.0")))
+        add_particle!(two, :a, (big"0.0", big"0.0", big"0.0"), EllipticCrack(a, a), Dict{Symbol, Any}())
+        add_particle!(two, :b, (big"0.2", big"0.1", big"0.6"), EllipticCrack(a, a), Dict{Symbol, Any}())
+        @test_throws ArgumentError homogenize(two, MultipoleExpansion(; nmax = 1), :K)
     end
 end
 
