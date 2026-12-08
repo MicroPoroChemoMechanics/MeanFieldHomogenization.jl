@@ -20,7 +20,7 @@ moments of the local fields, which are derivatives.
 using MeanFieldHomogenization, TensND
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 6.0)); fraction = :rest)
+add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness(10.0, 6.0)); fraction = :rest)
 add_phase!(rve, :I, Ellipsoid(1.0, 1.0, 0.3), Dict(:C => iso_stiffness(40.0, 30.0)); fraction = 0.2)
 C₃₃₃₃(C) = canonical_components(C)[3, 3, 3, 3]
 
@@ -179,7 +179,7 @@ an isotropic tensor or a field of TensND, `radial_ti(SphericalChart(), …)`.
 
 ```@example sens
 coated = RVE()
-add_phase!(coated, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 6.0)); fraction = :rest)
+add_phase!(coated, :M, Sphere(), Dict(:C => iso_stiffness(10.0, 6.0)); fraction = :rest)
 shell = radial_ti(SphericalChart(); n = 12.0, l = 5.0, k = 19.0, m = 11.0, p = 4.0)
 add_phase!(coated, :I, LayeredSphere((0.6, 1.0), (iso_stiffness(40.0, 20.0), shell)), Dict(:C => iso_stiffness(40.0, 20.0)); fraction = 0.3)
 derivative(coated, MoriTanaka(), layer_param(:I, 2, :Crrrr); indexer = C₃₃₃₃)
@@ -239,7 +239,7 @@ the cell from a number:
 ```@example sens
 function C₃₃₃₃_of_aspect(ω)
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 6.0)); fraction = :rest)
+    add_phase!(r, :M, Sphere(), Dict(:C => iso_stiffness(10.0, 6.0)); fraction = :rest)
     add_phase!(r, :I, Ellipsoid(1.0, 1.0, ω), Dict(:C => iso_stiffness(40.0, 30.0)); fraction = 0.2)
     return C₃₃₃₃(homogenize(r, MoriTanaka(), :C))
 end

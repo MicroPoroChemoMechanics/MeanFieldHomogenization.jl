@@ -185,7 +185,7 @@ Markdown.parse(join((join(filter(l -> !startswith(l, "<!--"), readlines(p)), "\n
 
 function rve_of(incl, f)
     r = RVE()
-    add_phase!(r, :paste, Ellipsoid(1.0), Dict(:C => C0); fraction = :rest)
+    add_phase!(r, :paste, Sphere(), Dict(:C => C0); fraction = :rest)
     add_phase!(r, :rca, incl, Dict(:C => C0); fraction = f)
     return r
 end

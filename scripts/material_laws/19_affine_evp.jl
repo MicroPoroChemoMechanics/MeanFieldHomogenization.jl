@@ -156,8 +156,8 @@ f = 0.2
 matrix = PerzynaViscoplasticity(; E = 70e3, ν = 0.3, σY = 100.0, η = 1e5, m = 2.0, hardening = p -> 2e3 * p)
 particles = PerzynaViscoplasticity(; E = 400e3, ν = 0.25, σY = 500.0, η = 1e6, m = 2.0, hardening = p -> 1e4 * p)
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
-add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = f)
+add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
+add_phase!(rve, :P, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = f)
 laws = (M = matrix, P = particles)
 θ = exp10.(range(-3, 3; length = 20))                          # relaxation times of the collocation, s
 nothing #hide

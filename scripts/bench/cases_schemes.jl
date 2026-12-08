@@ -57,9 +57,9 @@ bcase(
     "schemes/mt.conductivity.iso2";
     group = :schemes, tags = [:mt, :dedup, :conductivity],
     setup = () -> begin
-        rve = RVE(; distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
-        add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(20.0)); fraction = 0.25)
+        rve = RVE(; distribution_shape = Sphere())
+        add_phase!(rve, :M, Sphere(), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
+        add_phase!(rve, :I, Sphere(), Dict(:K => TensISO{3}(20.0)); fraction = 0.25)
         rve
     end,
     body = rve -> homogenize(rve, MoriTanaka(), :K),
@@ -154,7 +154,7 @@ for (nm, sch) in (
     bcase(
         "control/$nm.iso2";
         group = :control, tags = [:scheme], control = true,
-        setup = () -> rve_iso2(; distribution_shape = sch isa Maxwell ? Ellipsoid(1.0) : nothing),
+        setup = () -> rve_iso2(; distribution_shape = sch isa Maxwell ? Sphere() : nothing),
         body = rve -> homogenize(rve, sch, :C),
     )
 end

@@ -110,7 +110,7 @@ function mfh_rve(c, sources)
         end
         # The first phase takes the rest (the fractions of a case sum to 1): the matrix.
         fraction = k == 1 ? :rest : p["fraction"]
-        shape = p["axes"] === nothing ? Ellipsoid(1.0) :
+        shape = p["axes"] === nothing ? Sphere() :
             Ellipsoid(Float64.(p["axes"])...; euler_angles = Tuple(Float64.(p["euler"])))
         add_phase!(rve, Symbol(p["name"]), shape, Dict(prop => case_property(p, sources)); fraction, symmetrize(p)...)
     end

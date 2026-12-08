@@ -24,13 +24,13 @@ using Plots
 gr();
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
-add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(60.0, 20.0)); fraction = 0.2)
+add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
+add_phase!(rve, :I, Sphere(), Dict(:C => iso_stiffness(60.0, 20.0)); fraction = 0.2)
 rve
 ```
 
 `RVE()` creates an empty container; [`add_phase!`](@ref) then attaches a
-**geometry** (here `Ellipsoid(1.0)`, a unit sphere), a **property dictionary**
+**geometry** (here `Sphere()`, a unit sphere), a **property dictionary**
 and an **amount** to each phase. `fraction = 0.2` means 20 % of the RVE by
 volume; `fraction = :rest` means "whatever the others leave", here 80 %.
 
@@ -105,8 +105,8 @@ k_mt, _ = k_mu(homogenize(rve, MoriTanaka(), :C))
 ```@example tut1st
 function build(f)
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
-    add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(60.0, 20.0)); fraction = f)
+    add_phase!(r, :M, Sphere(), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
+    add_phase!(r, :I, Sphere(), Dict(:C => iso_stiffness(60.0, 20.0)); fraction = f)
     return r
 end
 

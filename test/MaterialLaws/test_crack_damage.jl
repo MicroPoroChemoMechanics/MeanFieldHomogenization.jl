@@ -19,7 +19,7 @@ const C0_CD = TensISO{3}(3 * 30.0e3, 2 * 20.0e3)
 
 function _cracked_cell(; d = 0.05, oriented = false)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C0_CD); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C0_CD); fraction = :rest)
     if oriented
         add_phase!(rve, :F3, PennyCrack(1.0), Dict(:C => C0_CD); density = d)
         add_phase!(rve, :F1, PennyCrack(1.0; euler_angles = (π / 2, 0.0)), Dict(:C => C0_CD); density = d)
@@ -109,7 +109,7 @@ end
     @test_throws ArgumentError CrackGrowthDamage(rve; resistance = RISING_CD, τ = 0.0)
     @test_throws ArgumentError CrackGrowthDamage(rve; resistance = RISING_CD, families = (:M,))
     plain = RVE()
-    add_phase!(plain, :M, Ellipsoid(1.0), Dict(:C => C0_CD); fraction = :rest)
+    add_phase!(plain, :M, Sphere(), Dict(:C => C0_CD); fraction = :rest)
     @test_throws ArgumentError CrackGrowthDamage(plain; resistance = RISING_CD)
 end
 

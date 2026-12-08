@@ -277,7 +277,7 @@ class Emitter:
             # Mori-Tanaka in silence. Echoes' `ver.self()` is a unit sphere
             # unless the script set one, so declaring it here reproduces the
             # original run exactly -- and makes the degeneracy visible.
-            ctor_kw.append("distribution_shape = Ellipsoid(1.0)")
+            ctor_kw.append("distribution_shape = Sphere()")
         ctor = f"RVE(; {', '.join(ctor_kw)})" if ctor_kw else "RVE()"
         if rve.needs_distribution_shape:
             self._w(

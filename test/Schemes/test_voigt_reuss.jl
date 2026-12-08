@@ -28,7 +28,7 @@ const RTOL_VR = 1.0e-10
 @testset "Voigt / Reuss — sanity (single-phase RVE)" begin
     C_m = TensISO{3}(30.0, 10.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     @test homogenize(rve, Voigt()) ≈ C_m
     @test homogenize(rve, Reuss()) ≈ C_m
 end
@@ -38,8 +38,8 @@ end
     C_i = TensISO{3}(60.0, 20.0)
     f = 0.3
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C_i); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => C_i); fraction = f)
 
     # Voigt: arithmetic mean
     Cv = homogenize(rve, Voigt())
@@ -63,9 +63,9 @@ end
         ki, μi = 1.0 + 5rand(), 0.5 + 3rand()
         f = 0.05 + 0.85rand()
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3km, 2μm)); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(3km, 2μm)); fraction = :rest)
         add_phase!(
-            rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(3ki, 2μi));
+            rve, :I, Sphere(), Dict(:C => TensISO{3}(3ki, 2μi));
             fraction = f
         )
 
@@ -79,7 +79,7 @@ end
 @testset "Voigt / Reuss — cracks are ignored" begin
     C_m = TensISO{3}(30.0, 10.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     add_phase!(rve, :CRACK, PennyCrack(1.0), Dict(:C => C_m); density = 0.1)
     # No CrackDensity contribution → effective C = matrix C
     @test homogenize(rve, Voigt()) ≈ C_m
@@ -91,8 +91,8 @@ end
     K_i = TensISO{3}(8.0)   # iso 2nd-order conductivity (eigenvalue 8)
     f = 0.25
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => K_m); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => K_i); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:K => K_m); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:K => K_i); fraction = f)
 
     Kv = homogenize(rve, Voigt(); property = :K)
     Kr = homogenize(rve, Reuss(); property = :K)
@@ -109,9 +109,9 @@ end
     f_voigt(f) = begin
         DT = typeof(f)
         rve = RVE(; T = DT)
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(C_m_arr...)); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(C_m_arr...)); fraction = :rest)
         add_phase!(
-            rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(C_i_arr...));
+            rve, :I, Sphere(), Dict(:C => TensISO{3}(C_i_arr...));
             fraction = f
         )
         components(homogenize(rve, Voigt()))[1, 1, 1, 1]
@@ -130,8 +130,8 @@ end
     C_i = TensISO{3}(60.0 + δ * im, 20.0 + 0.5δ * im)
     f = 0.3
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C_i); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => C_i); fraction = f)
 
     Cv = homogenize(rve, Voigt())
     Cr = homogenize(rve, Reuss())
@@ -142,16 +142,16 @@ end
 
     # Im → 0 limit
     rve_re = RVE()
-    add_phase!(rve_re, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve_re, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve_re, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve_re, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = f
     )
 
     rve_0 = RVE()
-    add_phase!(rve_0, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0 + 0im, 10.0 + 0im)); fraction = :rest)
+    add_phase!(rve_0, :M, Sphere(), Dict(:C => TensISO{3}(30.0 + 0im, 10.0 + 0im)); fraction = :rest)
     add_phase!(
-        rve_0, :I, Ellipsoid(1.0),
+        rve_0, :I, Sphere(),
         Dict(:C => TensISO{3}(60.0 + 0im, 20.0 + 0im)); fraction = f
     )
 
@@ -169,8 +169,8 @@ end
     C_m = TensISO{3}(30.0, 10.0)
     C_i = TensISO{3}(60.0, 20.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C_i); fraction = 0.3)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => C_i); fraction = 0.3)
 
     @test homogenize(rve, :Voigt) ≈ homogenize(rve, Voigt())
     @test homogenize(rve, :V) ≈ homogenize(rve, Voigt())

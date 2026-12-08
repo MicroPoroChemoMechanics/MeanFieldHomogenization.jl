@@ -92,7 +92,7 @@ def test_homogenized_composite_against_dolfinx_elasticity(jl):
     C = jl.seval(
         """let
             rve = RVE()
-            add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness_young_poisson(30.0e3, 0.2)); fraction = :rest)
+            add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness_young_poisson(30.0e3, 0.2)); fraction = :rest)
             add_phase!(rve, :I, Ellipsoid(3.0, 1.0, 1.0; euler_angles = (0.4, 0.9, 0.0)), Dict(:C => iso_stiffness_young_poisson(200.0e3, 0.25)); fraction = 0.25)
             homogenize(rve, MoriTanaka(), :C)
         end"""

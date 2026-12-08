@@ -130,7 +130,7 @@ end
     @test_throws ArgumentError homogenize(crossed, MultipoleExpansion(), :K)
     mixed = base()
     add_particle!(mixed, :a, (0.0, 0.0, 0.0), Ellipsoid(1.5, 1.0, 0.5), Dict(:K => TensISO{3}(5.0)))
-    add_particle!(mixed, :b, (4.0, 0.0, 0.0), Ellipsoid(0.5), Dict(:K => TensISO{3}(5.0)))
+    add_particle!(mixed, :b, (4.0, 0.0, 0.0), Sphere(0.5), Dict(:K => TensISO{3}(5.0)))
     @test_throws ArgumentError homogenize(mixed, MultipoleExpansion(), :K)
     # semi-axes beyond machine precision are refused, not rounded
     precise = ParticleAssembly(; boundary = MixedBC(big(8.0)))

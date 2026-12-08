@@ -175,8 +175,8 @@ f = 0.3                                                              # particle 
 matrix = PowerLawElasticity(; k = 60e3, σ₀ = 80.0, ε₀ = 1e-3, m = 0.2)      # MPa
 particles = PowerLawElasticity(; k = 150e3, σ₀ = 320.0, ε₀ = 1e-3, m = 0.6)
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
-add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = f)
+add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
+add_phase!(rve, :P, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = f)
 laws = (M = matrix, P = particles)
 nothing #hide
 #
@@ -241,8 +241,8 @@ linear = (M = PowerLawElasticity(; k = 60e3, σ₀ = 80.0, ε₀ = 1e-3, m = 1.0
           P = PowerLawElasticity(; k = 150e3, σ₀ = 320.0, ε₀ = 1e-3, m = 1.0))
 c = AffineComposite(rve, linear)
 lin = RVE()
-add_phase!(lin, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 60e3, 2 * 80.0 / 3e-3)); fraction = :rest)
-add_phase!(lin, :P, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 150e3, 2 * 320.0 / 3e-3)); fraction = f)
+add_phase!(lin, :M, Sphere(), Dict(:C => TensISO{3}(3 * 60e3, 2 * 80.0 / 3e-3)); fraction = :rest)
+add_phase!(lin, :P, Sphere(), Dict(:C => TensISO{3}(3 * 150e3, 2 * 320.0 / 3e-3)); fraction = f)
 E = Mandel{Float64}(1e-3, -5e-4, -5e-4, 0, 0, 0)
 point_update(c, E, initial_state(c), 1.0)[2] ≈ mandel(homogenize(lin, MoriTanaka(), :C))
 

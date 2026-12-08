@@ -97,8 +97,8 @@ end
         )
         lam = _lf_laminate(angles, prop, values; law = c -> _lf_age(c, τ))
         outer(p) = (
-            r = RVE(); add_phase!(r, :M, Ellipsoid(1.0), Dict(prop => matrix_law); fraction = :rest);
-            add_phase!(r, :L, Ellipsoid(1.0), Dict(prop => p); fraction = 0.25); r
+            r = RVE(); add_phase!(r, :M, Sphere(), Dict(prop => matrix_law); fraction = :rest);
+            add_phase!(r, :L, Sphere(), Dict(prop => p); fraction = 0.25); r
         )
         explicit_matrix = homogenize_alv(lam, Laminated(), prop; times = _LF_TIMES)
         explicit = homogenize_alv(outer(explicit_matrix), MoriTanaka(:M), prop; times = _LF_TIMES)

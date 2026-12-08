@@ -68,7 +68,7 @@ MFH_Core._resolve_algo(::Val{:decuhr}, ell::Ellipsoid{3}, C₀::TensND.TensTI{4}
 MFH_Core._resolve_algo(::Val{:nestedquadgk}, ell::Ellipsoid{3}, C₀::TensND.TensTI{4}) =
     _ti_dispatch(:nestedquadgk, ell, C₀)
 
-export Ellipsoid, Spheroid
+export Ellipsoid, Spheroid, Sphere, Circle
 export EllipsoidShape, Spherical, Prolate, Oblate, Triaxial, Circular, Elliptic
 export Cylinder, CylindricalShape, CircularCylindrical, EllipticCylindrical
 export tens_IA, tens_UA, tens_VA

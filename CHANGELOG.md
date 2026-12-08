@@ -16,6 +16,10 @@
   strain side (3e-4 prolate, 5e-4 oblate), and reduces to Eshelby's
   ``\mathbb C_1:\mathbb A`` for one layer. `property_contribution` is unchanged
   up to rounding: it is now this tensor minus ``\mathbb C_0:\mathbb A``.
+- **`Sphere(r = 1.0)` and `Circle(r = 1.0)`**, the sphere and the circle under
+  the name of their shape, next to `Spheroid`: the same objects as
+  `Ellipsoid(r)` and `Ellipsoid(r; dim = 2)`, which keep working. The
+  documentation, the scripts and the tests use them.
 - **`ExcenteredSphere`: nested spheres that do not share a center, in
   conduction.** A core off the center of its coating, and more generally `N`
   spheres each strictly inside the next, with isotropic layers and the

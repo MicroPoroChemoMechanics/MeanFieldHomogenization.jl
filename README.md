@@ -221,19 +221,19 @@ using MeanFieldHomogenization, TensND
 C₀ = iso_stiffness(30.0, 10.0)
 
 # Hill polarization for a sphere
-P = hill_tensor(Ellipsoid(1.0), C₀)
+P = hill_tensor(Sphere(), C₀)
 
 # Crack opening displacement for a penny-shaped crack
 B = cod_tensor(PennyCrack(1.0), C₀)
 
 # Conductivity — second-order Hill tensor
 K₀ = TensISO{3}(5.0)
-P_cond = hill_tensor(Ellipsoid(1.0), K₀)
+P_cond = hill_tensor(Sphere(), K₀)
 
 # A porous material, 30 % spherical voids, through every scheme
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(90.0, 30.0)); fraction = :rest)
-add_phase!(rve, :V, Ellipsoid(1.0), Dict(:C => iso_stiffness(0.01, 0.005)); fraction = 0.3)
+add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness(90.0, 30.0)); fraction = :rest)
+add_phase!(rve, :V, Sphere(), Dict(:C => iso_stiffness(0.01, 0.005)); fraction = 0.3)
 
 for scheme in (Voigt(), Reuss(), MoriTanaka(), DiluteDual(),
                AsymmetricSelfConsistent(; select_best = true),

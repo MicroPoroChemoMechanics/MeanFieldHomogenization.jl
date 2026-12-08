@@ -25,8 +25,8 @@ C_i = iso_stiffness(10.0, 6.0)
 
 two_spheres = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 3.0))
 add_matrix!(two_spheres, Dict(:C => C_m))
-add_particle!(two_spheres, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.25), Dict(:C => C_i))
-add_particle!(two_spheres, :p2, (0.5, 0.5, 0.5), Ellipsoid(0.25), Dict(:C => C_i))
+add_particle!(two_spheres, :p1, (0.0, 0.0, 0.0), Sphere(0.25), Dict(:C => C_i))
+add_particle!(two_spheres, :p2, (0.5, 0.5, 0.5), Sphere(0.25), Dict(:C => C_i))
 
 homogenize(two_spheres, ClusterModel(), :C)
 homogenize(two_spheres, EquivalentInclusion(), :C)
@@ -45,7 +45,7 @@ homogenize(two_spheres, EquivalentInclusion(), :C)
 Volume fractions are **derived**, never stored — `f_a = |Ω_a| / |Ω|` — so the geometry
 and the fractions cannot disagree. This is the one place where an assembly differs
 from an `RVE` in kind rather than in detail: on an `RVE` the inclusion *size* is
-arbitrary (the Hill tensor is size-independent, so `Ellipsoid(1.0)` is idiomatic),
+arbitrary (the Hill tensor is size-independent, so `Sphere()` is idiomatic),
 whereas here the size **is** the volume fraction.
 
 ## Every other scheme, on the same assembly
@@ -169,8 +169,8 @@ unknown whatever the number of sites.
 ```@example assemblies
 fam = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 3.0))
 add_matrix!(fam, Dict(:C => C_m))
-add_particle!(fam, :a1, (0.0, 0.0, 0.0), Ellipsoid(0.1), Dict(:C => C_i); family = 1)
-add_particle!(fam, :a2, (0.5, 0.0, 0.0), Ellipsoid(0.1), Dict(:C => C_i); family = 1)
+add_particle!(fam, :a1, (0.0, 0.0, 0.0), Sphere(0.1), Dict(:C => C_i); family = 1)
+add_particle!(fam, :a2, (0.5, 0.0, 0.0), Sphere(0.1), Dict(:C => C_i); family = 1)
 family_labels(fam)
 ```
 
@@ -349,7 +349,7 @@ sphere in a transversely isotropic matrix is such a case:
 ```@example mem_manual
 aniso = ParticleAssembly(; boundary = PeriodicBox(2.5))
 add_matrix!(aniso, Dict(:K => TensTI{2}(1.0, 0.5, (0.0, 0.0, 1.0))))
-add_particle!(aniso, :p, (0.0, 0.0, 0.0), Ellipsoid(1.0), Dict(:K => TensISO{3}(10.0)))
+add_particle!(aniso, :p, (0.0, 0.0, 0.0), Sphere(), Dict(:K => TensISO{3}(10.0)))
 diag(canonical_components(homogenize(aniso, MultipoleExpansion(; nmax = 4), :K)))
 ```
 
@@ -460,17 +460,17 @@ to an assembly.
 C_f = iso_stiffness(30.0, 20.0)
 inner = cubic_lattice(:sc, Dict(:C => C_m), Dict(:C => C_i); fraction = 0.3)
 outer = RVE()
-add_phase!(outer, :M, Ellipsoid(1.0), Dict(:C => Homogenized(inner, ClusterModel())); fraction = :rest)
-add_phase!(outer, :F, Ellipsoid(1.0), Dict(:C => C_f); fraction = 0.2)
+add_phase!(outer, :M, Sphere(), Dict(:C => Homogenized(inner, ClusterModel())); fraction = :rest)
+add_phase!(outer, :F, Sphere(), Dict(:C => C_f); fraction = 0.2)
 homogenize(outer, MoriTanaka(), :C)
 
 # An assembly as the OUTER cell: a particle that is a composite in its own right.
 sub_rve = RVE()
-add_phase!(sub_rve, :M, Ellipsoid(1.0), Dict(:C => C_i); fraction = :rest)
-add_phase!(sub_rve, :I, Ellipsoid(1.0), Dict(:C => C_f); fraction = 0.3)
+add_phase!(sub_rve, :M, Sphere(), Dict(:C => C_i); fraction = :rest)
+add_phase!(sub_rve, :I, Sphere(), Dict(:C => C_f); fraction = 0.3)
 outer_asm = ParticleAssembly(; boundary = PeriodicBox(1.0))
 add_matrix!(outer_asm, Dict(:C => C_m))
-add_particle!(outer_asm, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.3),
+add_particle!(outer_asm, :p1, (0.0, 0.0, 0.0), Sphere(0.3),
               Dict(:C => Homogenized(sub_rve, MoriTanaka())))
 homogenize(outer_asm, ClusterModel(), :C)
 ```
@@ -515,11 +515,11 @@ concentration rule applies unchanged:
 
 ```@example assemblies
 κs, μs = 64.0, 51.3                      # surface moduli, stiffness × length
-sph = Ellipsoid(0.01)                    # 10 nm particles
+sph = Sphere(0.01)                    # 10 nm particles
 C_eq = equivalent_particle(C_i, sph, κs, μs)
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
 add_phase!(rve, :nano, sph, Dict(:C => C_eq); fraction = 0.15)
 homogenize(rve, MoriTanaka(), :C)        # the paper's extended Mori–Tanaka
 ```

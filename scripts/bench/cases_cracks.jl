@@ -78,7 +78,7 @@ let C_s = iso_stiffness(20.0, 12.0)
         "cracks/fracture_compliance.mt"; group = :cracks, tags = [:seismic],
         setup = () -> begin
             rve = RVE()
-            add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
+            add_phase!(rve, :M, Sphere(), Dict(:C => C_s); fraction = :rest)
             add_phase!(rve, :F, PennyCrack(1.0; euler_angles = (0.4, 0.9, 0.0)), Dict(:C => 0 * C_s); density = 0.05)
             rve
         end,
@@ -102,7 +102,7 @@ let C_s = iso_stiffness(20.0, 12.0)
         setup = () -> begin
             CS = TensISO{3}(3 * 30.0, 2 * 18.0)
             rve = RVE()
-            add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => CS); fraction = :rest)
+            add_phase!(rve, :M, Sphere(), Dict(:C => CS); fraction = :rest)
             for (name, angles, ε) in ((:F1, (0.0, 0.0), 0.06), (:F2, (π / 4, 0.0), 0.05), (:F3, (π / 4, π), 0.04))
                 add_phase!(rve, name, PennyCrack(1.0; euler_angles = angles), Dict(:C => CS); density = ε)
             end

@@ -20,7 +20,7 @@ _hc_vals(t) = vec(collect(TensND.canonical_components(t)))
 
 function _hc_cell(C, f)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C); fraction = :rest)
     add_phase!(rve, :A, Ellipsoid(2.0, 1.0, 0.5), Dict(:C => iso_stiffness(300.0, 150.0)); fraction = f)
     add_phase!(rve, :B, Ellipsoid(1.0, 0.7, 0.3; euler_angles = (0.4, 1.0, 0.2)), Dict(:C => iso_stiffness(5.0, 2.0)); fraction = f / 2)
     return rve

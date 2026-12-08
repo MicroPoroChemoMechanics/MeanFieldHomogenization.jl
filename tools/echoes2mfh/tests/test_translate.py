@@ -108,7 +108,7 @@ ver["M"]=ellipsoid(shape=spherical,prop={"C":stiff_kmu(1.,1.)})
 C=homogenize(prop="C",rve=ver,scheme=MAX)
 """
     out = translate(src)
-    assert "RVE(; distribution_shape = Ellipsoid(1.0))" in out
+    assert "RVE(; distribution_shape = Sphere())" in out
     assert "Maxwell()" in out
 
 

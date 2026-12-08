@@ -225,7 +225,7 @@ method may treat the sphere only, where ``\|\boldsymbol{A}\cdot\underline{\xi}\|
 here the residue algorithm of the package takes the sphere:
 
 ````@example hill_transformation
-sphere_by_residues(_, C̃) = hill_tensor(Ellipsoid(1.0), C̃; method = :residues, abstol = 1.0e-13, reltol = 1.0e-12)
+sphere_by_residues(_, C̃) = hill_tensor(Sphere(), C̃; method = :residues, abstol = 1.0e-13, reltol = 1.0e-12)
 P_sph = hill_by_transformation(A, C_tri, TensISO{3}(1.0), sphere_by_residues)
 @printf "eq. 8, the sphere by residues:                   %.1e\n" relgap(P_sph, P_ref)
 ````

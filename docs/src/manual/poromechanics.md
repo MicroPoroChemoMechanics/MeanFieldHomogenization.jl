@@ -37,8 +37,8 @@ k_s, μ_s, φ = 20.0, 12.0, 0.2
 C_s = TensISO{3}(3k_s, 2μ_s)
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
-add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0e-9, 1.0e-9));
+add_phase!(rve, :M, Sphere(), Dict(:C => C_s); fraction = :rest)
+add_phase!(rve, :P, Sphere(), Dict(:C => TensISO{3}(1.0e-9, 1.0e-9));
            fraction = φ)
 
 par = poroelastic_parameters(homogenize(rve, MoriTanaka()), C_s, φ)
@@ -50,7 +50,7 @@ Spherical pores give ``\boldsymbol{B} = b\,\boldsymbol{1}`` with the familiar
 
 ```@example poro
 rve_c = RVE()
-add_phase!(rve_c, :M, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
+add_phase!(rve_c, :M, Sphere(), Dict(:C => C_s); fraction = :rest)
 add_phase!(rve_c, :CR, PennyCrack(1.0), Dict(:C => C_s); density = 0.08)
 
 B = biot_tensor(homogenize(rve_c, MoriTanaka()), C_s)
@@ -69,10 +69,10 @@ Stiff grains are added to the porous solid above:
 
 ```@example poro
 rve_g = RVE()
-add_phase!(rve_g, :M, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
-add_phase!(rve_g, :G, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 60.0, 2 * 40.0));
+add_phase!(rve_g, :M, Sphere(), Dict(:C => C_s); fraction = :rest)
+add_phase!(rve_g, :G, Sphere(), Dict(:C => TensISO{3}(3 * 60.0, 2 * 40.0));
            fraction = 0.3)
-add_phase!(rve_g, :P, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0e-9, 1.0e-9));
+add_phase!(rve_g, :P, Sphere(), Dict(:C => TensISO{3}(1.0e-9, 1.0e-9));
            fraction = φ)
 
 ct = concentration_tensors(rve_g, MoriTanaka(:M), :C)
@@ -149,8 +149,8 @@ moduli symbolic, gives one third of Skempton's coefficient,
 using Symbolics
 @variables ks μs kf
 sealed = RVE()
-add_phase!(sealed, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3ks, 2μs)); fraction = :rest)
-add_phase!(sealed, :F, Ellipsoid(1.0), Dict(:C => TensISO{3}(3kf, 0)); fraction = 1 // 1000)
+add_phase!(sealed, :M, Sphere(), Dict(:C => TensISO{3}(3ks, 2μs)); fraction = :rest)
+add_phase!(sealed, :F, Sphere(), Dict(:C => TensISO{3}(3kf, 0)); fraction = 1 // 1000)
 Bsk = pore_pressure_tensor(concentration_tensors(sealed, DiluteDual()), :F)
 Symbolics.simplify(Symbolics.simplify_fractions(Bsk[1, 1]))
 ```
@@ -162,10 +162,10 @@ stiffness at the dimensionless frequency ``\omega\tau``, from Gassmann's at
 
 ```@example poro
 cracked = RVE()
-add_phase!(cracked, :M, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
+add_phase!(cracked, :M, Sphere(), Dict(:C => C_s); fraction = :rest)
 add_phase!(cracked, :c1, Spheroid(1.0e-3), Dict(:C => C_s); fraction = 6.0e-4)
 add_phase!(cracked, :c2, Spheroid(1.0e-3; euler_angles = (π / 2, 0.0, 0.0)), Dict(:C => C_s); fraction = 6.0e-4)
-add_phase!(cracked, :p, Ellipsoid(1.0), Dict(:C => C_s); fraction = 0.05)
+add_phase!(cracked, :p, Sphere(), Dict(:C => C_s); fraction = 0.05)
 C₃₃(ωτ) = mandel(squirt_flow(cracked, MoriTanaka(), ωτ; fluid = [:c1, :c2, :p], k_f).stiffness)[3, 3]
 [(ωτ = x, C₃₃ = C₃₃(x)) for x in (0.0, 0.1, 1.0, 10.0, Inf)]
 ```

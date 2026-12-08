@@ -37,7 +37,7 @@ bcase(
     "common/hill.sphere.iso";
     group = :common, tags = [:common, :hill],
     setup = () -> COMMON_C0,
-    body = C -> hill_tensor(Ellipsoid(1.0), C),
+    body = C -> hill_tensor(Sphere(), C),
 )
 
 bcase(
@@ -67,9 +67,9 @@ bcase(
 
 function common_rve(spheres::Bool)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => COMMON_C0); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => COMMON_C0); fraction = :rest)
     if spheres
-        add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => COMMON_C1); fraction = 0.3)
+        add_phase!(rve, :I, Sphere(), Dict(:C => COMMON_C1); fraction = 0.3)
     else
         add_phase!(
             rve, :I, Spheroid(5.0), Dict(:C => COMMON_C1);

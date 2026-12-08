@@ -210,14 +210,14 @@ end
         t = InsulatingTorus(1.0, 0.3)
         Aₜ, Aₙ = _tor_A(1.0, 0.3)
         rve = RVE()
-        add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:K => K₀); fraction = :rest)
+        add_phase!(rve, :matrix, Sphere(), Dict(:K => K₀); fraction = :rest)
         add_phase!(rve, :pores, t, Dict(:K => K₀); fraction = f)
         @test canonical_components(homogenize(rve, Dilute(), :K)) ≈ 2.0 * (I - f * Diagonal([Aₜ, Aₜ, Aₙ]))
         Kmt = canonical_components(homogenize(rve, MoriTanaka(), :K))
         @test Kmt ≈ 2.0 * (1 - f) * inv((1 - f) * I + f * Diagonal([Aₜ, Aₜ, Aₙ]))
         # randomly oriented pores
         iso = RVE()
-        add_phase!(iso, :matrix, Ellipsoid(1.0), Dict(:K => K₀); fraction = :rest)
+        add_phase!(iso, :matrix, Sphere(), Dict(:K => K₀); fraction = :rest)
         add_phase!(iso, :pores, t, Dict(:K => K₀); fraction = f, symmetrize = IsoSymmetrize())
         @test canonical_components(homogenize(iso, Dilute(), :K)) ≈ 2.0 * (1 - f * (2Aₜ + Aₙ) / 3) * I
         @test homogenize(iso, SelfConsistent(), :K) isa TensND.AbstractTens

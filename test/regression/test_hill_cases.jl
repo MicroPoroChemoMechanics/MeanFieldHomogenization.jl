@@ -17,7 +17,7 @@ const K_iso3 = TensISO{3}(5.0)
 @testset "Hill tensor regression cases" begin
 
     @testset "Auxiliary tensors — sphere 3D" begin
-        ell = Ellipsoid(1.0)
+        ell = Sphere()
 
         IA = tens_IA(ell)
         UA = tens_UA(ell)
@@ -55,7 +55,7 @@ const K_iso3 = TensISO{3}(5.0)
     end
 
     @testset "Auxiliary tensors — circle 2D" begin
-        ell = Ellipsoid(1.0; dim = 2)
+        ell = Circle()
         IA = tens_IA(ell)
         @test IA[1, 1] ≈ 0.5  atol = 1.0e-12
         @test IA[2, 2] ≈ 0.5  atol = 1.0e-12
@@ -63,7 +63,7 @@ const K_iso3 = TensISO{3}(5.0)
     end
 
     @testset "Hill 3D iso — sphere" begin
-        ell = Ellipsoid(1.0)
+        ell = Sphere()
         P = hill_tensor(ell, C_iso3)
 
         P1111_expect = (1 / 5) / (λ_ref + 2μ_ref) + (1 / 3 - 1 / 5) / μ_ref
@@ -89,7 +89,7 @@ const K_iso3 = TensISO{3}(5.0)
     end
 
     @testset "Hill 2D iso — circle" begin
-        ell = Ellipsoid(1.0; dim = 2)
+        ell = Circle()
         C_iso2 = TensISO{2}(3k_ref, 2μ_ref)
         P = hill_tensor(ell, C_iso2)
 
@@ -98,7 +98,7 @@ const K_iso3 = TensISO{3}(5.0)
     end
 
     @testset "Hill order-2 (conductivity) — sphere 3D iso" begin
-        ell = Ellipsoid(1.0)
+        ell = Sphere()
         P = hill_tensor(ell, K_iso3)
 
         k_cond = K_iso3[1, 1]
@@ -121,7 +121,7 @@ const K_iso3 = TensISO{3}(5.0)
     end
 
     @testset "Hill order-2 (conductivity) — circle 2D" begin
-        ell = Ellipsoid(1.0; dim = 2)
+        ell = Circle()
         K_iso2 = TensISO{2}(3.0)
         P = hill_tensor(ell, K_iso2)
 

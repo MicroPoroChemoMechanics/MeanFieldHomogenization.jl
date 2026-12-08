@@ -80,7 +80,7 @@ const k₀, μ₀ = bulk_shear(C₀)
 axis_angles(n) = (acos(n[3]), atan(n[2], n[1]), 0.0)
 function cracked_rock(normals, ε, ξ)
     rve = RVE()
-    add_phase!(rve, :solid, Ellipsoid(1.0), Dict(:C => C₀, :ρ => ρ_s); fraction = :rest)
+    add_phase!(rve, :solid, Sphere(), Dict(:C => C₀, :ρ => ρ_s); fraction = :rest)
     families = [Symbol(:cracks, i) for i in eachindex(normals)]
     for (family, n) in zip(families, normals)
         crack = Spheroid(ξ; euler_angles = axis_angles(n))

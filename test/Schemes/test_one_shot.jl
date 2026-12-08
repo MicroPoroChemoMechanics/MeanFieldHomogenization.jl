@@ -26,7 +26,7 @@ const RTOL_ONE = 1.0e-9
 @testset "Dilute / DiluteDual / MoriTanaka — sanity" begin
     C_m = TensISO{3}(30.0, 10.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     @test homogenize(rve, Dilute()) ≈ C_m
     @test homogenize(rve, DiluteDual()) ≈ C_m
     @test homogenize(rve, MoriTanaka()) ≈ C_m
@@ -34,9 +34,9 @@ end
 
 @testset "Dilute / DiluteDual / MoriTanaka — bracketed by Voigt/Reuss" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
 
@@ -60,8 +60,8 @@ end
     C_i = TensISO{3}(60.0, 20.0)
     f = 1.0e-4   # very dilute
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C_i); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => C_i); fraction = f)
 
     Cd = components(homogenize(rve, Dilute()))
     Cmt = components(homogenize(rve, MoriTanaka()))
@@ -71,7 +71,7 @@ end
 @testset "Dilute / DiluteDual — crack RVE reduces stiffness" begin
     C_m = TensISO{3}(30.0, 10.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     add_phase!(rve, :CRACK, PennyCrack(1.0), Dict(:C => C_m); density = 0.1)
 
     Cd = homogenize(rve, Dilute())
@@ -90,8 +90,8 @@ end
     K_i = TensISO{3}(8.0)
     f = 0.25
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => K_m); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => K_i); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:K => K_m); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:K => K_i); fraction = f)
 
     Kv = components(homogenize(rve, Voigt(); property = :K))[1, 1]
     Kr = components(homogenize(rve, Reuss(); property = :K))[1, 1]
@@ -109,9 +109,9 @@ end
     f_dilute(f) = begin
         DT = typeof(f)
         rve = RVE(; T = DT)
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(C_m_arr...)); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(C_m_arr...)); fraction = :rest)
         add_phase!(
-            rve, :I, Ellipsoid(1.0),
+            rve, :I, Sphere(),
             Dict(:C => TensISO{3}(C_i_arr...)); fraction = f
         )
         components(homogenize(rve, Dilute()))[1, 1, 1, 1]
@@ -119,9 +119,9 @@ end
     f_mt(f) = begin
         DT = typeof(f)
         rve = RVE(; T = DT)
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(C_m_arr...)); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(C_m_arr...)); fraction = :rest)
         add_phase!(
-            rve, :I, Ellipsoid(1.0),
+            rve, :I, Sphere(),
             Dict(:C => TensISO{3}(C_i_arr...)); fraction = f
         )
         components(homogenize(rve, MoriTanaka()))[1, 1, 1, 1]
@@ -142,8 +142,8 @@ end
     C_i = TensISO{3}(60.0 + δ * im, 20.0 + 0.5δ * im)
     f = 0.3
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C_i); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => C_i); fraction = f)
 
     for sch in (Dilute(), DiluteDual(), MoriTanaka())
         Cs = homogenize(rve, sch)
@@ -153,15 +153,15 @@ end
 
     # Im → 0 limit
     rve_re = RVE()
-    add_phase!(rve_re, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve_re, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve_re, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve_re, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = f
     )
     rve_0 = RVE()
-    add_phase!(rve_0, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0 + 0im, 10.0 + 0im)); fraction = :rest)
+    add_phase!(rve_0, :M, Sphere(), Dict(:C => TensISO{3}(30.0 + 0im, 10.0 + 0im)); fraction = :rest)
     add_phase!(
-        rve_0, :I, Ellipsoid(1.0),
+        rve_0, :I, Sphere(),
         Dict(:C => TensISO{3}(60.0 + 0im, 20.0 + 0im)); fraction = f
     )
     for sch in (Dilute(), DiluteDual(), MoriTanaka())
@@ -174,9 +174,9 @@ end
 
 @testset "Dilute / DiluteDual / MoriTanaka — Symbol shortcuts" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
 
@@ -199,8 +199,8 @@ end
     H = TensISO{3}(1 / (3k₀) + 1 / (4μ₀), 5 * (3k₀ + 4μ₀) / (2μ₀ * (9k₀ + 8μ₀)))
     for f in (0.1, 0.2)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀, :K => K₀); fraction = :rest)
-        add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => zero(C₀), :K => zero(K₀)); fraction = f)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C₀, :K => K₀); fraction = :rest)
+        add_phase!(rve, :P, Sphere(), Dict(:C => zero(C₀), :K => zero(K₀)); fraction = f)
         @test homogenize(rve, DiluteDual(:M), :C) ≈ inv(inv(C₀) + f * H)
         @test homogenize(rve, DiluteDual(:M), :K) ≈ inv(inv(K₀) + f * TensISO{3}(3 / (2κ₀)))
     end
@@ -214,7 +214,7 @@ end
     C₀ = TensISO{3}(3 * 20.0, 2 * 12.0)
     C₁ = TensISO{3}(3 * 80.0, 2 * 50.0)
     mt(C; kw...) = let rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C); fraction = :rest)
         add_phase!(rve, :I, Ellipsoid(3.0, 2.0, 1.0), Dict(:C => C₁); fraction = 0.3)
         homogenize(rve, MoriTanaka(), :C; kw...)
     end
@@ -237,7 +237,7 @@ end
     f₂ = 0.1
     function cell(f)
         rve = RVE(; T = typeof(f))
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
         add_phase!(rve, :I, Ellipsoid(3.0, 2.0, 1.0; euler_angles = (0.4, 0.9, 0.2)), Dict(:C => C₁); fraction = f)
         add_phase!(rve, :J, Ellipsoid(1.0, 1.0, 4.0; euler_angles = (1.2, 0.3, 0.8)), Dict(:C => C₂); fraction = f₂)
         return rve

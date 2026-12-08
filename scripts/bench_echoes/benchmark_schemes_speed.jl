@@ -61,7 +61,7 @@ function mfh_rve(phases, elastic)
     prop = elastic ? :C : :K
     rve = RVE()
     for (k, p) in enumerate(phases)
-        shape = p.axes === nothing ? Ellipsoid(1.0) : Ellipsoid(p.axes...; euler_angles = p.euler)
+        shape = p.axes === nothing ? Sphere() : Ellipsoid(p.axes...; euler_angles = p.euler)
         kw = p.iso ? (; symmetrize = :iso) : (;)
         frac = k == 1 ? :rest : p.fraction
         add_phase!(rve, Symbol(p.name), shape, Dict(prop => _structured(p.value, elastic)); fraction = frac, kw...)
@@ -127,7 +127,7 @@ _alv_law(law) = law[1] == "maxwell" ? maxwell_iso(law[2], law[3], law[4], law[5]
 function mfh_rve_alv(pyphases)
     rve = RVE()
     for (k, p) in enumerate(pyphases)
-        shape = p["axes"] === nothing ? Ellipsoid(1.0) : Ellipsoid(Float64.(p["axes"])...)
+        shape = p["axes"] === nothing ? Sphere() : Ellipsoid(Float64.(p["axes"])...)
         kw = p["iso"] ? (; symmetrize = :iso) : (;)
         add_phase!(
             rve, Symbol(p["name"]), shape, Dict(:C => _alv_law(p["law"]));

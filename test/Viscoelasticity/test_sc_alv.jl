@@ -96,8 +96,8 @@ end
     # the iteration contracting, the best of them is the last one: with
     # `select_best` or without, the same matrix comes back.
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => heaviside_law(TensISO{3}(30.0, 8.0))); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => heaviside_law(TensISO{3}(300.0, 160.0))); fraction = 0.3)
+    add_phase!(rve, :M, Sphere(), Dict(:C => heaviside_law(TensISO{3}(30.0, 8.0))); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => heaviside_law(TensISO{3}(300.0, 160.0))); fraction = 0.3)
     times = [0.0, 1.0]
     for solve in (self_consistent_alv, asymmetric_self_consistent_alv)
         C_conv = solve(rve, :C; times = times, maxiters = 500)

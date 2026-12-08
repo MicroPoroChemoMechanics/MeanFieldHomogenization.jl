@@ -14,8 +14,8 @@ const MP_IT = MeanFieldHomogenization.MaterialLaws
 
 function _cell_it(f = 0.3)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = f)
     return rve
 end
 
@@ -37,8 +37,8 @@ end
     E = SVector(1.0e-3, -2.0e-4, 3.0e-4, 1.0e-4, 0, -2.0e-4)
     σ, 𝕂, _ = point_update(c, E, initial_state(c), 1.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness_young_poisson(70.0e3, 0.33)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness_young_poisson(400.0e3, 0.2)); fraction = 0.3)
+    add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness_young_poisson(70.0e3, 0.33)); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => iso_stiffness_young_poisson(400.0e3, 0.2)); fraction = 0.3)
     C = mandel(homogenize(rve, MoriTanaka(), :C))
     @test 𝕂 ≈ C rtol = 1.0e-12
     @test σ ≈ C * E rtol = 1.0e-12
@@ -62,8 +62,8 @@ end
     @test_throws ArgumentError IncrementalTangent(_cell_it(), (M = PLASTIC_IT.M,))
     @test_throws ArgumentError IncrementalTangent(_cell_it(), (M = PLASTIC_IT.M, I = BiotPoroelasticity(; E = 1.0, ν = 0.2, b = 0.5, M = 1.0)))
     aniso = RVE()
-    add_phase!(aniso, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
-    add_phase!(aniso, :I, Ellipsoid(1.0), Dict(:C => TensND.cubic_from_constants(3.0, 1.0, 1.0, TensND.CanonicalBasis{3, Float64}())); fraction = 0.3)
+    add_phase!(aniso, :M, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
+    add_phase!(aniso, :I, Sphere(), Dict(:C => TensND.cubic_from_constants(3.0, 1.0, 1.0, TensND.CanonicalBasis{3, Float64}())); fraction = 0.3)
     @test_throws ArgumentError IncrementalTangent(aniso, PLASTIC_IT)
     c = IncrementalTangent(_cell_it(), PLASTIC_IT)
     @test MP_IT._with_external(c, (;)) === c

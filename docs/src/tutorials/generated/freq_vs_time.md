@@ -110,9 +110,9 @@ the result.
 function mu_frequency(ω)
     p = im * ω
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => carson_relaxation(Z_MATRIX, p)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => carson_relaxation(Z_MATRIX, p)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => carson_relaxation(Z_INCL, p));
+        rve, :I, Sphere(), Dict(:C => carson_relaxation(Z_INCL, p));
         fraction = F_INCL
     )
     return TensND.coefficients(homogenize(rve, MoriTanaka()))[2] / 2
@@ -144,9 +144,9 @@ parts ``\alpha = 3k`` and ``\beta = 2\mu``, so the row sums of ``\beta`` give
 ````@example freq_vs_time
 function mu_relaxation(times)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => ViscoLaw(Z_MATRIX)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => ViscoLaw(Z_MATRIX)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => ViscoLaw(Z_INCL));
+        rve, :I, Sphere(), Dict(:C => ViscoLaw(Z_INCL));
         fraction = F_INCL
     )
     R̃ = homogenize_alv(rve, MoriTanaka(), :C; times = times)
@@ -264,9 +264,9 @@ and nothing else, whereas the time approach has to march the whole history up to
 ````@example freq_vs_time
 function cell_lc(p)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => carson_relaxation(Z_MATRIX, p)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => carson_relaxation(Z_MATRIX, p)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => carson_relaxation(Z_INCL, p));
+        rve, :I, Sphere(), Dict(:C => carson_relaxation(Z_INCL, p));
         fraction = F_INCL
     )
     return rve

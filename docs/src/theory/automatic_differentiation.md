@@ -116,8 +116,8 @@ against which the derivative of the estimate is compared:
 k₀, μ₀, k₁, μ₁, f = 10.0, 6.0, 40.0, 20.0, 0.3
 function spheres(k₀, μ₀, k₁, μ₁, f)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(k₀, μ₀)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(k₁, μ₁)); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness(k₀, μ₀)); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => iso_stiffness(k₁, μ₁)); fraction = f)
     return rve
 end
 rve = spheres(k₀, μ₀, k₁, μ₁, f)

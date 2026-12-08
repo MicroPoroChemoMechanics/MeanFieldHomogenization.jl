@@ -56,8 +56,8 @@ _rc_comp(t, ℬ) = Array(TensND.components(t, ℬ))
         ε = 0.1
         for (P, key) in ((RC_C, :C), (RC_K, :K)), scheme in (Dilute(), MoriTanaka(), SelfConsistent())
             rves = map((rc, PennyCrack(1.0))) do geom
-                rve = RVE(; distribution_shape = Ellipsoid(1.0))
-                add_phase!(rve, :M, Ellipsoid(1.0), Dict(key => P); fraction = :rest)
+                rve = RVE(; distribution_shape = Sphere())
+                add_phase!(rve, :M, Sphere(), Dict(key => P); fraction = :rest)
                 add_phase!(rve, :F, geom, Dict(key => P); density = ε, symmetrize = IsoSymmetrize())
                 rve
             end

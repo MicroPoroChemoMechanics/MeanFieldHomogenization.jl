@@ -48,9 +48,9 @@ lcs_fibers(prop::Symbol, M, geom; kw...) = lcs_cell(prop, lcs_single(M), M, geom
     @testset "elastic limit, $prop, symmetrize = $sym" for prop in (:C, :K), sym in (nothing, :iso)
         P = lcs_moduli(prop)
         for scheme in schemes
-            el = homogenize(lcs_cell(prop, Ellipsoid(1.0), P.M, lcs_coated(P.core, P.coat); symmetrize = sym), scheme, prop)
+            el = homogenize(lcs_cell(prop, Sphere(), P.M, lcs_coated(P.core, P.coat); symmetrize = sym), scheme, prop)
             R = homogenize_alv(
-                lcs_cell(prop, Ellipsoid(1.0), heaviside_law(P.M), lcs_coated(heaviside_law(P.core), heaviside_law(P.coat)); symmetrize = sym),
+                lcs_cell(prop, Sphere(), heaviside_law(P.M), lcs_coated(heaviside_law(P.core), heaviside_law(P.coat)); symmetrize = sym),
                 scheme, prop; times = LCS_TIMES
             )
             @test lcs_rel(R, lcs_elastic(el, LCS_TIMES)) < 1.0e-12
@@ -62,16 +62,16 @@ lcs_fibers(prop::Symbol, M, geom; kw...) = lcs_cell(prop, lcs_single(M), M, geom
         M, L = lcs_aging(P.M, 0.8), lcs_aging(P.core, 0.3)
         hom = MeanFieldHomogenization.Elasticity.Cylinder(1.0, 1.0, LCS_R)
         for scheme in (Dilute(), DiluteDual(), MoriTanaka(), Maxwell(), PonteCastanedaWillis())
-            layered = homogenize_alv(lcs_cell(prop, Ellipsoid(1.0), M, lcs_single(L)), scheme, prop; times = LCS_TIMES)
-            reference = homogenize_alv(lcs_cell(prop, Ellipsoid(1.0), M, hom; placeholder = L), scheme, prop; times = LCS_TIMES)
+            layered = homogenize_alv(lcs_cell(prop, Sphere(), M, lcs_single(L)), scheme, prop; times = LCS_TIMES)
+            reference = homogenize_alv(lcs_cell(prop, Sphere(), M, hom; placeholder = L), scheme, prop; times = LCS_TIMES)
             @test lcs_rel(layered, reference) < 1.0e-12
             # Transversely isotropic about the axis, and not isotropic.
             @test layered.class isa TensTI
         end
         # A distribution of the shape of the inclusions: Maxwell is Mori–Tanaka.
         coated = lcs_coated(L, lcs_aging(P.coat, 1.3))
-        mt = homogenize_alv(lcs_cell(prop, Ellipsoid(1.0), M, coated; dist = hom), MoriTanaka(), prop; times = LCS_TIMES)
-        mx = homogenize_alv(lcs_cell(prop, Ellipsoid(1.0), M, coated; dist = hom), Maxwell(), prop; times = LCS_TIMES)
+        mt = homogenize_alv(lcs_cell(prop, Sphere(), M, coated; dist = hom), MoriTanaka(), prop; times = LCS_TIMES)
+        mx = homogenize_alv(lcs_cell(prop, Sphere(), M, coated; dist = hom), Maxwell(), prop; times = LCS_TIMES)
         @test lcs_rel(mx, mt) < 1.0e-12
     end
 end
@@ -83,9 +83,9 @@ end
         P = lcs_moduli(prop)
         times = [0.0, 0.4, 1.5]
         for scheme in (running..., SelfConsistent(; algorithm = NewtonDefault()))
-            el = homogenize(lcs_cell(prop, Ellipsoid(1.0), P.M, lcs_coated(P.core, P.coat); symmetrize = :iso), scheme, prop)
+            el = homogenize(lcs_cell(prop, Sphere(), P.M, lcs_coated(P.core, P.coat); symmetrize = :iso), scheme, prop)
             R = homogenize_alv(
-                lcs_cell(prop, Ellipsoid(1.0), heaviside_law(P.M), lcs_coated(heaviside_law(P.core), heaviside_law(P.coat)); symmetrize = :iso),
+                lcs_cell(prop, Sphere(), heaviside_law(P.M), lcs_coated(heaviside_law(P.core), heaviside_law(P.coat)); symmetrize = :iso),
                 scheme, prop; times
             )
             @test R.class isa TensISO
@@ -97,14 +97,14 @@ end
         M = lcs_aging(lcs_moduli(prop).M, 0.8)
         law = Matrix(VolterraOperator(M, TimeGrid(LCS_TIMES)))
         for scheme in running
-            R = homogenize_alv(lcs_cell(prop, Ellipsoid(1.0), M, lcs_single(M); symmetrize = :iso), scheme, prop; times = LCS_TIMES)
+            R = homogenize_alv(lcs_cell(prop, Sphere(), M, lcs_single(M); symmetrize = :iso), scheme, prop; times = LCS_TIMES)
             @test lcs_rel(R, law) < 1.0e-9
         end
     end
 
     @testset "refused without an isotropic average, $prop" for prop in (:C, :K)
         P = lcs_moduli(prop)
-        cell = lcs_cell(prop, Ellipsoid(1.0), lcs_aging(P.M, 0.8), lcs_coated(lcs_aging(P.core, 0.3), heaviside_law(P.coat)))
+        cell = lcs_cell(prop, Sphere(), lcs_aging(P.M, 0.8), lcs_coated(lcs_aging(P.core, 0.3), heaviside_law(P.coat)))
         for scheme in (SelfConsistent(), AsymmetricSelfConsistent(), DifferentialScheme())
             @test_throws "out of the isotropic class" homogenize_alv(cell, scheme, prop; times = LCS_TIMES)
         end
@@ -112,7 +112,7 @@ end
 
     @testset "a layered host among phases with a Hill kernel is refused" begin
         M = lcs_aging(LCS_C.M, 0.8)
-        cell = lcs_cell(:C, lcs_single(M), M, Ellipsoid(1.0); placeholder = lcs_aging(LCS_C.core, 0.3))
+        cell = lcs_cell(:C, lcs_single(M), M, Sphere(); placeholder = lcs_aging(LCS_C.core, 0.3))
         @test_throws "has no ALV Hill kernel" homogenize_alv(cell, SelfConsistent(), :C; times = LCS_TIMES)
     end
 
@@ -121,8 +121,8 @@ end
         # the core of the cylinder only.
         function estimate(x)
             M = lcs_aging(LCS_C.M, 0.8)
-            r = lcs_cell(:C, Ellipsoid(1.0), M, lcs_coated(lcs_aging(x * LCS_C.core, 0.3), heaviside_law(LCS_C.coat)); f = 0.2, symmetrize = :iso)
-            add_phase!(r, :S, Ellipsoid(1.0), Dict(:C => heaviside_law(LCS_C.core)); fraction = 0.1)
+            r = lcs_cell(:C, Sphere(), M, lcs_coated(lcs_aging(x * LCS_C.core, 0.3), heaviside_law(LCS_C.coat)); f = 0.2, symmetrize = :iso)
+            add_phase!(r, :S, Sphere(), Dict(:C => heaviside_law(LCS_C.core)); fraction = 0.1)
             return Matrix(homogenize_alv(r, DifferentialScheme(; abstol = 1.0e-11, reltol = 1.0e-11), :C; times = LCS_TIMES))
         end
         h = 1.0e-4
@@ -206,7 +206,7 @@ end
         @test lcs_rel(compl, stiff) < 1.0e-8
         # The first increment of the scheme is the dilute estimate.
         dilute = homogenize_alv(
-            lcs_cell(prop, Ellipsoid(1.0), lcs_aging(P.M, 0.8), lcs_coated(lcs_aging(P.core, 0.3), lcs_aging(P.coat, 1.3)); f = 1.0e-6),
+            lcs_cell(prop, Sphere(), lcs_aging(P.M, 0.8), lcs_coated(lcs_aging(P.core, 0.3), lcs_aging(P.coat, 1.3)); f = 1.0e-6),
             Dilute(), prop; times = LCS_TIMES
         )
         small = lcs_fibers(prop, lcs_aging(P.M, 0.8), lcs_coated(lcs_aging(P.core, 0.3), lcs_aging(P.coat, 1.3)); f = 1.0e-6)

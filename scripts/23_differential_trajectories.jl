@@ -23,13 +23,13 @@ const k_w, μ_w = 5.0, 2.0       # soft inclusion
 
 function build(f1, f2)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(k_m, μ_m)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(k_m, μ_m)); fraction = :rest)
     f1 > 0 && add_phase!(
-        rve, :STIFF, Ellipsoid(1.0),
+        rve, :STIFF, Sphere(),
         Dict(:C => TensISO{3}(k_s, μ_s)); fraction = f1
     )
     f2 > 0 && add_phase!(
-        rve, :SOFT, Ellipsoid(1.0),
+        rve, :SOFT, Sphere(),
         Dict(:C => TensISO{3}(k_w, μ_w)); fraction = f2
     )
     return rve

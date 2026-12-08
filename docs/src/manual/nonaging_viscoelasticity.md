@@ -44,8 +44,8 @@ as an elastic one. At ``p = i\omega`` the moduli are complex and the result is t
 ```@example nonaging
 function cell(p)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => carson_relaxation(matrix, p)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => carson_relaxation(grains, p)); fraction = 0.3)
+    add_phase!(rve, :M, Sphere(), Dict(:C => carson_relaxation(matrix, p)); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => carson_relaxation(grains, p)); fraction = 0.3)
     return rve
 end
 ω = 2π * 0.5

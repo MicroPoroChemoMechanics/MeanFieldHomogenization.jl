@@ -122,7 +122,7 @@ that ``B_{\mathrm{vol}}`` scales the mean stress and ``B_{\mathrm{dev}}`` the
 deviator.
 
 ````@example itz_elastic_limit
-A_agg = gradient_gradient_concentration(Ellipsoid(1.0), C_agg, C_cp)
+A_agg = gradient_gradient_concentration(Sphere(), C_agg, C_cp)
 A_mean = (1 - f_agg) * TensISO{3}(1.0, 1.0) + f_agg * A_agg
 C_hom = ((1 - f_agg) * C_cp + f_agg * C_agg ⊡ A_agg) ⊡ inv(A_mean)
 A_ε = A_agg ⊡ inv(A_mean) ⊡ inv(C_hom)    # ε_agg = A_ε : Σ

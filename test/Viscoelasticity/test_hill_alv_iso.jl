@@ -119,7 +119,7 @@ end
     C0 = TensISO{3}(30.0, 8.0)
     times = collect(0.0:0.5:2.0)
     n = length(times)
-    for ell in (Ellipsoid(1.0), Ellipsoid(2.0, 1.0, 0.5; euler_angles = (0.3, 0.7, -0.4)))
+    for ell in (Sphere(), Ellipsoid(2.0, 1.0, 0.5; euler_angles = (0.3, 0.7, -0.4)))
         Q = second_hill_kernel(ell, heaviside_law(C0), times)
         @test size(Q) == (6n, 6n)
         Q_M = _to_mandel(second_hill_tensor(ell, C0))
@@ -136,5 +136,5 @@ end
     # read off a transversely isotropic one, they projected it on the isotropic class
     # without a word.
     ti = heaviside_law(TensTI{4}(4.0, 6.0, 1.0, 1.5, 2.0, (0.0, 0.0, 1.0)))
-    @test_throws "known against an isotropic reference only" hill_kernel(Ellipsoid(1.0), ti, [0.0, 1.0])
+    @test_throws "known against an isotropic reference only" hill_kernel(Sphere(), ti, [0.0, 1.0])
 end

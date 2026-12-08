@@ -82,7 +82,7 @@ A_nn(ω, w) = a1111(gradient_gradient_concentration(nn_incl(ω, w), C0, C0))
 idx = C -> Array(components(C))[1, 1, 1, 1]
 function rve_of(incl)
     r = RVE()
-    add_phase!(r, :matrix, Ellipsoid(1.0), Dict(:C => C0); fraction = :rest)
+    add_phase!(r, :matrix, Sphere(), Dict(:C => C0); fraction = :rest)
     add_phase!(r, :incl, incl, Dict(:C => C0); fraction = FRAC)
     return r
 end

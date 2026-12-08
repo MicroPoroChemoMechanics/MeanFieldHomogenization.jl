@@ -262,7 +262,7 @@ as a radial field, the isotropic coating is recovered:
 C₀, C₁, C₂ = iso_stiffness(10.0, 6.0), iso_stiffness(40.0, 20.0), iso_stiffness(4.0, 3.0)
 function estimate(coating)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
     add_phase!(rve, :I, LayeredCylinder((0.6, 1.0), (C₁, coating)), Dict(:C => C₁); fraction = 0.3)
     return ti_constants(best_fit_ti(homogenize(rve, MoriTanaka(), :C), (0.0, 0.0, 1.0)))
 end

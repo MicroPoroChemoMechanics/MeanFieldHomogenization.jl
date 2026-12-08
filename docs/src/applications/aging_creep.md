@@ -111,11 +111,11 @@ they do not give the same creep. `MeanFieldHomogenization` supports both: `:whol
 ```@example creep
 function build_rve_whole_pores(N, α, t0; fixed)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => make_R0()); fraction = :rest)
-    add_phase!(rve, :PORE, Ellipsoid(1.0), Dict(:C => heaviside_law(C_p)); fraction = fp)
+    add_phase!(rve, :M, Sphere(), Dict(:C => make_R0()); fraction = :rest)
+    add_phase!(rve, :PORE, Sphere(), Dict(:C => heaviside_law(C_p)); fraction = fp)
     t_sets = setting_times(N, α)
     for i in 1:N
-        add_phase!(rve, Symbol(:INC_, i), Ellipsoid(1.0),
+        add_phase!(rve, Symbol(:INC_, i), Sphere(),
             Dict(:C => inclusion_law(t_sets[i], t0; fixed = fixed)); fraction = finf / N)
     end
     return rve
@@ -123,7 +123,7 @@ end
 
 function build_rve_layers(N, α, t0; fixed)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => make_R0()); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => make_R0()); fraction = :rest)
     t_sets = setting_times(N, α)
     f_layers = vcat([fp], fill(finf / N, N))        # pore innermost, shells outward
     cumulative = cumsum(f_layers)
@@ -187,7 +187,7 @@ layer_stiffness(t, t_set) = t ≥ t_set ? C_1_el : C_p
 
 function build_elastic_rve(N, α, t, model)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_0_el); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_0_el); fraction = :rest)
     t_sets = setting_times(N, α)
     if model === :layers
         cumulative = cumsum(vcat([fp], fill(finf / N, N)))
@@ -196,9 +196,9 @@ function build_elastic_rve(N, α, t, model)
         add_phase!(rve, :INCLUSION, LayeredSphere(radii, moduli), Dict(:C => C_p);
             fraction = fp + finf)
     else
-        add_phase!(rve, :PORE, Ellipsoid(1.0), Dict(:C => C_p); fraction = fp)
+        add_phase!(rve, :PORE, Sphere(), Dict(:C => C_p); fraction = fp)
         for i in 1:N
-            add_phase!(rve, Symbol(:INC_, i), Ellipsoid(1.0),
+            add_phase!(rve, Symbol(:INC_, i), Sphere(),
                 Dict(:C => layer_stiffness(t, t_sets[i])); fraction = finf / N)
         end
     end

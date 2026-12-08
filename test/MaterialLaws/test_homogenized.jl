@@ -15,8 +15,8 @@ const NONE_NH = SVector{0, Float64}()
 
 function _two_phase_rve(f; Cm = TensISO{3}(3 * 50.0e3, 2 * 1.0e4), Ci = TensISO{3}(3 * 100.0e3, 2 * 4.0e4))
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => Cm); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => Ci); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:C => Cm); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => Ci); fraction = f)
     return rve
 end
 

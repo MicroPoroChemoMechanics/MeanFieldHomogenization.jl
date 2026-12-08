@@ -25,7 +25,7 @@ on its own theory page, listed in [The schemes at a glance](@ref th-schemes-glan
 using MeanFieldHomogenization, TensND
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0),
+add_phase!(rve, :M, Sphere(),
            Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
 add_phase!(rve, :I, Ellipsoid(1.0, 1.0, 0.5),
            Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.2)
@@ -139,7 +139,7 @@ KM = [210.0 80 75 5 4 3; 80 195 90 -2 3 -1; 75 90 220 1 -2 2;
 C_tri = TensND.from_mandel(KM, CanonicalBasis{3, Float64}())   # a triclinic matrix
 function cell(f)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_tri); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_tri); fraction = :rest)
     add_phase!(rve, :A, Ellipsoid(2.0, 1.0, 0.5), Dict(:C => iso_stiffness(300.0, 150.0)); fraction = f)
     return rve
 end
@@ -176,7 +176,7 @@ effective tensor they are consistent with:
 using MeanFieldHomogenization, TensND
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 10.0, 2 * 4.0)); fraction = :rest)
+add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(3 * 10.0, 2 * 4.0)); fraction = :rest)
 add_phase!(rve, :I, Ellipsoid(1.0, 1.0, 0.3), Dict(:C => TensISO{3}(3 * 40.0, 2 * 25.0)); fraction = 0.3)
 
 ct = concentration_tensors(rve, MoriTanaka(:M), :C)
@@ -253,8 +253,8 @@ Each flat inclusion inside its own spherical safety domain, the domains paving t
 
 ```@example schemes
 rve = RVE(; distribution_shape = Ellipsoid(1.0, 1.0, 0.3))   # oblate outer
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
-add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(20.0, 10.0));
+add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
+add_phase!(rve, :I, Sphere(), Dict(:C => iso_stiffness(20.0, 10.0));
            fraction = 0.3)
 homogenize(rve, Maxwell())
 ```
@@ -299,8 +299,8 @@ data, not a sign that the field is in the wrong place.
 
     ```@example schemes
     bare = RVE()                                   # no distribution declared
-    add_phase!(bare, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
-    add_phase!(bare, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.3)
+    add_phase!(bare, :M, Sphere(), Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
+    add_phase!(bare, :I, Sphere(), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.3)
     try
         homogenize(bare, PonteCastanedaWillis())
     catch err                                      # an ArgumentError, naming the collapse
@@ -312,9 +312,9 @@ data, not a sign that the field is in the wrong place.
     just has to be the caller's:
 
     ```@example schemes
-    spheres = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(spheres, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
-    add_phase!(spheres, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.3)
+    spheres = RVE(; distribution_shape = Sphere())
+    add_phase!(spheres, :M, Sphere(), Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
+    add_phase!(spheres, :I, Sphere(), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.3)
     homogenize(spheres, PonteCastanedaWillis()) ≈ homogenize(spheres, MoriTanaka())   # true, and on purpose
     ```
 
@@ -332,8 +332,8 @@ fractions are all declared needs no complement phase either:
 ```@example schemes
 C_A, C_B = iso_stiffness(10.0, 5.0), iso_stiffness(40.0, 20.0)
 poly = RVE(; closure = :strict)
-add_phase!(poly, :A, Ellipsoid(1.0), Dict(:C => C_A); fraction = 0.4)
-add_phase!(poly, :B, Ellipsoid(1.0), Dict(:C => C_B); fraction = 0.6)
+add_phase!(poly, :A, Sphere(), Dict(:C => C_A); fraction = 0.4)
+add_phase!(poly, :B, Sphere(), Dict(:C => C_B); fraction = 0.6)
 homogenize(poly, SelfConsistent(), :C)
 ```
 
@@ -466,8 +466,8 @@ the phases are grown (the **trajectory**).
 
 ```@example schemes
 two = RVE()                                                       # a matrix and two phases
-add_phase!(two, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
-add_phase!(two, :I1, Ellipsoid(1.0), Dict(:C => iso_stiffness(40.0, 20.0)); fraction = 0.2)
+add_phase!(two, :M, Sphere(), Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
+add_phase!(two, :I1, Sphere(), Dict(:C => iso_stiffness(40.0, 20.0)); fraction = 0.2)
 add_phase!(two, :I2, Ellipsoid(1.0, 1.0, 0.3), Dict(:C => iso_stiffness(1.0, 0.5)); fraction = 0.1)
 homogenize(two, DifferentialScheme())                             # Proportional (default)
 homogenize(two, DifferentialScheme(; trajectory = Sequential(:I1, :I2)))
@@ -534,8 +534,8 @@ principle of [The Laplace-Carson approach](@ref th-laplace-carson):
 ```@example schemes
 δ = 0.05
 lossy = RVE()
-add_phase!(lossy, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0 + δ * im / 3, 5.0 + δ * im / 4)); fraction = :rest)
-add_phase!(lossy, :I, Ellipsoid(1.0),
+add_phase!(lossy, :M, Sphere(), Dict(:C => iso_stiffness(10.0 + δ * im / 3, 5.0 + δ * im / 4)); fraction = :rest)
+add_phase!(lossy, :I, Sphere(),
            Dict(:C => iso_stiffness(20.0 + δ * im / 3, 10.0 + δ * im / 4));
            fraction = 0.3)
 
@@ -561,8 +561,8 @@ end
 law_M = ViscoLaw(R_iso, :relaxation)
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
-add_phase!(rve, :I, Ellipsoid(1.0),
+add_phase!(rve, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
+add_phase!(rve, :I, Sphere(),
             Dict(:C => heaviside_law(iso_stiffness(20.0, 10.0)));
             fraction = 0.20)
 
@@ -586,8 +586,8 @@ interface that spares writing it.
 using ForwardDiff
 df = ForwardDiff.derivative(0.3) do f
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(20.0, 10.0));
+    add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness(10.0, 5.0)); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => iso_stiffness(20.0, 10.0));
                fraction = f)
     mandel(homogenize(rve, MoriTanaka()))[1, 1]
 end
@@ -609,10 +609,10 @@ C_complex = iso_stiffness(10.0 + 0.1im, 5.0 + 0.05im)
 C1 = iso_stiffness(30.0, 15.0)
 dual_x = ForwardDiff.Dual(0.2, 1.0)                       # a fraction carrying a derivative
 mixed = RVE()
-add_phase!(mixed, :M, Ellipsoid(1.0), Dict(:C => C_complex); fraction = :rest)   # complex moduli
-add_phase!(mixed, :I, Ellipsoid(1.0), Dict(:C => C_complex);
+add_phase!(mixed, :M, Sphere(), Dict(:C => C_complex); fraction = :rest)   # complex moduli
+add_phase!(mixed, :I, Sphere(), Dict(:C => C_complex);
            fraction = 0.3)                                # real fraction
-add_phase!(mixed, :J, Ellipsoid(1.0), Dict(:C => C1);
+add_phase!(mixed, :J, Sphere(), Dict(:C => C1);
            fraction = dual_x)                             # Dual fraction
 eltype(mixed)
 ```

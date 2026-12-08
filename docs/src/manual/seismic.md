@@ -23,7 +23,7 @@ using MeanFieldHomogenization, TensND
 E, ν = 70.0, 0.25                                    # GPa
 C_s = TensISO{3}(E / (1 - 2ν), E / (1 + ν))
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_s, :ρ => 2.7); fraction = :rest)   # g/cm³
+add_phase!(rve, :M, Sphere(), Dict(:C => C_s, :ρ => 2.7); fraction = :rest)   # g/cm³
 add_phase!(rve, :cracks, PennyCrack(1.0), Dict(:C => C_s); density = 0.1)
 ρ = average_density(rve)
 C = homogenize(rve, MoriTanaka())
@@ -41,7 +41,7 @@ slopes at zero are the first-order ones:
 using Symbolics
 @variables ε
 sym = RVE()
-add_phase!(sym, :M, Ellipsoid(1.0), Dict(:C => C_s, :ρ => 2.7); fraction = :rest)
+add_phase!(sym, :M, Sphere(), Dict(:C => C_s, :ρ => 2.7); fraction = :rest)
 add_phase!(sym, :cracks, PennyCrack(1.0), Dict(:C => C_s); density = ε)
 t = thomsen_parameters(best_fit_ti(homogenize(sym, DiluteDual()), [0, 0, 1]), 2.7)
 [k => Symbolics.substitute(Symbolics.derivative(t[k], ε), Dict(ε => 0)) for k in (:ε, :δ, :γ)]
@@ -102,7 +102,7 @@ returns their derivatives with respect to a uniaxial compression added along
 
 ```@example seis
 cracked = RVE()
-add_phase!(cracked, :M, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
+add_phase!(cracked, :M, Sphere(), Dict(:C => C_s); fraction = :rest)
 add_phase!(cracked, :F3, PennyCrack(1.0), Dict(:C => C_s); density = 0.1)
 add_phase!(cracked, :F1, PennyCrack(1.0; euler_angles = (π / 2, 0.0)), Dict(:C => C_s); density = 0.1)
 add_phase!(cracked, :F2, PennyCrack(1.0; euler_angles = (π / 2, π / 2)), Dict(:C => C_s); density = 0.1)

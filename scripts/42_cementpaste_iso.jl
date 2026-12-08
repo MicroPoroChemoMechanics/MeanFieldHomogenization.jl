@@ -63,8 +63,8 @@ function C_paste_iso(wc, α; sc = 0.0, ω = ω_iso)
     rve_hf = RVE()
     add_phase!(rve_hf, :HYD, Spheroid(ω), Dict(:C => TensISO{3}(3 * K_hyd, 2 * μ_hyd)); fraction = :rest, symmetrize = :iso)
     add_phase!(rve_hf, :HYDi, Spheroid(ω), Dict(:C => TensISO{3}(3 * K_hyd, 2 * μ_hyd)); fraction = fthyd, symmetrize = :iso)
-    add_phase!(rve_hf, :W, Ellipsoid(1.0), Dict(:C => C_tiny()); fraction = ftw, symmetrize = :iso)
-    add_phase!(rve_hf, :AIR, Ellipsoid(1.0), Dict(:C => C_tiny()); fraction = ftair, symmetrize = :iso)
+    add_phase!(rve_hf, :W, Sphere(), Dict(:C => C_tiny()); fraction = ftw, symmetrize = :iso)
+    add_phase!(rve_hf, :AIR, Sphere(), Dict(:C => C_tiny()); fraction = ftair, symmetrize = :iso)
     C_hf = homogenize(
         rve_hf, SelfConsistent(; abstol = 1.0e-8, maxiters = 1000, damping = 0.5),
         :C; select_best = true
@@ -72,14 +72,14 @@ function C_paste_iso(wc, α; sc = 0.0, ω = ω_iso)
 
     # Cement paste : MT(HF, clinker).
     rve_cp = RVE()
-    add_phase!(rve_cp, :HF, Ellipsoid(1.0), Dict(:C => C_hf); fraction = :rest)
-    add_phase!(rve_cp, :CLIN, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * K_clin, 2 * μ_clin)); fraction = fclin)
+    add_phase!(rve_cp, :HF, Sphere(), Dict(:C => C_hf); fraction = :rest)
+    add_phase!(rve_cp, :CLIN, Sphere(), Dict(:C => TensISO{3}(3 * K_clin, 2 * μ_clin)); fraction = fclin)
     C_cp = homogenize(rve_cp, MoriTanaka(), :C)
 
     # Mortar : MT(CP, sand).
     rve_mo = RVE()
-    add_phase!(rve_mo, :CP, Ellipsoid(1.0), Dict(:C => C_cp); fraction = :rest)
-    add_phase!(rve_mo, :SAN, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * K_san, 2 * μ_san)); fraction = fhsan)
+    add_phase!(rve_mo, :CP, Sphere(), Dict(:C => C_cp); fraction = :rest)
+    add_phase!(rve_mo, :SAN, Sphere(), Dict(:C => TensISO{3}(3 * K_san, 2 * μ_san)); fraction = fhsan)
     return homogenize(rve_mo, MoriTanaka(), :C)
 end
 

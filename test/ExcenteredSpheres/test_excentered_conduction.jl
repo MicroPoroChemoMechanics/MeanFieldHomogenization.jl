@@ -47,10 +47,10 @@ end
     @test _exc_canon(flux_gradient_concentration(s, _exc_K(k), _exc_K(k₀))) ≈ 3k₀ * k / (k + 2k₀) * I rtol = 1.0e-13
     # and so is the answer of a scheme
     rve(geom) = (
-        r = RVE(); add_phase!(r, :m, Ellipsoid(1.0), Dict(:K => _exc_K(k₀)); fraction = :rest);
+        r = RVE(); add_phase!(r, :m, Sphere(), Dict(:K => _exc_K(k₀)); fraction = :rest);
         add_phase!(r, :p, geom, Dict(:K => _exc_K(k)); fraction = 0.3); r
     )
-    @test _exc_canon(homogenize(rve(s), MoriTanaka(), :K)) ≈ _exc_canon(homogenize(rve(Ellipsoid(1.0)), MoriTanaka(), :K)) rtol = 1.0e-12
+    @test _exc_canon(homogenize(rve(s), MoriTanaka(), :K)) ≈ _exc_canon(homogenize(rve(Sphere()), MoriTanaka(), :K)) rtol = 1.0e-12
 end
 
 @testset "excentered sphere, conduction — the interface conditions, point by point" begin

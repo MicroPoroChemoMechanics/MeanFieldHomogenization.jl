@@ -51,7 +51,7 @@ end
 @testset "a cell, derivatives and symbols" begin
     C_s = TensISO{3}(3 * 30.0, 2 * 18.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_s); fraction = :rest)
     for (k, (ε, c)) in enumerate(families_dt())
         add_phase!(rve, Symbol(:F, k), c, Dict(:C => C_s); density = ε)
     end

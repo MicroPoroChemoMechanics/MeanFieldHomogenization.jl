@@ -151,7 +151,7 @@ incl = FEExcenteredSphere(1.0, (C_core, C_shell);
 A, B = fe_axi_concentration(incl, C₀)          # both tensors, one solve
 
 rve = RVE()
-add_phase!(rve, :m, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(rve, :m, Sphere(), Dict(:C => C₀); fraction = :rest)
 add_phase!(rve, :rca, incl, Dict(:C => C₀); fraction = 0.3)
 homogenize(rve, MoriTanaka(), :C)
 ```

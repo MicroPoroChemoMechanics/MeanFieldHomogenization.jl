@@ -290,7 +290,7 @@ end
         @test ForwardDiff.derivative(averaged, R) ≈ ForwardDiff.derivative(R -> (8.0 + 3 * (R^(β + 3) - 1) / (β + 3)) / R^3, R) rtol = 1.0e-8
         # In a scheme, and what a graded layer does not have.
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
         add_phase!(rve, :I, LayeredSphere((0.6, 1.0), (C[1], soft)), Dict(:C => C₀); fraction = 0.3)
         kR, kMT, kV = (k_mu(homogenize(rve, s, :C))[1] for s in (Reuss(), MoriTanaka(), Voigt()))
         @test kR < kMT < kV

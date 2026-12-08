@@ -205,9 +205,9 @@ has no particular direction:
 ```@example sm
 using MeanFieldHomogenization, TensND, LinearAlgebra
 
-function cell(C₀, C₁, f; shape = Ellipsoid(1.0), key = :C)
+function cell(C₀, C₁, f; shape = Sphere(), key = :C)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(key => C₀); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(key => C₀); fraction = :rest)
     add_phase!(rve, :I, shape, Dict(key => C₁); fraction = f)
     return rve
 end

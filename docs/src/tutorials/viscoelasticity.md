@@ -48,8 +48,8 @@ const f_inc = 0.3
 function C_eff_at(ω, scheme)
     p = im * ω
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => carson_relaxation(PHASE_M, p)); fraction = :rest)
-    add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => carson_relaxation(PHASE_I, p)); fraction = f_inc)
+    add_phase!(r, :M, Sphere(), Dict(:C => carson_relaxation(PHASE_M, p)); fraction = :rest)
+    add_phase!(r, :I, Sphere(), Dict(:C => carson_relaxation(PHASE_I, p)); fraction = f_inc)
     _, μ = k_mu(homogenize(r, scheme, :C))
     return μ
 end
@@ -110,8 +110,8 @@ end
 law_M = ViscoLaw(R_iso, :relaxation)
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
-add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => heaviside_law(iso_stiffness(60.0, 20.0))); fraction = 0.2)
+add_phase!(rve, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
+add_phase!(rve, :I, Sphere(), Dict(:C => heaviside_law(iso_stiffness(60.0, 20.0))); fraction = 0.2)
 
 times = collect(range(0.0, 5.0; length = 20))
 C_eff = homogenize_alv(rve, MoriTanaka(), :C; times = times)
@@ -135,8 +135,8 @@ Volterra machinery at all, by inverting the transform numerically:
 ```@example tutvisco
 cell(p) = begin
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => carson_relaxation(PHASE_M, p)); fraction = :rest)
-    add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => carson_relaxation(PHASE_I, p)); fraction = f_inc)
+    add_phase!(r, :M, Sphere(), Dict(:C => carson_relaxation(PHASE_M, p)); fraction = :rest)
+    add_phase!(r, :I, Sphere(), Dict(:C => carson_relaxation(PHASE_I, p)); fraction = f_inc)
     r
 end
 

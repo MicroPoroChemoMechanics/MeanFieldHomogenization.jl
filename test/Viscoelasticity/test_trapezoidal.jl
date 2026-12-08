@@ -114,6 +114,6 @@ end
     law = ViscoLaw((t, tp) -> zeros(2, 2))
     @test_throws "only 3×3 (order-2) or 6×6" trapezoidal_matrix(law, [0.0, 1.0])
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => law); fraction = :rest)
+    add_phase!(r, :M, Sphere(), Dict(:C => law); fraction = :rest)
     @test_throws "cannot infer ALV order" homogenize_alv(r, Voigt(), :C; times = [0.0, 1.0])
 end

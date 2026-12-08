@@ -85,7 +85,7 @@ the cylinder unchanged.
 C₀ = iso_stiffness(30.0, 12.0)
 
 rve = RVE()
-add_phase!(rve, :m, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(rve, :m, Sphere(), Dict(:C => C₀); fraction = :rest)
 add_phase!(rve, :grains, sphere, Dict(:C => C₀); fraction = 0.3)
 
 k_mu(homogenize(rve, MoriTanaka(), :C))    # bulk and shear moduli
@@ -305,7 +305,7 @@ shell = radial_ti(SphericalChart(); n = 12.0, l = 5.0, k = 19.0, m = 11.0, p = 4
 particle = LayeredSphere((0.6, 1.0), (core, shell))
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 6.0)); fraction = :rest)
+add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness(10.0, 6.0)); fraction = :rest)
 add_phase!(rve, :I, particle, Dict(:C => core); fraction = 0.3)
 k_mu(homogenize(rve, MoriTanaka(), :C))
 ```
@@ -399,7 +399,7 @@ particle. It enters the schemes as the other families do:
 
 ```@example manlayered_excentered
 rve = RVE()
-add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:K => K₀); fraction = :rest)
+add_phase!(rve, :matrix, Sphere(), Dict(:K => K₀); fraction = :rest)
 add_phase!(rve, :grains, off, Dict(:K => core); fraction = 0.3)
 canonical_components(homogenize(rve, MoriTanaka(), :K))
 ```

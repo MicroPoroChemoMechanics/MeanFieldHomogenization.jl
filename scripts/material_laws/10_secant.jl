@@ -215,8 +215,8 @@ nothing #hide
 # the secant stiffness of the phase.
 #
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
-add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = f)
+add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
+add_phase!(rve, :P, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = f)
 laws = Dict(:M => matrix, :P => particles)
 
 modified = NonlinearHomogenized(rve, laws)                                   # Mori–Tanaka, second moments
@@ -299,8 +299,8 @@ map(x -> round(1e3 * x; digits = 2), (matrix_modified = r_mod[:M][end], matrix_c
 #
 linear(μ, k) = PowerLawElasticity(; k, σ₀ = 3μ * 1e-3, ε₀ = 1e-3, m = 1.0)
 rve_lin = RVE()
-add_phase!(rve_lin, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 60e3, 2 * 20e3)); fraction = :rest)
-add_phase!(rve_lin, :P, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 150e3, 2 * 80e3)); fraction = f)
+add_phase!(rve_lin, :M, Sphere(), Dict(:C => TensISO{3}(3 * 60e3, 2 * 20e3)); fraction = :rest)
+add_phase!(rve_lin, :P, Sphere(), Dict(:C => TensISO{3}(3 * 150e3, 2 * 80e3)); fraction = f)
 h = NonlinearHomogenized(rve_lin, Dict(:M => linear(20e3, 60e3), :P => linear(80e3, 150e3)))
 E = Mandel{Float64}(1e-3, 2e-4, -3e-4, 1e-4, 0, 2e-4)
 σ, 𝕂, _ = point_update(h, E, initial_state(h), 0.0)

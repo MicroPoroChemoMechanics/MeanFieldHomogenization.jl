@@ -36,9 +36,9 @@ _BR_Ki() = TensISO{3}(20.0)
 _BR_μ(C) = components(C)[1, 2, 1, 2]
 
 # The RVE a user would have written by hand for the same microstructure.
-function _BR_hand_rve(f, C_m, C_i; geom = Ellipsoid(1.0))
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+function _BR_hand_rve(f, C_m, C_i; geom = Sphere())
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     add_phase!(rve, :I, geom, Dict(:C => C_i); fraction = f)
     return rve
 end
@@ -48,7 +48,7 @@ end
 # RVE above does. An assembly carries no such statistical descriptor of its own.
 _BR_dist_kw(s) =
     MeanFieldHomogenization.Schemes.requires_distribution_shape(s) ?
-    (; distribution_shape = Ellipsoid(1.0)) : (;)
+    (; distribution_shape = Sphere()) : (;)
 
 const _BR_ONE_SITE = (
     Voigt(), Reuss(), Dilute(), DiluteDual(), MoriTanaka(), Maxwell(),
@@ -100,7 +100,7 @@ end
     for (k, c) in enumerate(
             ((0.25, 0.25, 0.25), (0.75, 0.25, 0.25), (0.25, 0.75, 0.25), (0.75, 0.75, 0.75))
         )
-        add_particle!(asm, Symbol("p", k), c, Ellipsoid(0.15), Dict(:C => C_i))
+        add_particle!(asm, Symbol("p", k), c, Sphere(0.15), Dict(:C => C_i))
     end
     @test length(RVE(asm).phase_names) == 5          # four particles + matrix
     f = inclusion_volume_fraction(asm)
@@ -116,8 +116,8 @@ end
     asm = cubic_lattice(:sc, Dict(:K => _BR_Km()), Dict(:K => _BR_Ki()); fraction = 0.25)
     f = inclusion_volume_fraction(asm)
     ref = RVE()
-    add_phase!(ref, :M, Ellipsoid(1.0), Dict(:K => _BR_Km()); fraction = :rest)
-    add_phase!(ref, :I, Ellipsoid(1.0), Dict(:K => _BR_Ki()); fraction = f)
+    add_phase!(ref, :M, Sphere(), Dict(:K => _BR_Km()); fraction = :rest)
+    add_phase!(ref, :I, Sphere(), Dict(:K => _BR_Ki()); fraction = f)
     for s in (MoriTanaka(), SelfConsistent(), DifferentialScheme())
         a = components(homogenize(asm, s, :K))
         b = components(homogenize(ref, s, :K))
@@ -193,7 +193,7 @@ end
     mt_fiber = _BR_μ(homogenize(asm, MoriTanaka(), :C; matrix_geometry = Ellipsoid(20.0, 1.0, 1.0)))
     @test mt_ball ≈ mt_fiber rtol = 1.0e-14
     # `distribution_shape` is what PCW needs, and an assembly has none.
-    pcw = homogenize(asm, PonteCastanedaWillis(), :C; distribution_shape = Ellipsoid(1.0))
+    pcw = homogenize(asm, PonteCastanedaWillis(), :C; distribution_shape = Sphere())
     @test _BR_μ(pcw) > 0
 end
 
@@ -205,7 +205,7 @@ end
     build = a -> begin
         asm = ParticleAssembly(; boundary = PeriodicBox(1.0))
         add_matrix!(asm, Dict(:C => C_m))
-        add_particle!(asm, :p1, (0.5, 0.5, 0.5), Ellipsoid(a), Dict(:C => C_i))
+        add_particle!(asm, :p1, (0.5, 0.5, 0.5), Sphere(a), Dict(:C => C_i))
         return _BR_μ(homogenize(asm, MoriTanaka(), :C))
     end
     g = ForwardDiff.derivative(build, 0.3)
@@ -228,13 +228,13 @@ end
     # one — same nested cache, same result as computing it in two steps.
     C_m, C_i = _BR_Cm(), _BR_Ci()
     inner = RVE()
-    add_phase!(inner, :m, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
-    add_phase!(inner, :f, Ellipsoid(1.0), Dict(:C => C_i); fraction = 0.4)
+    add_phase!(inner, :m, Sphere(), Dict(:C => C_m); fraction = :rest)
+    add_phase!(inner, :f, Sphere(), Dict(:C => C_i); fraction = 0.4)
 
     asm = ParticleAssembly(; boundary = PeriodicBox(1.0))
     add_matrix!(asm, Dict(:C => C_m))
     add_particle!(
-        asm, :p1, (0.5, 0.5, 0.5), Ellipsoid(0.3),
+        asm, :p1, (0.5, 0.5, 0.5), Sphere(0.3),
         Dict(:C => Homogenized(inner, MoriTanaka()))
     )
     got = components(homogenize(asm, MoriTanaka(), :C))
@@ -242,7 +242,7 @@ end
     C_in = homogenize(inner, MoriTanaka(), :C)
     two_step = ParticleAssembly(; boundary = PeriodicBox(1.0))
     add_matrix!(two_step, Dict(:C => C_m))
-    add_particle!(two_step, :p1, (0.5, 0.5, 0.5), Ellipsoid(0.3), Dict(:C => C_in))
+    add_particle!(two_step, :p1, (0.5, 0.5, 0.5), Sphere(0.3), Dict(:C => C_in))
     want = components(homogenize(two_step, MoriTanaka(), :C))
     @test maximum(abs.(got .- want)) ≈ 0.0 atol = 1.0e-14
 end

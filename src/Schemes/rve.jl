@@ -89,10 +89,10 @@ each carry their own element type, promoted only where the values meet:
 
 ```julia
 rve = RVE()                                          # nothing to declare
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_complex); fraction = :rest)    # complex moduli
-add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C_complex);
+add_phase!(rve, :M, Sphere(), Dict(:C => C_complex); fraction = :rest)    # complex moduli
+add_phase!(rve, :I, Sphere(), Dict(:C => C_complex);
            fraction = 0.3)                             # real fraction
-add_phase!(rve, :J, Ellipsoid(1.0), Dict(:C => C1);
+add_phase!(rve, :J, Sphere(), Dict(:C => C1);
            fraction = dual_x)                          # Dual fraction
 ```
 
@@ -149,8 +149,8 @@ including the one taking up the volume complement, `fraction = :rest`:
 
 ```julia
 rve = RVE()
-add_phase!(rve, :cem, Ellipsoid(1.0), Dict(:C => C_cem); fraction = :rest)
-add_phase!(rve, :agg, Ellipsoid(1.0), Dict(:C => C_agg); fraction = 0.4)
+add_phase!(rve, :cem, Sphere(), Dict(:C => C_cem); fraction = :rest)
+add_phase!(rve, :agg, Sphere(), Dict(:C => C_agg); fraction = 0.4)
 
 homogenize(rve, MoriTanaka(:cem), :C)   # :cem is the reference medium
 homogenize(rve, SelfConsistent(), :C)   # no phase is

@@ -29,7 +29,7 @@ ehc_rotation(β) = [cos(β) -sin(β); sin(β) cos(β)]
 # A cell of the plane: a matrix of conductivity K₀ and a fraction f of holes.
 function ehc_cell(K₀, hole, f)
     rve = RVE()
-    add_phase!(rve, :matrix, Ellipsoid(1.0; dim = 2), Dict(:K => K₀); fraction = :rest)
+    add_phase!(rve, :matrix, Circle(), Dict(:K => K₀); fraction = :rest)
     add_phase!(rve, :holes, hole, Dict(:K => 0 * K₀); fraction = f)
     return rve
 end

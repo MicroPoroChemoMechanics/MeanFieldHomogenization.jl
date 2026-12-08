@@ -50,8 +50,8 @@ _nn_k11(K) = TensND.canonical_components(K)[1, 1]
 
 "Two-phase RVE whose inclusion geometry is `geom`."
 function _nn_rve(geom, prop_m, prop_i, key; kwargs...)
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(key => prop_m); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(key => prop_m); fraction = :rest)
     add_phase!(rve, :I, geom, Dict(key => prop_i); kwargs...)
     return rve
 end
@@ -299,7 +299,7 @@ end
     ω = 0.35
     function oriented(build, nbins, f)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => NN_C_M); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => NN_C_M); fraction = :rest)
         for (i, bin) in enumerate(polar_orientation_bins(nbins))
             add_phase!(
                 rve, Symbol(:I, i), build(bin.θ), Dict(:C => NN_C_I);
@@ -332,7 +332,7 @@ end
     )
     function rve_of(a3)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => NN_C_M); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => NN_C_M); fraction = :rest)
         add_phase!(rve, :I, build(a3), Dict(:C => NN_C_I); fraction = 0.2)
         return rve
     end
@@ -358,7 +358,7 @@ end
         an = ForwardDiff.derivative(
             a3 -> begin
                 rve = RVE()
-                add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => NN_C_M); fraction = :rest)
+                add_phase!(rve, :M, Sphere(), Dict(:C => NN_C_M); fraction = :rest)
                 add_phase!(rve, :I, Ellipsoid(1.0, 1.0, a3), Dict(:C => NN_C_I); fraction = 0.2)
                 idx(homogenize(rve, Dilute()))
             end, ω
@@ -639,7 +639,7 @@ end
                 fractions = (0.5, 0.5), properties = (NN_C_I, C2), guard = :none
             )
             r = RVE()
-            add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => NN_C_M); fraction = :rest)
+            add_phase!(r, :M, Sphere(), Dict(:C => NN_C_M); fraction = :rest)
             add_phase!(r, :I, i, Dict(:C => NN_C_M); fraction = 0.3)
             return r
         end

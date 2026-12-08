@@ -56,7 +56,7 @@ rock = jl.seval(
     """σc -> let
         C₀ = TensISO{3}(3 * 30.0e3, 2 * 20.0e3)                      # MPa
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
         add_phase!(rve, :F3, PennyCrack(1.0), Dict(:C => C₀); density = 0.1)                          # normal e₃
         add_phase!(rve, :F1, PennyCrack(1.0; euler_angles = (π / 2, 0.0)), Dict(:C => C₀); density = 0.1)       # normal e₁
         add_phase!(rve, :F2, PennyCrack(1.0; euler_angles = (π / 2, π / 2)), Dict(:C => C₀); density = 0.1)     # normal e₂

@@ -343,7 +343,7 @@ rock of the article with one family of unit density:
 ````@example ktb_cracks
 function dry_cracks(C)
     rve = RVE()
-    add_phase!(rve, :rock, Ellipsoid(1.0), Dict(:C => C); fraction = :rest)
+    add_phase!(rve, :rock, Sphere(), Dict(:C => C); fraction = :rest)
     add_phase!(rve, :cracks, PennyCrack(1.0), Dict(:C => C); density = 1.0)
     return fracture_compliance(rve, DiluteDual(), :cracks)
 end

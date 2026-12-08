@@ -67,12 +67,12 @@ its amount:
 using MeanFieldHomogenization
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
-add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(60.0, 20.0)); fraction = 0.2)
+add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
+add_phase!(rve, :I, Sphere(), Dict(:C => iso_stiffness(60.0, 20.0)); fraction = 0.2)
 rve
 ```
 
-`Ellipsoid(1.0)` is a sphere, `iso_stiffness(k, mu)` the isotropic stiffness
+`Sphere()` is the unit sphere, `iso_stiffness(k, mu)` the isotropic stiffness
 tensor of bulk modulus `k` and shear modulus `mu`, and `fraction = :rest` gives
 the matrix whatever volume the other phases leave. The RVE says nothing about
 which phase plays the role of a matrix: that is decided by the scheme

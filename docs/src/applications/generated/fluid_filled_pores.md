@@ -74,7 +74,7 @@ solid(E, ν) = TensISO{3}(E / (1 - 2ν), E / (1 + ν))                ## 3k 𝕁
 const 𝟏 = TensISO{3}(1.0)
 function lone_pore(shape, κ; E = E₀, ν = ν₀)
     rve = RVE()
-    add_phase!(rve, :solid, Ellipsoid(1.0), Dict(:C => solid(E, ν)); fraction = :rest)
+    add_phase!(rve, :solid, Sphere(), Dict(:C => solid(E, ν)); fraction = :rest)
     add_phase!(rve, :pore, shape, Dict(:C => TensISO{3}(3 / κ, 0.0)); fraction = 1.0e-6)
     return concentration_tensors(rve, DiluteDual())
 end
@@ -124,7 +124,7 @@ function eshelby(κ, E, ν)
     k, μ = E / (3(1 - 2ν)), E / (2(1 + ν))
     return (3k + 4μ) / (k * (3 + 4μ * κ))                        ## k_f(3k + 4μ)/(k(3k_f + 4μ)), k_f = 1/κ
 end
-sphere = Ellipsoid(1.0)
+sphere = Sphere()
 νs = range(0, 0.45; length = 46)
 κs = (0.1κ_w, κ_w, 10κ_w)
 B = [skempton(sphere, κ; ν) for ν in νs, κ in κs]
@@ -281,7 +281,7 @@ water or dry:
 const C₀ = solid(E₀, ν₀)
 function granite(families; κ = κ_w)
     rve = RVE()
-    add_phase!(rve, :solid, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    add_phase!(rve, :solid, Sphere(), Dict(:C => C₀); fraction = :rest)
     for (name, shape, f) in families
         add_phase!(rve, name, shape, Dict(:C => TensISO{3}(3 / κ, 0.0)); fraction = f)
     end
@@ -302,7 +302,7 @@ With spheres only, at the porosity 0.1, every pore holds the same pressure,
 and the two answers coincide:
 
 ````@example fluid_filled_pores
-spheres = [(:spheres, Ellipsoid(1.0), 0.1)]
+spheres = [(:spheres, Sphere(), 0.1)]
 sealed_and_connected(spheres)
 ````
 

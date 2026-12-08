@@ -22,7 +22,7 @@ function alv_setup(n::Int; transversely_isotropic::Bool = false)
     law_M = ViscoLaw(R_iso, :relaxation)
 
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
 
     C_I_t = TensISO{3}(60.0, 20.0)
     add_phase!(

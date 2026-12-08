@@ -123,7 +123,7 @@ end
     mixed = ParticleAssembly(; boundary = MixedBC(4.0))
     add_matrix!(mixed, _MSP_K0)
     add_particle!(mixed, :a, (0.0, 0.0, 0.0), Ellipsoid(0.5, 0.5, 0.2), Dict(:K => TensISO{3}(5.0)))
-    add_particle!(mixed, :b, (2.0, 0.0, 0.0), Ellipsoid(0.4), Dict(:K => TensISO{3}(5.0)))
+    add_particle!(mixed, :b, (2.0, 0.0, 0.0), Sphere(0.4), Dict(:K => TensISO{3}(5.0)))
     @test_throws ArgumentError homogenize(mixed, MultipoleExpansion(), :K)
     spheroids = _msp_lattice(:sp, 0.1)
     @test_throws ArgumentError concentration_tensors(spheroids, MultipoleExpansion(; nmax = 1), :K)
@@ -157,7 +157,7 @@ end
         a = ParticleAssembly(; boundary = MixedBC(3.0))
         add_matrix!(a, _MSP_K0)
         add_particle!(a, :a, (0.0, 0.0, 0.0), Ellipsoid(0.5, 0.5, 0.1), Dict(:K => TensISO{3}(5.0)))
-        add_particle!(a, :b, (x, 0.0, 0.0), Ellipsoid(0.3), Dict(:K => TensISO{3}(5.0)))
+        add_particle!(a, :b, (x, 0.0, 0.0), Sphere(0.3), Dict(:K => TensISO{3}(5.0)))
         validate_assembly(a)
     end
     @test ball(0.81) isa ParticleAssembly

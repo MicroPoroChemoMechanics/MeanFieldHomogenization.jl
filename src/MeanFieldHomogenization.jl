@@ -214,7 +214,7 @@ export interaction_tensor, self_interaction_tensor
 export lattice_interaction_tensor, periodic_images
 
 # ── Elasticity ───────────────────────────────────────────────────────────────
-export Ellipsoid, Spheroid
+export Ellipsoid, Spheroid, Sphere, Circle
 export EllipsoidShape, Spherical, Prolate, Oblate, Triaxial, Circular, Elliptic
 export Cylinder, CylindricalShape, CircularCylindrical, EllipticCylindrical
 export newton_potential_3d_cylinder

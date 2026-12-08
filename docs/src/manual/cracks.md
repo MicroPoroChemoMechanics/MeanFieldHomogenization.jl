@@ -74,7 +74,7 @@ interaction:
 ```@example mancracks
 C₀ = TensISO{3}(3 * 30.0, 2 * 18.0)
 cell = RVE()
-add_phase!(cell, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(cell, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
 add_phase!(cell, :vertical, PennyCrack(1.0; euler_angles = (π / 2, 0.0)), Dict(:C => C₀); density = 0.05)
 add_phase!(cell, :inclined, PennyCrack(1.0; euler_angles = (π / 4, π / 2)), Dict(:C => C₀); density = 0.03)
 α, β = crack_density_tensors(cell)
@@ -123,7 +123,7 @@ automatically:
 
 ```@example cracks_manual
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀, :K => K₀); fraction = :rest)
+add_phase!(rve, :M, Sphere(), Dict(:C => C₀, :K => K₀); fraction = :rest)
 add_phase!(rve, :CRACK, PennyCrack(1.0),
             Dict(:C => C₀,
                   :K_interface => TensISO{3}(5.0),  # elastic interface

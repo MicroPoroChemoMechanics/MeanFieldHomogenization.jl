@@ -71,15 +71,15 @@ memoized for the duration of the outer call.
 inner = cubic_lattice(:sc, Dict(:C => C_m), Dict(:C => C_i); fraction = 0.3, cutoff = 2.0)
 
 outer = RVE()
-add_phase!(outer, :M, Ellipsoid(1.0), Dict(:C => Homogenized(inner, ClusterModel())); fraction = :rest)
-add_phase!(outer, :F, Ellipsoid(1.0), Dict(:C => C_f); fraction = 0.2)
+add_phase!(outer, :M, Sphere(), Dict(:C => Homogenized(inner, ClusterModel())); fraction = :rest)
+add_phase!(outer, :F, Sphere(), Dict(:C => C_f); fraction = 0.2)
 
 C_two_scale = homogenize(outer, MoriTanaka(), :C)
 
 # The same thing by hand, to show the mechanism introduces nothing of its own.
 ref = RVE()
-add_phase!(ref, :M, Ellipsoid(1.0), Dict(:C => homogenize(inner, ClusterModel(), :C)); fraction = :rest)
-add_phase!(ref, :F, Ellipsoid(1.0), Dict(:C => C_f); fraction = 0.2)
+add_phase!(ref, :M, Sphere(), Dict(:C => homogenize(inner, ClusterModel(), :C)); fraction = :rest)
+add_phase!(ref, :F, Sphere(), Dict(:C => C_f); fraction = 0.2)
 
 @printf "declarative : C1111 = %.10f\n" canonical_components(C_two_scale)[1, 1, 1, 1]
 @printf "by hand     : C1111 = %.10f\n" canonical_components(homogenize(ref, MoriTanaka(), :C))[1, 1, 1, 1]
@@ -93,12 +93,12 @@ right. Nothing changes but where the `Homogenized` sits.
 
 ````@example multiscale_assemblies
 sub = RVE()
-add_phase!(sub, :S, Ellipsoid(1.0), Dict(:C => C_i); fraction = :rest)
-add_phase!(sub, :n, Ellipsoid(1.0), Dict(:C => C_f); fraction = 0.25)
+add_phase!(sub, :S, Sphere(), Dict(:C => C_i); fraction = :rest)
+add_phase!(sub, :n, Sphere(), Dict(:C => C_f); fraction = 0.25)
 
 asm = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 2.0))
 add_matrix!(asm, Dict(:C => C_m))
-add_particle!(asm, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.3), Dict(:C => Homogenized(sub, MoriTanaka())))
+add_particle!(asm, :p1, (0.0, 0.0, 0.0), Sphere(0.3), Dict(:C => Homogenized(sub, MoriTanaka())))
 
 @printf "\nassembly with a homogenized particle: C1111 = %.6f\n" canonical_components(homogenize(asm, ClusterModel(), :C))[1, 1, 1, 1]
 ````
@@ -116,8 +116,8 @@ for f in (0.1, 0.2, 0.3, 0.4)
     a1 = cubic_lattice(:sc, Dict(:C => C_m), Dict(:C => C_i); fraction = f, cutoff = 2.0)
     C1 = homogenize(a1, ClusterModel(), :C)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C_i); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => C_i); fraction = f)
     Cmt = homogenize(rve, MoriTanaka(), :C)
     @printf " %.1f     %.5f      %.5f             %.4f     %.12f\n" f (μ_of(C1) / μ_m) (μ2_of(C1) / μ_m) (μ_of(C1) / μ2_of(C1)) (κ_of(C1) / κ_of(Cmt))
 end
@@ -139,11 +139,11 @@ lvl1 = cubic_lattice(:sc, Dict(:C => C_m), Dict(:C => C_i); fraction = 0.2, cuto
 
 lvl2 = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 1.5))
 add_matrix!(lvl2, Dict(:C => Homogenized(lvl1, ClusterModel())))
-add_particle!(lvl2, :q, (0.0, 0.0, 0.0), Ellipsoid(0.25), Dict(:C => C_f))
+add_particle!(lvl2, :q, (0.0, 0.0, 0.0), Sphere(0.25), Dict(:C => C_f))
 
 lvl3 = RVE()
-add_phase!(lvl3, :T, Ellipsoid(1.0), Dict(:C => Homogenized(lvl2, ClusterModel())); fraction = :rest)
-add_phase!(lvl3, :v, Ellipsoid(1.0), Dict(:C => C_void); fraction = 0.05)
+add_phase!(lvl3, :T, Sphere(), Dict(:C => Homogenized(lvl2, ClusterModel())); fraction = :rest)
+add_phase!(lvl3, :v, Sphere(), Dict(:C => C_void); fraction = 0.05)
 
 C1 = homogenize(lvl1, ClusterModel(), :C)
 C2 = homogenize(lvl2, ClusterModel(), :C)
@@ -205,7 +205,7 @@ dearer. That is the cost of the chaining above, and it is why the dispatcher
 keeps the closed form whenever the reference is isotropic.
 
 ````@example multiscale_assemblies
-ia, ib, r = Ellipsoid(1.0), Ellipsoid(0.8), [0.0, 0.0, 4.0]
+ia, ib, r = Sphere(), Sphere(0.8), [0.0, 0.0, 4.0]
 Cgen = Tens(components(C_m))
 interaction_tensor(ia, ib, r, C_m); interaction_tensor(ia, ib, r, Cgen)   # warm up
 t_iso = @elapsed for _ in 1:200

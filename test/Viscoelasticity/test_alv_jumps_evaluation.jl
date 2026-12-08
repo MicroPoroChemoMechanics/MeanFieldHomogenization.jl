@@ -208,8 +208,8 @@ end
         α, β = iso_params_from_blocks(trapezoidal_matrix(phase, times))
         @test rel(α, rows(r["alpha"])) < 1.0e-14 && rel(β, rows(r["beta"])) < 1.0e-14
         rve = RVE()
-        add_phase!(rve, :MAT, Ellipsoid(1.0), Dict(:C => aging); fraction = :rest)
-        add_phase!(rve, :INC, Ellipsoid(1.0), Dict(:C => endswith(key, "aging") ? Ci : step); fraction = 0.3)
+        add_phase!(rve, :MAT, Sphere(), Dict(:C => aging); fraction = :rest)
+        add_phase!(rve, :INC, Sphere(), Dict(:C => endswith(key, "aging") ? Ci : step); fraction = 0.3)
         αh, βh = iso_params_from_blocks(Matrix(homogenize_alv(rve, MoriTanaka(), :C; times)))
         @test rel(αh, rows(r["alpha_MT"])) < 1.0e-14 && rel(βh, rows(r["beta_MT"])) < 1.0e-14
     end

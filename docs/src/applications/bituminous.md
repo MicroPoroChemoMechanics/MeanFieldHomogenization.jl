@@ -157,18 +157,18 @@ function Ehom(X, E_b)
         # Scale 1 — mastic (MT)
         fmastic_ = fl["bitume"] + fl["fines"]
         m = RVE()
-        add_phase!(m, :bitume, Ellipsoid(1.0), Dict(:C => Cb); fraction = :rest)
-        add_phase!(m, :fines, Ellipsoid(1.0), Dict(:C => Cagg); fraction = fl["fines"] / fmastic_)
+        add_phase!(m, :bitume, Sphere(), Dict(:C => Cb); fraction = :rest)
+        add_phase!(m, :fines, Sphere(), Dict(:C => Cagg); fraction = fl["fines"] / fmastic_)
         Cmastic = homogenize(m, MoriTanaka(), :C)
         # Scale 2 — mortar (MT)
         fmortar = fl["mastic_rest"] + fl["sand"]
         r = RVE()
-        add_phase!(r, :mastic_rest, Ellipsoid(1.0), Dict(:C => Cmastic); fraction = :rest)
-        add_phase!(r, :sand, Ellipsoid(1.0), Dict(:C => Cagg); fraction = fl["sand"] / fmortar)
+        add_phase!(r, :mastic_rest, Sphere(), Dict(:C => Cmastic); fraction = :rest)
+        add_phase!(r, :sand, Sphere(), Dict(:C => Cagg); fraction = fl["sand"] / fmortar)
         Cmortar = homogenize(r, MoriTanaka(), :C)
         # Scale 3 — full mix (SC) with coated aggregates
         v = RVE()
-        add_phase!(v, :mortar, Ellipsoid(1.0), Dict(:C => Cmortar); fraction = :rest)
+        add_phase!(v, :mortar, Sphere(), Dict(:C => Cmortar); fraction = :rest)
         for a in keys(size_agg)
             ka, _ = k_mu(Cagg)
             Cfilm = χ * Cmastic + (1 - χ) * iso_stiffness(ka, ComplexF64(e_film[a] * kt))
@@ -176,7 +176,7 @@ function Ehom(X, E_b)
             sphere = LayeredSphere((ra, ra + e_film[a]), (Cagg, Cfilm))
             add_phase!(v, Symbol(a), sphere, Dict(:C => Cagg); fraction = fl[a])
         end
-        add_phase!(v, :pore, Ellipsoid(1.0), Dict(:C => un * TensISO{3}(0.0, 0.0));
+        add_phase!(v, :pore, Sphere(), Dict(:C => un * TensISO{3}(0.0, 0.0));
             fraction = fl["pore"])
         return E_nu(homogenize(v, SelfConsistent(; abstol = 1e-10, maxiters = 100), :C))[1]
     end

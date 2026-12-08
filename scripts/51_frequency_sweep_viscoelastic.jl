@@ -37,9 +37,9 @@ y_sc = Vector{ComplexF64}(undef, length(ωs))
 for (i, ω) in enumerate(ωs)
     p = im * ω
     rve = RVE()                                # nothing to declare: the moduli
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => carson_relaxation(PHASE_M, p)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => carson_relaxation(PHASE_M, p)); fraction = :rest)
     add_phase!(                                  # carry the complex part, the
-        rve, :I, Ellipsoid(1.0),                 # fraction stays real
+        rve, :I, Sphere(),                 # fraction stays real
         Dict(:C => carson_relaxation(PHASE_I, p)); fraction = f_inc
     )
     y_mt[i] = components(homogenize(rve, MoriTanaka()))[1, 2, 1, 2]    # shear-like component

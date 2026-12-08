@@ -51,7 +51,7 @@ _gi_mandel(t) = SMatrix{6, 6}(TensND.mandel(t, CanonicalBasis{3, Float64}()))
         @test norm(GI.smoothed_green_operator(GI_C, Δ, H) - exact) / norm(exact) < 4 * H / sum(abs2, Δ)
     end
     # at the node, φ(0) times the Hill tensor of the sphere
-    @test GI.smoothed_green_operator(GI_C, (0, 0, 0), H) ≈ φ(0.0) * _gi_mandel(hill_tensor(Ellipsoid(1.0), GI_C)) rtol = 1.0e-12
+    @test GI.smoothed_green_operator(GI_C, (0, 0, 0), H) ≈ φ(0.0) * _gi_mandel(hill_tensor(Sphere(), GI_C)) rtol = 1.0e-12
     @test GI.smoothed_green_operator(GI_K, (0, 0, 0), H) ≈ φ(0.0) / (3 * 2.0) * I rtol = 1.0e-12
     @test issymmetric(GI.smoothed_green_operator(GI_C, (1, -2, 3), H))
 end
@@ -84,12 +84,12 @@ end
     # voxels, and set operations in space
     mask = [sum(abs2, (i, j, k) .- 8.5) ≤ 49 for i in 1:16, j in 1:16, k in 1:16]
     @test volume(PixelRegion(mask, 0.125; lo = (-1, -1, -1)); n = 16) ≈ count(mask) * 0.125^3 rtol = 1.0e-10
-    shell = setdiff(Region(Ellipsoid(1.0)), Region(Ellipsoid(0.5)))
+    shell = setdiff(Region(Sphere()), Region(Sphere(0.5)))
     @test volume(shell) ≈ 4π / 3 * (1 - 0.125) rtol = 1.0e-2
 end
 
 @testset "Eshelby's solution" begin
-    sphere = GaussianInclusion(Ellipsoid(1.0); n = 16)
+    sphere = GaussianInclusion(Sphere(); n = 16)
     @test occursin("GaussianInclusion", sprint(show, sphere))
     @test inclusion_volume(sphere) ≈ 4π / 3 rtol = 5.0e-3
     @test MeanFieldHomogenization.Core.dimension(sphere) == 3
@@ -100,12 +100,12 @@ end
     # conduction: stiffer, softer, nearly insulating
     for k₁ in (20.0, 0.2, 2.0e-4)
         K₁ = TensISO{3}(k₁)
-        @test _gi_err(gradient_gradient_concentration(sphere, K₁, GI_K), gradient_gradient_concentration(Ellipsoid(1.0), K₁, GI_K)) < 4.0e-2
+        @test _gi_err(gradient_gradient_concentration(sphere, K₁, GI_K), gradient_gradient_concentration(Sphere(), K₁, GI_K)) < 4.0e-2
     end
     # a thousand times more conducting: the gradient inside nearly vanishes, the
     # flux side stays finite, and the error of this coarse grid is larger
     K∞ = TensISO{3}(2.0e3)
-    @test _gi_err(flux_gradient_concentration(sphere, K∞, GI_K), flux_gradient_concentration(Ellipsoid(1.0), K∞, GI_K)) < 8.0e-2
+    @test _gi_err(flux_gradient_concentration(sphere, K∞, GI_K), flux_gradient_concentration(Sphere(), K∞, GI_K)) < 8.0e-2
     # one solve gives both tensors, and is kept
     @test fe_assembly_count(sphere) == 4
     # no contrast: the heterogeneity is the matrix, exactly
@@ -121,32 +121,32 @@ end
         @test _gi_err(gradient_gradient_concentration(g, K₁, GI_K), Aex) < 5.0e-2
     end
     # one grid: a larger error, which the second grid reduces
-    one_grid = GaussianInclusion(Ellipsoid(1.0); n = 16, extrapolate = false)
-    @test _gi_err(gradient_gradient_concentration(one_grid, TensISO{3}(20.0), GI_K), gradient_gradient_concentration(Ellipsoid(1.0), TensISO{3}(20.0), GI_K)) >
-        _gi_err(gradient_gradient_concentration(sphere, TensISO{3}(20.0), GI_K), gradient_gradient_concentration(Ellipsoid(1.0), TensISO{3}(20.0), GI_K))
+    one_grid = GaussianInclusion(Sphere(); n = 16, extrapolate = false)
+    @test _gi_err(gradient_gradient_concentration(one_grid, TensISO{3}(20.0), GI_K), gradient_gradient_concentration(Sphere(), TensISO{3}(20.0), GI_K)) >
+        _gi_err(gradient_gradient_concentration(sphere, TensISO{3}(20.0), GI_K), gradient_gradient_concentration(Sphere(), TensISO{3}(20.0), GI_K))
 
     # elasticity: stiffer, softer, and two contrasts of no definite sign, one of
     # them transversely isotropic
-    small = GaussianInclusion(Ellipsoid(1.0); n = 12)
+    small = GaussianInclusion(Sphere(); n = 12)
     C_ti = TensND.TensTI{4}(60.0, 40.0, 12.0, 30.0, 16.0, (0.0, 0.0, 1.0))
     mixed = TensISO{3}(3 * 40.0, 2 * 1.0)                   # stiffer in bulk, softer in shear
     for C₁ in (MeanFieldHomogenization.iso_stiffness_E_nu(100.0, 0.2), MeanFieldHomogenization.iso_stiffness_E_nu(1.0, 0.2), C_ti, mixed)
-        @test _gi_err(gradient_gradient_concentration(small, C₁, GI_C), gradient_gradient_concentration(Ellipsoid(1.0), C₁, GI_C)) < 6.0e-2
-        @test _gi_err(flux_gradient_concentration(small, C₁, GI_C), flux_gradient_concentration(Ellipsoid(1.0), C₁, GI_C)) < 6.0e-2
+        @test _gi_err(gradient_gradient_concentration(small, C₁, GI_C), gradient_gradient_concentration(Sphere(), C₁, GI_C)) < 6.0e-2
+        @test _gi_err(flux_gradient_concentration(small, C₁, GI_C), flux_gradient_concentration(Sphere(), C₁, GI_C)) < 6.0e-2
     end
     @test GI._contrast_sign(GI._local_matrix(mixed, small.basis) - GI._local_matrix(GI_C, small.basis)) == 0
 end
 
 @testset "contract, schemes, derivatives" begin
-    g = GaussianInclusion(Ellipsoid(1.0); n = 12)
+    g = GaussianInclusion(Sphere(); n = 12)
     K₁ = TensISO{3}(20.0)
     @test check_inclusion_interface(g; physics = :conduction, verbose = false)
     # the generic contribution tensors, from the two concentration tensors
-    @test _gi_err(property_contribution(g, K₁, GI_K), property_contribution(Ellipsoid(1.0), K₁, GI_K)) < 8.0e-2
+    @test _gi_err(property_contribution(g, K₁, GI_K), property_contribution(Sphere(), K₁, GI_K)) < 8.0e-2
     for scheme in (MoriTanaka(), SelfConsistent())
-        Khom = map((g, Ellipsoid(1.0))) do incl
+        Khom = map((g, Sphere())) do incl
             rve = RVE()
-            add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => GI_K); fraction = :rest)
+            add_phase!(rve, :M, Sphere(), Dict(:K => GI_K); fraction = :rest)
             add_phase!(rve, :I, incl, Dict(:K => K₁); fraction = 0.2, symmetrize = IsoSymmetrize())
             homogenize(rve, scheme, :K)
         end
@@ -166,10 +166,10 @@ end
 end
 
 @testset "guard rails" begin
-    @test_throws ArgumentError GaussianInclusion(Ellipsoid(1.0); n = 2)
-    @test_throws ArgumentError GaussianInclusion(Ellipsoid(1.0); n = 64, memory_limit = 10^6)
+    @test_throws ArgumentError GaussianInclusion(Sphere(); n = 2)
+    @test_throws ArgumentError GaussianInclusion(Sphere(); n = 64, memory_limit = 10^6)
     @test_throws ArgumentError GaussianInclusion(Region(x -> false, (-1, -1, -1), (1, 1, 1)); n = 8)
-    g = GaussianInclusion(Ellipsoid(1.0); n = 4, extrapolate = false)
+    g = GaussianInclusion(Sphere(); n = 4, extrapolate = false)
     # an anisotropic reference medium is refused, with the way out
     @test_throws ArgumentError gradient_gradient_concentration(g, GI_K, TensND.Tens([3.0 0.4 0.1; 0.4 2.0 0.3; 0.1 0.3 1.0]))
     # the shape is not differentiable

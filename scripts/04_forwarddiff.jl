@@ -117,7 +117,7 @@ println("="^70)
 println("  Geometry fixed (sphere). Differentiate w.r.t. matrix elastic constants.")
 
 let
-    ell = Ellipsoid(1.0)
+    ell = Sphere()
 
     # Differentiate w.r.t. shear modulus μ
     f_μ = μ -> begin
@@ -186,7 +186,7 @@ let
     # Material sensitivity: ∂P/∂k₀ (sphere 3D)
     f_k = k -> begin
         K = TensISO{3}(k)
-        hill_tensor(Ellipsoid(1.0), K)[1, 1]
+        hill_tensor(Sphere(), K)[1, 1]
     end
     dP_dk_AD = ForwardDiff.derivative(f_k, k₀)
     dP_dk_FD = fd_deriv(f_k, k₀; h = 1.0e-3)

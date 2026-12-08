@@ -58,7 +58,7 @@ const MU_F = 1.0e-9                                # fluid viscosity, MPa·s
 function welltest_rve(conductivity = COND0)
     props = Dict(:C => C_SOLID, :K => TensISO{3}(K_MATRIX))
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), props; fraction = :rest)
+    add_phase!(rve, :M, Sphere(), props; fraction = :rest)
     for (i, φ) in enumerate(AZIMUTH)
         add_phase!(
             rve, Symbol("F", i),

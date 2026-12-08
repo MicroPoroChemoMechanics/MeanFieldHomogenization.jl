@@ -12,7 +12,7 @@ using SymPyPythonCall   # top level on purpose: `@syms` below is expanded before
 
 @testset "gradient_gradient_concentration — iso sphere, iso matrix" begin
     # Analytical for iso sphere: A_∇∇ = 3k₀/(2k₀+k₁) 𝟙
-    ell = Ellipsoid(1.0)
+    ell = Sphere()
     for (k₀, k₁) in ((1.0, 5.0), (2.5, 0.3), (10.0, 10.0))
         K₀ = TensISO{3}(k₀)
         K₁ = TensISO{3}(k₁)
@@ -70,7 +70,7 @@ end
 @testset "property_contribution and inverse_property_contribution" begin
     K₀ = TensISO{3}(2.0)
     K₁ = TensISO{3}(5.0)
-    ell = Ellipsoid(1.0)
+    ell = Sphere()
 
     N_K = property_contribution(ell, K₁, K₀)
     H_R = inverse_property_contribution(ell, K₁, K₀)
@@ -93,11 +93,11 @@ end
 @testset "inverse_property_contribution — insulating sphere" begin
     for k₀ in (2.0, 7.5)
         K₀ = TensISO{3}(k₀)
-        R = @inferred inverse_property_contribution(Ellipsoid(1.0), zero(K₀), K₀)
+        R = @inferred inverse_property_contribution(Sphere(), zero(K₀), K₀)
         @test R ≈ TensISO{3}(3 / (2k₀)) rtol = 1.0e-13
     end
     d = ForwardDiff.derivative(
-        k -> inverse_property_contribution(Ellipsoid(1.0), zero(TensISO{3}(k)), TensISO{3}(k))[1, 1], 2.0
+        k -> inverse_property_contribution(Sphere(), zero(TensISO{3}(k)), TensISO{3}(k))[1, 1], 2.0
     )
     @test d ≈ -3 / (2 * 2.0^2) rtol = 1.0e-12
 end
@@ -106,7 +106,7 @@ end
     @syms ka kb
     K₀ = TensISO{3}(ka)
     K₁ = TensISO{3}(kb)
-    A = gradient_gradient_concentration(Ellipsoid(1.0), K₁, K₀)
+    A = gradient_gradient_concentration(Sphere(), K₁, K₀)
     # Expected symbolic: A[1,1] = 3ka/(2ka+kb)
     simplified = simplify(A[1, 1] - 3ka / (2ka + kb))
     @test simplified == 0

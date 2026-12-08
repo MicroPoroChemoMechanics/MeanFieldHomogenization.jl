@@ -117,9 +117,9 @@ end
     f = 0.25
     function cell(p)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => carson_relaxation(Zm, p)); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => carson_relaxation(Zm, p)); fraction = :rest)
         add_phase!(
-            rve, :I, Ellipsoid(1.0), Dict(:C => carson_relaxation(Zi, p)); fraction = f
+            rve, :I, Sphere(), Dict(:C => carson_relaxation(Zi, p)); fraction = f
         )
         return rve
     end
@@ -144,9 +144,9 @@ end
     f = 0.25
     function cell(p)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => carson_relaxation(Zm, p)); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => carson_relaxation(Zm, p)); fraction = :rest)
         add_phase!(
-            rve, :I, Ellipsoid(1.0), Dict(:C => carson_relaxation(Zi, p)); fraction = f
+            rve, :I, Sphere(), Dict(:C => carson_relaxation(Zi, p)); fraction = f
         )
         return rve
     end
@@ -171,8 +171,8 @@ end
 
     T = vcat(0.0, exp10.(range(-3, log10(12.0); length = 220)))
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => ViscoLaw(Zm)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => ViscoLaw(Zi)); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:C => ViscoLaw(Zm)); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => ViscoLaw(Zi)); fraction = f)
     Rt = homogenize_alv(rve, MoriTanaka(), :C; times = T)
     _, β = iso_params_from_blocks(Rt)
     μ_alv = (β * ones(length(T))) ./ 2
@@ -192,9 +192,9 @@ end
         Zm = iso_rheology(m_k, m_μ)
         cell(p) = begin
             rve = RVE{typeof(f)}()
-            add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => carson_relaxation(Zm, p)); fraction = :rest)
+            add_phase!(rve, :M, Sphere(), Dict(:C => carson_relaxation(Zm, p)); fraction = :rest)
             add_phase!(
-                rve, :I, Ellipsoid(1.0), Dict(:C => carson_relaxation(Zi, p));
+                rve, :I, Sphere(), Dict(:C => carson_relaxation(Zi, p));
                 fraction = f
             )
             rve

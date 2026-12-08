@@ -41,7 +41,7 @@ _C2() = TensISO{2}(3.0, 2.0)
 _K3() = TensISO{3}(2.0)
 _K2() = TensISO{2}(2.0)
 
-_ball(a) = Ellipsoid(a)
+_ball(a) = Sphere(a)
 _disk(a) = Ellipsoid(a, a)
 
 @testset "Green operator — consistency with the Green gradient" begin

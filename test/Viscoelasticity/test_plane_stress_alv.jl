@@ -77,8 +77,8 @@ ps_law(k₀ = 10.0) = ViscoLaw(
         f = 0.15
         function sheet(matrix)
             rve = RVE()
-            add_phase!(rve, :matrix, Ellipsoid(1.0; dim = 2), Dict(:C => matrix); fraction = :rest)
-            add_phase!(rve, :holes, Ellipsoid(1.0; dim = 2), Dict(:C => 0 * plane_stress_stiffness(C)); fraction = f)
+            add_phase!(rve, :matrix, Circle(), Dict(:C => matrix); fraction = :rest)
+            add_phase!(rve, :holes, Circle(), Dict(:C => 0 * plane_stress_stiffness(C)); fraction = f)
             return rve
         end
         R₀ = VolterraOperator(C, PS_TIMES)

@@ -69,7 +69,7 @@ nothing #hide
 # For the sphere the three components are known in closed form, through the
 # Hill tensor of the [`Ellipsoid`](@ref):
 
-exact_sphere = contribution(Ellipsoid(1.0))
+exact_sphere = contribution(Sphere())
 
 # ## Approach 1: published values, as a custom inclusion
 #
@@ -114,8 +114,8 @@ nothing #hide
 # scheme of Ponte Castañeda and Willis and the differential scheme accept it.
 
 function porous(pore, f)
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))        ## an isotropic distribution, read by Maxwell
-    add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())        ## an isotropic distribution, read by Maxwell
+    add_phase!(rve, :matrix, Sphere(), Dict(:C => C₀); fraction = :rest)
     add_phase!(rve, :pores, pore, Dict(:C => C₀); fraction = f, symmetrize = IsoSymmetrize())
     return rve
 end

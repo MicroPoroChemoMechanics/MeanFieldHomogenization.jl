@@ -28,8 +28,8 @@ _Ci_soft() = TensISO{3}(30.0, 12.0)
 function _simple_assembly(; cutoff = 3.0)
     asm = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = cutoff))
     add_matrix!(asm, Dict(:C => _Cm_soft()))
-    add_particle!(asm, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.2), Dict(:C => _Ci_soft()))
-    add_particle!(asm, :p2, (0.5, 0.5, 0.5), Ellipsoid(0.2), Dict(:C => _Ci_soft()))
+    add_particle!(asm, :p1, (0.0, 0.0, 0.0), Sphere(0.2), Dict(:C => _Ci_soft()))
+    add_particle!(asm, :p2, (0.5, 0.5, 0.5), Sphere(0.2), Dict(:C => _Ci_soft()))
     return asm
 end
 
@@ -64,7 +64,7 @@ end
 @testset "ParticleAssembly — validation" begin
     # No matrix
     a1 = ParticleAssembly(; boundary = PeriodicBox(1.0))
-    add_particle!(a1, :p, (0.0, 0.0, 0.0), Ellipsoid(0.1), Dict(:C => _Ci_soft()))
+    add_particle!(a1, :p, (0.0, 0.0, 0.0), Sphere(0.1), Dict(:C => _Ci_soft()))
     @test_throws ArgumentError validate_assembly(a1)
     # No particle
     a2 = ParticleAssembly(; boundary = PeriodicBox(1.0))
@@ -74,8 +74,8 @@ end
     # this must fail at validation rather than deep inside a lattice sum.
     a3 = ParticleAssembly(; boundary = PeriodicBox(1.0))
     add_matrix!(a3, Dict(:C => _Cm_soft()))
-    add_particle!(a3, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.3), Dict(:C => _Ci_soft()))
-    add_particle!(a3, :p2, (0.4, 0.0, 0.0), Ellipsoid(0.3), Dict(:C => _Ci_soft()))
+    add_particle!(a3, :p1, (0.0, 0.0, 0.0), Sphere(0.3), Dict(:C => _Ci_soft()))
+    add_particle!(a3, :p2, (0.4, 0.0, 0.0), Sphere(0.3), Dict(:C => _Ci_soft()))
     @test_throws ArgumentError validate_assembly(a3)
     # Disks in a ball: the measure of the domain would be a volume, the
     # fractions a wrong number. The same disks in a disk are accepted.
@@ -86,16 +86,16 @@ end
         a
     end
     @test_throws "the domain of the MixedBC has dimension 3 and the particles dimension 2" validate_assembly(disks(MixedBC(10.0)))
-    @test validate_assembly(disks(MixedBC(Ellipsoid(10.0; dim = 2)))) isa ParticleAssembly
+    @test validate_assembly(disks(MixedBC(Circle(10.0)))) isa ParticleAssembly
     # A cell the particles fill entirely
     a4 = ParticleAssembly(; boundary = PeriodicBox(1.0))
     add_matrix!(a4, Dict(:C => _Cm_soft()))
-    add_particle!(a4, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.7), Dict(:C => _Ci_soft()))
+    add_particle!(a4, :p1, (0.0, 0.0, 0.0), Sphere(0.7), Dict(:C => _Ci_soft()))
     @test_throws ArgumentError validate_assembly(a4)
     # Duplicate name, and a center of the wrong length
     a5 = _simple_assembly()
-    @test_throws ArgumentError add_particle!(a5, :p1, (0.1, 0.1, 0.1), Ellipsoid(0.1), Dict(:C => _Ci_soft()))
-    @test_throws ArgumentError add_particle!(a5, :p3, (0.1, 0.1), Ellipsoid(0.1), Dict(:C => _Ci_soft()))
+    @test_throws ArgumentError add_particle!(a5, :p1, (0.1, 0.1, 0.1), Sphere(0.1), Dict(:C => _Ci_soft()))
+    @test_throws ArgumentError add_particle!(a5, :p3, (0.1, 0.1), Sphere(0.1), Dict(:C => _Ci_soft()))
 end
 
 @testset "cubic_lattice — motifs, fractions and families" begin
@@ -161,7 +161,7 @@ end
     R = 6.0
     asm = random_assembly(
         12, Dict(:C => _Cm_soft()), Dict(:C => _Ci_soft());
-        radius = 1.0, rng = rng, cycles = 300, boundary = MixedBC(Ellipsoid(R))
+        radius = 1.0, rng = rng, cycles = 300, boundary = MixedBC(Sphere(R))
     )
     @test validate_assembly(asm) === asm
     @test assembly_volume(asm) ≈ 4π * R^3 / 3 rtol = 1.0e-14
@@ -182,9 +182,9 @@ end
 @testset "Families — representatives and aggregated fractions" begin
     asm = ParticleAssembly(; boundary = PeriodicBox(1.0))
     add_matrix!(asm, Dict(:C => _Cm_soft()))
-    add_particle!(asm, :a1, (0.0, 0.0, 0.0), Ellipsoid(0.1), Dict(:C => _Ci_soft()); family = 1)
-    add_particle!(asm, :a2, (0.5, 0.0, 0.0), Ellipsoid(0.1), Dict(:C => _Ci_soft()); family = 1)
-    add_particle!(asm, :b1, (0.0, 0.5, 0.0), Ellipsoid(0.15), Dict(:C => _Ci_soft()); family = 2)
+    add_particle!(asm, :a1, (0.0, 0.0, 0.0), Sphere(0.1), Dict(:C => _Ci_soft()); family = 1)
+    add_particle!(asm, :a2, (0.5, 0.0, 0.0), Sphere(0.1), Dict(:C => _Ci_soft()); family = 1)
+    add_particle!(asm, :b1, (0.0, 0.5, 0.0), Sphere(0.15), Dict(:C => _Ci_soft()); family = 2)
     @test family_labels(asm) == [1, 2]
     @test MeanFieldHomogenization.Assemblies._family_representative(asm, 1) === :a1
     @test MeanFieldHomogenization.Assemblies._family_fraction(asm, 1) ≈
@@ -199,11 +199,11 @@ end
     @test_throws ArgumentError random_assembly(
         2, Dict(:C => _Cm_soft()), Dict(:C => _Ci_soft());
         radius = 0.9, rng = Random.MersenneTwister(1), cycles = 10,
-        boundary = MixedBC(Ellipsoid(1.0))
+        boundary = MixedBC(Sphere())
     )
     @test_throws ArgumentError max_packing_fraction(:hcp)
     asm = ParticleAssembly(; boundary = PeriodicBox(1.0))
     add_matrix!(asm, Dict(:C => _Cm_soft()))
-    add_particle!(asm, :a1, (0.0, 0.0, 0.0), Ellipsoid(0.1), Dict(:C => _Ci_soft()); family = 1)
+    add_particle!(asm, :a1, (0.0, 0.0, 0.0), Sphere(0.1), Dict(:C => _Ci_soft()); family = 1)
     @test_throws ArgumentError MeanFieldHomogenization.Assemblies._family_representative(asm, 2)
 end

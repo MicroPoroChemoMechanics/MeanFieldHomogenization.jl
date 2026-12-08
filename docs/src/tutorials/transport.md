@@ -210,7 +210,7 @@ const Ragg, eITZ = 5.0e3, 50.0    # µm
 function D_itz(f, d_itz)
     f_inc = f * (1 + eITZ / Ragg)^3
     r = RVE()
-    add_phase!(r, :CEMENT, Ellipsoid(1.0), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
+    add_phase!(r, :CEMENT, Sphere(), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
     agg = LayeredSphere((Ragg, Ragg + eITZ), (TensISO{3}(0.0), TensISO{3}(d_itz)))
     add_phase!(r, :AGG, agg, Dict(:K => TensISO{3}(1.0)); fraction = f_inc)
     return tr(Array(homogenize(r, MoriTanaka(), :K))) / 3
@@ -261,7 +261,7 @@ function D_dualdisc(f, d_itz)
     agg = LayeredSphere((Ragg,), (TensISO{3}(0.0),);
         interfaces = (SurfaceConductiveInterface(α),))
     r = RVE()
-    add_phase!(r, :CEMENT, Ellipsoid(1.0), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
+    add_phase!(r, :CEMENT, Sphere(), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
     add_phase!(r, :AGG, agg, Dict(:K => TensISO{3}(1.0)); fraction = f)
     return tr(Array(homogenize(r, MoriTanaka(), :K))) / 3
 end

@@ -18,8 +18,8 @@ const k_i, μ_i = 60.0, 20.0
 
 function build(f)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(k_m, μ_m)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(k_i, μ_i)); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(k_m, μ_m)); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(k_i, μ_i)); fraction = f)
     return rve
 end
 

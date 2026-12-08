@@ -69,7 +69,7 @@ end
 # method ambiguity instead of resolving to the closed form.
 @testset "Core — every method symbol resolves for an isotropic reference" begin
     C_iso = TensISO{3}(3 * 20.0, 2 * 8.0)
-    for incl in (Ellipsoid(1.0, 0.6, 0.3), Ellipsoid(1.0), PennyCrack(1.0))
+    for incl in (Ellipsoid(1.0, 0.6, 0.3), Sphere(), PennyCrack(1.0))
         for m in (:auto, :analytical, :residues, :decuhr, :nestedquadgk)
             @test MeanFieldHomogenization.Core._resolve_algo(Val(m), incl, C_iso) isa
                 MeanFieldHomogenization.Core.AbstractAlgorithm
@@ -91,7 +91,7 @@ end
     @test_throws ArgumentError hill_tensor(Cylinder(1.0, 0.6), C_iso; method = :residue)
     @test_throws ArgumentError cod_tensor(PennyCrack(1.0), C_iso; method = :residue)
     @test_throws "unknown method :multipoles;" interaction_tensor(
-        Ellipsoid(1.0), Ellipsoid(0.7), [1.0, 2.0, 3.0], C_iso; method = :multipoles
+        Sphere(), Sphere(0.7), [1.0, 2.0, 3.0], C_iso; method = :multipoles
     )
     # The closed form is what every known symbol selects there.
     P = hill_tensor(Ellipsoid(1.0, 0.6, 0.3), K_iso)

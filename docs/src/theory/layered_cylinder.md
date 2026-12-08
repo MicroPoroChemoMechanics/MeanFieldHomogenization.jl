@@ -582,7 +582,7 @@ frame of the cylindrical chart:
 
 ```@example layered_cylinder
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
 add_phase!(rve, :I, LayeredCylinder((0.6, 1.0), (C₁, wound)), Dict(:C => C₁); fraction = 0.3)
 axial_modulus(C) = canonical_components(C)[3, 3, 3, 3]
 [name => derivative(rve, MoriTanaka(), layer_param(:I, 2, name); indexer = axial_modulus) for name in (:Crrrr, :Cθθθθ, :Cθθzz, :Crrθθ, :Crθrθ)]

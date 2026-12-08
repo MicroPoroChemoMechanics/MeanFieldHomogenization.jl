@@ -213,7 +213,7 @@ plt
 
 c = 0.004
 rve = RVE()
-add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+add_phase!(rve, :matrix, Sphere(), Dict(:C => C_m); fraction = :rest)
 add_phase!(rve, :particles, particle(0.5, 120), Dict(:C => C_i); fraction = c * (r_out / a)^3)
 C = canonical_components(homogenize(rve, MoriTanaka(), :C))
 sum(C[i, i, j, j] for i in 1:3, j in 1:3) / 9 / K_m, bulk(f_layers(0.5, 120), c)

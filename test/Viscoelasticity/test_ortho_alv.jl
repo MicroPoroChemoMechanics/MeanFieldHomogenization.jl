@@ -43,7 +43,7 @@ end
     angles = (0.4, 0.9, 0.2)
     function cell(shape)
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => matrix); fraction = :rest)
+        add_phase!(r, :M, Sphere(), Dict(:C => matrix); fraction = :rest)
         add_phase!(r, :I, shape, Dict(:C => inclusion); fraction = 0.2)
         return r
     end

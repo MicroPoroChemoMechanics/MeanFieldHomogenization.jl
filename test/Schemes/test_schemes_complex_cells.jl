@@ -46,7 +46,7 @@ function _scc_rve(matrix, prop)
     d = _SCC["distribution"]
     rve = RVE(; distribution_shape = Ellipsoid(Float64.(d["semi_axes"])...; euler_angles = Tuple(Float64.(d["euler"]))))
     key = prop === :C ? "C_km" : "K"
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(prop => _scc_medium(prop, _SCC["matrices"][matrix][key])); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(prop => _scc_medium(prop, _SCC["matrices"][matrix][key])); fraction = :rest)
     for i in _SCC["inclusions"]
         ell = Ellipsoid(Float64.(i["semi_axes"])...; euler_angles = Tuple(Float64.(i["euler"])))
         add_phase!(rve, Symbol(i["name"]), ell, Dict(prop => _scc_medium(prop, i[key])); fraction = Float64(i["fraction"]))

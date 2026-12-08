@@ -172,9 +172,9 @@ julia> C_s = TensISO{3}(3 * 20.0, 2 * 12.0);   # k_s = 20, μ_s = 12
 
 julia> rve = RVE();
 
-julia> add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest);
+julia> add_phase!(rve, :M, Sphere(), Dict(:C => C_s); fraction = :rest);
 
-julia> add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0e-9, 1.0e-9));
+julia> add_phase!(rve, :P, Sphere(), Dict(:C => TensISO{3}(1.0e-9, 1.0e-9));
                   fraction = 0.2);
 
 julia> par = poroelastic_parameters(homogenize(rve, MoriTanaka()), C_s, 0.2);

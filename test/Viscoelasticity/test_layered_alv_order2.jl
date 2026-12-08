@@ -150,12 +150,12 @@ end
     # the self-consistent and the asymmetric self-consistent schemes.
     function cell(geometry)
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:K => K0_law); fraction = :rest)
+        add_phase!(r, :M, Sphere(), Dict(:K => K0_law); fraction = :rest)
         add_phase!(r, :I, geometry, Dict(:K => K1_law); fraction = 0.3)
         return r
     end
     for s in (SelfConsistent(maxiters = 1), AsymmetricSelfConsistent(maxiters = 1))
         @test Matrix(homogenize_alv(cell(LayeredSphere((1.0,), (K1_law,))), s, :K; times = times2)) ≈
-            Matrix(homogenize_alv(cell(Ellipsoid(1.0)), s, :K; times = times2)) rtol = 1.0e-12
+            Matrix(homogenize_alv(cell(Sphere()), s, :K; times = times2)) rtol = 1.0e-12
     end
 end

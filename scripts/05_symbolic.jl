@@ -70,7 +70,7 @@ println("  U^A_{1212} = ", simplify(UA_2d[1, 2, 1, 2]))
 
 # Circle: substitute a=b=r
 @syms r::positive
-ell_circle = Ellipsoid(r; dim = 2)
+ell_circle = Circle(r)
 IA_c = tens_IA(ell_circle)
 println("\n  Circle (a = b = r):")
 println("  I^A_1 = ", IA_c[1, 1], "  (expected 1/2)")
@@ -117,7 +117,7 @@ println("  Geometry: Sym (one(Sym)).  Material: SymPyPythonCall.Sym.")
 
 ks = λs + Sym(2) * μs / 3
 C_sphere_sym = TensISO{3}(3 * ks, 2 * μs)
-ell_sphere = Ellipsoid(one(Sym))     # Sym geometry (unit radius)
+ell_sphere = Sphere(one(Sym))     # Sym geometry (unit radius)
 
 P_sphere_sym = hill_tensor(ell_sphere, C_sphere_sym)
 
@@ -145,7 +145,7 @@ println("\n  --- Fully symbolic sphere: semi-axis r, elastic constants (λ,μ) -
 println("  (geometry symbolic → isequal(r,r,r) → sphere formula in newton_potential)")
 
 @syms r3d::positive
-ell_sphere_sym = Ellipsoid(r3d)        # Sym geometry, dim=3
+ell_sphere_sym = Sphere(r3d)        # Sym geometry, dim=3
 
 P_sphere_full = hill_tensor(ell_sphere_sym, C_sphere_sym)
 
@@ -212,7 +212,7 @@ println("="^70)
 
 # 3D sphere with symbolic isotropic conductivity k
 K_sym_3d = TensISO{3}(k_sym)
-P_k3d = hill_tensor(Ellipsoid(one(Sym)), K_sym_3d)
+P_k3d = hill_tensor(Sphere(one(Sym)), K_sym_3d)
 println("\n  Sphere, isotropic K₀ = k·I (3D):")
 println("  P[1,1] = ", simplify(P_k3d[1, 1]), "  (expected 1/(3k))")
 println("  P[2,2] = ", simplify(P_k3d[2, 2]))

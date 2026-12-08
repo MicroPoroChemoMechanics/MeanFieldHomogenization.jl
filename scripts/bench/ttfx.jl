@@ -21,26 +21,26 @@ const LOAD = time() - t₀
 first_call(f) = (t = time(); f(); time() - t)
 C₀ = iso_stiffness(30.0, 10.0)
 two_phase(shape, scheme) = homogenize(
-    (r = RVE(); add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest);
+    (r = RVE(); add_phase!(r, :M, Sphere(), Dict(:C => C₀); fraction = :rest);
      add_phase!(r, :I, shape, Dict(:C => iso_stiffness(150.0, 80.0)); fraction = 0.3); r),
     scheme, :C)
 function ortho()
     KM = zeros(6, 6); KM[1:3, 1:3] .= [200 30 20; 30 50 25; 20 25 80]; KM[4, 4] = KM[5, 5] = KM[6, 6] = 80.0
     return TensND.from_mandel(KM, CanonicalBasis{3, Float64}())
 end
-cracked(C) = (r = RVE(); add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => C); fraction = :rest);
+cracked(C) = (r = RVE(); add_phase!(r, :M, Sphere(), Dict(:C => C); fraction = :rest);
               add_phase!(r, :Cr, PennyCrack(1.0), Dict(:C => C); density = 0.1); r)
 conduction() = homogenize(
-    (r = RVE(); add_phase!(r, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(1.0)); fraction = :rest);
+    (r = RVE(); add_phase!(r, :M, Sphere(), Dict(:K => TensISO{3}(1.0)); fraction = :rest);
      add_phase!(r, :I, Spheroid(5.0), Dict(:K => TensISO{3}(10.0)); fraction = 0.2); r),
     MoriTanaka(), :K)
 paths = [
-    "hill.sphere.iso" => () -> hill_tensor(Ellipsoid(1.0), C₀),
+    "hill.sphere.iso" => () -> hill_tensor(Sphere(), C₀),
     "hill.spheroid.iso" => () -> hill_tensor(Spheroid(5.0), C₀),
-    "mt.spheres" => () -> two_phase(Ellipsoid(1.0), MoriTanaka()),
-    "asc.spheres" => () -> two_phase(Ellipsoid(1.0), AsymmetricSelfConsistent()),
-    "sc.spheres" => () -> two_phase(Ellipsoid(1.0), SelfConsistent()),
-    "differential.spheres" => () -> two_phase(Ellipsoid(1.0), DifferentialScheme()),
+    "mt.spheres" => () -> two_phase(Sphere(), MoriTanaka()),
+    "asc.spheres" => () -> two_phase(Sphere(), AsymmetricSelfConsistent()),
+    "sc.spheres" => () -> two_phase(Sphere(), SelfConsistent()),
+    "differential.spheres" => () -> two_phase(Sphere(), DifferentialScheme()),
     "conduction.mt.spheroids" => conduction,
     "hill.ellipsoid.ortho" => () -> hill_tensor(Ellipsoid(1.0, 0.5, 0.2), ortho()),
     "mt.crack.iso" => () -> homogenize(cracked(C₀), MoriTanaka(), :C),

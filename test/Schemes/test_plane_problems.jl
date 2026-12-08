@@ -26,7 +26,7 @@ using StaticArrays: SMatrix
 _pp_E, _pp_ν = 70.0, 0.25
 _pp_C = iso_stiffness_young_poisson(_pp_E, _pp_ν)
 _pp_stiff = iso_stiffness_young_poisson(200.0, 0.3)
-_pp_disk = Ellipsoid(1.0; dim = 2)
+_pp_disk = Circle()
 function _pp_cell(c₀, c₁, f; inclusion = _pp_disk, matrix = _pp_disk, key = :C, kw...)
     rve = RVE()
     add_phase!(rve, :matrix, matrix, Dict(key => c₀); fraction = :rest)
@@ -321,7 +321,7 @@ _pp_plate_modulus(t) = first(plane_strain_to_plane_stress(young_poisson(t)...))
         # disks distributed as disks: the estimate of Mori and Tanaka, as spheres in space
         for scheme in (Maxwell(), PonteCastanedaWillis())
             @test homogenize(cell(; distribution_shape = _pp_disk), scheme, :C) ≈ reference rtol = 1.0e-12
-            @test_throws ArgumentError homogenize(cell(; distribution_shape = Ellipsoid(1.0)), scheme, :C)
+            @test_throws ArgumentError homogenize(cell(; distribution_shape = Sphere()), scheme, :C)
         end
         # every estimate between the bounds; with stiff disks the estimate of Mori and
         # Tanaka is the lower bound of Hashin and Shtrikman, below the self-consistent one
@@ -398,14 +398,14 @@ _pp_plate_modulus(t) = first(plane_strain_to_plane_stress(young_poisson(t)...))
     @testset "what is refused" begin
         c = plane_strain_stiffness(_pp_C)
         # an inclusion and a property of different dimensions
-        for inclusion in (Ellipsoid(1.0), Cylinder(1.0, 1.0), LayeredSphere((0.5, 1.0), (_pp_C, _pp_stiff)), EllipticCrack(1.0, 0.5))
+        for inclusion in (Sphere(), Cylinder(1.0, 1.0), LayeredSphere((0.5, 1.0), (_pp_C, _pp_stiff)), EllipticCrack(1.0, 0.5))
             @test_throws ArgumentError gradient_gradient_concentration(inclusion, 0 * c, c)
         end
         @test_throws ArgumentError gradient_gradient_concentration(_pp_disk, 0 * _pp_C, _pp_C)
         @test_throws ArgumentError gradient_gradient_concentration(_pp_disk, TensISO{3}(1.0), TensISO{3}(2.0))
-        @test_throws ArgumentError homogenize(_pp_cell(c, 0 * c, 0.1; inclusion = Ellipsoid(1.0)), MoriTanaka(), :C)
+        @test_throws ArgumentError homogenize(_pp_cell(c, 0 * c, 0.1; inclusion = Sphere()), MoriTanaka(), :C)
         @test admits_dimension(RibbonCrack(1.0), 2) && admits_dimension(ConformalHole(()), 2) && admits_dimension(LayeredCylinder((1.0,), (c,)), 2)
-        @test !admits_dimension(Ellipsoid(1.0), 2) && !admits_dimension(EllipticCrack(1.0, 0.5), 2) && admits_dimension(_pp_disk, 2)
+        @test !admits_dimension(Sphere(), 2) && !admits_dimension(EllipticCrack(1.0, 0.5), 2) && admits_dimension(_pp_disk, 2)
         @test_throws ArgumentError homogenize(_pp_cell(c, 0 * c, 0.1; symmetrize = TISymmetrize()), MoriTanaka(), :C)
     end
 end

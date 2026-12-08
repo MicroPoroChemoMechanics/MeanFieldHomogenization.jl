@@ -848,7 +848,7 @@ the frame that turns with the point. The derivative with respect to
 
 ```@example layered_sphere
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
 add_phase!(rve, :I, LayeredSphere((0.6, 1.0), (C₁, shell)), Dict(:C => C₁); fraction = 0.3)
 shear(C) = k_mu(C)[2]
 [name => derivative(rve, MoriTanaka(), layer_param(:I, 2, name); indexer = shear) for name in (:Crrrr, :Cθθθθ, :Cθθφφ, :Crrθθ, :Crθrθ)]
@@ -867,7 +867,7 @@ that: an isotropic layer is moved along a radial field.
 
 ```@example layered_sphere
 iso_rve = RVE()
-add_phase!(iso_rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(iso_rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
 add_phase!(iso_rve, :I, isotropic, Dict(:C => C₁); fraction = 0.3)
 E = Tens(Symmetric([1.0 0.2 0.1; 0.2 -0.5 0.3; 0.1 0.3 0.7]))
 𝕎₁ = radial_ti(SphericalChart(), 1.0, 0.0, 0.0, 0.0, 0.0)

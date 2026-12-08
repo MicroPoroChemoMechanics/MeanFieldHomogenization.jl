@@ -187,8 +187,8 @@ plt = plot(; xscale = :log10, yscale = :log10, xlabel = "nodes across the sphere
     ylabel = "relative error on the concentration tensor", legend = :bottomleft)
 for (label, k₁) in (("ten times more conducting", 20.0), ("ten times less", 0.2)), extrapolate in (false, true)
     K₁ = TensISO{3}(k₁)
-    exact = gradient_gradient_concentration(Ellipsoid(1.0), K₁, K₀)
-    errors = [relative_error(gradient_gradient_concentration(GaussianInclusion(Ellipsoid(1.0); n, extrapolate), K₁, K₀), exact) for n in ns]
+    exact = gradient_gradient_concentration(Sphere(), K₁, K₀)
+    errors = [relative_error(gradient_gradient_concentration(GaussianInclusion(Sphere(); n, extrapolate), K₁, K₀), exact) for n in ns]
     plot!(plt, collect(ns), errors; marker = :circle, label = label * (extrapolate ? ", two grids" : ", one grid"))
 end
 plt

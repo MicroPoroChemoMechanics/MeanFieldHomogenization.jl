@@ -55,7 +55,7 @@ end
 
 function rl_cell(sphere; key = :C, P₀ = rl_C₀, f = 0.3)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(key => P₀); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(key => P₀); fraction = :rest)
     add_phase!(rve, :I, sphere, Dict(key => P₀); fraction = f)
     return rve
 end

@@ -28,7 +28,7 @@ function _setup_2phase_elastic(;
 end
 
 function _build_alv(ctx)
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
+    rve = RVE(; distribution_shape = Sphere())
     add_phase!(rve, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => heaviside_law(ctx.C_M_t)); fraction = :rest)
     add_phase!(
         rve, :I, Ellipsoid(1.0, 1.0, 1.0),
@@ -38,7 +38,7 @@ function _build_alv(ctx)
 end
 
 function _build_el(ctx)
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
+    rve = RVE(; distribution_shape = Sphere())
     add_phase!(rve, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => ctx.C_M_t); fraction = :rest)
     add_phase!(
         rve, :I, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => ctx.C_I_t);
@@ -81,8 +81,8 @@ end
     for (C_I, f) in ((TensISO{3}(180.0, 60.0), 0.3), (TensISO{3}(3.0, 1.0), 0.3))
         el, al = RVE(), RVE()
         for (r, w) in ((el, identity), (al, heaviside_law))
-            add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => w(TensISO{3}(60.0, 18.0))); fraction = :rest)
-            add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => w(C_I)); fraction = f)
+            add_phase!(r, :M, Sphere(), Dict(:C => w(TensISO{3}(60.0, 18.0))); fraction = :rest)
+            add_phase!(r, :I, Sphere(), Dict(:C => w(C_I)); fraction = f)
             add_phase!(r, :F, EllipticCrack(1.0, 0.4), Dict(:C => w(TensISO{3}(60.0, 18.0))); density = 0.008, symmetrize = :iso)
         end
         E = _to_mandel(homogenize(el, AsymmetricSelfConsistent(:M; reltol = 1.0e-14), :C))
@@ -95,8 +95,8 @@ end
     g(tp) = 1 - 0.5 * exp(-tp)
     matrix = ViscoLaw((t, tp) -> g(tp) * TensISO{3}(3 * (2.0 + 20.0 * exp(-(t - tp) / 3.0)), 2 * (1.0 + 9.0 * exp(-(t - tp)))))
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => matrix); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(180.0, 60.0)); fraction = 0.3)
+    add_phase!(rve, :M, Sphere(), Dict(:C => matrix); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(180.0, 60.0)); fraction = 0.3)
     add_phase!(rve, :F, EllipticCrack(1.0, 0.4), Dict(:C => matrix); density = 0.008, symmetrize = :iso)
     α, β = iso_params_from_blocks(homogenize_alv(rve, AsymmetricSelfConsistent(:M; reltol = 1.0e-14), :C; times))
     @test α ≈ [52.17368077482027 0.0 0.0; -8.418295155548362 55.036631621932216 0.0; -5.584879223222005 -23.57440172494561 61.76567633186197] rtol = 1.0e-9
@@ -107,16 +107,16 @@ end
     # Aligned spheroids or cracks not averaged in orientation: refused by name, they used
     # to be projected on the isotropic class (0.6 % off the elastic estimate).
     aligned = RVE()
-    add_phase!(aligned, :M, Ellipsoid(1.0), Dict(:C => matrix); fraction = :rest)
+    add_phase!(aligned, :M, Sphere(), Dict(:C => matrix); fraction = :rest)
     add_phase!(aligned, :I, Spheroid(0.3), Dict(:C => TensISO{3}(180.0, 60.0)); fraction = 0.3)
     @test_throws "the shape or the anisotropy of phase :I" homogenize_alv(aligned, AsymmetricSelfConsistent(:M), :C; times)
     tilted = RVE()
-    add_phase!(tilted, :M, Ellipsoid(1.0), Dict(:C => matrix); fraction = :rest)
+    add_phase!(tilted, :M, Sphere(), Dict(:C => matrix); fraction = :rest)
     add_phase!(tilted, :F, EllipticCrack(1.0, 0.4; euler_angles = (0.4, 0.9, 0.2)), Dict(:C => matrix); density = 0.008)
     @test_throws "the transversely isotropic crack contribution of phase :F" homogenize_alv(tilted, AsymmetricSelfConsistent(:M), :C; times)
     ti_matrix = RVE()
-    add_phase!(ti_matrix, :M, Ellipsoid(1.0), Dict(:C => heaviside_law(TensTI{4}(4.0, 6.0, 1.0, 1.5, 2.0, (0.0, 0.0, 1.0)))); fraction = :rest)
-    add_phase!(ti_matrix, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(180.0, 60.0)); fraction = 0.3)
+    add_phase!(ti_matrix, :M, Sphere(), Dict(:C => heaviside_law(TensTI{4}(4.0, 6.0, 1.0, 1.5, 2.0, (0.0, 0.0, 1.0)))); fraction = :rest)
+    add_phase!(ti_matrix, :I, Sphere(), Dict(:C => TensISO{3}(180.0, 60.0)); fraction = 0.3)
     @test_throws "known against an isotropic reference only" homogenize_alv(ti_matrix, AsymmetricSelfConsistent(:M), :C; times)
 end
 
@@ -355,7 +355,7 @@ end
 
     function build(dist; alv)
         rve = RVE(; distribution_shape = UniformDistribution(dist))
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => alv ? heaviside_law(C_M) : C_M); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => alv ? heaviside_law(C_M) : C_M); fraction = :rest)
         add_phase!(
             rve, :I, Ellipsoid(1.0, 1.0, 0.1),
             Dict(:C => alv ? heaviside_law(C_I) : C_I);
@@ -368,7 +368,7 @@ end
     step_response(R, comp) =
         sum(R[6 * (n - 1) + comp, 6 * (j - 1) + comp] for j in 1:n)
 
-    for dist in (Ellipsoid(1.0), Ellipsoid(1.0, 1.0, 0.1))
+    for dist in (Sphere(), Ellipsoid(1.0, 1.0, 0.1))
         for sch in (Maxwell(), PonteCastanedaWillis())
             C_el = TensND.canonical_components(homogenize(build(dist; alv = false), sch, :C))
             R_alv = homogenize_alv(build(dist; alv = true), sch, :C; times = times)
@@ -379,7 +379,7 @@ end
 
     # An oblate envelope must give a different answer from a spherical one —
     # otherwise the field is being ignored again.
-    R_sph = homogenize_alv(build(Ellipsoid(1.0); alv = true), Maxwell(), :C; times = times)
+    R_sph = homogenize_alv(build(Sphere(); alv = true), Maxwell(), :C; times = times)
     R_obl = homogenize_alv(
         build(Ellipsoid(1.0, 1.0, 0.1); alv = true), Maxwell(), :C; times = times
     )

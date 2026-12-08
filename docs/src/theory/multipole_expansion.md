@@ -703,7 +703,7 @@ receiving the uniform strain alone:
 ```@example mem_el
 asm = ParticleAssembly(; boundary = MixedBC(2.0))
 add_matrix!(asm, Dict(:C => C₀))
-add_particle!(asm, :p, (0.0, 0.0, 0.0), Ellipsoid(1.1), Dict(:C => C(100.0, 0.2)))
+add_particle!(asm, :p, (0.0, 0.0, 0.0), Sphere(1.1), Dict(:C => C(100.0, 0.2)))
 components(C) = (M = mandel(C, CanonicalBasis{3, Float64}()); round.((M[1, 1], M[1, 2], M[4, 4]); digits = 8))
 components(homogenize(asm, MultipoleExpansion(; nmax = 4), :C)), components(homogenize(asm, MoriTanaka(), :C))
 ```
@@ -721,7 +721,7 @@ function block(N, c, C₁)
     asm = ParticleAssembly(; boundary = MixedBC(R * cbrt(N^3 / c)))
     add_matrix!(asm, Dict(:C => C₀))
     for i in 1:N, j in 1:N, k in 1:N
-        add_particle!(asm, Symbol(:p, i, j, k), (i, j, k) .- (N + 1) / 2, Ellipsoid(R), Dict(:C => C₁))
+        add_particle!(asm, Symbol(:p, i, j, k), (i, j, k) .- (N + 1) / 2, Sphere(R), Dict(:C => C₁))
     end
     return asm
 end

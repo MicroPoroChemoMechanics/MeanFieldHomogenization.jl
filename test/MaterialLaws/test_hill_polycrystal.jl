@@ -41,7 +41,7 @@ _canonical_hm(t) = SMatrix{6, 6}(mandel(TensND.canonical(t)))
     rng = MersenneTwister(2)
     for (i, f) in enumerate([random_basis(rng) for _ in 1:6])
         C = _canonical_hm(TensND.cubic_from_constants(168.4e3, 121.4e3, 75.4e3, f))
-        add_phase!(rve, Symbol(:g, i), Ellipsoid(1.0), Dict(:C => TensND.from_mandel(C)); fraction = i == 1 ? :rest : 1 / 6)
+        add_phase!(rve, Symbol(:g, i), Sphere(), Dict(:C => TensND.from_mandel(C)); fraction = i == 1 ? :rest : 1 / 6)
     end
     C = _canonical_hm(homogenize(rve, SelfConsistent(), :C; reltol = 1.0e-10))
     @test Σ ≈ C * E rtol = 1.0e-8
@@ -68,7 +68,7 @@ end
     εs, εₙ = [s.g for s in st.grains], [s.g for s in prev.grains]
     @test sum(εs) / 6 ≈ E atol = 1.0e-11
     @test sum(σs) / 6 ≈ Σ rtol = 1.0e-10
-    𝕃s = inv(_canonical_hm(hill_tensor(Ellipsoid(1.0), TensND.from_mandel(𝕃); reltol = 1.0e-10))) - 𝕃
+    𝕃s = inv(_canonical_hm(hill_tensor(Sphere(), TensND.from_mandel(𝕃); reltol = 1.0e-10))) - 𝕃
     Σₙ, Eₙ = sum(σₙ) / 6, sum(εₙ) / 6
     gap = maximum(maximum(abs, (σ - Σ) - (σn - Σₙ) + 𝕃s * ((ε - E) - (εn - Eₙ))) for (σ, σn, ε, εn) in zip(σs, σₙ, εs, εₙ))
     @test gap < 1.0e-7 * maximum(abs, Σ)

@@ -83,8 +83,8 @@ f = 0.2
 laws = (M = NortonViscoplasticity(; E = 70e3, ν = 0.3, K = 1000.0, n = 3),
         P = NortonViscoplasticity(; E = 400e3, ν = 0.25, K = 3000.0, n = 3))
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
-add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = f)
+add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
+add_phase!(rve, :P, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = f)
 creep = LoadingPath(vcat(0.0, exp10.(range(-3, 1; length = 41))); σ11 = 100.0)
 nothing #hide
 ````

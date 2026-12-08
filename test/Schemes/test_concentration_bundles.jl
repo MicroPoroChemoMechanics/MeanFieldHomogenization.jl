@@ -46,11 +46,11 @@ const _KM_TRI_B = [
     C_ti = TensTI{4}(20.0, 30.0, 4.0, 5.0, 8.0, (0.0, 0.0, 1.0))
 
     fixtures4 = [
-        ("sphere/iso", Ellipsoid(1.0), C_i, C_iso),
+        ("sphere/iso", Sphere(), C_i, C_iso),
         ("triaxial/iso", Ellipsoid(3.0, 2.0, 1.0), C_i, C_iso),
         ("oblate/iso", Spheroid(0.2), C_i, C_iso),
         ("triaxial/tri", Ellipsoid(3.0, 2.0, 1.0), C_i, C_tri),
-        ("sphere/ti_phase", Ellipsoid(1.0), C_ti, C_iso),
+        ("sphere/ti_phase", Sphere(), C_ti, C_iso),
         ("cylinder/iso", Cylinder(1.0), C_i, C_iso),
     ]
 
@@ -67,7 +67,7 @@ const _KM_TRI_B = [
     K_iso = TensISO{3}(2.0)
     K_i = TensISO{3}(20.0)
     fixtures2 = [
-        ("sphere/iso", Ellipsoid(1.0), K_i, K_iso),
+        ("sphere/iso", Sphere(), K_i, K_iso),
         ("oblate/iso", Spheroid(0.2), K_i, K_iso),
     ]
 
@@ -170,7 +170,7 @@ end
     C33_m = TensND.components(C_m)[3, 3, 3, 3]
 
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     add_phase!(rve, :CRACK, PennyCrack(1.0), Dict(:C => C_m); density = 0.1)
 
     Cmt = homogenize(rve, MoriTanaka())
@@ -180,7 +180,7 @@ end
     # MT → Dilute as the crack density vanishes.
     function build(ε)
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+        add_phase!(r, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
         add_phase!(r, :CRACK, PennyCrack(1.0), Dict(:C => C_m); density = ε)
         return r
     end
@@ -191,7 +191,7 @@ end
     @testset "conductivity crack phase" begin
         K_m = TensISO{3}(2.0)
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:K => K_m); fraction = :rest)
+        add_phase!(r, :M, Sphere(), Dict(:K => K_m); fraction = :rest)
         add_phase!(r, :CRACK, PennyCrack(1.0), Dict(:K => K_m); density = 0.1)
         Kmt = homogenize(r, MoriTanaka(); property = :K)
         @test all(isfinite, TensND.components(Kmt))
@@ -211,7 +211,7 @@ end
     axis = (sin(θ), 0.0, cos(θ))
 
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     add_phase!(
         rve, :I, Spheroid(5.0; euler_angles = (θ, 0.0, 0.0)), Dict(:C => C_ti);
         fraction = 0.1, symmetrize = TISymmetrize(axis)
@@ -246,7 +246,7 @@ end
     @testset "ForwardDiff through the slow branch" begin
         function build(x)
             r = RVE()
-            add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 20.0 * x, 2 * 12.0 * x)); fraction = :rest)
+            add_phase!(r, :M, Sphere(), Dict(:C => TensISO{3}(3 * 20.0 * x, 2 * 12.0 * x)); fraction = :rest)
             add_phase!(
                 r, :I, Spheroid(5.0; euler_angles = (θ, 0.0, 0.0)), Dict(:C => C_ti);
                 fraction = 0.1, symmetrize = TISymmetrize(axis)
@@ -293,7 +293,7 @@ end
 
     @testset "crack phase, 4th order" begin
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_tri); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C_tri); fraction = :rest)
         add_phase!(
             rve, :CR, PennyCrack(1.0), Dict(:C => C_tri);
             density = 0.08, symmetrize = :iso
@@ -333,7 +333,7 @@ end
         symK = MeanFieldHomogenization.Schemes.IsoSymmetrize()
         K_proj = MeanFieldHomogenization.Schemes._project_matrix(K_aniso, symK)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => K_aniso); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:K => K_aniso); fraction = :rest)
         add_phase!(
             rve, :I, Spheroid(0.3), Dict(:K => TensISO{3}(20.0));
             fraction = 0.2, symmetrize = :iso
@@ -375,7 +375,7 @@ end
     # term as an `Array`, whose dimension is a run-time value. Its result is
     # checked against the separate helpers instead.
     rve_c = RVE()
-    add_phase!(rve_c, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    add_phase!(rve_c, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
     add_phase!(rve_c, :CR, PennyCrack(1.0), Dict(:C => C₀); density = 0.08)
     H, Nc = S._compliance_and_contribution(PennyCrack(1.0), C₀, none, 0.08, (; K_interface = nothing))
     @test _vals(H) == _vals(S._phase_compliance_contribution(rve_c, :CR, :C, C₀))
@@ -384,7 +384,7 @@ end
     # transversely isotropic matrix, the class the barrier was measured on.
     C_ti = TensND.ti_from_constants(30.0, 10.0, 8.0, 20.0, 6.0, (0.0, 0.0, 1.0))
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_ti); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_ti); fraction = :rest)
     add_phase!(rve, :I, Spheroid(0.2), Dict(:C => TensISO{3}(180.0, 60.0)); fraction = 0.25)
     S_mt = homogenize(rve, MoriTanaka(), :C)
     A_dil = S._phase_dilute_concentration(rve, :I, :C, C_ti)
@@ -396,7 +396,7 @@ end
     S = MeanFieldHomogenization.Schemes
     C_m = TensISO{3}(3 * 30.0, 2 * 18.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     # A dry crack family, declared without any property.
     add_phase!(rve, :CRACK, PennyCrack(1.0), Dict{Symbol, Any}(); density = 0.1)
     A_dil, CA = S._phase_dilute_and_stress_average(rve, :CRACK, :C, C_m)

@@ -13,7 +13,7 @@ import Symbolics
 
 function _density_cell(ρ_M, ρ_I, f)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(20.0, 12.0), :ρ => ρ_M); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness(20.0, 12.0), :ρ => ρ_M); fraction = :rest)
     add_phase!(rve, :I, Ellipsoid(1.0, 0.5, 0.3), Dict(:C => iso_stiffness(45.0, 30.0), :ρ => ρ_I); fraction = f)
     add_phase!(rve, :F, PennyCrack(1.0), Dict(:C => iso_stiffness(0.0, 0.0), :ρ => 1.0); density = 0.1)
     return rve

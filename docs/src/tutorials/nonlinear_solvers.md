@@ -31,8 +31,8 @@ const k_m, μ_m = 30.0, 10.0
 const k_i, μ_i = 60.0, 20.0
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(k_m, μ_m)); fraction = :rest)
-add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(k_i, μ_i)); fraction = 0.3)
+add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(k_m, μ_m)); fraction = :rest)
+add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(k_i, μ_i)); fraction = 0.3)
 
 C_picard = homogenize(rve, SelfConsistent())                                  # built-in damped Picard (default)
 C_newton = homogenize(rve, SelfConsistent(; algorithm = NewtonDefault()))     # built-in Newton, dependency-free
@@ -215,8 +215,8 @@ d_tr     = derivative(rve, SelfConsistent(; algorithm = TrustRegion()), property
 # Central finite difference — a solver-independent ground truth.
 function f_modulus(K_I)
     r = RVE()
-    add_phase!(r, :SOLID, Ellipsoid(1.0), Dict(:C => TensISO{3}(k_m, μ_m)); fraction = :rest)
-    add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(K_I, μ_i)); fraction = 0.3)
+    add_phase!(r, :SOLID, Sphere(), Dict(:C => TensISO{3}(k_m, μ_m)); fraction = :rest)
+    add_phase!(r, :I, Sphere(), Dict(:C => TensISO{3}(K_I, μ_i)); fraction = 0.3)
     return idxC(homogenize(r, SelfConsistent()))
 end
 h = 1.0e-5

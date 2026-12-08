@@ -6,7 +6,7 @@
 #
 #      teacher(x_shape::AbstractVector, P₀) -> AbstractTens
 #
-#  Today the caller closes over `hill_tensor(Ellipsoid(…), P₀)`, whose labels
+#  Today the caller closes over `hill_tensor(Sphere(…), P₀)`, whose labels
 #  are exact.  Tomorrow it closes over a finite-element solve, or over anything
 #  else that can answer the same question.  Nothing else in the module knows
 #  the difference.

@@ -39,7 +39,7 @@ end
 
     s = LayeredSphere((1.0,), (C₁,))
     A_layered = gradient_gradient_concentration(s, C₀; layer = 1)
-    A_ell = gradient_gradient_concentration(Ellipsoid(1.0), C₁, C₀)
+    A_ell = gradient_gradient_concentration(Sphere(), C₁, C₀)
     # Both should match to floating-point precision (the two paths
     # differ only in round-off — bulk via (u,σ) propagation vs direct
     # Eshelby iso inversion).
@@ -112,7 +112,7 @@ end
 
     s = LayeredSphere((1.0,), (C₁,))
     N_layered = property_contribution(s, C₀)
-    N_ell = property_contribution(Ellipsoid(1.0), C₁, C₀)
+    N_ell = property_contribution(Sphere(), C₁, C₀)
     # For single layer (f = 1), both should agree on the iso coefficients.
     @test N_layered.data[1] ≈ N_ell.data[1] rtol = 1.0e-10
     @test N_layered.data[2] ≈ N_ell.data[2] rtol = 1.0e-10

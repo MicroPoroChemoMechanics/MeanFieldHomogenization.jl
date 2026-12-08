@@ -24,9 +24,9 @@ _sp_generic(C) = TensND.from_mandel(mandel(TensND.canonical(C)))
 
 function _sp_rve(M, I, J)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => M); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => M); fraction = :rest)
     add_phase!(rve, :I, Ellipsoid(2.0, 1.0, 1.0), Dict(:C => I); fraction = 0.15)
-    add_phase!(rve, :J, Ellipsoid(1.0), Dict(:C => J); fraction = 0.1)
+    add_phase!(rve, :J, Sphere(), Dict(:C => J); fraction = 0.1)
     return rve
 end
 

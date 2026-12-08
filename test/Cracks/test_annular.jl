@@ -164,22 +164,22 @@ end
         )
         for scheme in (Dilute(), MoriTanaka())
             rves = map((crack, flat)) do geom
-                rve = RVE(; distribution_shape = Ellipsoid(1.0))
-                add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => AN_C); fraction = :rest)
+                rve = RVE(; distribution_shape = Sphere())
+                add_phase!(rve, :M, Sphere(), Dict(:C => AN_C); fraction = :rest)
                 add_phase!(rve, :F, geom, Dict(:C => AN_C); density = ε)
                 rve
             end
             @test TensND.canonical_components(homogenize(rves[1], scheme, :C)) ≈ TensND.canonical_components(homogenize(rves[2], scheme, :C)) rtol = 1.0e-10
         end
         # dilute compliance: S₀ + (4π/3) ε ℍ
-        rve = RVE(; distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => AN_C); fraction = :rest)
+        rve = RVE(; distribution_shape = Sphere())
+        add_phase!(rve, :M, Sphere(), Dict(:C => AN_C); fraction = :rest)
         add_phase!(rve, :F, crack, Dict(:C => AN_C); density = ε)
         @test TensND.canonical_components(inv(homogenize(rve, DiluteDual(), :C))) ≈ TensND.canonical_components(inv(AN_C) + 4π / 3 * ε * H) rtol = 1.0e-10
         # parallel cracks make a self-consistent reference anisotropic: refused, then accepted
         @test_throws ArgumentError homogenize(rve, SelfConsistent(), :C)
-        rve_iso = RVE(; distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve_iso, :M, Ellipsoid(1.0), Dict(:C => AN_C); fraction = :rest)
+        rve_iso = RVE(; distribution_shape = Sphere())
+        add_phase!(rve_iso, :M, Sphere(), Dict(:C => AN_C); fraction = :rest)
         add_phase!(rve_iso, :F, crack, Dict(:C => AN_C); density = ε, symmetrize = IsoSymmetrize())
         @test homogenize(rve_iso, SelfConsistent(), :C) isa TensND.AbstractTens
         # interface corrections

@@ -64,9 +64,9 @@ C_soft = iso_stiffness(5.0, 2.0)
 
 function build(f_total)
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
-    add_phase!(r, :STIFF, Ellipsoid(1.0), Dict(:C => C_stiff); fraction = f_total / 2)
-    add_phase!(r, :SOFT, Ellipsoid(1.0), Dict(:C => C_soft); fraction = f_total / 2)
+    add_phase!(r, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
+    add_phase!(r, :STIFF, Sphere(), Dict(:C => C_stiff); fraction = f_total / 2)
+    add_phase!(r, :SOFT, Sphere(), Dict(:C => C_soft); fraction = f_total / 2)
     return r
 end
 
@@ -155,9 +155,9 @@ F1, F2 = 0.2, 0.2                            # target volume fractions
 
 function build_rve()
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_M); fraction = :rest)
-    add_phase!(rve, :I1, Ellipsoid(1.0), Dict(:C => C_I1); fraction = F1)
-    add_phase!(rve, :I2, Ellipsoid(1.0), Dict(:C => C_I2); fraction = F2)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_M); fraction = :rest)
+    add_phase!(rve, :I1, Sphere(), Dict(:C => C_I1); fraction = F1)
+    add_phase!(rve, :I2, Sphere(), Dict(:C => C_I2); fraction = F2)
     return rve
 end
 nothing # hide
@@ -274,7 +274,7 @@ phase:
 ```@example tutdiff
 function cracked(ε)
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(r, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     add_phase!(r, :CR, PennyCrack(1.0), Dict(:C => C_m); density = ε, symmetrize = :iso)
     return r
 end

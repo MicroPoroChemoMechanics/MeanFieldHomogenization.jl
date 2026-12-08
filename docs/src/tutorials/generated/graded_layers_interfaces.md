@@ -172,7 +172,7 @@ up to ``r_2``. With the Mori–Tanaka scheme:
 ````@example graded_layers_interfaces
 function effective(sphere; c = 0.05)
     rve = RVE()
-    add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :matrix, Sphere(), Dict(:C => C_m); fraction = :rest)
     add_phase!(rve, :particles, sphere, Dict(:C => C_p); fraction = c * (r₂ / a)^3)
     return k_mu(homogenize(rve, MoriTanaka(), :C))
 end

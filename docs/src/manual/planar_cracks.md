@@ -165,8 +165,8 @@ crack does; for a `PlanarCrack` the springs enter the integral equation itself
 A `PlanarCrack` is a crack: it is added to a cell with a crack density.
 
 ```@example manplanar
-rve = RVE(; distribution_shape = Ellipsoid(1.0))
-add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+rve = RVE(; distribution_shape = Sphere())
+add_phase!(rve, :matrix, Sphere(), Dict(:C => C₀); fraction = :rest)
 add_phase!(rve, :cracks, PlanarCrack(Rectangle(1.0, 0.5)), Dict(:C => C₀);
     density = 0.1, symmetrize = IsoSymmetrize())           # randomly oriented
 C_hom = homogenize(rve, MoriTanaka(), :C)

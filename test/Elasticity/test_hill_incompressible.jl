@@ -16,9 +16,9 @@ _hill_inc(ell, L; kw...) = TensND.canonical(EL_INC._hill_3d_aniso_nestedquadgk(e
 
 @testset "a sphere in an isotropic incompressible matrix" begin
     μ = 3.0
-    P = _hill_inc(Ellipsoid(1.0), TensISO{3}(0.0, 2μ); reltol = 1.0e-10, abstol = 1.0e-13)
+    P = _hill_inc(Sphere(), TensISO{3}(0.0, 2μ); reltol = 1.0e-10, abstol = 1.0e-13)
     @test mandel(P) ≈ mandel(TensISO{3}(0.0, 1 / (5μ))) atol = 1.0e-14
-    dP = ForwardDiff.derivative(m -> mandel(_hill_inc(Ellipsoid(1.0), TensISO{3}(0.0, 2m); reltol = 1.0e-10, abstol = 1.0e-13)), μ)
+    dP = ForwardDiff.derivative(m -> mandel(_hill_inc(Sphere(), TensISO{3}(0.0, 2m); reltol = 1.0e-10, abstol = 1.0e-13)), μ)
     @test dP ≈ mandel(TensISO{3}(0.0, -1 / (5μ^2))) atol = 1.0e-12
 end
 

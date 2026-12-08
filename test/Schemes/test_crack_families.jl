@@ -26,7 +26,7 @@ const CS_FAM = TensISO{3}(3 * 30.0, 2 * 18.0)
 # `C_hom` commuting with everything.
 function _fractured_rve(; densities = (0.06, 0.05, 0.04), C_s = CS_FAM)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_s); fraction = :rest)
     # ZYZ Euler angles: θ tilts the crack normal away from e₃, φ is the azimuth.
     add_phase!(rve, :F1, PennyCrack(1.0; euler_angles = (0.0, 0.0)), Dict(:C => C_s); density = densities[1])
     add_phase!(rve, :F2, PennyCrack(1.0; euler_angles = (π / 4, 0.0)), Dict(:C => C_s); density = densities[2])
@@ -105,7 +105,7 @@ end
 @testset "a single family reproduces the total" begin
     # With one family the decomposition must return the whole crack part.
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => CS_FAM); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => CS_FAM); fraction = :rest)
     add_phase!(rve, :F, PennyCrack(1.0), Dict(:C => CS_FAM); density = 0.07)
     sc = SelfConsistent(; abstol = 1.0e-14, reltol = 1.0e-14, maxiters = 5000)
     C_hom = homogenize(rve, sc)
@@ -130,7 +130,7 @@ end
 
     # Symmetrized families have no single normal: refuse rather than mislead.
     rve_sym = RVE()
-    add_phase!(rve_sym, :M, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
+    add_phase!(rve_sym, :M, Sphere(), Dict(:C => C_s); fraction = :rest)
     add_phase!(
         rve_sym, :F, PennyCrack(1.0), Dict(:C => C_s);
         density = 0.05, symmetrize = :iso
@@ -140,8 +140,8 @@ end
 
     # Mori-Tanaka with a solid inclusion beside the cracks is out of scope.
     rve_mixed = RVE()
-    add_phase!(rve_mixed, :M, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
-    add_phase!(rve_mixed, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 60.0, 2 * 30.0)); fraction = 0.2)
+    add_phase!(rve_mixed, :M, Sphere(), Dict(:C => C_s); fraction = :rest)
+    add_phase!(rve_mixed, :I, Sphere(), Dict(:C => TensISO{3}(3 * 60.0, 2 * 30.0)); fraction = 0.2)
     add_phase!(rve_mixed, :F, PennyCrack(1.0), Dict(:C => C_s); density = 0.05)
     C_mixed = homogenize(rve_mixed, MoriTanaka())
     @test_throws ArgumentError crack_family_compliances(rve_mixed, MoriTanaka(), C_mixed)

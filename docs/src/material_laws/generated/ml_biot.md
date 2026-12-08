@@ -69,7 +69,7 @@ fractures close under compression. The driver runs it along the same paths:
 using TensND
 C0 = TensISO{3}(3 * 30.0e3, 2 * 18.0e3)                 # intact rock, MPa
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C0, :K => TensISO{3}(1e-18)); fraction = :rest)
+add_phase!(rve, :M, Sphere(), Dict(:C => C0, :K => TensISO{3}(1e-18)); fraction = :rest)
 add_phase!(rve, :F, PennyCrack(1.0), Dict(:C => C0, :K => TensISO{3}(1e-18)); density = 0.1)
 rock = FracturedPoroelasticRock(rve, MoriTanaka(); ω₀ = (1e-3,), k_matrix = 1e-18)
 

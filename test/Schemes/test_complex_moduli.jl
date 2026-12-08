@@ -41,9 +41,9 @@ complex_schemes() = [
 function _two_phase_rve(C_m, C_i, f; kw...)
     # The scheme list includes Maxwell and PCW, which read the distribution
     # shape and no longer default it. A unit sphere is what they used to get.
-    rve = RVE(; distribution_shape = Ellipsoid(1.0), kw...)
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C_i); fraction = f)
+    rve = RVE(; distribution_shape = Sphere(), kw...)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => C_i); fraction = f)
     return rve
 end
 
@@ -75,9 +75,9 @@ end
     f_inc = 0.3
 
     rve_plain = _two_phase_rve(C_m, C_i, f_inc)                       # no `T` declared
-    rve_param = let r = RVE{ComplexF64}(; distribution_shape = Ellipsoid(1.0))  # parametric form
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
-        add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => C_i); fraction = f_inc)
+    rve_param = let r = RVE{ComplexF64}(; distribution_shape = Sphere())  # parametric form
+        add_phase!(r, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
+        add_phase!(r, :I, Sphere(), Dict(:C => C_i); fraction = f_inc)
         r
     end
     rve_kwarg = _two_phase_rve(C_m, C_i, ComplexF64(f_inc); T = ComplexF64)  # legacy form

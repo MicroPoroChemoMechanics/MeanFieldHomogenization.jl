@@ -26,7 +26,7 @@ const FC_NU = (3FC_K - 2FC_MU) / (2 * (3FC_K + FC_MU))
 function _fc_cell(ε; angles = (0.4, 0.9, 0.0), μ = FC_MU)
     C_s = iso_stiffness(FC_K, μ)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_s); fraction = :rest)
     add_phase!(rve, :F, PennyCrack(1.0; euler_angles = angles), Dict(:C => 0 * C_s); density = ε)
     return rve
 end

@@ -278,8 +278,8 @@ aggreg = iso_rheology(Spring(30000.0), Spring(22000.0))
 
 function cell(p)
     rve = RVE()
-    add_phase!(rve, :MASTIC, Ellipsoid(1.0), Dict(:C => carson_relaxation(matrix, p)); fraction = :rest)
-    add_phase!(rve, :AGG, Ellipsoid(1.0), Dict(:C => carson_relaxation(aggreg, p));
+    add_phase!(rve, :MASTIC, Sphere(), Dict(:C => carson_relaxation(matrix, p)); fraction = :rest)
+    add_phase!(rve, :AGG, Sphere(), Dict(:C => carson_relaxation(aggreg, p));
                fraction = 0.35)
     return rve
 end

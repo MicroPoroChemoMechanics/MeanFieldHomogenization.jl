@@ -29,11 +29,11 @@ end
     K₁ = Tens(Q * Diagonal([5.0, 2.0, 8.0]) * transpose(Q))
     cases = (
         # a rotated orthotropic sphere, spheroid and ellipsoid in an isotropic matrix
-        (TensISO{3}(1.0), Ellipsoid(1.0), K₁, Ellipsoid(2.0)),
+        (TensISO{3}(1.0), Sphere(), K₁, Sphere(2.0)),
         (TensISO{3}(1.0), Ellipsoid(1.0, 1.0, 0.5), K₁, Ellipsoid(2.0, 2.0, 1.0)),
         (TensISO{3}(1.0), Ellipsoid(1.5, 1.0, 0.5), K₁, Ellipsoid(3.0, 2.0, 1.0)),
         # an isotropic sphere in a transversely isotropic matrix: a spheroid once mapped
-        (TensTI{2}(1.0, 4.0, (0.0, 0.0, 1.0)), Ellipsoid(1.0), TensISO{3}(10.0), Ellipsoid(2.0)),
+        (TensTI{2}(1.0, 4.0, (0.0, 0.0, 1.0)), Sphere(), TensISO{3}(10.0), Sphere(2.0)),
         # both anisotropic, the matrix orthotropic
         (Tens(Matrix(Diagonal([1.0, 2.0, 3.0]))), Ellipsoid(1.5, 1.0, 0.5), K₁, Ellipsoid(3.0, 2.0, 1.0)),
     )
@@ -53,7 +53,7 @@ end
         asm
     end
     plain = Tens(Matrix(10.0I, 3, 3))
-    for shape in (Ellipsoid(1.0), Ellipsoid(1.0, 1.0, 0.6))
+    for shape in (Sphere(), Ellipsoid(1.0, 1.0, 0.6))
         @test _man_K(pair(plain, shape), MultipoleExpansion(; nmax = 4)) ≈
             _man_K(pair(TensISO{3}(10.0), shape), MultipoleExpansion(; nmax = 4)) rtol = 1.0e-12
     end
@@ -96,8 +96,8 @@ end
     kz(z) = begin
         asm = ParticleAssembly(; boundary = MixedBC(8.0))
         add_matrix!(asm, Dict(:K => TensTI{2}(1.0, 2.0, (0.0, 0.0, 1.0))))
-        add_particle!(asm, :a, (0.0, 0.0, 0.0), Ellipsoid(1.0), Dict(:K => Tens(Q * Diagonal([5.0, 2.0, 8.0]) * transpose(Q))))
-        add_particle!(asm, :b, (0.2, 0.0, z), Ellipsoid(1.0), Dict(:K => TensISO{3}(6.0)))
+        add_particle!(asm, :a, (0.0, 0.0, 0.0), Sphere(), Dict(:K => Tens(Q * Diagonal([5.0, 2.0, 8.0]) * transpose(Q))))
+        add_particle!(asm, :b, (0.2, 0.0, z), Sphere(), Dict(:K => TensISO{3}(6.0)))
         _man_K(asm, MultipoleExpansion(; nmax = 2))[3, 3]
     end
     @test ForwardDiff.derivative(kz, 3.0) ≈ (kz(3.0 + h) - kz(3.0 - h)) / 2h rtol = 1.0e-5
@@ -105,13 +105,13 @@ end
 
 @testset "MEM anisotropic — refusals" begin
     TI = TensTI{2}(1.0, 2.0, (0.0, 0.0, 1.0))
-    one_in(K₀, shape, P = TensISO{3}(5.0)) = _man_one(K₀, shape, P, Ellipsoid(3.0))
+    one_in(K₀, shape, P = TensISO{3}(5.0)) = _man_one(K₀, shape, P, Sphere(3.0))
     # a matrix not orthotropic in the axes of the assembly
     tilted_matrix = TensTI{2}(1.0, 2.0, (0.0, sin(0.3), cos(0.3)))
-    @test_throws ArgumentError homogenize(one_in(tilted_matrix, Ellipsoid(1.0)), MultipoleExpansion(), :K)
+    @test_throws ArgumentError homogenize(one_in(tilted_matrix, Sphere()), MultipoleExpansion(), :K)
     # a matrix whose anisotropy carries a derivative
     dual = TensTI{2}(1.0, ForwardDiff.Dual(2.0, 1.0), (0.0, 0.0, 1.0))
-    @test_throws ArgumentError homogenize(one_in(dual, Ellipsoid(1.0)), MultipoleExpansion(), :K)
+    @test_throws ArgumentError homogenize(one_in(dual, Sphere()), MultipoleExpansion(), :K)
     # a rotated ellipsoid, an interface, a layered sphere in an anisotropic matrix
     @test_throws ArgumentError homogenize(one_in(TI, Ellipsoid(1.0, 0.5, 0.5, _man_rotation(0.3))), MultipoleExpansion(), :K)
     @test_throws ArgumentError homogenize(one_in(TI, InterfacedEllipsoid(1.5, 1.0, 0.5, KapitzaInterface(0.5))), MultipoleExpansion(), :K)
@@ -125,10 +125,10 @@ end
     @test_throws ArgumentError homogenize(
         one_in(TensISO{3}(1.0), InterfacedEllipsoid(1.5, 1.0, 0.5, KapitzaInterface(0.5)), aniso), MultipoleExpansion(), :K
     )
-    @test_throws ArgumentError homogenize(one_in(TensISO{3}(1.0), Ellipsoid(ForwardDiff.Dual(1.0, 1.0)), aniso), MultipoleExpansion(), :K)
+    @test_throws ArgumentError homogenize(one_in(TensISO{3}(1.0), Sphere(ForwardDiff.Dual(1.0, 1.0)), aniso), MultipoleExpansion(), :K)
     mixed = ParticleAssembly(; boundary = MixedBC(6.0))
     add_matrix!(mixed, Dict(:K => TensISO{3}(1.0)))
-    add_particle!(mixed, :a, (0.0, 0.0, 0.0), Ellipsoid(1.0), Dict(:K => aniso))
+    add_particle!(mixed, :a, (0.0, 0.0, 0.0), Sphere(), Dict(:K => aniso))
     add_particle!(mixed, :b, (3.0, 0.0, 0.0), LayeredSphere((0.5, 1.0), (TensISO{3}(5.0), TensISO{3}(2.0))), Dict{Symbol, Any}())
     @test_throws ArgumentError homogenize(mixed, MultipoleExpansion(), :K)
 end
@@ -137,14 +137,14 @@ end
     # The scale of the sphere holds (n + |m|)!, which overflowed the integers
     # from nmax = 11 on. One particle is Mori-Tanaka at every degree.
     Q = _man_rotation(0.4)
-    asm = _man_one(TensISO{3}(1.0), Ellipsoid(1.0), Tens(Q * Diagonal([5.0, 2.0, 8.0]) * transpose(Q)), Ellipsoid(2.0))
+    asm = _man_one(TensISO{3}(1.0), Sphere(), Tens(Q * Diagonal([5.0, 2.0, 8.0]) * transpose(Q)), Sphere(2.0))
     for nmax in (10, 11, 13)
         @test _man_K(asm, MultipoleExpansion(; nmax)) ≈ _man_K(asm, MoriTanaka()) rtol = 1.0e-12
     end
     # Two anisotropic spheres: the estimate has converged in the degree.
-    pair = ParticleAssembly(; boundary = MixedBC(Ellipsoid(3.0)))
+    pair = ParticleAssembly(; boundary = MixedBC(Sphere(3.0)))
     add_matrix!(pair, Dict(:K => TensISO{3}(1.0)))
-    add_particle!(pair, :p, (-1.1, 0.0, 0.0), Ellipsoid(1.0), Dict(:K => Tens(Q * Diagonal([5.0, 2.0, 8.0]) * transpose(Q))))
-    add_particle!(pair, :q, (1.1, 0.0, 0.0), Ellipsoid(1.0), Dict(:K => Tens(Matrix(Diagonal([0.2, 3.0, 1.5])))))
+    add_particle!(pair, :p, (-1.1, 0.0, 0.0), Sphere(), Dict(:K => Tens(Q * Diagonal([5.0, 2.0, 8.0]) * transpose(Q))))
+    add_particle!(pair, :q, (1.1, 0.0, 0.0), Sphere(), Dict(:K => Tens(Matrix(Diagonal([0.2, 3.0, 1.5])))))
     @test _man_K(pair, MultipoleExpansion(; nmax = 12)) ≈ _man_K(pair, MultipoleExpansion(; nmax = 10)) rtol = 2.0e-4
 end

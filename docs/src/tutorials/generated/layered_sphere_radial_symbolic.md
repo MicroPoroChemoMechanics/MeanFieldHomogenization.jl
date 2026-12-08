@@ -341,7 +341,7 @@ radial field, the isotropic sphere is recovered:
 C₀, C₁, C₂ = iso_stiffness(10.0, 6.0), iso_stiffness(40.0, 20.0), iso_stiffness(4.0, 3.0)
 function estimate(shell)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
     add_phase!(rve, :I, LayeredSphere((0.6, 1.0), (C₁, shell)), Dict(:C => C₁); fraction = 0.3)
     return k_mu(homogenize(rve, MoriTanaka(), :C))
 end

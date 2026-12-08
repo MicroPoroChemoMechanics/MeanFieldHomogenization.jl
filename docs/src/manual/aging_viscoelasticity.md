@@ -339,8 +339,8 @@ read on them:
 
 ```@example vo
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => R); fraction = :rest)
-add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => E); fraction = 0.3)
+add_phase!(rve, :M, Sphere(), Dict(:C => R); fraction = :rest)
+add_phase!(rve, :I, Sphere(), Dict(:C => E); fraction = 0.3)
 Rhom = homogenize_alv(rve, MoriTanaka(:M), :C)
 ```
 
@@ -349,8 +349,8 @@ computing it first, the cell itself:
 
 ```@example vo
 concrete = RVE()
-add_phase!(concrete, :paste, Ellipsoid(1.0), Dict(:C => Homogenized(rve, MoriTanaka(:M))); fraction = :rest)
-add_phase!(concrete, :sand, Ellipsoid(1.0), Dict(:C => VolterraOperator(TensISO{3}(3 * 40.0, 2 * 30.0), grid)); fraction = 0.6)
+add_phase!(concrete, :paste, Sphere(), Dict(:C => Homogenized(rve, MoriTanaka(:M))); fraction = :rest)
+add_phase!(concrete, :sand, Sphere(), Dict(:C => VolterraOperator(TensISO{3}(3 * 40.0, 2 * 30.0), grid)); fraction = 0.6)
 homogenize_alv(concrete, MoriTanaka(:paste), :C)
 ```
 
@@ -359,7 +359,7 @@ aligned oblate spheroids:
 
 ```@example vo
 cell = RVE()
-add_phase!(cell, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
+add_phase!(cell, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
 add_phase!(cell, :I, Ellipsoid(1.0, 1.0, 0.5), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.2)
 C_eff = homogenize_alv(cell, MoriTanaka(), :C; times)
 ```
@@ -427,7 +427,7 @@ age. In a cell, the spheroid is a phase like the others:
 
 ```@example vo
 grains = RVE()
-add_phase!(grains, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
+add_phase!(grains, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
 add_phase!(grains, :G, grain, Dict(:C => coating); fraction = 0.2)
 homogenize_alv(grains, MoriTanaka(), :C; times)
 ```
@@ -436,7 +436,7 @@ homogenize_alv(grains, MoriTanaka(), :C; times)
 
 A cell of the plane takes the operators of the plane, as in elasticity
 ([Plane problems](@ref man-plane-problems)): disks and ellipses
-(`Ellipsoid(r; dim = 2)`, `Ellipsoid(a, b)`), segments (`RibbonCrack(b; angle)`)
+(`Circle(r)`, `Ellipsoid(a, b)`), segments (`RibbonCrack(b; angle)`)
 and concentric rings ([`LayeredCylinder`](@ref) of tensors of the plane). For an
 isotropic aging material of operator of space ``\mathbb{R}=\alpha\circ\mathbb{J}+\beta\circ\mathbb{K}``,
 the operator of the plane is one of two. In **plane strain** it is the in-plane
@@ -461,8 +461,8 @@ operator of space:
 ```@example vo
 R_M = VolterraOperator(law_M, times)
 sheet = RVE()
-add_phase!(sheet, :M, Ellipsoid(1.0; dim = 2), Dict(:C => plane_stress_stiffness(R_M)); fraction = :rest)
-add_phase!(sheet, :holes, Ellipsoid(1.0; dim = 2), Dict(:C => TensISO{2}(0.0, 0.0)); fraction = 0.2)
+add_phase!(sheet, :M, Circle(), Dict(:C => plane_stress_stiffness(R_M)); fraction = :rest)
+add_phase!(sheet, :holes, Circle(), Dict(:C => TensISO{2}(0.0, 0.0)); fraction = 0.2)
 homogenize_alv(sheet, MoriTanaka(), :C)
 ```
 
@@ -479,7 +479,7 @@ A crack family enters with its density, in the matrix law:
 
 ```@example vo
 cracked = RVE()
-add_phase!(cracked, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
+add_phase!(cracked, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
 add_phase!(cracked, :F, PennyCrack(1.0), Dict(:C => law_M); density = 0.05, symmetrize = :iso)
 homogenize_alv(cracked, MoriTanaka(), :C; times)
 ```
@@ -527,7 +527,7 @@ crack phase, scalar laws of stiffness per unit area:
 law_Rn = ViscoLaw((t, t′) -> 3.0 * exp(-(t - t′) / 4))   # normal stiffness, relaxing
 law_Rt = heaviside_law(1.5)                             # tangential stiffness, constant
 bonded = RVE()
-add_phase!(bonded, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
+add_phase!(bonded, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
 add_phase!(bonded, :F, PennyCrack(1.0), Dict(:C => law_M, :Rn => law_Rn, :Rt => law_Rt);
            density = 0.05, symmetrize = :iso)
 homogenize_alv(bonded, MoriTanaka(), :C; times)
@@ -583,8 +583,8 @@ from it:
 ```@example vo
 law_κ = ViscoLaw((t, t′) -> TensISO{3}(1.0 + 0.5 * exp(-(t - t′))))
 rve_κ = RVE()
-add_phase!(rve_κ, :M, Ellipsoid(1.0), Dict(:K => law_κ); fraction = :rest)
-add_phase!(rve_κ, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(5.0)); fraction = 0.3)
+add_phase!(rve_κ, :M, Sphere(), Dict(:K => law_κ); fraction = :rest)
+add_phase!(rve_κ, :I, Sphere(), Dict(:K => TensISO{3}(5.0)); fraction = 0.3)
 K_eff = homogenize_alv(rve_κ, MoriTanaka(), :K; times)
 ```
 
@@ -749,8 +749,8 @@ That splits the schemes in two:
 
 ```@example vo
 iso_cell = RVE()          # randomly oriented cracks: the orientation average makes this legitimate
-add_phase!(iso_cell, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
-add_phase!(iso_cell, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.3)
+add_phase!(iso_cell, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
+add_phase!(iso_cell, :I, Sphere(), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.3)
 add_phase!(iso_cell, :F, PennyCrack(1.0), Dict(:C => law_M); density = 0.1, symmetrize = :iso)
 homogenize_alv(iso_cell, SelfConsistent(), :C; times)
 ```
@@ -759,7 +759,7 @@ At order 2, aligned spheroids need the same average:
 
 ```@example vo
 needles = RVE()
-add_phase!(needles, :M, Ellipsoid(1.0), Dict(:K => law_κ); fraction = :rest)
+add_phase!(needles, :M, Sphere(), Dict(:K => law_κ); fraction = :rest)
 add_phase!(needles, :I, Spheroid(5.0), Dict(:K => TensISO{3}(10.0)); fraction = 0.2, symmetrize = :iso)
 homogenize_alv(needles, DifferentialScheme(), :K; times)
 ```
@@ -875,8 +875,8 @@ using ForwardDiff
 
 # with respect to a volume fraction: substitute it with `set_param`
 base = RVE()
-add_phase!(base, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
-add_phase!(base, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.2)
+add_phase!(base, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
+add_phase!(base, :I, Sphere(), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.2)
 dμ_df = ForwardDiff.derivative(0.2) do f
     μ_relax(homogenize_alv(set_param(base, AmountParameter(:I), f), MoriTanaka(), :C; times))
 end
@@ -889,8 +889,8 @@ several at once with a gradient:
 function μ_of(p)
     f, k_M, μ_M = p
     c = RVE()
-    add_phase!(c, :M, Ellipsoid(1.0), Dict(:C => maxwell_iso(k_M, μ_M, 1.0, 0.5)); fraction = :rest)
-    add_phase!(c, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = f)
+    add_phase!(c, :M, Sphere(), Dict(:C => maxwell_iso(k_M, μ_M, 1.0, 0.5)); fraction = :rest)
+    add_phase!(c, :I, Sphere(), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = f)
     return μ_relax(homogenize_alv(c, MoriTanaka(), :C; times))
 end
 ForwardDiff.gradient(μ_of, [0.2, 5.0, 2.0])

@@ -27,8 +27,8 @@ const RTOL_MX = 1.0e-9
 
 @testset "Maxwell / PCW — sanity (single-phase)" begin
     C_m = TensISO{3}(30.0, 10.0)
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     @test homogenize(rve, Maxwell()) ≈ C_m
     @test homogenize(rve, PonteCastanedaWillis()) ≈ C_m
 end
@@ -44,10 +44,10 @@ end
 end
 
 @testset "Maxwell — bracketed by Voigt/Reuss" begin
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
 
@@ -62,10 +62,10 @@ end
 @testset "Maxwell ≡ MT when distribution shape = inclusion shape (iso sphere)" begin
     # When all inclusions and the outer distribution have the same spherical
     # shape, Maxwell coincides with Mori-Tanaka by construction.
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))   # sphere outer
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())   # sphere outer
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     @test homogenize(rve, Maxwell()) ≈ homogenize(rve, MoriTanaka())
@@ -75,9 +75,9 @@ end
     # Oblate outer (1, 1, 0.3) + iso phases → effective tensor shows TI
     # symmetry (axial vs transverse components differ).
     rve = RVE(; distribution_shape = Ellipsoid(1.0, 1.0, 0.3))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     Cm = components(homogenize(rve, Maxwell()))
@@ -86,10 +86,10 @@ end
 end
 
 @testset "Maxwell / PCW — conductivity" begin
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(8.0));
+        rve, :I, Sphere(), Dict(:K => TensISO{3}(8.0));
         fraction = 0.3
     )
     Kv = components(homogenize(rve, Voigt(); property = :K))[1, 1]
@@ -103,10 +103,10 @@ end
 @testset "Maxwell — ForwardDiff sensitivity" begin
     f_max(f) = begin
         DT = typeof(f)
-        rve = RVE(; T = DT, distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+        rve = RVE(; T = DT, distribution_shape = Sphere())
+        add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
         add_phase!(
-            rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+            rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
             fraction = f
         )
         components(homogenize(rve, Maxwell()))[1, 1, 1, 1]
@@ -118,10 +118,10 @@ end
 
 @testset "Maxwell / PCW — Complex moduli" begin
     δ = 0.05
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0 + δ * im, 10.0 + 0.5δ * im)); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0 + δ * im, 10.0 + 0.5δ * im)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0),
+        rve, :I, Sphere(),
         Dict(:C => TensISO{3}(60.0 + δ * im, 20.0 + 0.5δ * im));
         fraction = 0.3
     )
@@ -133,16 +133,16 @@ end
     end
 
     # Im → 0 limit
-    rve_re = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve_re, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    rve_re = RVE(; distribution_shape = Sphere())
+    add_phase!(rve_re, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve_re, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve_re, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
-    rve_0 = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve_0, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0 + 0im, 10.0 + 0im)); fraction = :rest)
+    rve_0 = RVE(; distribution_shape = Sphere())
+    add_phase!(rve_0, :M, Sphere(), Dict(:C => TensISO{3}(30.0 + 0im, 10.0 + 0im)); fraction = :rest)
     add_phase!(
-        rve_0, :I, Ellipsoid(1.0),
+        rve_0, :I, Sphere(),
         Dict(:C => TensISO{3}(60.0 + 0im, 20.0 + 0im)); fraction = 0.3
     )
     for sch in (Maxwell(), PonteCastanedaWillis())
@@ -154,10 +154,10 @@ end
 end
 
 @testset "Maxwell / PCW — Symbol shortcuts (lowercase canonical)" begin
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
 
@@ -177,8 +177,8 @@ end
     # silently. The shape is still the RVE's — it is microstructure, a
     # two-point statistic — it simply has no default.
     bare = RVE()
-    add_phase!(bare, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
-    add_phase!(bare, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = 0.3)
+    add_phase!(bare, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(bare, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = 0.3)
 
     @test bare.distribution_shape === nothing
     for sch in (Maxwell(), PonteCastanedaWillis(), :maxwell, :pcw)
@@ -201,9 +201,9 @@ end
     # Declaring the sphere explicitly restores the historical answer, and the
     # degeneracy onto Mori-Tanaka is now an asserted property rather than a
     # silent one.
-    sph = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(sph, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
-    add_phase!(sph, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = 0.3)
+    sph = RVE(; distribution_shape = Sphere())
+    add_phase!(sph, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(sph, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = 0.3)
     C_mt = homogenize(sph, MoriTanaka())
     @test homogenize(sph, Maxwell()) ≈ C_mt
     @test homogenize(sph, PonteCastanedaWillis()) ≈ C_mt

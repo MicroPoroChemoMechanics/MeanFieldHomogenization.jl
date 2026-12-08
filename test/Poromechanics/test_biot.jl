@@ -19,9 +19,9 @@ _inverse_biot_modulus_ref(C_hom, φ) = inverse_biot_modulus(CS_PORO, biot_tensor
 
 function _porous_rve(φ; C_s = CS_PORO)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_s); fraction = :rest)
     add_phase!(
-        rve, :P, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0e-9, 1.0e-9));
+        rve, :P, Sphere(), Dict(:C => TensISO{3}(1.0e-9, 1.0e-9));
         fraction = φ
     )
     return rve
@@ -80,7 +80,7 @@ end
     # anisotropic C_hom (aligned penny cracks), where a wrong contraction order
     # would show up.
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => CS_PORO); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => CS_PORO); fraction = :rest)
     add_phase!(rve, :CR, PennyCrack(1.0), Dict(:C => CS_PORO); density = 0.08)
     C_hom = homogenize(rve, MoriTanaka())
 
@@ -190,10 +190,10 @@ end
 
 @testset "pore_volume_fraction" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => CS_PORO); fraction = :rest)
-    add_phase!(rve, :P1, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0e-9, 1.0e-9)); fraction = 0.1)
-    add_phase!(rve, :P2, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0e-9, 1.0e-9)); fraction = 0.05)
-    add_phase!(rve, :SOLID, Ellipsoid(1.0), Dict(:C => CS_PORO); fraction = 0.2)
+    add_phase!(rve, :M, Sphere(), Dict(:C => CS_PORO); fraction = :rest)
+    add_phase!(rve, :P1, Sphere(), Dict(:C => TensISO{3}(1.0e-9, 1.0e-9)); fraction = 0.1)
+    add_phase!(rve, :P2, Sphere(), Dict(:C => TensISO{3}(1.0e-9, 1.0e-9)); fraction = 0.05)
+    add_phase!(rve, :SOLID, Sphere(), Dict(:C => CS_PORO); fraction = 0.2)
     add_phase!(rve, :CR, PennyCrack(1.0), Dict(:C => CS_PORO); density = 0.05)
 
     @test pore_volume_fraction(rve, (:P1, :P2)) ≈ 0.15
@@ -243,8 +243,8 @@ end
 @testset "poroelastic parameters of a cell: the fluid modulus goes through" begin
     C_s = TensISO{3}(3 * 40.0, 2 * 25.0)
     rve = RVE()
-    add_phase!(rve, :S, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
-    add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => 0 * C_s); fraction = 0.2)
+    add_phase!(rve, :S, Sphere(), Dict(:C => C_s); fraction = :rest)
+    add_phase!(rve, :P, Sphere(), Dict(:C => 0 * C_s); fraction = 0.2)
     C_hom = homogenize(rve, MoriTanaka(), :C)
     direct = poroelastic_parameters(C_hom, C_s, 0.2; k_f = 2.2)
     from_cell = poroelastic_parameters(rve, C_hom, 0.2; k_f = 2.2)

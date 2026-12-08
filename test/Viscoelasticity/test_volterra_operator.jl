@@ -274,8 +274,8 @@ end
     Q = basis_vectors(RotatedBasis(angles...))
     rotated(M) = (R = kron(Matrix(1.0I, length(times), length(times)), Q); R * M * transpose(R))
     function cell(shape; sym = nothing)
-        r = RVE(; distribution_shape = Ellipsoid(1.0))
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => k); fraction = :rest)
+        r = RVE(; distribution_shape = Sphere())
+        add_phase!(r, :M, Sphere(), Dict(:C => k); fraction = :rest)
         add_phase!(r, :I, shape, Dict(:C => TensISO{3}(9.0)); fraction = 0.3, symmetrize = sym)
         return r
     end
@@ -305,7 +305,7 @@ end
     # A reference of another class is refused, as by the dense kernel: the time-space
     # decoupling holds for an isotropic reference only.
     Kti = VolterraOperator(ViscoLaw((t, tp) -> TensTI{2}(2.0 + exp(tp - t), 3.0, (0.0, 0.0, 1.0))), times)
-    @test_throws "only iso ALV matrix" V._hill_kernel_order2_op(Ellipsoid(1.0), Kti)
+    @test_throws "only iso ALV matrix" V._hill_kernel_order2_op(Sphere(), Kti)
 end
 
 @testset "The modes of a law, at both orders" begin
@@ -319,8 +319,8 @@ end
     @test visco_mode(ViscoLaw(k, :resistivity)) === :creep
     @test_throws "mode must be one of" ViscoLaw(k, :stiffness_of_sorts)
     cell(law) = (
-        r = RVE(); add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => law); fraction = :rest);
-        add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(9.0)); fraction = 0.3); r
+        r = RVE(); add_phase!(r, :M, Sphere(), Dict(:C => law); fraction = :rest);
+        add_phase!(r, :I, Sphere(), Dict(:C => TensISO{3}(9.0)); fraction = 0.3); r
     )
     as_property = homogenize_alv(cell(ViscoLaw(k, :property)), MoriTanaka(), :C; times)
     @test Matrix(as_property) == Matrix(homogenize_alv(cell(ViscoLaw(k, :relaxation)), MoriTanaka(), :C; times))
@@ -351,31 +351,31 @@ end
     E_I = heaviside_law(TensISO{3}(30.0, 20.0))
     function cell(Cm, Ci, geom)
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => Cm); fraction = :rest)
+        add_phase!(r, :M, Sphere(), Dict(:C => Cm); fraction = :rest)
         add_phase!(r, :I, geom, Dict(:C => Ci); fraction = 0.25)
         return r
     end
     # Spheres: an isotropic result, stored by its two blocks.
-    R = homogenize_alv(cell(m, E_I, Ellipsoid(1.0)), MoriTanaka(), :C; times)
+    R = homogenize_alv(cell(m, E_I, Sphere()), MoriTanaka(), :C; times)
     @test R isa VolterraOperator && R.class isa TensISO
     # A phase given by its operator gives the same numbers, and the grid is read on it.
     Rm = VolterraOperator(m, times)
-    R′ = homogenize_alv(cell(Rm, E_I, Ellipsoid(1.0)), MoriTanaka(), :C)
+    R′ = homogenize_alv(cell(Rm, E_I, Sphere()), MoriTanaka(), :C)
     @test Matrix(R′) ≈ Matrix(R) rtol = 1.0e-14
     @test time_grid(R′) == time_grid(R)
-    @test has_visco_property(cell(Rm, E_I, Ellipsoid(1.0)))
+    @test has_visco_property(cell(Rm, E_I, Sphere()))
     # A nested cell homogenized on the grid, as the explicit two steps.
     outer(Ci) = (
-        r = RVE(); add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => m); fraction = :rest);
-        add_phase!(r, :A, Ellipsoid(1.0), Dict(:C => Ci); fraction = 0.4); r
+        r = RVE(); add_phase!(r, :M, Sphere(), Dict(:C => m); fraction = :rest);
+        add_phase!(r, :A, Sphere(), Dict(:C => Ci); fraction = 0.4); r
     )
-    nested = homogenize_alv(outer(Homogenized(cell(m, E_I, Ellipsoid(1.0)), MoriTanaka())), MoriTanaka(), :C; times)
+    nested = homogenize_alv(outer(Homogenized(cell(m, E_I, Sphere()), MoriTanaka())), MoriTanaka(), :C; times)
     @test Matrix(nested) ≈ Matrix(homogenize_alv(outer(R), MoriTanaka(), :C; times)) rtol = 1.0e-13
     # A cell the aging pipeline does not cover is refused by name, directly or nested:
     # the N-body schemes of an assembly have no aging counterpart.
     asm = ParticleAssembly(; boundary = PeriodicBox(1.0))
     add_matrix!(asm, Dict(:C => TensISO{3}(30.0, 20.0)))
-    add_particle!(asm, :p, (0.0, 0.0, 0.0), Ellipsoid(0.2), Dict(:C => TensISO{3}(90.0, 60.0)))
+    add_particle!(asm, :p, (0.0, 0.0, 0.0), Sphere(0.2), Dict(:C => TensISO{3}(90.0, 60.0)))
     @test_throws "no aging viscoelastic homogenization of a ParticleAssembly by ClusterModel" homogenize_alv(
         asm, ClusterModel(), :C; times
     )
@@ -400,21 +400,21 @@ end
     @test Matrix(tilted) ≈ kron(Matrix(1.0I, 6, 6), Q6) * aligned * kron(Matrix(1.0I, 6, 6), transpose(Q6)) rtol = 1.0e-12
     # Conduction: the order-2 classes.
     k = ViscoLaw((t, tp) -> TensISO{3}(2 + vo_decay(t, tp)))
-    @test homogenize_alv(cell(k, heaviside_law(TensISO{3}(5.0)), Ellipsoid(1.0)), MoriTanaka(), :C; times).class isa TensISO{2}
+    @test homogenize_alv(cell(k, heaviside_law(TensISO{3}(5.0)), Sphere()), MoriTanaka(), :C; times).class isa TensISO{2}
     # An elastic tensor (a conductivity at order 2) as a phase property: the kernel
     # C H(t - t′), in the class of C, as `heaviside_law(C)` gives it.
     for (Cm, C) in (
             (m, TensTI{4}(40.0, 30.0, 8.0, 12.0, 9.0, (0.0, 0.0, 1.0))),
             (k, TensTI{2}(5.0, 9.0, (0.0, 0.0, 1.0))),
         )
-        direct = homogenize_alv(cell(Cm, C, Ellipsoid(1.0)), MoriTanaka(), :C; times)
+        direct = homogenize_alv(cell(Cm, C, Sphere()), MoriTanaka(), :C; times)
         @test direct.class isa TensTI
-        @test Matrix(direct) == Matrix(homogenize_alv(cell(Cm, heaviside_law(C), Ellipsoid(1.0)), MoriTanaka(), :C; times))
+        @test Matrix(direct) == Matrix(homogenize_alv(cell(Cm, heaviside_law(C), Sphere()), MoriTanaka(), :C; times))
     end
     # In the self-consistent scheme, and as the matrix of a cell.
     sc_cell(Cm, Ci) = (
-        r = RVE(); add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => Cm); fraction = :rest);
-        add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => Ci); fraction = 0.4); r
+        r = RVE(); add_phase!(r, :M, Sphere(), Dict(:C => Cm); fraction = :rest);
+        add_phase!(r, :I, Sphere(), Dict(:C => Ci); fraction = 0.4); r
     )
     E = TensISO{3}(3 * 30.0, 2 * 20.0)
     @test Matrix(homogenize_alv(sc_cell(m, E), SelfConsistent(), :C; times)) ≈
@@ -422,6 +422,6 @@ end
     @test Matrix(homogenize_alv(sc_cell(E, m), MoriTanaka(), :C; times)) ≈
         Matrix(homogenize_alv(sc_cell(heaviside_law(E), m), MoriTanaka(), :C; times)) rtol = 1.0e-14
     # No grid, two grids.
-    @test_throws "no time grid" homogenize_alv(cell(m, E_I, Ellipsoid(1.0)), MoriTanaka(), :C)
-    @test_throws "different time grids" homogenize_alv(cell(Rm, E_I, Ellipsoid(1.0)), MoriTanaka(), :C; times = [0.0, 1.0, 2.0, 3.0, 4.0, 6.0])
+    @test_throws "no time grid" homogenize_alv(cell(m, E_I, Sphere()), MoriTanaka(), :C)
+    @test_throws "different time grids" homogenize_alv(cell(Rm, E_I, Sphere()), MoriTanaka(), :C; times = [0.0, 1.0, 2.0, 3.0, 4.0, 6.0])
 end

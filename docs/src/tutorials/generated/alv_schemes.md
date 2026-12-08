@@ -83,8 +83,8 @@ const FRACTION = 0.3
 elastic_law(C) = ViscoLaw((t, tp) -> (t < tp ? zero(C) : C), :relaxation)
 
 function build_rve(aspect_ratio)
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
     add_phase!(
         rve, :I, Ellipsoid(1.0, 1.0, aspect_ratio), Dict(:C => elastic_law(C_I));
         fraction = FRACTION, symmetrize = :iso
@@ -93,8 +93,8 @@ function build_rve(aspect_ratio)
 end
 
 function matrix_only()
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
     return rve
 end;
 nothing #hide
@@ -247,7 +247,7 @@ The remedy is to declare the distribution shape the morphology actually has:
 ````@example alv_schemes
 let α = 0.01
     rve = RVE(; distribution_shape = UniformDistribution(Ellipsoid(1.0, 1.0, α)))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
     add_phase!(
         rve, :I, Ellipsoid(1.0, 1.0, α), Dict(:C => elastic_law(C_I));
         fraction = FRACTION, symmetrize = :iso

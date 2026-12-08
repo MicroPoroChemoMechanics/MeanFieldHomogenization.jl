@@ -116,7 +116,7 @@ square section, at a porosity of 10 %:
 
 ```@example manconformal
 rve = RVE()
-add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(rve, :matrix, Sphere(), Dict(:C => C₀); fraction = :rest)
 add_phase!(rve, :pores, square, Dict(:C => void); fraction = 0.1)
 C = homogenize(rve, MoriTanaka(), :C)
 tidy(TensND.mandel(C))
@@ -164,7 +164,7 @@ tensors are those of the plane. A plate with square holes, in plane stress:
 ```@example manconformal
 c = plane_stress_stiffness(C₀)             # the stiffness of the plate
 plate = RVE()
-add_phase!(plate, :matrix, Ellipsoid(1.0; dim = 2), Dict(:C => c); fraction = :rest)
+add_phase!(plate, :matrix, Circle(), Dict(:C => c); fraction = :rest)
 add_phase!(plate, :holes, square, Dict(:C => 0 * c); fraction = 0.1)
 tidy(TensND.mandel(homogenize(plate, MoriTanaka(), :C)))
 ```
@@ -271,7 +271,7 @@ The hole enters a cell of the plane with such a matrix as any inclusion:
 
 ```@example manconformal
 sheet = RVE()
-add_phase!(sheet, :matrix, Ellipsoid(1.0; dim = 2), Dict(:C => c₀); fraction = :rest)
+add_phase!(sheet, :matrix, Circle(), Dict(:C => c₀); fraction = :rest)
 add_phase!(sheet, :holes, ellipse, Dict(:C => 0 * c₀); fraction = 0.1)
 tidy(TensND.mandel(homogenize(sheet, MoriTanaka(), :C), CanonicalBasis{2, Float64}()))
 ```
@@ -314,7 +314,7 @@ through the solution:
 ```@example manconformal
 using ForwardDiff
 modulus(m) = canonical_components(homogenize(
-    (r = RVE(); add_phase!(r, :matrix, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest);
+    (r = RVE(); add_phase!(r, :matrix, Sphere(), Dict(:C => C₀); fraction = :rest);
         add_phase!(r, :pores, ConformalHole(3 => m), Dict(:C => void); fraction = 0.1); r),
     MoriTanaka(), :C))[2, 2, 2, 2]
 ForwardDiff.derivative(modulus, 0.1)

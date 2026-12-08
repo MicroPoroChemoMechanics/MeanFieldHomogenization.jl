@@ -29,8 +29,8 @@ using TensND
 using LinearAlgebra
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
-add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(60.0, 20.0)); fraction = 0.2)
+add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
+add_phase!(rve, :I, Sphere(), Dict(:C => iso_stiffness(60.0, 20.0)); fraction = 0.2)
 
 idxC = C -> canonical_components(C)[1, 1, 1, 1]
 
@@ -64,8 +64,8 @@ closure and passing it to [`sensitivity`](@ref):
 ```@example tutsens
 f_eval = K_inc -> begin
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 30.0, 2 * 10.0)); fraction = :rest)
-    add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(K_inc, 2 * 20.0)); fraction = 0.2)
+    add_phase!(r, :M, Sphere(), Dict(:C => TensISO{3}(3 * 30.0, 2 * 10.0)); fraction = :rest)
+    add_phase!(r, :I, Sphere(), Dict(:C => TensISO{3}(K_inc, 2 * 20.0)); fraction = 0.2)
     return idxC(homogenize(r, MoriTanaka()))
 end
 sensitivity(f_eval, 3 * 60.0)
@@ -100,8 +100,8 @@ bulk = C -> (𝟏 ⊡ C ⊡ 𝟏) / 9          # 𝟏 : ℂ : 𝟏 / 9
 
 for f in (0.05, 0.1, 0.2, 0.3, 0.4)
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(k_m, μ_m)); fraction = :rest)
-    add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(k_i, μ_i)); fraction = f)
+    add_phase!(r, :M, Sphere(), Dict(:C => iso_stiffness(k_m, μ_m)); fraction = :rest)
+    add_phase!(r, :I, Sphere(), Dict(:C => iso_stiffness(k_i, μ_i)); fraction = f)
     ∂_ad = derivative(r, MoriTanaka(), amount(:I); indexer = bulk)
     D = ζm + (1 - f) * Δk
     ∂_cf = Δk * ζm * (ζm + Δk) / D^2

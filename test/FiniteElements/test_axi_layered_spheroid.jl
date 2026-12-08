@@ -371,7 +371,7 @@ _als_C(E, ν) = iso_stiffness(E / (3 * (1 - 2ν)), E / (2 * (1 + ν)))
         Cs = (_als_C(4.0, 0.2), _als_C(2.0, 0.3))
         fe = FEAxiLayeredSpheroid(ar, dr, Cs; opts = _als_opts(10, 4.0))
         rve = RVE()
-        add_phase!(rve, :m, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+        add_phase!(rve, :m, Sphere(), Dict(:C => C₀); fraction = :rest)
         # `IsoSymmetrize` is not optional on the iterative schemes: they
         # re-evaluate the inclusion in their own running estimate, which for
         # an oriented spheroid is transversely isotropic, and the dipole

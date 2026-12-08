@@ -167,14 +167,14 @@ for α in (0.0, 0.4, 0.8)
         nradial = 20, radius_ratio = 4.0
     )
     rve = RVE()
-    add_phase!(rve, :paste, Ellipsoid(1.0), Dict(:C => C_PASTE); fraction = :rest)
+    add_phase!(rve, :paste, Sphere(), Dict(:C => C_PASTE); fraction = :rest)
     add_phase!(rve, :rca, incl, Dict(:C => C_PASTE); fraction = 0.4)
     k, μ = k_mu(iso(homogenize(rve, MoriTanaka(), :C)))
     @printf("  %5.2f   %10.4f   %10.4f   %10.4f\n", α, k, μ, 9k * μ / (3k + μ))
 end
 
 rve = RVE()
-add_phase!(rve, :paste, Ellipsoid(1.0), Dict(:C => C_PASTE); fraction = :rest)
+add_phase!(rve, :paste, Sphere(), Dict(:C => C_PASTE); fraction = :rest)
 add_phase!(rve, :rca, sph, Dict(:C => C_PASTE); fraction = 0.4)
 kx, μx = k_mu(homogenize(rve, MoriTanaka(), :C))
 @printf(

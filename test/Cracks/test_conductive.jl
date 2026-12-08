@@ -176,7 +176,7 @@ end
 @testset "fracture_permeability from an RVE" begin
     ks, C₀ = 1.0e-6, TensISO{3}(3 * 30.0, 2 * 18.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀, :K => TensISO{3}(ks)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C₀, :K => TensISO{3}(ks)); fraction = :rest)
     add_phase!(
         rve, :F, ConductiveCrack(1.0; conductivity = 1.0e-3),
         Dict(:C => C₀, :K => TensISO{3}(ks)); density = 0.05
@@ -186,7 +186,7 @@ end
     @test K[3, 3] ≈ ks rtol = 1.0e-6
 
     rve_plain = RVE()
-    add_phase!(rve_plain, :M, Ellipsoid(1.0), Dict(:C => C₀, :K => TensISO{3}(ks)); fraction = :rest)
+    add_phase!(rve_plain, :M, Sphere(), Dict(:C => C₀, :K => TensISO{3}(ks)); fraction = :rest)
     add_phase!(rve_plain, :F, PennyCrack(1.0), Dict(:C => C₀, :K => TensISO{3}(ks)); density = 0.05)
     @test_throws ArgumentError fracture_permeability(rve_plain)
 end
@@ -214,8 +214,8 @@ end
     cc = TensND.canonical_components
     function cell(family!; distribution = nothing, open_density = 0.0)
         rve = distribution === nothing ? RVE() : RVE(; distribution_shape = distribution)
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => K₀); fraction = :rest)
-        add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => K₁); fraction = 0.15)
+        add_phase!(rve, :M, Sphere(), Dict(:K => K₀); fraction = :rest)
+        add_phase!(rve, :I, Sphere(), Dict(:K => K₁); fraction = 0.15)
         family!(rve)
         open_density > 0 && add_phase!(rve, :O, PennyCrack(1.0; euler_angles = (1.1, 0.2)), Dict(:K => K₀); density = open_density)
         return rve
@@ -228,7 +228,7 @@ end
     for (scheme, distribution) in (
             (Dilute(), nothing), (DiluteDual(), nothing), (MoriTanaka(), nothing), (SelfConsistent(), nothing),
             (AsymmetricSelfConsistent(), nothing), (AsymmetricSelfConsistent(; formulation = :compliance), nothing),
-            (DifferentialScheme(), nothing), (Maxwell(), Ellipsoid(1.0)), (PonteCastanedaWillis(), Ellipsoid(1.0)),
+            (DifferentialScheme(), nothing), (Maxwell(), Sphere()), (PonteCastanedaWillis(), Sphere()),
         )
         K = homogenize(cell(crack!; distribution), scheme, :K)
         @test cc(K) ≈ limit(scheme; distribution) rtol = 1.0e-6
@@ -256,7 +256,7 @@ end
     # other phases have the concentrations of the flat spheroid limit.
     for (scheme, distribution) in (
             (Dilute(), nothing), (MoriTanaka(), nothing), (SelfConsistent(), nothing), (AsymmetricSelfConsistent(), nothing),
-            (DifferentialScheme(), nothing), (DifferentialScheme(; formulation = :compliance), nothing), (Maxwell(), Ellipsoid(1.0)),
+            (DifferentialScheme(), nothing), (DifferentialScheme(; formulation = :compliance), nothing), (Maxwell(), Sphere()),
         )
         ct = concentration_tensors(cell(crack!; distribution, open_density = 0.05), scheme, :K)
         ct_flat = concentration_tensors(cell(flat!(1.0e-6); distribution, open_density = 0.05), scheme, :K)
@@ -277,7 +277,7 @@ end
     # The asymmetric self-consistent scheme on a matrix and its families is the
     # condition `fracture_permeability` solves.
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => K₀); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:K => K₀); fraction = :rest)
     crack!(rve)
     family = ConductiveCrack(1.0; conductivity = C, euler_angles = angles)
     K_fp = fracture_permeability(K₀, (family,), (d,); reltol = 1.0e-13)

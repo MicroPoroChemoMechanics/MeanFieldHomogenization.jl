@@ -97,7 +97,7 @@ function hydrate_foam(wc, α; N = N_BINS, ω = ω_needle)
     rve = RVE()
     ## Zero-volume matrix phase: a self-consistent seed only, since the
     ## inclusion fractions already sum to 1.
-    add_phase!(rve, :CP, Ellipsoid(1.0), Dict(:C => C_hyd); fraction = :rest)
+    add_phase!(rve, :CP, Sphere(), Dict(:C => C_hyd); fraction = :rest)
     for (i, bin) in enumerate(polar_orientation_bins(N))
         add_phase!(
             rve, Symbol(:HYD, i), Spheroid(ω; euler_angles = (bin.θ, 0.0, 0.0)),
@@ -105,9 +105,9 @@ function hydrate_foam(wc, α; N = N_BINS, ω = ω_needle)
             symmetrize = TISymmetrize(ez),
         )
     end
-    add_phase!(rve, :W, Ellipsoid(1.0), Dict(:C => C_fluid);
+    add_phase!(rve, :W, Sphere(), Dict(:C => C_fluid);
         fraction = fw * scale)
-    add_phase!(rve, :AIR, Ellipsoid(1.0), Dict(:C => C_fluid);
+    add_phase!(rve, :AIR, Sphere(), Dict(:C => C_fluid);
         fraction = fair * scale)
     return homogenize(
         rve, SelfConsistent(; abstol = 1.0e-8, maxiters = 1000, damping = 0.5),
@@ -127,9 +127,9 @@ requires.
 C_hf = best_fit_ti(hydrate_foam(WC, ALPHA), (0.0, 0.0, 1.0))
 
 rve_cp = RVE()
-add_phase!(rve_cp, :HF, Ellipsoid(1.0), Dict(:C => C_hf); fraction = :rest)
+add_phase!(rve_cp, :HF, Sphere(), Dict(:C => C_hf); fraction = :rest)
 add_phase!(
-    rve_cp, :CLIN, Ellipsoid(1.0),
+    rve_cp, :CLIN, Sphere(),
     Dict(:C => TensISO{3}(3K_clin, 2μ_clin)); fraction = f_clin(WC, ALPHA),
 )
 k_cp, μ_cp = k_mu(best_fit_iso(homogenize(rve_cp, MoriTanaka(), :C)))
@@ -149,8 +149,8 @@ the same scheme used everywhere else on this page.
 function itz_stiffness(C_cp, φ)
     φ ≤ 0 && return C_cp
     rve = RVE()
-    add_phase!(rve, :CP, Ellipsoid(1.0), Dict(:C => C_cp); fraction = :rest)
-    add_phase!(rve, :PORE, Ellipsoid(1.0), Dict(:C => TensISO{3}(0.0, 0.0)); fraction = φ)
+    add_phase!(rve, :CP, Sphere(), Dict(:C => C_cp); fraction = :rest)
+    add_phase!(rve, :PORE, Sphere(), Dict(:C => TensISO{3}(0.0, 0.0)); fraction = φ)
     return homogenize(rve, MoriTanaka(), :C)
 end
 
@@ -181,7 +181,7 @@ const F_AGG = fh_san(WC, SC_RATIO)
 function E_concrete(φ_itz, t_over_R)
     coated = LayeredSphere((1.0, 1.0 + t_over_R), (C_SAN, itz_stiffness(C_cp, φ_itz)))
     rve = RVE()
-    add_phase!(rve, :CP, Ellipsoid(1.0), Dict(:C => C_cp); fraction = :rest)
+    add_phase!(rve, :CP, Sphere(), Dict(:C => C_cp); fraction = :rest)
     add_phase!(
         rve, :AGG, coated, Dict(:C => C_SAN);
         fraction = F_AGG * (1 + t_over_R)^3,

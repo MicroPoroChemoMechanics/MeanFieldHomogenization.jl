@@ -217,7 +217,7 @@ end
     for (name, scheme) in (("MT", MoriTanaka()), ("DIL", Dilute())),
             fiber in (LayeredCylinder((1.0,), (law_f,)), LayeredCylinder((0.6, 1.0), (law_f, law_f)))
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => law_m); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => law_m); fraction = :rest)
         add_phase!(rve, :F, fiber, Dict(:C => law_f); fraction = 0.4)
         R = Matrix(homogenize_alv(rve, scheme, :C; times))
         @test norm(R - echoes(name)) / norm(echoes(name)) < 1.0e-9

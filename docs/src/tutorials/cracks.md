@@ -79,15 +79,15 @@ for whichever scheme is requested:
 
 ```@example tutcracks
 function build(ε)
-    r = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => C0); fraction = :rest)
+    r = RVE(; distribution_shape = Sphere())
+    add_phase!(r, :M, Sphere(), Dict(:C => C0); fraction = :rest)
     add_phase!(r, :CRACK, PennyCrack(1.0), Dict(:C => C0); density = ε, symmetrize = IsoSymmetrize())
     return r
 end
 crack_density(build(0.05), :CRACK)
 ```
 
-`distribution_shape = Ellipsoid(1.0)` gives the cell the spherical
+`distribution_shape = Sphere()` gives the cell the spherical
 distribution of the inclusions that the Ponte Castañeda–Willis and Maxwell
 schemes need ([Distribution shape](@ref man-distribution-shape)); the other
 schemes ignore it. `symmetrize = IsoSymmetrize()` declares a **uniform spatial

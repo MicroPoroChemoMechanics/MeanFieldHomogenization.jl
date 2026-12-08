@@ -18,8 +18,8 @@ const FMX = Base.get_extension(MeanFieldHomogenization, :MeanFieldHomogenization
     # of a cylinder under internal pressure holds with its homogenized moduli.
     Ri, Ro, P = 0.1, 1.0, 20.0
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(90.0, 36.0)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(360.0, 160.0)); fraction = 0.25)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(90.0, 36.0)); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(360.0, 160.0)); fraction = 0.25)
     mat = HomogenizedElastic(rve, MoriTanaka())
     k, μ = k_mu(stiffness(mat))
     E, ν = 9k * μ / (3k + μ), (3k - 2μ) / (2 * (3k + μ))
@@ -96,7 +96,7 @@ end
 @testset "coupled (u, p) element: the integrals it assembles" begin
     rve = RVE()
     props = Dict(:C => TensISO{3}(90.0, 36.0), :K => TensISO{3}(1.0e-18))
-    add_phase!(rve, :M, Ellipsoid(1.0), props; fraction = :rest)
+    add_phase!(rve, :M, Sphere(), props; fraction = :rest)
     add_phase!(rve, :F, ConductiveCrack(1.0; conductivity = 4.0e-18), props; density = 0.1)
     mat = FracturedPoroelasticRock(rve, MoriTanaka(); ω₀ = (1.0e-3,), k_matrix = 1.0e-18)
 

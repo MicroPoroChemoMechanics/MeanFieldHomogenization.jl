@@ -99,7 +99,7 @@ C_hom = jl.seval(
         Cm = iso_stiffness_young_poisson(3.0e3, 0.35)     # epoxy, MPa
         Cf = iso_stiffness_young_poisson(70.0e3, 0.22)    # glass
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => Cm); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => Cm); fraction = :rest)
         add_phase!(rve, :F, Ellipsoid(5.0, 1.0, 1.0), Dict(:C => Cf); fraction = 0.3)   # spheroids along x
         homogenize(rve, MoriTanaka(), :C)
     end"""

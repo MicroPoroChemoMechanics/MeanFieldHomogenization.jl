@@ -132,7 +132,7 @@ admits_dimension(incl::AbstractInclusion, d::Integer) = dimension(incl) == d
     ArgumentError(
         "an inclusion of type $(nameof(typeof(incl))), of dimension $(dimension(incl)), cannot be a " *
             "phase of a cell whose properties are tensors of dimension $(TensND.dimension(P₀)). In a two-dimensional cell the phases are " *
-            "`Ellipsoid(r; dim = 2)`, `Ellipsoid(a, b; angle)`, `LayeredCylinder`, " *
+            "`Circle(r)`, `Ellipsoid(a, b; angle)`, `LayeredCylinder`, " *
             "`ConformalHole` or `RibbonCrack(b; angle)`, and every property a tensor of the " *
             "plane (`plane_strain_stiffness`, `plane_stress_stiffness`); in a " *
             "three-dimensional cell every property is a tensor of dimension 3"

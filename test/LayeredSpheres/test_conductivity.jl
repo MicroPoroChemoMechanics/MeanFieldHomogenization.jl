@@ -13,7 +13,7 @@ using LinearAlgebra
         K₁ = TensISO{3}(k₁)
         s = LayeredSphere((1.0,), (K₁,))
         A_layered = gradient_gradient_concentration(s, K₀; layer = 1)
-        A_ell = gradient_gradient_concentration(Ellipsoid(1.0), K₁, K₀)
+        A_ell = gradient_gradient_concentration(Sphere(), K₁, K₀)
         @test A_layered[1, 1] ≈ A_ell[1, 1] rtol = 1.0e-12
         @test A_layered[1, 1] ≈ 3 * k₀ / (2 * k₀ + k₁) rtol = 1.0e-12
     end
@@ -55,7 +55,7 @@ end
     # (here the shell conductivity k_shell = 50).
     f_inc = 0.2 * 1.01^3
     rve = RVE()
-    add_phase!(rve, :CEMENT, Ellipsoid(1.0), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
+    add_phase!(rve, :CEMENT, Sphere(), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
     add_phase!(rve, :AGG, s, Dict(:K => TensISO{3}(1.0)); fraction = f_inc)
     D_eff = tr(Array(homogenize(rve, MoriTanaka(), :K))) / 3
     @test D_eff ≈ 0.9979 rtol = 1.0e-3
@@ -75,7 +75,7 @@ end
             interfaces = (SurfaceConductiveInterface(α),)
         )
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:D => Diso(1.0)); fraction = :rest)
+        add_phase!(r, :M, Sphere(), Dict(:D => Diso(1.0)); fraction = :rest)
         add_phase!(r, :AGG, agg, Dict(:D => Diso(1.0)); fraction = f)
         return tr(Array(homogenize(r, MoriTanaka(), :D))) / 3
     end
@@ -95,7 +95,7 @@ end
         interfaces = (SurfaceConductiveInterface(2.0), PerfectInterface())
     )
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:D => Diso(1.0)); fraction = :rest)
+    add_phase!(r, :M, Sphere(), Dict(:D => Diso(1.0)); fraction = :rest)
     add_phase!(r, :AGG, s, Dict(:D => Diso(1.0)); fraction = 0.3)
     @test tr(Array(homogenize(r, MoriTanaka(), :D))) / 3 ≈ 1.4458111702 rtol = 1.0e-8
 end
@@ -149,6 +149,6 @@ end
     K₁ = TensISO{3}(5.0)
     s = LayeredSphere((1.0,), (K₁,))
     N_sphere = property_contribution(s, K₀)
-    N_ell = property_contribution(Ellipsoid(1.0), K₁, K₀)
+    N_ell = property_contribution(Sphere(), K₁, K₀)
     @test N_sphere[1, 1] ≈ N_ell[1, 1] rtol = 1.0e-10
 end

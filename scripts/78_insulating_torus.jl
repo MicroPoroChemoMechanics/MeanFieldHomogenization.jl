@@ -151,7 +151,7 @@ end
 
 oblate(λ) = Ellipsoid(1.0, 1.0, 3π * λ^2 / (2 * (1 + λ)^3))
 prolate(λ) = Ellipsoid(1.0, 1.0, 3π / (2λ))
-sphere = first(components(Ellipsoid(1.0)))            ## 3/2
+sphere = first(components(Sphere()))            ## 3/2
 
 Ao, Ap = components.(oblate.(λs)), components.(prolate.(λs))
 across = plot(
@@ -206,7 +206,7 @@ maximum(abs.(mean_component.(Ap) ./ mean_component.(A) .- 1))
 
 function porous(λ, c)
     rve = RVE()
-    add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:K => K₀); fraction = :rest)
+    add_phase!(rve, :matrix, Sphere(), Dict(:K => K₀); fraction = :rest)
     add_phase!(rve, :pores, torus(λ), Dict(:K => void); fraction = c, symmetrize = IsoSymmetrize())
     return rve
 end
@@ -259,7 +259,7 @@ end
 # axes along ``\underline{e}_3`` the conductivity is transversely isotropic,
 
 aligned = RVE()
-add_phase!(aligned, :matrix, Ellipsoid(1.0), Dict(:K => K₀); fraction = :rest)
+add_phase!(aligned, :matrix, Sphere(), Dict(:K => K₀); fraction = :rest)
 add_phase!(aligned, :pores, torus(0.5), Dict(:K => void); fraction = 0.3)
 diag(canonical_components(homogenize(aligned, MoriTanaka(), :K)))
 

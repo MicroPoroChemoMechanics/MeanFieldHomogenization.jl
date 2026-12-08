@@ -195,7 +195,7 @@ Construction is two-step, mirroring `RVE` and `Laminate`:
 ```julia
 asm = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 3.0))
 add_matrix!(asm, Dict(:C => C_m))
-add_particle!(asm, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.3), Dict(:C => C_i))
+add_particle!(asm, :p1, (0.0, 0.0, 0.0), Sphere(0.3), Dict(:C => C_i))
 homogenize(asm, ClusterModel(), :C)
 ```
 

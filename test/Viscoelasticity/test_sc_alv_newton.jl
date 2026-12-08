@@ -167,8 +167,8 @@ end
     m = maxwell_iso(10.0, 6.0, 0.8, 2.5)
     for (ε, f) in ((0.1, 0.0), (0.3, 0.3))
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => m); fraction = :rest)
-        f > 0 && add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => heaviside_law(TensISO{3}(0.03, 0.02))); fraction = f)
+        add_phase!(r, :M, Sphere(), Dict(:C => m); fraction = :rest)
+        f > 0 && add_phase!(r, :I, Sphere(), Dict(:C => heaviside_law(TensISO{3}(0.03, 0.02))); fraction = f)
         add_phase!(r, :F, PennyCrack(1.0), Dict(:C => m); density = ε, symmetrize = :iso)
         picard = Matrix(homogenize_alv(r, SelfConsistent(reltol = 1.0e-12, maxiters = 2000), :C; times))
         @test _sc_newton(r, :C; times) ≈ picard rtol = 1.0e-8
@@ -186,10 +186,10 @@ end
     times = [0.0, 1.0]
     for ε in (0.0, 0.3)
         el, al = RVE(), RVE()
-        add_phase!(el, :M, Ellipsoid(1.0), Dict(:C => Cm); fraction = :rest)
-        add_phase!(el, :I, Ellipsoid(1.0), Dict(:C => Ci); fraction = 0.6)
-        add_phase!(al, :M, Ellipsoid(1.0), Dict(:C => heaviside_law(Cm)); fraction = :rest)
-        add_phase!(al, :I, Ellipsoid(1.0), Dict(:C => heaviside_law(Ci)); fraction = 0.6)
+        add_phase!(el, :M, Sphere(), Dict(:C => Cm); fraction = :rest)
+        add_phase!(el, :I, Sphere(), Dict(:C => Ci); fraction = 0.6)
+        add_phase!(al, :M, Sphere(), Dict(:C => heaviside_law(Cm)); fraction = :rest)
+        add_phase!(al, :I, Sphere(), Dict(:C => heaviside_law(Ci)); fraction = 0.6)
         if ε > 0
             add_phase!(el, :F, PennyCrack(1.0), Dict(:C => Cm); density = ε, symmetrize = :iso)
             add_phase!(al, :F, PennyCrack(1.0), Dict(:C => heaviside_law(Cm)); density = ε, symmetrize = :iso)
@@ -200,8 +200,8 @@ end
         @test N[7:12, 7:12] ≈ E rtol = 1.0e-8
     end
     al = RVE()
-    add_phase!(al, :M, Ellipsoid(1.0), Dict(:C => heaviside_law(Cm)); fraction = :rest)
-    add_phase!(al, :I, Ellipsoid(1.0), Dict(:C => heaviside_law(Ci)); fraction = 0.6)
+    add_phase!(al, :M, Sphere(), Dict(:C => heaviside_law(Cm)); fraction = :rest)
+    add_phase!(al, :I, Sphere(), Dict(:C => heaviside_law(Ci)); fraction = 0.6)
     @test_throws "negative instantaneous modulus" _sc_newton(al, :C; times, init = :matrix)
     @test_throws "init must be :picard or :matrix" _sc_newton(al, :C; times, init = :elastic)
 end
@@ -217,8 +217,8 @@ end
     grain = LayeredSphere((0.6, 1.0), (iso_stiffness(50.0, 20.0), iso_stiffness(3.0, 1.5)))
     for f in (0.3, 0.7), layered in (false, true)
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => mat); fraction = :rest)
-        add_phase!(r, :I, layered ? grain : Ellipsoid(1.0), Dict(:C => inc); fraction = f)
+        add_phase!(r, :M, Sphere(), Dict(:C => mat); fraction = :rest)
+        add_phase!(r, :I, layered ? grain : Sphere(), Dict(:C => inc); fraction = f)
         P = Matrix(homogenize_alv(r, picard, :C; times))
         @test Matrix(homogenize_alv(r, newton, :C; times)) ≈ P rtol = 1.0e-10
     end
@@ -227,16 +227,16 @@ end
     coated = LayeredSphere((0.7, 1.0), (TensISO{3}(20.0), TensISO{3}(1.0)))
     for f in (0.3, 0.8), layered in (false, true)
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:K => K0); fraction = :rest)
-        add_phase!(r, :I, layered ? coated : Ellipsoid(1.0), Dict(:K => K1); fraction = f)
+        add_phase!(r, :M, Sphere(), Dict(:K => K0); fraction = :rest)
+        add_phase!(r, :I, layered ? coated : Sphere(), Dict(:K => K1); fraction = f)
         P = Matrix(homogenize_alv(r, picard, :K; times))
         @test Matrix(homogenize_alv(r, newton, :K; times)) ≈ P rtol = 1.0e-10
     end
     # The Newton keywords: its iteration cap per row, its tolerances; the Picard ones
     # are refused by name.
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => mat); fraction = :rest)
-    add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => inc); fraction = 0.3)
+    add_phase!(r, :M, Sphere(), Dict(:C => mat); fraction = :rest)
+    add_phase!(r, :I, Sphere(), Dict(:C => inc); fraction = 0.3)
     @test_logs (:warn, r"row 1 not converged in 1 iterations") match_mode = :any homogenize_alv(
         r, SelfConsistent(algorithm = NewtonDefault(), maxiters = 1, reltol = 0.0, abstol = 0.0), :C; times
     )
@@ -259,8 +259,8 @@ end
     bruggeman = (b + sqrt(b^2 + 8k₁ * k₂)) / 4
     times = [0.0, 1.0, 3.0]
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:K => heaviside_law(TensISO{3}(k₁))); fraction = :rest)
-    add_phase!(r, :I, Ellipsoid(1.0), Dict(:K => heaviside_law(TensISO{3}(k₂))); fraction = f)
+    add_phase!(r, :M, Sphere(), Dict(:K => heaviside_law(TensISO{3}(k₁))); fraction = :rest)
+    add_phase!(r, :I, Sphere(), Dict(:K => heaviside_law(TensISO{3}(k₂))); fraction = f)
     λ = iso_order2_params_from_blocks(_sc_newton(r, :K; times, reltol = 1.0e-13))
     @test all(λ[i, i] ≈ bruggeman for i in eachindex(times))
     @test all(abs(λ[i, j]) ≤ 1.0e-10 * bruggeman for i in eachindex(times) for j in 1:(i - 1))
@@ -276,8 +276,8 @@ end
         law(a, b) = prop === :C ? ViscoLaw((t, tp) -> k * TensISO{3}(a * (2 + exp(-(t - tp))), b)) :
             ViscoLaw((t, tp) -> TensISO{3}(k * a * (2 + exp(-(t - tp)))))
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(prop => law(3.0, 2.0)); fraction = :rest)
-        add_phase!(r, :I, Ellipsoid(1.0), Dict(prop => law(30.0, 20.0)); fraction = 0.45)
+        add_phase!(r, :M, Sphere(), Dict(prop => law(3.0, 2.0)); fraction = :rest)
+        add_phase!(r, :I, Sphere(), Dict(prop => law(30.0, 20.0)); fraction = 0.45)
         return r
     end
     for prop in (:C, :K)

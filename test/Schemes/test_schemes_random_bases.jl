@@ -66,7 +66,7 @@ function _srb_rve(c, prop, medium)
     tens(m) = elastic ? TensND.components(TensND.from_mandel(_srb_mat(m))) : _srb_mat(m)
     rve = RVE()
     add_phase!(
-        rve, :M, Ellipsoid(1.0), Dict(prop => medium(tens(elastic ? c["C_m_km"] : c["K_m"])));
+        rve, :M, Sphere(), Dict(prop => medium(tens(elastic ? c["C_m_km"] : c["K_m"])));
         fraction = :rest
     )
     for i in c["inclusions"]

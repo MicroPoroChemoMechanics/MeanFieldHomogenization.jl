@@ -24,9 +24,9 @@ end
 
 function _composite_rve(; f = 0.2)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => CS_MAT); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => CS_MAT); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 90.0, 2 * 60.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(3 * 90.0, 2 * 60.0));
         fraction = f
     )
     return rve
@@ -37,7 +37,7 @@ end
 # components to an FE code.
 function _tilted_rve(; d = 0.08)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => CS_MAT); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => CS_MAT); fraction = :rest)
     add_phase!(
         rve, :F, PennyCrack(1.0; euler_angles = (π / 4, 0.0)), Dict(:C => CS_MAT);
         density = d

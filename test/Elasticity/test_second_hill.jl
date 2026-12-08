@@ -17,13 +17,13 @@ _sh_sphere_Q(k, μ) = (12k * μ / (3k + 4μ), 2μ * (9k + 8μ) / (5 * (3k + 4μ)
 
 @testset "second_hill_tensor — sphere in an isotropic matrix" begin
     k, μ = 10.0, 4.0
-    Q = @inferred second_hill_tensor(Ellipsoid(1.0), TensISO{3}(3k, 2μ))
+    Q = @inferred second_hill_tensor(Sphere(), TensISO{3}(3k, 2μ))
     @test Q isa TensISO
     @test collect(TensND.coefficients(Q)) ≈ collect(_sh_sphere_Q(k, μ)) rtol = 1.0e-13
 
     # The derivative with respect to the shear modulus, against the derivative
     # of the closed form.
-    dQ = ForwardDiff.derivative(μ -> collect(TensND.coefficients(second_hill_tensor(Ellipsoid(1.0), TensISO{3}(3k, 2μ)))), μ)
+    dQ = ForwardDiff.derivative(μ -> collect(TensND.coefficients(second_hill_tensor(Sphere(), TensISO{3}(3k, 2μ)))), μ)
     dQ_ref = [36k^2 / (3k + 4μ)^2, 2 * (27k^2 + 48k * μ + 32μ^2) / (5 * (3k + 4μ)^2)]
     @test dQ ≈ dQ_ref rtol = 1.0e-12
 end
@@ -39,7 +39,7 @@ end
     s1212 = (3 - 4ν) / (8 * (1 - ν))
     S_M = [s1111 s1122 0; s1122 s1111 0; 0 0 2s1212]
     C_M = TensND.mandel(C, CanonicalBasis{2, Float64}())
-    Q = second_hill_tensor(Ellipsoid(1.0; dim = 2), C)
+    Q = second_hill_tensor(Circle(), C)
     @test TensND.mandel(Q, CanonicalBasis{2, Float64}()) ≈ C_M * (I - S_M) rtol = 1.0e-12
 end
 
@@ -61,10 +61,10 @@ end
 
 @testset "second_hill_tensor — order 2" begin
     k = 5.0
-    Q = @inferred second_hill_tensor(Ellipsoid(1.0), TensISO{3}(k))
+    Q = @inferred second_hill_tensor(Sphere(), TensISO{3}(k))
     @test Q isa TensISO
     @test Array(canonical_components(Q)) ≈ (2k / 3) * I(3) rtol = 1.0e-13
-    Q2 = second_hill_tensor(Ellipsoid(1.0; dim = 2), TensISO{2}(k))
+    Q2 = second_hill_tensor(Circle(), TensISO{2}(k))
     @test Array(canonical_components(Q2)) ≈ (k / 2) * I(2) rtol = 1.0e-13
 
     # An anisotropic conductor in a random basis: the product on the canonical

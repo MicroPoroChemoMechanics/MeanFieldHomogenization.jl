@@ -43,9 +43,9 @@ _cmp(a, b; atol = ATOL_NLS, rtol = RTOL_NLS) =
 
 @testset "SelfConsistent — NonlinearSolve algorithms agree with built-ins" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     C_anderson = homogenize(rve, SelfConsistent())
@@ -61,9 +61,9 @@ end
 @testset "AsymmetricSelfConsistent — NonlinearSolve, stiffness branch" begin
     # Matrix-soft / inclusion-stiff selects the stiffness-form iteration.
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     A_anderson = homogenize(rve, AsymmetricSelfConsistent())
@@ -75,9 +75,9 @@ end
     # Matrix-stiff / inclusion-soft (porous-like) selects the
     # compliance-form iteration.
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(90.0, 30.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(90.0, 30.0)); fraction = :rest)
     add_phase!(
-        rve, :V, Ellipsoid(1.0), Dict(:C => TensISO{3}(0.01, 0.005));
+        rve, :V, Sphere(), Dict(:C => TensISO{3}(0.01, 0.005));
         fraction = 0.2
     )
     A_anderson = homogenize(rve, AsymmetricSelfConsistent())
@@ -87,8 +87,8 @@ end
 
 @testset "SelfConsistent — NonlinearSolve, conductivity" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(5.0)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(20.0)); fraction = 0.25)
+    add_phase!(rve, :M, Sphere(), Dict(:K => TensISO{3}(5.0)); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:K => TensISO{3}(20.0)); fraction = 0.25)
     K_anderson = homogenize(rve, SelfConsistent(), :K)
     K_tr = homogenize(rve, SelfConsistent(; algorithm = TrustRegion()), :K)
     @test _cmp(K_tr, K_anderson)
@@ -96,9 +96,9 @@ end
 
 @testset "SelfConsistent — AutoNonlinear resolves to the SciML backend" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     C_tr = homogenize(rve, SelfConsistent(; algorithm = TrustRegion()))
@@ -117,9 +117,9 @@ end
 
 @testset "SelfConsistent — ForwardDiff through NonlinearSolve (IFT lift)" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     idxC = C -> canonical_components(C)[1, 1, 1, 1]
@@ -139,8 +139,8 @@ end
     # cross terms the primal Jacobian of the lift does not give on its own.
     function c1111(k_I, scheme)
         r = RVE(; T = typeof(k_I))
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
-        add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(k_I, 20.0)); fraction = 0.3)
+        add_phase!(r, :M, Sphere(), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
+        add_phase!(r, :I, Sphere(), Dict(:C => iso_stiffness(k_I, 20.0)); fraction = 0.3)
         return idxC(homogenize(r, scheme, :C))
     end
     d2(scheme) = ForwardDiff.derivative(k -> ForwardDiff.derivative(k′ -> c1111(k′, scheme), k), 20.0)

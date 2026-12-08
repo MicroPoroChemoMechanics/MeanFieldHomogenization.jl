@@ -218,7 +218,7 @@ report("f sigma^p : A_f == -p 1 - pi^g_o B_pi     (8)", Σ_pre - (-p * 𝟏 - π
 @syms κ::positive μ::positive φ::positive
 
 C_ac = TensISO{3}(3κ, 2μ)
-sphere = Ellipsoid(1.0)
+sphere = Sphere()
 𝕀 = TensND.tens_Id4(Val(3), Val(Sym))
 
 A_par = gradient_gradient_concentration(sphere, Cpar, C_ac)                 # (I + P:(C^par - C^ac))^-1
@@ -375,9 +375,9 @@ const TINY = TensISO{3}(3.0e-12, 2.0e-12)
 # running estimate a `TensISO` from the first iterate to the last.
 function sc_numeric(Πv, φv)
     rve = RVE()
-    add_phase!(rve, :MACROPORE, Ellipsoid(1.0), Dict(:C => TINY); fraction = :rest, symmetrize = :iso)
+    add_phase!(rve, :MACROPORE, Sphere(), Dict(:C => TINY); fraction = :rest, symmetrize = :iso)
     add_phase!(
-        rve, :PARTICLE, Ellipsoid(1.0), Dict(:C => Cpar_sym_num(Πv));
+        rve, :PARTICLE, Sphere(), Dict(:C => Cpar_sym_num(Πv));
         fraction = 1 - φv, symmetrize = :iso
     )
     C = homogenize(
@@ -393,7 +393,7 @@ end
 # the package exposes no Levin post-processing.
 function g_numeric(Cpar_n, C_n, φv)
     Bπ_n = TensTI{2}(1 - F_NUM, 1.0, (0.0, 0.0, 1.0))
-    A = gradient_gradient_concentration(Ellipsoid(1.0), Cpar_n, C_n)
+    A = gradient_gradient_concentration(Sphere(), Cpar_n, C_n)
     return (1 - φv) * TensND.coefficients(isotropify(Bπ_n ⊡ A))[1]
 end
 
