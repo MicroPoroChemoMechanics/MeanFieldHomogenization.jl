@@ -58,6 +58,8 @@ end
     lit = _mel_lit()
     semi = Tuple(lit["quantities"]["semi_axes"]["value"])
     d = _MEL._mem_ellipsoid_data(semi, 2.0, 7, true)
+    # the Lamé functions are stored in the number type of the chart
+    @test isconcretetype(eltype(d.lame))
     i₁, i₇ = _MEL._mem_index(1, -1), _MEL._mem_index(7, -7)   # the first harmonic of the degrees 1 and 7
     for row in lit["tables"]["translation"]
         R = [0.0, 0.0, row["alpha_over_a1"] * semi[1]]

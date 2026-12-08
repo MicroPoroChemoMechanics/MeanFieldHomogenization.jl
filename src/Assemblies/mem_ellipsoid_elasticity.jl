@@ -38,7 +38,7 @@
 # of the functions of the second kind.
 struct _MemEllipsoidShape
     g::_MemEllipsoidGeometry
-    lame::Vector{TensND.LameFunction}
+    lame::Vector{TensND.LameFunction{Float64}}
     nodes::Tuple{Vector{Float64}, Vector{Float64}}
 end
 

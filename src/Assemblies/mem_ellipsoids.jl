@@ -56,7 +56,7 @@ end
 
 struct _MemEllipsoid{C, R}
     g::_MemEllipsoidGeometry
-    lame::Vector{TensND.LameFunction}   # by unknown index
+    lame::Vector{TensND.LameFunction{Float64}}   # by unknown index
     scales::Vector{R}
     Z::Matrix{C}
     Π::Matrix{C}
@@ -110,7 +110,7 @@ function _mem_ellipsoid_data(semi, k̃, nmax::Int, far::Bool, interface = Layere
     # the interface parameter may carry a derivative of its own
     T = promote_type(typeof(k̃), typeof(k₁), eltype(interface))
     C = Complex{T}
-    lame = Vector{TensND.LameFunction}(undef, nb)
+    lame = Vector{TensND.LameFunction{Float64}}(undef, nb)
     E₀ = zeros(nb)
     Z = zeros(C, nb, nb)
     dE, F₀, dF = zeros(nb), zeros(nb), zeros(nb)
