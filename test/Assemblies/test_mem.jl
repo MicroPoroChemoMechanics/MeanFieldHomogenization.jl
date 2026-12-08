@@ -4,6 +4,7 @@ using TensND
 using LinearAlgebra
 using ForwardDiff
 using JSON
+isdefined(@__MODULE__, :rotate4) || include(joinpath(@__DIR__, "..", "common.jl"))
 
 # Published values: data/literature/kushch2013.json and kushch2014.json.
 _mem_literature(key) = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", key * ".json"))
@@ -13,6 +14,11 @@ _mem_literature(key) = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), 
 # =============================================================================
 
 const _MEM_K0 = TensISO{3}(1.0)
+_mem_K(asm, nmax) = canonical_components(homogenize(asm, MultipoleExpansion(; nmax), :K))
+# One tag for the derivatives of the expansion with respect to the geometry:
+# each closure handed to `ForwardDiff.derivative` would compile it again for a
+# tag of its own.
+const _MEM_TAG = typeof(ForwardDiff.Tag(_mem_K, Float64))
 
 # Simple cubic block of n³ equal spheres of total fraction c inside the ball of
 # the same fraction (the finite-cluster model of kushch2013, appendix A.1).
@@ -184,26 +190,41 @@ end
     @test ForwardDiff.derivative(periodic, 10.0) ≈ ForwardDiff.derivative(maxwell, 10.0) rtol = 1.0e-11
     @test ForwardDiff.derivative(k -> ForwardDiff.derivative(periodic, k), 10.0) ≈
         ForwardDiff.derivative(k -> ForwardDiff.derivative(maxwell, k), 10.0) rtol = 1.0e-10
-    # position and radius of one sphere of a pair, against a centered difference
-    function pair(z, r)
-        a = ParticleAssembly(; boundary = MixedBC(3.0))
-        add_matrix!(a, M)
-        add_particle!(a, :a, [0.0, 0.0, z], Sphere(r), Dict(:K => TensISO{3}(12.0)))
-        add_particle!(a, :b, [0.0, 0.3, -0.9], Sphere(0.7), Dict(:K => TensISO{3}(0.1)))
-        return canonical_components(homogenize(a, MultipoleExpansion(; nmax = 4), :K))[3, 3]
+    # position and radius of one sphere of a pair. Every number carries the
+    # dual of one tag; `s(:q)` stretches the length q, `s(:tz…) - 1` shifts a
+    # center along e₃ and `s(:θ) - 1` turns every center about e₁. K is
+    # unchanged when every length is multiplied by λ (the radius of the ball
+    # included), so that the derivative along one length balances the
+    # derivative along all the others; a common translation leaves K unchanged;
+    # the spheres and the matrix being isotropic, a rotation Q of the centers
+    # turns K into Q K Qᵀ.
+    function pair(s)
+        a = ParticleAssembly(; boundary = MixedBC(3.0 * s(:L)))
+        add_matrix!(a, Dict(:K => TensISO{3}(s(:k₀))))
+        θ = s(:θ) - 1
+        turned(y, z) = [zero(θ), cos(θ) * y - sin(θ) * z, sin(θ) * y + cos(θ) * z]
+        add_particle!(a, :a, turned(0.0, 0.9 * s(:za) + s(:tza) - 1), Sphere(0.8 * s(:ra)), Dict(:K => TensISO{3}(12.0 * s(:k₀))))
+        add_particle!(a, :b, turned(0.3 * s(:yb), -0.9 * s(:zb) + s(:tzb) - 1), Sphere(0.7 * s(:rb)), Dict(:K => TensISO{3}(0.1 * s(:k₀))))
+        return _mem_K(a, 4)
     end
-    h = 1.0e-5
-    @test ForwardDiff.derivative(z -> pair(z, 0.8), 0.9) ≈ (pair(0.9 + h, 0.8) - pair(0.9 - h, 0.8)) / 2h rtol = 1.0e-7
-    @test ForwardDiff.derivative(r -> pair(0.9, r), 0.8) ≈ (pair(0.9, 0.8 + h) - pair(0.9, 0.8 - h)) / 2h rtol = 1.0e-7
-    # the position of a sphere of a periodic cell, through the lattice sums
-    function cell(x)
-        a = ParticleAssembly(; boundary = PeriodicBox(1.0))
-        add_matrix!(a, M)
-        add_particle!(a, :a, [0.0, 0.0, 0.0], Sphere(0.25), Dict(:K => TensISO{3}(12.0)))
-        add_particle!(a, :b, [x, 0.45, 0.5], Sphere(0.2), Dict(:K => TensISO{3}(0.1)))
-        return canonical_components(homogenize(a, MultipoleExpansion(; nmax = 3), :K))[1, 1]
+    @test euler_residual(pair, _MEM_TAG, (:za,), (:ra, :rb, :yb, :zb, :L)) ≤ 1.0e-13
+    @test euler_residual(pair, _MEM_TAG, (:ra,), (:za, :rb, :yb, :zb, :L)) ≤ 1.0e-13
+    @test translation_residual(pair, _MEM_TAG, :tza, :tzb) ≤ 1.0e-14
+    W = [0 0 0; 0 0 -1; 0 1 0]
+    K = ForwardDiff.value.(pair(DualSeeds{_MEM_TAG}()))
+    @test ForwardDiff.partials.(pair(DualSeeds{_MEM_TAG}(:θ)), 1) ≈ W * K - K * W rtol = 1.0e-13
+    # the position of a sphere of a periodic cell, through the lattice sums: K
+    # is unchanged when the lengths, the period included, are multiplied by λ,
+    # and when both spheres are shifted along e₁
+    function cell(s)
+        a = ParticleAssembly(; boundary = PeriodicBox(s(:L)))
+        add_matrix!(a, Dict(:K => TensISO{3}(s(:k₀))))
+        add_particle!(a, :a, [s(:txa) - 1, 0.0, 0.0], Sphere(0.25 * s(:ra)), Dict(:K => TensISO{3}(12.0 * s(:k₀))))
+        add_particle!(a, :b, [0.4 * s(:xb) + s(:txb) - 1, 0.45 * s(:yb), 0.5 * s(:zb)], Sphere(0.2 * s(:rb)), Dict(:K => TensISO{3}(0.1 * s(:k₀))))
+        return _mem_K(a, 3)
     end
-    @test ForwardDiff.derivative(cell, 0.4) ≈ (cell(0.4 + h) - cell(0.4 - h)) / 2h rtol = 1.0e-6
+    @test euler_residual(cell, _MEM_TAG, (:xb,), (:ra, :rb, :yb, :zb, :L)) ≤ 1.0e-13
+    @test translation_residual(cell, _MEM_TAG, :txa, :txb) ≤ 1.0e-14
 end
 
 @testset "MEM — refusals" begin
@@ -321,16 +342,25 @@ end
 end
 
 @testset "conduction: the derivative along the center of a particle" begin
+    # the abscissa of :p2 set by `set_param`, stretched by `s(:x2)` and shifted
+    # by `s(:t2) - 1`; K is unchanged when every length is multiplied by λ and
+    # when both spheres are shifted along e₁
+    function k(s)
+        base = ParticleAssembly(; boundary = MixedBC(3.0 * s(:L)))
+        add_matrix!(base, Dict(:K => TensISO{3}(s(:k₀))))
+        add_particle!(base, :p1, [-0.6 * s(:x1) + s(:t1) - 1, 0.0, 0.0], Sphere(0.4 * s(:r1)), Dict(:K => TensISO{3}(12.0 * s(:k₀))))
+        add_particle!(base, :p2, [0.0, 0.1 * s(:y2), 0.0], Sphere(0.4 * s(:r2)), Dict(:K => TensISO{3}(0.1 * s(:k₀))))
+        moved = set_param(base, center_param(:p2, 1), 0.6 * s(:x2) + s(:t2) - 1)
+        return TensND.canonical_components(homogenize(moved, MultipoleExpansion(; nmax = 2), :K))
+    end
+    dk = ForwardDiff.partials.(k(DualSeeds{_MEM_TAG}(:x2)), 1)
+    @test all(isfinite, dk) && maximum(abs, dk) > 0
+    @test euler_residual(k, _MEM_TAG, (:x2,), (:x1, :y2, :r1, :r2, :L)) ≤ 1.0e-13
+    @test translation_residual(k, _MEM_TAG, :t1, :t2) ≤ 1.0e-14
+    # The center keeps one element type.
     base = ParticleAssembly(; boundary = MixedBC(3.0))
     add_matrix!(base, Dict(:K => _MEM_K0))
-    add_particle!(base, :p1, [-0.6, 0.0, 0.0], Sphere(0.4), Dict(:K => TensISO{3}(12.0)))
     add_particle!(base, :p2, [0.6, 0.1, 0.0], Sphere(0.4), Dict(:K => TensISO{3}(0.1)))
-    k(x) = TensND.canonical_components(homogenize(set_param(base, center_param(:p2, 1), x), MultipoleExpansion(; nmax = 2), :K))
-    x₀, h = 0.6, 1.0e-5
-    dk = ForwardDiff.derivative(k, x₀)
-    @test all(isfinite, dk) && maximum(abs, dk) > 0
-    @test dk ≈ (k(x₀ + h) - k(x₀ - h)) / 2h rtol = 1.0e-6 atol = 1.0e-10
-    # The center keeps one element type.
-    moved = set_param(base, center_param(:p2, 1), ForwardDiff.Dual(x₀, 1.0))
+    moved = set_param(base, center_param(:p2, 1), ForwardDiff.Dual(0.6, 1.0))
     @test eltype(particle_center(moved, :p2)) <: ForwardDiff.Dual
 end
