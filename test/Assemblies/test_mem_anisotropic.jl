@@ -126,15 +126,14 @@ end
     end
     @test _man_derivative(kr, 0.0) ≈ (kr(h) - kr(-h)) / 2h rtol = 1.0e-6
     # with respect to the anisotropy of the matrix, which sets the shapes of
-    # the particles once mapped: a sphere in a transversely isotropic matrix,
-    # an anisotropic ellipsoid in an orthotropic one, against the centered
-    # difference of Mori-Tanaka (whose Hill tensors of an anisotropic matrix,
-    # quadratures, are costly to compile under dual numbers), and a periodic
-    # cell against that of the expansion
+    # the particles once mapped: a sphere in a transversely isotropic matrix and
+    # an anisotropic ellipsoid in an orthotropic one, each against Mori-Tanaka
+    # differentiated itself, and a periodic cell against a centered difference
+    # of the expansion
     in_ti(scheme, κ) = _man_K(_man_one(TensTI{2}(1.0, κ, (0.0, 0.0, 1.0)), Sphere(), TensISO{3}(10.0), Sphere(2.0)), scheme)
-    @test _man_derivative(κ -> in_ti(MultipoleExpansion(; nmax = 2), κ), 4.0) ≈ (in_ti(MoriTanaka(), 4.0 + h) - in_ti(MoriTanaka(), 4.0 - h)) / 2h rtol = 1.0e-7
+    @test _man_derivative(κ -> in_ti(MultipoleExpansion(; nmax = 2), κ), 4.0) ≈ _man_derivative(κ -> in_ti(MoriTanaka(), κ), 4.0) rtol = 1.0e-11
     in_ortho(scheme, κ) = _man_K(_man_one(Tens(Matrix(Diagonal([1.0, κ, 3.0]))), Ellipsoid(1.5, 1.0, 0.5), P, Ellipsoid(3.0, 2.0, 1.0)), scheme)
-    @test _man_derivative(κ -> in_ortho(MultipoleExpansion(; nmax = 2), κ), 2.0) ≈ (in_ortho(MoriTanaka(), 2.0 + h) - in_ortho(MoriTanaka(), 2.0 - h)) / 2h rtol = 1.0e-7
+    @test _man_derivative(κ -> in_ortho(MultipoleExpansion(; nmax = 2), κ), 2.0) ≈ _man_derivative(κ -> in_ortho(MoriTanaka(), κ), 2.0) rtol = 1.0e-11
     cell(κ) = begin
         asm = ParticleAssembly(; boundary = PeriodicBox(2.5))
         add_matrix!(asm, Dict(:K => TensTI{2}(1.0, κ, (0.0, 0.0, 1.0))))
