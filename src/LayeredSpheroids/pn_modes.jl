@@ -323,6 +323,11 @@ CARTESIAN components while everything else lives in the chart frame.
     )
 end
 
+# Φ = φ₀ + x φ₁ + y φ₂ + z φ₃ for a mode of the potential `i`: only the mode's
+# own term survives.
+_papkovich_scalar(jφ::Jet2, i::Int, ϕ, p, q, c, ::Type{T}) where {T} =
+    i == 0 ? jφ : _coord_jets(ϕ, p, q, c, T)[i] * jφ
+
 """
     mode_fields(mode, ϕ, p, q, c, μ, ν, ::Type{T}, tables = nothing) -> (u, t)
 
@@ -336,12 +341,7 @@ into fields.
 function mode_fields(mode::PNMode, ϕ, p, q, c, μ, ν, ::Type{T}, tables = nothing) where {T}
     jφ = _mode_jet(mode, ϕ, p, q, T, tables)
     i = mode.potential
-    # Φ = φ₀ + x φ₁ + y φ₂ + z φ₃ — only this mode's own term survives.
-    Φj = if i == 0
-        jφ
-    else
-        _coord_jets(ϕ, p, q, c, T)[i] * jφ
-    end
+    Φj = _papkovich_scalar(jφ, i, ϕ, p, q, c, T)
     gΦ = _chart_grad(Φj, p, q, c)
     H = _chart_hess(Φj, p, q, c)
 
@@ -367,4 +367,26 @@ function mode_fields(mode::PNMode, ϕ, p, q, c, μ, ν, ::Type{T}, tables = noth
             fourν * (gφ[a] * e[3] + gφ[3] * e[a]) / 2, 3
     )
     return u, t
+end
+
+"""
+    mode_surface_strain(mode, ϕ, p, q, c, μ, ν, ::Type{T}, tables = nothing) -> (ε_φφ, ε_pp, ε_φp)
+
+Strain of one unit-amplitude mode in the tangent plane of the confocal surface
+through the point, in the chart frame: the components of
+``2\\mu\\,\\boldsymbol{\\varepsilon} = \\operatorname{grad}\\operatorname{grad}\\Phi -
+4(1-\\nu)\\operatorname{sym}\\operatorname{grad}\\underline{\\varphi}`` along
+``\\underline{e}_\\varphi`` and ``\\underline{e}_p``. It is what a membrane interface
+reads ([`MembraneInterface`](@ref)).
+"""
+function mode_surface_strain(mode::PNMode, ϕ, p, q, c, μ, ν, ::Type{T}, tables = nothing) where {T}
+    jφ = _mode_jet(mode, ϕ, p, q, T, tables)
+    i = mode.potential
+    H = _chart_hess(_papkovich_scalar(jφ, i, ϕ, p, q, c, T), p, q, c)
+    Ht = (H[1], H[2], H[4])
+    i == 0 && return Ht ./ (2 * μ)
+    e = _cartesian_in_chart(ϕ, p, q, T)[i]
+    gφ = _chart_grad(jφ, p, q, c)
+    sym = (gφ[1] * e[1], gφ[2] * e[2], (gφ[1] * e[2] + gφ[2] * e[1]) / 2)
+    return (Ht .- 4 * (1 - ν) .* sym) ./ (2 * μ)
 end

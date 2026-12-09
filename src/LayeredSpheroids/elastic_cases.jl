@@ -259,7 +259,7 @@ function _elastic_block(
     for (j, (gi, r, n)) in enumerate(cols)
         for (g, x) in enumerate(xg)
             u, t = _group_fields(groups[gi], r, n, ϕ₀, x, q, c, μ, ν, T, tabs[g])
-            u = _inner_side(u, t, interface)
+            u, t = _matched_fields(u, t, interface, groups[gi], r, n, ϕ₀, x, q, c, μ, ν, T)
             # (u_φ, u_p, u_q, σ_φq, σ_pq, σ_qq); the two tangential pairs get
             # the `1 - p²` weight, the normal ones do not.
             pb2 = one(T) - x^2
@@ -284,24 +284,34 @@ end
 # geometrically: the major asymmetry of the contribution tensor, zero for the
 # exact solution, is 3e-4 at 6 degrees and 6e-8 at 16 for an oblate spheroid of
 # aspect ratio 1/3.
-_default_degrees(s::LayeredSpheroid) = any(i -> i isa SpringInterface, s.interfaces) ? 16 : 6
+_default_degrees(s::LayeredSpheroid) = all(i -> i isa PerfectInterface, s.interfaces) ? 6 : 16
+
+# The largest shear modulus of the problem: the scale of its stresses under a
+# unit strain.
+_stress_scale(s::LayeredSpheroid, C₀) =
+    maximum(TensND.primal(last(TensND.k_mu(C))) for C in (C₀, s.moduli...))
+
+# The interfaces across which the displacement is continuous.
+const _Bonded = Union{PerfectInterface, MembraneInterface}
 
 # Factor by which the springs of the spheroid magnify the rounding of the
 # matching conditions: the largest compliance times the largest shear modulus
 # on either side, 1 for perfect interfaces.
-function _rounding_amplification(s::LayeredSpheroid, C₀)
-    μ = maximum(TensND.primal(last(TensND.k_mu(C))) for C in (C₀, s.moduli...))
-    return max(1, maximum(_compliance(i) for i in s.interfaces) * μ)
-end
-_compliance(::PerfectInterface) = 0
+_rounding_amplification(s::LayeredSpheroid, C₀) =
+    max(1, maximum(_compliance(i) for i in s.interfaces) * _stress_scale(s, C₀))
+_compliance(::_Bonded) = 0
 _compliance(i::SpringInterface) = TensND.primal(max(i.sn, i.st))
 
-# The displacement that the inner side of an interface sees, from the field of
-# its outer side: the same through a perfect interface, and u − 𝐒·t through a
-# spring of compliances 𝐒 = sₙ e_q⊗e_q + sₜ (𝟏 − e_q⊗e_q), whose opening is
-# [u] = 𝐒·t, t = σ·e_q being continuous. The components are (φ, p, q).
-_inner_side(u, t, ::PerfectInterface) = u
-_inner_side(u, t, s::SpringInterface) = (u[1] - s.st * t[1], u[2] - s.st * t[2], u[3] - s.sn * t[3])
+# The displacement and the traction that the inner side of an interface sees,
+# from the field (u, t) of its outer side: the same through a perfect
+# interface; u − 𝐒·t and t through a spring of compliances
+# 𝐒 = sₙ e_q⊗e_q + sₜ (𝟏 − e_q⊗e_q), whose opening is [u] = 𝐒·t, t = σ·e_q
+# being continuous; u and t + divˢ σˢ through a membrane (`elastic_membrane.jl`).
+# The components are (φ, p, q); the trailing arguments locate the mode, which
+# only a membrane needs.
+_matched_fields(u, t, ::PerfectInterface, args...) = (u, t)
+_matched_fields(u, t, s::SpringInterface, args...) =
+    ((u[1] - s.st * t[1], u[2] - s.st * t[2], u[3] - s.sn * t[3]), t)
 
 """
     _equilibrated_solve(A, b)
@@ -365,10 +375,11 @@ function _solve_elastic(
         D::Int = _default_degrees(s), ngauss::Int = 0, ϕ₀ = 0.37,
     ) where {T, N, Q}
     for ℓ in 1:N
-        layer_interface(s, ℓ) isa Union{PerfectInterface, SpringInterface} || throw(
+        layer_interface(s, ℓ) isa Union{PerfectInterface, SpringInterface, MembraneInterface} || throw(
             ArgumentError(
-                "elastic confocal spheroid: the interfaces are perfect or springs " *
-                    "(SpringInterface); got $(nameof(typeof(layer_interface(s, ℓ)))) " *
+                "elastic confocal spheroid: the interfaces are perfect, springs " *
+                    "(SpringInterface) or membranes (MembraneInterface); got " *
+                    "$(nameof(typeof(layer_interface(s, ℓ)))) " *
                     "at the interface $(ℓ)"
             )
         )
@@ -566,11 +577,11 @@ end
 
 # Average strain of the whole particle, its interfaces opened: by the
 # divergence theorem, the moment of the displacement on the side of the matrix
-# of the outer surface. Through a perfect outer interface that is the moment
+# of the outer surface. Through a bonded outer interface that is the moment
 # of the outer layer, whose inner boundaries hold the openings of the springs
 # within; through a spring, the matrix side differs, and its field is the
 # decaying modes plus the remote ones.
-_whole_strain(::PerfectInterface, r, remote, s, μN, νN, μ₀, ν₀, ::Type{T}) where {T} =
+_whole_strain(::_Bonded, r, remote, s, μN, νN, μ₀, ν₀, ::Type{T}) where {T} =
     _avg_strain(r.groups, r.amplitudes[end - 1], s.q[end], one(s.q[end]), s.c, μN, νN, T)
 function _whole_strain(::SpringInterface, r, remote, s, μN, νN, μ₀, ν₀, ::Type{T}) where {T}
     outside = vcat(r.amplitudes[end], [((gi, :regular, n), amp) for ((gi, n), amp) in remote])
@@ -579,7 +590,7 @@ end
 
 # The same, the moment `E` of the outer layer on the outer surface being known:
 # through a perfect interface it is the only integral the average needs.
-_whole_strain(::PerfectInterface, E, r, remote, s, μN, νN, μ₀, ν₀, ::Type{T}) where {T} =
+_whole_strain(::_Bonded, E, r, remote, s, μN, νN, μ₀, ν₀, ::Type{T}) where {T} =
     _shell_average(E, r.groups, r.amplitudes[end - 1], s.q[end], one(s.q[end]), s.c, μN, νN, T)
 _whole_strain(itf::SpringInterface, E, r, remote, s, μN, νN, μ₀, ν₀, ::Type{T}) where {T} =
     _whole_strain(itf, r, remote, s, μN, νN, μ₀, ν₀, T)
@@ -745,6 +756,8 @@ function spheroid_layer_strain_concentration(
     Xc = Matrix{Tp}(undef, 6, 6)
     Yl = [Matrix{Tp}(undef, 6, 6) for _ in 1:N]
     Yt = Matrix{Tp}(undef, 6, 6)
+    Ys = zeros(Tp, 6, 6)
+    V = _confocal_volume(qs[N], c)
     resids = Vector{Tp}(undef, 6)
 
     for (kk, (case, args, E)) in enumerate(loads)
@@ -759,6 +772,8 @@ function spheroid_layer_strain_concentration(
             E_out = _surface_moment(r.groups, r.amplitudes[ℓ], qs[ℓ], c, μℓ, νℓ, Tp)
             εk = _shell_average(E_out, r.groups, r.amplitudes[ℓ], qs[ℓ], q_in, c, μℓ, νℓ, Tp)
             Yl[ℓ][:, kk] .= mandel(TensND.Tens(TensND.SymmetricTensor{2, 3}((i, j) -> εk[i, j])))
+            τ = _surface_stress_moment(r.groups, r.amplitudes[ℓ], qs[ℓ], c, μℓ, νℓ, layer_interface(s, ℓ), Tp) / V
+            Ys[:, kk] .+= mandel(TensND.Tens(TensND.SymmetricTensor{2, 3}((i, j) -> τ[i, j])))
         end
         # The moment of the outer layer on the outer surface, just computed,
         # is that of the whole particle.
@@ -780,6 +795,7 @@ function spheroid_layer_strain_concentration(
     return (;
         A = from_mandel(_realify(At, Tp; amplification)),
         layers = ntuple(ℓ -> from_mandel(_realify(Yl[ℓ] * iX, Tp; scale, amplification)), Val(N)),
+        surface = from_mandel(_realify(Ys * iX, Tp; scale = scale * _stress_scale(s, C₀), amplification)),
         residuals = real.(resids),
     )
 end

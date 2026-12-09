@@ -31,10 +31,10 @@ function _eff_mu_final(rve, scheme)
 end
 
 function _build_rve_base(f::Real)
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => _build_law_M(1.0, 1.0)); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(:C => _build_law_M(1.0, 1.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => heaviside_law(_C_INC));
+        rve, :I, Sphere(), Dict(:C => heaviside_law(_C_INC));
         fraction = f
     )
     return rve
@@ -60,9 +60,9 @@ end
 @testset "ALV sensitivities — d/dμ_M via closure" begin
     function eff_mu_vs_μM(μ_M)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => _build_law_M(1.0, μ_M)); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => _build_law_M(1.0, μ_M)); fraction = :rest)
         add_phase!(
-            rve, :I, Ellipsoid(1.0), Dict(:C => heaviside_law(_C_INC));
+            rve, :I, Sphere(), Dict(:C => heaviside_law(_C_INC));
             fraction = 0.2
         )
         return _eff_mu_final(rve, MoriTanaka())
@@ -82,12 +82,12 @@ end
     # MethodError. The derivative cannot depend on the order the phases are
     # declared in, and the Voigt one is the fraction itself.
     function eff_mu(μ2, scheme; second_first = false)
-        rve = RVE(; distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => _build_law_M(1.0, 1.0)); fraction = :rest)
+        rve = RVE(; distribution_shape = Sphere())
+        add_phase!(rve, :M, Sphere(), Dict(:C => _build_law_M(1.0, 1.0)); fraction = :rest)
         I1 = (:I1, Dict(:C => heaviside_law(TensISO{3}(30.0, 8.0))))
         I2 = (:I2, Dict(:C => heaviside_law(TensISO{3}(45.0, 2 * μ2))))
         for (name, props) in (second_first ? (I2, I1) : (I1, I2))
-            add_phase!(rve, name, Ellipsoid(1.0), props; fraction = 0.1)
+            add_phase!(rve, name, Sphere(), props; fraction = 0.1)
         end
         return _eff_mu_final(rve, scheme)
     end
@@ -103,9 +103,9 @@ end
     function eff_mu_vs_fkμ(p::AbstractVector)
         f, k_M, μ_M = p
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => _build_law_M(k_M, μ_M)); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => _build_law_M(k_M, μ_M)); fraction = :rest)
         add_phase!(
-            rve, :I, Ellipsoid(1.0), Dict(:C => heaviside_law(_C_INC));
+            rve, :I, Sphere(), Dict(:C => heaviside_law(_C_INC));
             fraction = 0.2
         )
         rve_f = set_param(rve, AmountParameter(:I), f)
@@ -125,9 +125,9 @@ end
 @testset "ALV sensitivities — d/dτ_K (relaxation time inside kernel)" begin
     function eff_mu_vs_τK(τ_K)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => _build_law_M(1.0, 1.0, τ_K, 0.5)); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => _build_law_M(1.0, 1.0, τ_K, 0.5)); fraction = :rest)
         add_phase!(
-            rve, :I, Ellipsoid(1.0), Dict(:C => heaviside_law(_C_INC));
+            rve, :I, Sphere(), Dict(:C => heaviside_law(_C_INC));
             fraction = 0.2
         )
         return _eff_mu_final(rve, MoriTanaka())
@@ -170,7 +170,7 @@ end
 @testset "ALV sensitivities — d/dω geometry (aspect ratio) MT + SC" begin
     function eff_mu_vs_ω(ω, scheme; symmetrize = :none)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => _build_law_M(1.0, 1.0)); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => _build_law_M(1.0, 1.0)); fraction = :rest)
         add_phase!(
             rve, :I, Spheroid(ω), Dict(:C => heaviside_law(_C_INC));
             fraction = 0.2, symmetrize = symmetrize
@@ -221,10 +221,10 @@ const _ALV2_SCHEMES = (
 
 @testset "ALV order-2 sensitivities — d/dK_phase (every order-2 scheme)" begin
     function eff_K(k, sch)
-        rve = RVE(; distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => _law_K(1.0)); fraction = :rest)
+        rve = RVE(; distribution_shape = Sphere())
+        add_phase!(rve, :M, Sphere(), Dict(:K => _law_K(1.0)); fraction = :rest)
         add_phase!(
-            rve, :I, Ellipsoid(1.0), Dict(:K => heaviside_law(TensISO{3}(k)));
+            rve, :I, Sphere(), Dict(:K => heaviside_law(TensISO{3}(k)));
             fraction = 0.2
         )
         return homogenize_alv(rve, sch, :K; times = TIMES)[end, end]
@@ -245,8 +245,8 @@ end
 # actually performs (see `_maybe_symmetrize_alv2`).
 @testset "ALV order-2 sensitivities — d/dω geometry (every order-2 scheme)" begin
     function eff_K_ω(ω, sch)
-        rve = RVE(; distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => _law_K(1.0)); fraction = :rest)
+        rve = RVE(; distribution_shape = Sphere())
+        add_phase!(rve, :M, Sphere(), Dict(:K => _law_K(1.0)); fraction = :rest)
         add_phase!(
             rve, :I, Spheroid(ω), Dict(:K => heaviside_law(TensISO{3}(10.0)));
             fraction = 0.2, symmetrize = :iso
@@ -275,7 +275,7 @@ end
             (TensISO{3}(3x, 2 * 5.0), TensISO{3}(3 * 20.0, 2 * 8.0)) :
             (TensISO{3}(3 * 30.0, 2 * 5.0), TensISO{3}(3x, 2 * 8.0))
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => _build_law_M(1.0, 1.0)); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => _build_law_M(1.0, 1.0)); fraction = :rest)
         add_phase!(
             rve, :I, LayeredSphere((0.6, 1.0), moduli),
             Dict(:C => heaviside_law(_C_INC)); fraction = 0.2

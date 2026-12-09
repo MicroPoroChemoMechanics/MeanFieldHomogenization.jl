@@ -184,8 +184,8 @@ using MeanFieldHomogenization, TensND, Plots
 
 φ, h, T = 0.15, 1.0, 0.3
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3.0, 2.0)); fraction = :rest)
-add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => TensISO{3}(3.0, 2.0)); fraction = φ)
+add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(3.0, 2.0)); fraction = :rest)
+add_phase!(rve, :P, Sphere(), Dict(:C => TensISO{3}(3.0, 2.0)); fraction = φ)
 composite(t; a = 1e-2) = FrictionalComposite(rve, DruckerPrager(; h, friction = T, dilatancy = t);
     heterogeneities = Pores(), regularization = a)
 nothing #hide
@@ -261,8 +261,8 @@ t_hom(φ, t) = t * sqrt((1 + 1.5φ) / (1 - 2φ * t^2 / 3))
 T_hom(φ, t) = T * sqrt((1 + 1.5φ) * (1 - 2φ * t^2 / 3)) / (1 - 2φ * t * T / 3)
 function friction(φ, t; offset = 0.4)
     cell = RVE()
-    add_phase!(cell, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3.0, 2.0)); fraction = :rest)
-    add_phase!(cell, :R, Ellipsoid(1.0), Dict(:C => TensISO{3}(3.0, 2.0)); fraction = φ)
+    add_phase!(cell, :M, Sphere(), Dict(:C => TensISO{3}(3.0, 2.0)); fraction = :rest)
+    add_phase!(cell, :R, Sphere(), Dict(:C => TensISO{3}(3.0, 2.0)); fraction = φ)
     D_on = t_hom(φ, t) * sqrt(1.5) * 𝟏 / 3 + shear
     T_of(a) = begin
         fc = FrictionalComposite(cell, DruckerPrager(; h, friction = T, dilatancy = t); heterogeneities = RigidInclusions(), regularization = a)

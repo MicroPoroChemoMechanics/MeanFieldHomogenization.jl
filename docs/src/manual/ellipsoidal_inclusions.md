@@ -19,7 +19,7 @@ E, ν = 210e3, 0.3
 C₀ = TensISO{3}(3*(λ+2μ/3), 2μ)
 
 # Sphere
-hill_tensor(Ellipsoid(1.0), C₀)
+hill_tensor(Sphere(), C₀)
 
 # Prolate spheroid
 hill_tensor(Ellipsoid(3.0, 1.0, 1.0), C₀)

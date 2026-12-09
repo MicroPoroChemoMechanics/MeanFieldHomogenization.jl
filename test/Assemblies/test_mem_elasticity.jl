@@ -4,6 +4,7 @@ using TensND
 using LinearAlgebra
 using ForwardDiff
 using JSON
+isdefined(@__MODULE__, :rotate4) || include(joinpath(@__DIR__, "..", "common.jl"))
 
 # =============================================================================
 #  Multipole expansion method — elasticity, finite and periodic assemblies of spheres.
@@ -14,14 +15,31 @@ _mel_mandel(C) = mandel(C, CanonicalBasis{3, Float64}())
 _mel_rel(a, b) = norm(_mel_mandel(a) - _mel_mandel(b)) / norm(_mel_mandel(b))
 
 const _MEL_C0 = _mel_C(1.0, 0.3)
+# One tag for the derivatives of the expansion: each closure handed to
+# `ForwardDiff.derivative` would compile it again for a tag of its own.
+const _MELA_TAG = typeof(ForwardDiff.Tag(_mel_rel, Float64))
 
 @testset "MEM elasticity — one sphere is Maxwell and Mori-Tanaka at any degree" begin
     for C₁ in (_mel_C(100.0, 0.2), _mel_C(0.05, 0.4), TensISO{3}(0.0, 0.0)), nmax in (2, 4)
         asm = ParticleAssembly(; boundary = MixedBC(2.0))
         add_matrix!(asm, Dict(:C => _MEL_C0))
-        add_particle!(asm, :p, (0.3, -0.2, 0.1), Ellipsoid(1.1), Dict(:C => C₁))
+        add_particle!(asm, :p, (0.3, -0.2, 0.1), Sphere(1.1), Dict(:C => C₁))
         C = homogenize(asm, MultipoleExpansion(; nmax), :C)
         @test _mel_rel(C, homogenize(asm, MoriTanaka(), :C)) < 1.0e-11
+    end
+end
+
+@testset "MEM elasticity — extended precision" begin
+    # one sphere in a ball is Mori-Tanaka to the digits of the data
+    setprecision(BigFloat, 256) do
+        C(μ, ν) = TensISO{3}(2μ * (1 + ν) / (1 - 2ν), 2μ)
+        asm = ParticleAssembly(; boundary = MixedBC(big(2)))
+        add_matrix!(asm, Dict(:C => C(big(1), big(3) / 10)))
+        add_particle!(asm, :p, big.((0.25, -0.125, 0.0)), Sphere(big(11) / 10), Dict(:C => C(big(100), big(1) / 5)))
+        m(t) = mandel(t, CanonicalBasis{3, BigFloat}())
+        a, b = m(homogenize(asm, MultipoleExpansion(; nmax = 2), :C)), m(homogenize(asm, MoriTanaka(), :C))
+        @test eltype(a) === BigFloat
+        @test norm(a - b) < 1.0e-60 * norm(b)
     end
 end
 
@@ -35,7 +53,7 @@ function _mel_cubic_cluster(n, c, C₁; a = 1.0)
     for i in 1:n, j in 1:n, k in 1:n
         add_particle!(
             asm, Symbol(:p, i, j, k), (a * (i - 1 - o), a * (j - 1 - o), a * (k - 1 - o)),
-            Ellipsoid(R), Dict(:C => C₁)
+            Sphere(R), Dict(:C => C₁)
         )
     end
     return asm
@@ -66,7 +84,7 @@ function _mel_three_spheres(centers; C = (_mel_C(20.0, 0.2), TensISO{3}(0.0, 0.0
     asm = ParticleAssembly(; boundary = MixedBC(3.0))
     add_matrix!(asm, Dict(:C => _MEL_C0))
     for i in 1:3
-        add_particle!(asm, Symbol(:p, i), centers[i], Ellipsoid(R[i]), Dict(:C => C[i]))
+        add_particle!(asm, Symbol(:p, i), centers[i], Sphere(R[i]), Dict(:C => C[i]))
     end
     return asm
 end
@@ -89,8 +107,8 @@ const _MEL_CENTERS = ([0.0, 0.0, 0.0], [1.0, 0.2, -0.1], [-0.3, 1.2, 0.4])
     asm = _mel_three_spheres(_MEL_CENTERS; C = (_mel_C(20.0, 0.2), _MEL_C0, _mel_C(0.2, 0.4)))
     ref = ParticleAssembly(; boundary = MixedBC(3.0))
     add_matrix!(ref, Dict(:C => _MEL_C0))
-    add_particle!(ref, :p1, _MEL_CENTERS[1], Ellipsoid(0.5), Dict(:C => _mel_C(20.0, 0.2)))
-    add_particle!(ref, :p3, _MEL_CENTERS[3], Ellipsoid(0.6), Dict(:C => _mel_C(0.2, 0.4)))
+    add_particle!(ref, :p1, _MEL_CENTERS[1], Sphere(0.5), Dict(:C => _mel_C(20.0, 0.2)))
+    add_particle!(ref, :p3, _MEL_CENTERS[3], Sphere(0.6), Dict(:C => _mel_C(0.2, 0.4)))
     @test _mel_rel(homogenize(asm, scheme, :C), homogenize(ref, scheme, :C)) < 1.0e-12
 end
 
@@ -115,7 +133,7 @@ end
         add_particle!(asm, :p, (0.0, 0.0, 0.0), sphere, Dict{Symbol, Any}())
         f = (0.9 / 2.0)^3
         N = property_contribution(sphere, _MEL_C0)
-        maxwell = _MEL_C0 + (f * N) ⊡ inv(one(_MEL_C0) - hill_tensor(Ellipsoid(1.0), _MEL_C0) ⊡ (f * N))
+        maxwell = _MEL_C0 + (f * N) ⊡ inv(one(_MEL_C0) - hill_tensor(Sphere(), _MEL_C0) ⊡ (f * N))
         @test _mel_rel(homogenize(asm, MultipoleExpansion(; nmax = 3), :C), maxwell) < 1.0e-10
     end
 end
@@ -160,22 +178,29 @@ end
     big = ParticleAssembly(; boundary = PeriodicBox(2.0))
     add_matrix!(big, M)
     for i in 0:1, j in 0:1, k in 0:1
-        add_particle!(big, Symbol(:p, i, j, k), (0.3 + i, -0.2 + j, 0.1 + k), Ellipsoid(R), Dict(:C => _mel_C(10.0, ν)))
+        add_particle!(big, Symbol(:p, i, j, k), (0.3 + i, -0.2 + j, 0.1 + k), Sphere(R), Dict(:C => _mel_C(10.0, ν)))
     end
     @test _mel_rel(homogenize(big, MultipoleExpansion(; nmax = 4), :C), homogenize(one_cell, MultipoleExpansion(; nmax = 4), :C)) < 1.0e-10
 end
 
 @testset "MEM elasticity — derivatives" begin
-    h = 1.0e-5
-    function pair(z, μ)
-        a = ParticleAssembly(; boundary = MixedBC(3.0))
-        add_matrix!(a, Dict(:C => _MEL_C0))
-        add_particle!(a, :a, [0.0, 0.0, z], Ellipsoid(0.8), Dict(:C => _mel_C(μ, 0.2)))
-        add_particle!(a, :b, [0.0, 0.3, -0.9], Ellipsoid(0.7), Dict(:C => _mel_C(0.1, 0.4)))
-        return mandel(homogenize(a, MultipoleExpansion(; nmax = 3), :C), CanonicalBasis{3, typeof(z * μ)}())[3, 3]
+    # a pair, every number carrying the dual of one tag: `s(:q)` stretches the
+    # quantity q (see `DualSeeds`), `s(:tz…) - 1` shifts a center along e₃. C is
+    # unchanged when every length is multiplied by λ and when both spheres are
+    # shifted, and C(λ moduli) = λC: the derivative along the position of a
+    # sphere, and along its shear modulus at a fixed Poisson ratio, each
+    # balances the derivative along the other quantities of its kind
+    function pair(s)
+        a = ParticleAssembly(; boundary = MixedBC(3.0 * s(:L)))
+        add_matrix!(a, Dict(:C => s(:c₀) * _MEL_C0))
+        add_particle!(a, :a, [0.0, 0.0, 0.9 * s(:za) + s(:tza) - 1], Sphere(0.8 * s(:ra)), Dict(:C => _mel_C(12.0 * s(:μa), 0.2)))
+        add_particle!(a, :b, [0.0, 0.3 * s(:yb), -0.9 * s(:zb) + s(:tzb) - 1], Sphere(0.7 * s(:rb)), Dict(:C => _mel_C(0.1 * s(:cb), 0.4)))
+        C = homogenize(a, MultipoleExpansion(; nmax = 3), :C)
+        return mandel(C, CanonicalBasis{3, eltype(TensND.components(C))}())
     end
-    @test ForwardDiff.derivative(z -> pair(z, 12.0), 0.9) ≈ (pair(0.9 + h, 12.0) - pair(0.9 - h, 12.0)) / 2h rtol = 1.0e-6
-    @test ForwardDiff.derivative(μ -> pair(0.9, μ), 12.0) ≈ (pair(0.9, 12.0 + h) - pair(0.9, 12.0 - h)) / 2h rtol = 1.0e-6
+    @test euler_residual(pair, _MELA_TAG, (:za,), (:ra, :rb, :yb, :zb, :L)) ≤ 1.0e-13
+    @test translation_residual(pair, _MELA_TAG, :tza, :tzb) ≤ 1.0e-14
+    @test euler_residual(pair, _MELA_TAG, (:μa,), (:c₀, :cb); degree = 1) ≤ 1.0e-13
     # periodic array: the stiffness is homogeneous of degree 1 in the moduli and
     # does not depend on the size of the cell at a fixed fraction
     function lattice(λ, a)
@@ -189,7 +214,7 @@ end
 @testset "MEM elasticity — refusals" begin
     asm = ParticleAssembly(; boundary = MixedBC(3.0))
     add_matrix!(asm, Dict(:C => _MEL_C0))
-    add_particle!(asm, :p, (0.0, 0.0, 0.0), Ellipsoid(0.5), Dict(:C => _mel_C(5.0, 0.2)))
+    add_particle!(asm, :p, (0.0, 0.0, 0.0), Sphere(0.5), Dict(:C => _mel_C(5.0, 0.2)))
     @test_throws ArgumentError concentration_tensors(asm, MultipoleExpansion(), :C)
     @test_throws ArgumentError multipole_coefficients(asm, :C)
     # the dipoles of elasticity are of degree 2
@@ -197,6 +222,6 @@ end
     # an incompressible matrix
     incompressible = ParticleAssembly(; boundary = MixedBC(3.0))
     add_matrix!(incompressible, Dict(:C => TensISO{3}(Inf, 2.0)))
-    add_particle!(incompressible, :p, (0.0, 0.0, 0.0), Ellipsoid(0.5), Dict(:C => _mel_C(5.0, 0.2)))
+    add_particle!(incompressible, :p, (0.0, 0.0, 0.0), Sphere(0.5), Dict(:C => _mel_C(5.0, 0.2)))
     @test_throws ArgumentError homogenize(incompressible, MultipoleExpansion(), :C)
 end

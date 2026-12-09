@@ -27,9 +27,8 @@
 #                                    implicit-function-theorem lift (see
 #                                    the extension source for details).
 #
-#  A future native Anderson with memory > 1 will replace the current
-#  `AndersonDefault` (currently Picard with relaxation, equivalent to
-#  Anderson with memory = 1).
+#  `AndersonDefault` is Picard with relaxation, i.e. Anderson with
+#  memory = 1; a deeper memory is on the roadmap.
 # =============================================================================
 
 # ── Public _evaluate ────────────────────────────────────────────────────────

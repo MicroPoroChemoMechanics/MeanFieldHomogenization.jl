@@ -155,8 +155,8 @@ function homogenize_shear(
     )
     times = vcat(0.0, 10 .^ range(-8, log10(t_max); length = n))
 
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => law_matrix); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(:C => law_matrix); fraction = :rest)
     if contrast === :rigid
         C_inc = 1.0e6 * TensISO{3}(3 * k_0, 2 * μ_0)
     elseif contrast === :pore
@@ -165,7 +165,7 @@ function homogenize_shear(
         throw(ArgumentError("contrast must be :rigid or :pore"))
     end
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => heaviside_law(C_inc));
+        rve, :I, Sphere(), Dict(:C => heaviside_law(C_inc));
         fraction = f, symmetrize = :iso
     )
 

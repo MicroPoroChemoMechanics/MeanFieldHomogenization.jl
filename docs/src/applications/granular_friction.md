@@ -84,7 +84,7 @@ C = iso_stiffness(k, μ)
 G_sym = LayeredSphere((a,), (iso_stiffness(1 / ϵ, 1 / ϵ),); interfaces = (SpringInterface(Kn, Kt),))
 αG, βG = coefficients(gradient_gradient_concentration(G_sym, C, C))
 aG, bG = coefficients(flux_gradient_concentration(G_sym, C, C))
-αP, βP = coefficients(gradient_gradient_concentration(Ellipsoid(1.0), iso_stiffness(0, 0), C))
+αP, βP = coefficients(gradient_gradient_concentration(Sphere(), iso_stiffness(0, 0), C))
 
 # The lowest order in ϵ of the numerator: the equation of the rigid grain.
 function rigid(e)
@@ -131,7 +131,7 @@ far below that bound when the start is ``K_n``.
 function moduli(φ, ρ)
     rve = RVE()
     add_phase!(rve, :G, grain(ρ), Dict(:C => iso_stiffness(1.0, 1.0)); fraction = 1 - φ)
-    add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => iso_stiffness(0.0, 0.0)); fraction = φ)
+    add_phase!(rve, :P, Sphere(), Dict(:C => iso_stiffness(0.0, 0.0)); fraction = φ)
     start = ForwardDiff.value(ρ)              # the scale of Kₜ, also under a Dual
     sc = SelfConsistent(init = iso_stiffness(start, start), abstol = 1.0e-16, reltol = 1.0e-13, maxiters = 2000)
     return k_mu(homogenize(rve, sc, :C))

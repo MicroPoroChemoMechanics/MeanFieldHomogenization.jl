@@ -34,9 +34,9 @@ sm_basis(rng) = TensND.RotatedBasis((2π .* rand(rng, 3))...)
 sm_moved(t, rng) = express(Tens(canonical_components(t)), sm_basis(rng))
 sm_strain(rng) = (a = randn(rng, 3, 3); sm_moved(Tens(Symmetric(a + a')), rng))
 
-function sm_two_phases(C₀, C₁, f; key = :C, shape = Ellipsoid(1.0))
+function sm_two_phases(C₀, C₁, f; key = :C, shape = Sphere())
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(key => C₀); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(key => C₀); fraction = :rest)
     add_phase!(rve, :I, shape, Dict(key => C₁); fraction = f)
     return rve
 end
@@ -202,8 +202,8 @@ end
 
     @testset "in the plane" begin
         c₀, c₁ = plane_strain_stiffness(iso_stiffness(10.0, 6.0)), plane_strain_stiffness(iso_stiffness(40.0, 20.0))
-        rve = sm_two_phases(c₀, c₁, 0.3; shape = Ellipsoid(1.0; dim = 2))
-        rve.phases[:M] = SM.Phase(Ellipsoid(1.0; dim = 2), rve.phases[:M].properties)
+        rve = sm_two_phases(c₀, c₁, 0.3; shape = Circle())
+        rve.phases[:M] = SM.Phase(Circle(), rve.phases[:M].properties)
         a = randn(rng, 2, 2)
         E = Tens(Symmetric(a + a'))
         M = second_moment(rve, MoriTanaka(), :I, E)
@@ -216,7 +216,7 @@ end
     @testset "an assembly of particles" begin
         asm = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 2.0))
         add_matrix!(asm, Dict(:C => iso_stiffness(10.0, 6.0)))
-        add_particle!(asm, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.3), Dict(:C => iso_stiffness(40.0, 20.0)))
+        add_particle!(asm, :p1, (0.0, 0.0, 0.0), Sphere(0.3), Dict(:C => iso_stiffness(40.0, 20.0)))
         E = sm_strain(rng)
         members = ((:p1, iso_stiffness(40.0, 20.0)), (asm.matrix_name, iso_stiffness(10.0, 6.0)))
         W = sum(SM._moment_fraction(asm, φ) * second_moment(asm, ClusterModel(), φ, E, C) for (φ, C) in members)

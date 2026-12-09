@@ -134,8 +134,8 @@ end
     @testset "schemes, construction and guard rails" begin
         arc = CircularArcCrack(1.0, 1.2)
         ε = 0.05
-        rve = RVE(; distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => AR_C, :K => AR_K); fraction = :rest)
+        rve = RVE(; distribution_shape = Sphere())
+        add_phase!(rve, :M, Sphere(), Dict(:C => AR_C, :K => AR_K); fraction = :rest)
         add_phase!(rve, :F, arc, Dict(:C => AR_C, :K => AR_K); density = ε)
         H = inverse_property_contribution(arc, AR_C)
         @test TensND.canonical_components(inv(homogenize(rve, DiluteDual(), :C))) ≈ TensND.canonical_components(inv(AR_C) + π * ε * H) rtol = 1.0e-10

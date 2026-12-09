@@ -23,7 +23,7 @@ plc_ellipse() = Ellipsoid(1.0, 0.4)
 
 function plc_cell(Cm, Ci; f = 0.2, shape = plc_ellipse())
     rve = RVE()
-    add_phase!(rve, :matrix, Ellipsoid(1.0; dim = 2), Dict(:C => Cm); fraction = :rest)
+    add_phase!(rve, :matrix, Circle(), Dict(:C => Cm); fraction = :rest)
     add_phase!(rve, :inclusions, shape, Dict(:C => Ci); fraction = f)
     return rve
 end
@@ -59,7 +59,7 @@ end
     @testset "conduction with an orthotropic tensor of the plane" begin
         K₀ = TensOrtho{2}(3.0, 1.0, Basis(0.3))
         cell(K) = (
-            r = RVE(); add_phase!(r, :matrix, Ellipsoid(1.0; dim = 2), Dict(:K => K); fraction = :rest);
+            r = RVE(); add_phase!(r, :matrix, Circle(), Dict(:K => K); fraction = :rest);
             add_phase!(r, :inclusions, plc_ellipse(), Dict(:K => TensISO{2}(10.0)); fraction = 0.2); r
         )
         @test components(homogenize(cell(K₀), MoriTanaka(), :K)) ≈ components(homogenize(cell(Tens(components(K₀))), MoriTanaka(), :K)) rtol = 1.0e-12
@@ -106,7 +106,7 @@ end
     @testset "a cubic matrix in the differential scheme, in the plane and in space" begin
         Q₃ = cubic_from_constants(20.0, 12.0, 9.0, Basis(0.3, 0.5, 0.2))
         cell₃(C) = (
-            r = RVE(); add_phase!(r, :matrix, Ellipsoid(1.0), Dict(:C => C); fraction = :rest);
+            r = RVE(); add_phase!(r, :matrix, Sphere(), Dict(:C => C); fraction = :rest);
             add_phase!(r, :inclusions, Ellipsoid(1.0, 1.0, 0.3), Dict(:C => iso_stiffness(50.0, 20.0)); fraction = 0.2); r
         )
         @test mandel(homogenize(cell₃(Q₃), DifferentialScheme(), :C)) ≈

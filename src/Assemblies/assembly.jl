@@ -195,7 +195,7 @@ Construction is two-step, mirroring `RVE` and `Laminate`:
 ```julia
 asm = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 3.0))
 add_matrix!(asm, Dict(:C => C_m))
-add_particle!(asm, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.3), Dict(:C => C_i))
+add_particle!(asm, :p1, (0.0, 0.0, 0.0), Sphere(0.3), Dict(:C => C_i))
 homogenize(asm, ClusterModel(), :C)
 ```
 
@@ -494,9 +494,10 @@ _envelope(spheroid::LayeredSpheroids.LayeredSpheroid) = _envelope_matrix(spheroi
 _envelope(geom) = _bounding_radius(geom)
 
 # A flat crack is the degenerate ellipsoid a² ℓ⊗ℓ + b² m⊗m of normal n.
-struct _FlatEnvelope{M <: AbstractMatrix, V <: AbstractVector}
+# The frame is in plain numbers whatever the type of the radii.
+struct _FlatEnvelope{M <: AbstractMatrix, Q <: AbstractMatrix, V <: AbstractVector}
     A²::M
-    plane::M    # the columns ℓ, m
+    plane::Q    # the columns ℓ, m
     n::V
 end
 function _envelope(crack::Cracks.EllipticCrack)
@@ -564,9 +565,9 @@ Interactions._inclusion_volume(crack::Cracks.EllipticCrack) = zero(crack.a)
 # A layered sphere occupies its outer ball: that is the region the fractions
 # and the overlap check are about.
 Interactions._inclusion_volume(sphere::LayeredSpheres.LayeredSphere) =
-    4 * π * LayeredSpheres.outer_radius(sphere)^3 / 3
+    (r = LayeredSpheres.outer_radius(sphere); 4 * _mem_pi(r) * r^3 / 3)
 Interactions._inclusion_volume(spheroid::LayeredSpheroids.LayeredSpheroid) =
-    4 * π * prod(LayeredSpheroids.outer_semiaxes(spheroid) .^ (1, 2)) / 3
+    (v = prod(LayeredSpheroids.outer_semiaxes(spheroid) .^ (1, 2)); 4 * _mem_pi(v) * v / 3)
 _bounding_radius(incl::MFH_Core.AbstractInclusion) = throw(
     ArgumentError(
         "ParticleAssembly: no bounding radius is defined for a " *

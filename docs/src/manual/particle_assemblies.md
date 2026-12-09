@@ -25,8 +25,8 @@ C_i = iso_stiffness(10.0, 6.0)
 
 two_spheres = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 3.0))
 add_matrix!(two_spheres, Dict(:C => C_m))
-add_particle!(two_spheres, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.25), Dict(:C => C_i))
-add_particle!(two_spheres, :p2, (0.5, 0.5, 0.5), Ellipsoid(0.25), Dict(:C => C_i))
+add_particle!(two_spheres, :p1, (0.0, 0.0, 0.0), Sphere(0.25), Dict(:C => C_i))
+add_particle!(two_spheres, :p2, (0.5, 0.5, 0.5), Sphere(0.25), Dict(:C => C_i))
 
 homogenize(two_spheres, ClusterModel(), :C)
 homogenize(two_spheres, EquivalentInclusion(), :C)
@@ -45,7 +45,7 @@ homogenize(two_spheres, EquivalentInclusion(), :C)
 Volume fractions are **derived**, never stored — `f_a = |Ω_a| / |Ω|` — so the geometry
 and the fractions cannot disagree. This is the one place where an assembly differs
 from an `RVE` in kind rather than in detail: on an `RVE` the inclusion *size* is
-arbitrary (the Hill tensor is size-independent, so `Ellipsoid(1.0)` is idiomatic),
+arbitrary (the Hill tensor is size-independent, so `Sphere()` is idiomatic),
 whereas here the size **is** the volume fraction.
 
 ## Every other scheme, on the same assembly
@@ -169,8 +169,8 @@ unknown whatever the number of sites.
 ```@example assemblies
 fam = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 3.0))
 add_matrix!(fam, Dict(:C => C_m))
-add_particle!(fam, :a1, (0.0, 0.0, 0.0), Ellipsoid(0.1), Dict(:C => C_i); family = 1)
-add_particle!(fam, :a2, (0.5, 0.0, 0.0), Ellipsoid(0.1), Dict(:C => C_i); family = 1)
+add_particle!(fam, :a1, (0.0, 0.0, 0.0), Sphere(0.1), Dict(:C => C_i); family = 1)
+add_particle!(fam, :a2, (0.5, 0.0, 0.0), Sphere(0.1), Dict(:C => C_i); family = 1)
 family_labels(fam)
 ```
 
@@ -349,9 +349,54 @@ sphere in a transversely isotropic matrix is such a case:
 ```@example mem_manual
 aniso = ParticleAssembly(; boundary = PeriodicBox(2.5))
 add_matrix!(aniso, Dict(:K => TensTI{2}(1.0, 0.5, (0.0, 0.0, 1.0))))
-add_particle!(aniso, :p, (0.0, 0.0, 0.0), Ellipsoid(1.0), Dict(:K => TensISO{3}(10.0)))
+add_particle!(aniso, :p, (0.0, 0.0, 0.0), Sphere(), Dict(:K => TensISO{3}(10.0)))
 diag(canonical_components(homogenize(aniso, MultipoleExpansion(; nmax = 4), :K)))
 ```
+
+### Derivatives and extended precision
+
+The moduli, the interfaces, the centers and the geometry of the particles may
+carry derivatives (`ForwardDiff` dual numbers, nested ones included): the radius
+of a sphere or of a crack, the semi-axes of a spheroid or of an ellipsoid, and
+the conductivity of an anisotropic matrix, which sets the shapes of the
+particles once mapped, in conduction and in elasticity. Here the derivative
+of a conductivity with respect to the largest semi-axis of an ellipsoid:
+
+```@example mem_manual
+using ForwardDiff
+
+function k₁₁(a)
+    one_ellipsoid = ParticleAssembly(; boundary = MixedBC(4.0))
+    add_matrix!(one_ellipsoid, Dict(:K => TensISO{3}(1.0)))
+    add_particle!(one_ellipsoid, :p, (0.0, 0.0, 0.0), Ellipsoid(a, 1.0, 0.5), Dict(:K => TensISO{3}(10.0)))
+    return canonical_components(homogenize(one_ellipsoid, MultipoleExpansion(; nmax = 2), :K))[1, 1]
+end
+ForwardDiff.derivative(k₁₁, 1.5)
+```
+
+Two semi-axes equal in value whose derivatives differ describe neither a
+spheroid nor an ellipsoid, and are refused.
+
+In extended precision (`BigFloat`), what is solved to the rounding of the
+numbers is: spheres in conduction, isolated or on a lattice, and one sphere in
+elasticity; and, in conduction, one spheroid, one crack or one ellipsoid in a
+finite domain (the ellipsoid perfectly bonded and isotropic), a sphere in a
+transversely isotropic matrix being such a spheroid once mapped:
+
+```@example mem_manual
+precise = ParticleAssembly(; boundary = MixedBC(Ellipsoid(big"3.0", big"2.0", big"1.0")))
+add_matrix!(precise, Dict(:K => TensISO{3}(big"1.0")))
+add_particle!(precise, :p, (big"0.0", big"0.0", big"0.0"), Ellipsoid(big"1.5", big"1.0", big"0.5"), Dict(:K => TensISO{3}(big"10.0")))
+k(scheme) = canonical_components(homogenize(precise, scheme, :K))[1, 1]
+Float64(abs(k(MultipoleExpansion(; nmax = 2)) / k(MoriTanaka()) - 1))
+```
+
+Several spheroids, cracks or ellipsoids, one of them in a periodic cell, an
+ellipsoid with a Kapitza interface or an anisotropic conductivity, and the
+spheroids, cracks and ellipsoids of elasticity are solved at the precision of
+`Float64`, where their translations, their surface integrals or their
+spherical forms are truncated: such numbers are refused there, rather than
+returned with digits that mean nothing.
 
 ### Fields of the particles
 
@@ -460,17 +505,17 @@ to an assembly.
 C_f = iso_stiffness(30.0, 20.0)
 inner = cubic_lattice(:sc, Dict(:C => C_m), Dict(:C => C_i); fraction = 0.3)
 outer = RVE()
-add_phase!(outer, :M, Ellipsoid(1.0), Dict(:C => Homogenized(inner, ClusterModel())); fraction = :rest)
-add_phase!(outer, :F, Ellipsoid(1.0), Dict(:C => C_f); fraction = 0.2)
+add_phase!(outer, :M, Sphere(), Dict(:C => Homogenized(inner, ClusterModel())); fraction = :rest)
+add_phase!(outer, :F, Sphere(), Dict(:C => C_f); fraction = 0.2)
 homogenize(outer, MoriTanaka(), :C)
 
 # An assembly as the OUTER cell: a particle that is a composite in its own right.
 sub_rve = RVE()
-add_phase!(sub_rve, :M, Ellipsoid(1.0), Dict(:C => C_i); fraction = :rest)
-add_phase!(sub_rve, :I, Ellipsoid(1.0), Dict(:C => C_f); fraction = 0.3)
+add_phase!(sub_rve, :M, Sphere(), Dict(:C => C_i); fraction = :rest)
+add_phase!(sub_rve, :I, Sphere(), Dict(:C => C_f); fraction = 0.3)
 outer_asm = ParticleAssembly(; boundary = PeriodicBox(1.0))
 add_matrix!(outer_asm, Dict(:C => C_m))
-add_particle!(outer_asm, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.3),
+add_particle!(outer_asm, :p1, (0.0, 0.0, 0.0), Sphere(0.3),
               Dict(:C => Homogenized(sub_rve, MoriTanaka())))
 homogenize(outer_asm, ClusterModel(), :C)
 ```
@@ -515,11 +560,11 @@ concentration rule applies unchanged:
 
 ```@example assemblies
 κs, μs = 64.0, 51.3                      # surface moduli, stiffness × length
-sph = Ellipsoid(0.01)                    # 10 nm particles
+sph = Sphere(0.01)                    # 10 nm particles
 C_eq = equivalent_particle(C_i, sph, κs, μs)
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
 add_phase!(rve, :nano, sph, Dict(:C => C_eq); fraction = 0.15)
 homogenize(rve, MoriTanaka(), :C)        # the paper's extended Mori–Tanaka
 ```

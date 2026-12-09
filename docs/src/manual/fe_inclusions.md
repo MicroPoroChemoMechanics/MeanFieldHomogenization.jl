@@ -117,7 +117,7 @@ Nothing is meshed yet. The mesh is built, assembled and factorized on the
 C₀ = iso_stiffness(0.8333, 0.3846)                 # E = 1, ν = 0.3
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
 add_phase!(rve, :cracks, crack, Dict(:C => C₀); density = 0.05,
            symmetrize = IsoSymmetrize())
 homogenize(rve, MoriTanaka(), :C)
@@ -354,7 +354,7 @@ pore = FESupershapePore(Supersphere(1.0, 0.6);
                         opts = FECellMeshOptions(; level = 3, radius_ratio = 3.0))
 
 rve = RVE()
-add_phase!(rve, :m, Ellipsoid(1.0), Dict(:C => C₀, :K => K₀); fraction = :rest)
+add_phase!(rve, :m, Sphere(), Dict(:C => C₀, :K => K₀); fraction = :rest)
 add_phase!(rve, :pores, pore, Dict(:C => C₀, :K => K₀); fraction = 0.05)
 homogenize(rve, MoriTanaka(), :C)      # and :K, on the same mesh
 ```

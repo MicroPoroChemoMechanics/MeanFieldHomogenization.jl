@@ -8,7 +8,7 @@ using TensND
     μ = E / (2 * (1 + ν))
     C₀ = TensISO{3}(3 * (λ + 2μ / 3), 2μ)
 
-    sphere = Ellipsoid(1.0)
+    sphere = Sphere()
     S = eshelby_tensor(sphere, C₀)
 
     # Classical Eshelby components for a sphere in an isotropic matrix

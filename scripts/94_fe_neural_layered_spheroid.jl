@@ -308,7 +308,7 @@ supplies no stress side, so half of level B exists only through the cell.""")
     # closed-form *isotropic* field — the cell refuses an anisotropic reference.
     function rve_iso(incl, f)
         r = RVE()
-        add_phase!(r, :matrix, Ellipsoid(1.0), Dict(:C => C0); fraction = :rest)
+        add_phase!(r, :matrix, Sphere(), Dict(:C => C0); fraction = :rest)
         add_phase!(
             r, :incl, incl, Dict(:C => C0);
             fraction = f, symmetrize = IsoSymmetrize()
@@ -321,7 +321,7 @@ supplies no stress side, so half of level B exists only through the cell.""")
     # the derivative below is the derivative of something well defined.
     function rve_aligned(incl, f)
         r = RVE()
-        add_phase!(r, :matrix, Ellipsoid(1.0), Dict(:C => C0); fraction = :rest)
+        add_phase!(r, :matrix, Sphere(), Dict(:C => C0); fraction = :rest)
         add_phase!(r, :incl, incl, Dict(:C => C0); fraction = f)
         return r
     end

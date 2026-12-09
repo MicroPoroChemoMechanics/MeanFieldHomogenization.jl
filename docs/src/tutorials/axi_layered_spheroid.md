@@ -311,7 +311,7 @@ Cs = (iso_stiffness(2.2, 1.67), iso_stiffness(1.1, 0.77))
 fe = FEAxiLayeredSpheroid((0.6, 1.0), (0.36, 0.6), Cs)
 
 rve = RVE()
-add_phase!(rve, :m, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(rve, :m, Sphere(), Dict(:C => C₀); fraction = :rest)
 add_phase!(rve, :incl, fe, Dict(:C => C₀); fraction = 0.15,
            symmetrize = IsoSymmetrize())
 homogenize(rve, MoriTanaka(), :C)

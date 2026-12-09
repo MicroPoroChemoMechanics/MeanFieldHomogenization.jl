@@ -37,8 +37,8 @@ const _ALV_CLASSES = (
 
 function _alv_rve(shape, C_inc; alv::Bool)
     law(C) = alv ? heaviside_law(C) : C
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => law(_C_MAT)); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(:C => law(_C_MAT)); fraction = :rest)
     add_phase!(rve, :I, shape, Dict(:C => law(C_inc)); fraction = 0.2)
     return rve
 end
@@ -63,7 +63,7 @@ end
     # Voigt and Reuss read the phases: the class is that of the inclusion's
     # stiffness. The others read concentration tensors: that of its shape.
     phases_only = scheme isa Voigt || scheme isa Reuss
-    shape = phases_only ? Ellipsoid(1.0) : c.shape
+    shape = phases_only ? Sphere() : c.shape
     C_inc = phases_only ? c.C_inc : _C_INC
     times = [0.0, 0.5, 1.0]
     M_ref = _alv_mandel(homogenize(_alv_rve(shape, C_inc; alv = false), scheme, :C))

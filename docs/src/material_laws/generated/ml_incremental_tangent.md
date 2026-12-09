@@ -103,8 +103,8 @@ using MeanFieldHomogenization, TensND, Plots
 alloy = J2Plasticity(; E = 70e3, ν = 0.33, σ₀ = 150.0, H = 1e3)       # MPa
 particle = LinearElasticity(; E = 400e3, ν = 0.2)
 cell(f) = (rve = RVE();
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest);
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = f);
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest);
+    add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = f);
     rve)
 laws = (M = alloy, I = particle)
 nothing #hide
@@ -155,8 +155,8 @@ With elastic phases the approach is the linear Mori–Tanaka estimate:
 ````@example ml_incremental_tangent
 elastic = IncrementalTangent(cell(0.3), (M = LinearElasticity(; E = 70e3, ν = 0.33), I = particle))
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness_young_poisson(70e3, 0.33)); fraction = :rest)
-add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness_young_poisson(400e3, 0.2)); fraction = 0.3)
+add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness_young_poisson(70e3, 0.33)); fraction = :rest)
+add_phase!(rve, :I, Sphere(), Dict(:C => iso_stiffness_young_poisson(400e3, 0.2)); fraction = 0.3)
 E = Mandel{Float64}(1e-3, 0, 0, 0, 0, 0)
 point_update(elastic, E, initial_state(elastic), 1.0)[2] ≈ mandel(homogenize(rve, MoriTanaka(), :C))
 ````

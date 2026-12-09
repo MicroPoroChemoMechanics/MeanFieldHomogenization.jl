@@ -81,8 +81,8 @@ end
 end
 
 @testset "Order aliases — concentration tensors of a scheme and Levin" begin
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => OA_C₀, :K => OA_K₀); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(:C => OA_C₀, :K => OA_K₀); fraction = :rest)
     add_phase!(rve, :I, OA_ELL, Dict(:C => OA_C₁, :K => OA_K₁); fraction = 0.2)
     ct4 = concentration_tensors(rve, MoriTanaka(:M), :C)
     ct2 = concentration_tensors(rve, MoriTanaka(:M), :K)

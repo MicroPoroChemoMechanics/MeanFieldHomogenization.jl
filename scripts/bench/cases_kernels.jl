@@ -122,7 +122,7 @@ bcase(
 bcase(
     "control/hill.iso.sphere";
     group = :control, tags = [:hill], control = true,
-    setup = () -> (Ellipsoid(1.0), TensISO{3}(216.0, 64.0)),
+    setup = () -> (Sphere(), TensISO{3}(216.0, 64.0)),
     body = ctx -> hill_tensor(ctx[1], ctx[2]),
 )
 

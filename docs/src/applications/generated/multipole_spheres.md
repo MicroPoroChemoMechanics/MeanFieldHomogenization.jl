@@ -167,7 +167,7 @@ function block(n, c, properties, matrix_properties)
     asm = ParticleAssembly(; boundary = MixedBC(R * cbrt(n^3 / c)))
     add_matrix!(asm, matrix_properties)
     for i in 1:n, j in 1:n, k in 1:n
-        add_particle!(asm, Symbol(:p, i, j, k), (i, j, k) .- (n + 1) / 2, Ellipsoid(R), properties)
+        add_particle!(asm, Symbol(:p, i, j, k), (i, j, k) .- (n + 1) / 2, Sphere(R), properties)
     end
     return asm
 end
@@ -320,7 +320,7 @@ centers = Dict(:upper => [0.0, 0.0, 0.55], :lower => [0.0, 0.0, -0.55])
 pair = ParticleAssembly(; boundary = MixedBC(3.0))
 add_matrix!(pair, matrix)
 for (name, X) in centers
-    add_particle!(pair, name, X, Ellipsoid(0.5), spheres(10.0))
+    add_particle!(pair, name, X, Sphere(0.5), spheres(10.0))
 end
 nmax = 12
 b = multipole_coefficients(pair; scheme = MultipoleExpansion(; nmax))

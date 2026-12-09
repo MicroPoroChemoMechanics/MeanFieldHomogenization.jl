@@ -34,9 +34,9 @@
 # ─── The affine map of an orthotropic matrix ─────────────────────────────────
 
 # k̄ and the diagonal 𝐋 of K₀ = k̄ 𝐋²; refused for a matrix not orthotropic in the
-# axes of the assembly, and for one that carries a derivative or a symbol (its
-# anisotropy sets the shape of every particle in the variables v, and the
-# harmonics of those shapes are built in floating point).
+# axes of the assembly, and for a symbolic one: its anisotropy sets the shape
+# of every particle in the variables v, which is classified and ordered by the
+# values of its semi-axes. A derivative it carries goes to those semi-axes.
 function _mem_affine(K₀::TensND.AbstractTens{2, 3})
     K = Array(TensND.canonical_components(K₀))
     isdiag(K) || throw(
@@ -45,10 +45,11 @@ function _mem_affine(K₀::TensND.AbstractTens{2, 3})
                 "assembly (a diagonal tensor there); got $(K)"
         )
     )
-    eltype(K) <: AbstractFloat || throw(
+    TensND.is_hard_numeric(eltype(K)) || throw(
         ArgumentError(
-            "MultipoleExpansion: an anisotropic matrix conductivity takes plain floating-point " *
-                "components (got $(eltype(K))): its anisotropy sets the shapes of the particles"
+            "MultipoleExpansion: an anisotropic matrix conductivity takes numbers, with or " *
+                "without derivatives (got $(eltype(K))): its anisotropy sets the shapes of the " *
+                "particles, which are compared"
         )
     )
     d = diag(K)
@@ -93,7 +94,11 @@ _mem_mapped_shape(geom, L::Diagonal, name::Symbol) = throw(
 # ─── The response of an anisotropic particle ─────────────────────────────────
 
 # Tag of the derivatives of the decaying harmonics along the surface normal.
+# The point is seeded last, around whatever derivative the geometry carries:
+# its tag comes after every other one.
 struct _MemSurfaceTag end
+ForwardDiff.:≺(::Type{<:ForwardDiff.Tag}, ::Type{_MemSurfaceTag}) = true
+ForwardDiff.:≺(::Type{_MemSurfaceTag}, ::Type{<:ForwardDiff.Tag}) = false
 
 # The data `d` of the particle with its response replaced by that of the
 # perfectly bonded conductivity K₁ (canonical matrix in the frame of `d`), the
@@ -103,12 +108,15 @@ function _mem_anisotropic(d, K₁::AbstractMatrix, k₀, nmax::Int)
     a = _mem_semi_axes(d)
     Λ = cholesky(Symmetric(K₁)).L
     npts = size(d.surface, 2)
-    C = Complex{promote_type(eltype(K₁), typeof(k₀))}
+    # the number type of the surface: that of the geometry, which may carry a
+    # derivative as the conductivities do
+    R = eltype(d.surface)
+    C = Complex{promote_type(eltype(K₁), typeof(k₀), R)}
     # values and derivatives along 𝐁 x of the incoming y, outgoing F and inner g
-    y, ∂y = zeros(ComplexF64, npts, nb), zeros(ComplexF64, npts, nb)
-    F, ∂F = zeros(ComplexF64, npts, nb), zeros(ComplexF64, npts, nb)
+    y, ∂y = zeros(Complex{R}, npts, nb), zeros(Complex{R}, npts, nb)
+    F, ∂F = zeros(Complex{R}, npts, nb), zeros(Complex{R}, npts, nb)
     g, ∂g = zeros(C, npts, nb), zeros(C, npts, nb)
-    buffer = Vector{Complex{ForwardDiff.Dual{_MemSurfaceTag, Float64, 3}}}(undef, nb)
+    buffer = Vector{Complex{ForwardDiff.Dual{_MemSurfaceTag, R, 3}}}(undef, nb)
     for col in 1:npts
         x = SVector{3}(view(d.surface, :, col))
         n = x ./ SVector{3}(a .^ 2)
@@ -135,8 +143,8 @@ function _mem_anisotropic(d, K₁::AbstractMatrix, k₀, nmax::Int)
 end
 
 # A point seeded with the three unit directions.
-_mem_seeded(x::SVector{3, Float64}) = SVector{3}(
-    ntuple(i -> ForwardDiff.Dual{_MemSurfaceTag}(x[i], ntuple(j -> Float64(i == j), Val(3))), Val(3))
+_mem_seeded(x::SVector{3, R}) where {R} = SVector{3}(
+    ntuple(i -> ForwardDiff.Dual{_MemSurfaceTag}(x[i], ntuple(j -> R(i == j), Val(3))), Val(3))
 )
 
 # The value of a complex dual and its derivative along n.
@@ -204,19 +212,23 @@ end
 # least squares, exact since their traces are orthogonal; the dipole and
 # gradient maps of the spheres page, d = (b₁¹ − b₁⁻¹, i (b₁¹ + b₁⁻¹), b₁⁰) and
 # g·x = g₃ y₁⁰ + (g₁ − i g₂) y₁¹ − (g₁ + i g₂) y₁⁻¹.
-function _mem_sphere_data(a::Float64, nmax::Int)
+# The radius, in its number type T, may carry a derivative; the nodes are in
+# the floating-point type P under it.
+function _mem_sphere_data(a::T, nmax::Int) where {T}
+    P = LayeredSpheroids._quad_eltype(T)
     nb = _mem_block(nmax)
     nθ = 2 * nmax + 24
     nφ = 2 * nθ
-    xg, wg = LayeredSpheroids.QuadGK.gauss(nθ)
-    surface = zeros(3, nθ * nφ)
-    w = zeros(nθ * nφ)
-    y = zeros(ComplexF64, nθ * nφ, nb)
+    xg, wg = LayeredSpheroids.QuadGK.gauss(P, nθ)
+    twoπ = 2 * P(π)
+    surface = zeros(T, 3, nθ * nφ)
+    w = zeros(P, nθ * nφ)
+    y = zeros(Complex{T}, nθ * nφ, nb)
     for (j, (p, wp)) in enumerate(zip(xg, wg)), i in 1:nφ
-        φ = 2π * (i - 1) / nφ
+        φ = twoπ * (i - 1) / nφ
         col = (j - 1) * nφ + i
         surface[:, col] .= a .* (sqrt(1 - p^2) * cos(φ), sqrt(1 - p^2) * sin(φ), p)
-        w[col] = wp * 2π / nφ
+        w[col] = wp * twoπ / nφ
         tab = regular_solid_harmonics(view(surface, :, col), nmax)
         for n in 1:nmax, m in (-n):n
             y[col, _mem_index(n, m)] = tab[n, m]
@@ -226,16 +238,16 @@ function _mem_sphere_data(a::Float64, nmax::Int)
     Π = (yw * y) \ yw
     # (n + |m|)! leaves the integers at n + |m| = 21, that is from nmax = 11 on:
     # the factorial is taken exactly and rounded once.
-    scales = [a^n / Float64(factorial(big(n + abs(m)))) for n in 1:nmax for m in (-n):n]
-    D = zeros(ComplexF64, 3, nb)
+    scales = [a^n / P(factorial(big(n + abs(m)))) for n in 1:nmax for m in (-n):n]
+    D = zeros(Complex{T}, 3, nb)
     D[:, _mem_index(1, 1)] .= (1, im, 0)
     D[:, _mem_index(1, -1)] .= (-1, im, 0)
     D[3, _mem_index(1, 0)] = 1
-    G = zeros(ComplexF64, nb, 3)
+    G = zeros(Complex{T}, nb, 3)
     G[_mem_index(1, 1), :] .= (1, -im, 0)
     G[_mem_index(1, -1), :] .= (-1, -im, 0)
     G[_mem_index(1, 0), 3] = 1
-    return _MemSphere{ComplexF64, Float64}(a, scales, zeros(ComplexF64, nb, nb), Π, surface, D, G)
+    return _MemSphere{Complex{T}, T}(a, scales, zeros(Complex{T}, nb, nb), Π, surface, D, G)
 end
 
 # Whether a particle is a plain ball of anisotropic property; a layered sphere
@@ -257,15 +269,10 @@ function _mem_anisotropic_spheres(asm::ParticleAssembly, K₀, prop::Symbol, nam
         )
     end
     raw = map(zip(names, geometries)) do (nm, geom)
-        a = first(geom.semi_axes)
-        a isa Float64 || throw(
-            ArgumentError(
-                "MultipoleExpansion: the radius of the sphere :$(nm) of anisotropic conductivity is " *
-                    "a plain floating-point number, got $(typeof(first(geom.semi_axes)))"
-            )
-        )
+        r = first(geom.semi_axes)
         K = Array(TensND.canonical_components(particle_property(asm, nm, prop)))
-        _mem_anisotropic(_mem_sphere_data(a, nmax), K, k₀, nmax)
+        # the precision of `Float64` at the least, as for the ellipsoids
+        _mem_anisotropic(_mem_sphere_data(convert(promote_type(Float64, typeof(r)), r), nmax), K, k₀, nmax)
     end
     return _mem_shaped_solve(asm, names, raw, nmax)
 end

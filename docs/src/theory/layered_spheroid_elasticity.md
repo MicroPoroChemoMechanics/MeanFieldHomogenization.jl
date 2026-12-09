@@ -24,9 +24,11 @@ matched, and the solver those add up to.
     ones written out here; cases II and III reuse them unchanged and differ
     only in their mode lists.
 
-    **Perfect and spring interfaces**, and the default axis ``\underline e_3``.
-    A spring does not fit the exact projection of a perfect interface; it is
-    solved by a truncated one, [whose convergence is measured](@ref th-spheroid-imperfect).
+    **Perfect, spring and membrane interfaces**, and the default axis
+    ``\underline e_3``. A spring or a membrane does not fit the exact projection
+    of a perfect interface; each is solved by a truncated one, whose convergence
+    is measured ([spring](@ref th-spheroid-imperfect),
+    [membrane](@ref th-spheroid-membrane)).
 
 ## 1. Why this is a derivation and not a transcription
 
@@ -732,12 +734,24 @@ do not cancel: they leave the opening ``[\![\underline u]\!]`` of the spring, an
 the moment taken on the side of the matrix of the outer surface counts all the
 openings, which is the convention of the package for a particle with
 imperfect interfaces. A **single layer's** average is the difference of the two
-moments on its own boundaries, and the stiffness contribution tensor follows
-from the average stress of the layers and the average strain of the whole
-particle,
+moments on its own boundaries.
+
+The stress has no such term. The particle is the union of its layers, and an
+interface has no volume, so the average stress is that of the layers,
+``\langle\boldsymbol\sigma\rangle = \mathbb A_{\sigma\varepsilon}:\boldsymbol E`` with
 
 ```math
-\mathbb N_C = \sum_k f_k\,\mathbb C_k:\mathbb A_k - \mathbb C_0:\mathbb A ,
+\mathbb A_{\sigma\varepsilon} = \sum_k f_k\,\mathbb C_k:\mathbb A_k ,
+```
+
+whether the interfaces are perfect or springs. It is the tensor the
+self-consistent schemes read, and not ``\mathbb C_1:\mathbb A`` for any single
+``\mathbb C_1``. The stiffness contribution tensor follows from it and from the
+average strain of the whole particle,
+
+```math
+\mathbb N_C = \mathbb A_{\sigma\varepsilon} - \mathbb C_0:\mathbb A
+  = \sum_k f_k\,\mathbb C_k:\mathbb A_k - \mathbb C_0:\mathbb A ,
 ```
 
 which reduces to ``\sum_k f_k\,(\mathbb C_k - \mathbb C_0):\mathbb A_k`` with perfect
@@ -757,8 +771,8 @@ The conduction solver takes a Kapitza resistance or a surface conductance
 directly, because the jump they impose projects exactly on the harmonics of the
 interface. The elastic spring does not.
 
-Take the normal part of a spring law, `[u_q] = s_n\,\sigma_{qq}`. Substituting the
-two verified forms `u_q = \bar q\,U_q/(2\mu c w)` and `\sigma_{qq} = T_q/(c^2w^4)`:
+Take the normal part of a spring law, ``[u_q] = s_n\,\sigma_{qq}``. Substituting the
+two verified forms ``u_q = \bar q\,U_q/(2\mu c w)`` and ``\sigma_{qq} = T_q/(c^2w^4)``:
 
 ```math
 \frac{U_q^{+}}{\mu^{+}} - \frac{U_q^{-}}{\mu^{-}}
@@ -794,7 +808,7 @@ asymmetry(D) = (N = mandel(property_contribution(oblate, C₁, C₀; D), Canonic
 [(D, asymmetry(D)) for D in (6, 10, 16)]
 ```
 
-The default is ``D = 16`` when an interface is a spring, 6 otherwise. With
+The default is ``D = 16`` when an interface is imperfect, 6 otherwise. With
 ``\mu_1/\mu_0 = 100``, ``\nu_0 = 0.3``, ``\nu_1 = 0.2``, a fraction 0.3 and equal normal and
 tangential stiffnesses ``D_s = 10\,\mu_0/l_1``, [kushch2018](@citet) reports for
 aligned oblate spheroids of aspect ratio 1/3 the Maxwell estimate
@@ -840,7 +854,126 @@ compliance that **varies along the interface** rather than a uniform spring.
  simplify(subs(χ[3], p => 0) / subs(χ[3], p => 1) - q / sqrt(q^2 - 1))]
 ```
 
-## [11. Appendix — the two formulas from BB2020 this page leans on](@id th-spheroid-elastic-appendix)
+## [11. The membrane interface](@id th-spheroid-membrane)
+
+A membrane is the dual of a spring: the displacement is continuous across it,
+and the traction jumps. It is a film of vanishing thickness that resists being
+stretched in its plane, [`MembraneInterface`](@ref)`(κs, μs)`, with the surface
+moduli ``\kappa^{\mathrm s} = \lambda^{\mathrm s} + \mu^{\mathrm s}`` and
+``\mu^{\mathrm s}`` (a force per unit length). The sphere carries it in closed
+form, [mode by mode](@ref th-layered-sphere); on a spheroid it joins the
+truncated projection of the spring.
+
+**The law.** Let ``\boldsymbol P = \boldsymbol 1 - \underline e_q\otimes\underline e_q``
+project on the tangent plane of the interface. The film sees the strain of the
+solids in that plane, and answers by a surface stress, tangent too:
+
+```math
+\boldsymbol\varepsilon^{\mathrm s} = \boldsymbol P\cdot\boldsymbol\varepsilon\cdot\boldsymbol P ,
+\qquad
+\boldsymbol\sigma^{\mathrm s} = 2\mu^{\mathrm s}\,\boldsymbol\varepsilon^{\mathrm s}
+   + \lambda^{\mathrm s}\,(\operatorname{tr}\boldsymbol\varepsilon^{\mathrm s})\,\boldsymbol P .
+```
+
+``\boldsymbol\varepsilon^{\mathrm s}`` involves only derivatives along the
+interface, so it is the same on both sides. No residual surface tension is
+considered: the law is the linear one, about a stress-free film.
+
+**The jump.** Cut a piece ``\Sigma`` out of the film. It receives the traction
+``\boldsymbol\sigma^{+}\cdot\underline e_q`` from the solid outside,
+``-\boldsymbol\sigma^{-}\cdot\underline e_q`` from the solid inside, and along
+its edge the force ``\boldsymbol\sigma^{\mathrm s}\cdot\underline\nu`` per unit
+length, ``\underline\nu`` being the outward normal of the edge in the tangent
+plane. The divergence theorem on the surface turns the edge term into
+``\int_\Sigma \operatorname{div}_{\mathrm s}\boldsymbol\sigma^{\mathrm s}\,\mathrm dS``,
+and ``\Sigma`` is arbitrary:
+
+```math
+[\![\boldsymbol\sigma]\!]\cdot\underline e_q + \operatorname{div}_{\mathrm s}\boldsymbol\sigma^{\mathrm s} = \underline 0 ,
+\qquad
+[\![\underline u]\!] = \underline 0 .
+```
+
+In the matching of [section 5](@ref th-spheroid-interface) the traction rows
+therefore compare the inner traction with
+``\underline t + \operatorname{div}_{\mathrm s}\boldsymbol\sigma^{\mathrm s}`` on the side
+of the matrix, just as the displacement rows of a spring compare the inner
+displacement with ``\underline u - \mathbf S\cdot\underline t``.
+
+**The surface divergence.** On the *Cartesian* components of
+``\boldsymbol\sigma^{\mathrm s}`` the divergence needs no connection
+coefficient: with the scale factors ``\chi_\varphi = c\,\bar p\,\bar q`` and
+``\chi_p = c\,w/\bar p`` of the two coordinates that run along the interface,
+
+```math
+\operatorname{div}_{\mathrm s}\boldsymbol\sigma^{\mathrm s}
+  = \frac{1}{\chi_\varphi}\,\frac{\partial\boldsymbol\sigma^{\mathrm s}}{\partial\varphi}\cdot\underline e_\varphi
+  + \frac{1}{\chi_p}\,\frac{\partial\boldsymbol\sigma^{\mathrm s}}{\partial p}\cdot\underline e_p .
+```
+
+The strain of a mode comes from the Hessian of its potentials, which the
+evaluator of [section 7](@ref th-spheroid-one-evaluator) already carries; the
+two derivatives above are taken by dual numbers in ``(\varphi, p)``. The curvature
+of the spheroid is in there without being written: the derivative of
+``\boldsymbol P`` along the surface is what gives the divergence its normal
+component, ``-\boldsymbol\sigma^{\mathrm s}:\boldsymbol b`` with ``\boldsymbol b`` the
+curvature tensor. On a sphere of radius ``r`` under a uniform radial
+displacement ``u_r``, ``\boldsymbol\sigma^{\mathrm s} = 2\kappa^{\mathrm s}(u_r/r)\,\boldsymbol P``
+and ``\operatorname{div}_{\mathrm s}\boldsymbol P = -(2/r)\,\underline e_r``, hence
+``[\![\sigma_{rr}]\!] = 4\kappa^{\mathrm s}u_r/r^2``: the law of the layered sphere.
+
+**The stress the film carries.** The average stress of a particle is defined
+from the tractions on its boundary,
+``V\,\langle\boldsymbol\sigma\rangle = \oint_{\partial\Omega}(\boldsymbol\sigma\cdot\underline n)\otimes\underline x\,\mathrm dS``.
+In each solid ``\operatorname{div}\boldsymbol\sigma = \underline 0``, so the
+integral of ``\boldsymbol\sigma`` over a layer is the same moment taken on its
+two faces. Adding the layers leaves, on each membrane ``\Gamma``, the moment of
+the jump, which the law above and an integration by parts on the closed surface
+turn into the integral of the surface stress
+(``\operatorname{grad}_{\mathrm s}\underline x = \boldsymbol P``):
+
+```math
+\oint_\Gamma \bigl([\![\boldsymbol\sigma]\!]\cdot\underline e_q\bigr)\otimes\underline x\,\mathrm dS
+ = -\oint_\Gamma \operatorname{div}_{\mathrm s}\boldsymbol\sigma^{\mathrm s}\otimes\underline x\,\mathrm dS
+ = \oint_\Gamma \boldsymbol\sigma^{\mathrm s}\,\mathrm dS ,
+\qquad
+\langle\boldsymbol\sigma\rangle = \sum_k f_k\,\mathbb C_k:\langle\boldsymbol\varepsilon\rangle_k
+   + \frac{1}{V}\sum_{\Gamma}\oint_\Gamma\boldsymbol\sigma^{\mathrm s}\,\mathrm dS .
+```
+
+The film is part of what the particle carries. The strain has no such term,
+the displacement being continuous.
+
+**What it is checked against.** Three references, none of which uses the
+code path above. The surface divergence is recomputed in Cartesian coordinates
+from the displacement alone (the test suite, to ``10^{-9}``). A membrane without
+stiffness gives the perfect interface to the last bit. And a nearly spherical
+spheroid tends to the sphere with the same membranes, the gap being of the
+order of the eccentricity, on the strain and on the stress alike:
+
+```@example spheroid_elastic
+using MeanFieldHomogenization: LayeredSphere, MembraneInterface, gradient_gradient_concentration, flux_gradient_concentration
+film = (MembraneInterface(0.7, 0.4),)
+gap(f, ε) = (ball = f(LayeredSphere((cbrt(1 + ε),), (C₁,); interfaces = film), C₁, C₀);
+    round(LinearAlgebra.norm(f(LayeredSpheroid((1 + ε,), (1.0,), (C₁,); interfaces = film), C₁, C₀) - ball) / LinearAlgebra.norm(ball); sigdigits = 2))
+[(ε, gap(gradient_gradient_concentration, ε), gap(flux_gradient_concentration, ε)) for ε in (1.0e-2, 1.0e-3)]
+```
+
+Away from the sphere the truncation is measured as for the spring, by the
+asymmetry of the contribution tensor. Leaving the stress of the film out of the
+average breaks that symmetry at once, which checks the last formula:
+
+```@example spheroid_elastic
+prolate = LayeredSpheroid((3.0,), (1.0,), (C₁,); interfaces = film)
+asym(N) = round(LinearAlgebra.norm(N - transpose(N)) / LinearAlgebra.norm(N); sigdigits = 2)
+canon(t) = mandel(t, CanonicalBasis{3, Float64}())
+with_film = [(D, asym(canon(property_contribution(prolate, C₁, C₀; D)))) for D in (6, 10, 16)]
+r = MeanFieldHomogenization.LayeredSpheroids.spheroid_layer_strain_concentration(prolate, C₀)
+without_film = asym(canon(property_contribution(prolate, C₁, C₀) - r.surface))
+(; with_film, without_film)
+```
+
+## [12. Appendix — the two formulas from BB2020 this page leans on](@id th-spheroid-elastic-appendix)
 
 Recalled because the argument above uses them, not for completeness; the chart
 itself is on [the conduction page](@ref th-spheroid-chart).
@@ -879,9 +1012,9 @@ runs into. Both relations, checked:
  simplify(integrate((1 - p^2) * diff(P(2), p) * diff(P(4), p), (p, -1, 1)))]
 ```
 
-## 12. What is left to implement
+## 13. What is left to implement
 
-Not cases II and III — they are in. What is left is smaller:
+Two pieces are left:
 
 - **Pointwise fields.** The solver returns the harmonic amplitudes, so
   ``\underline u``, ``\boldsymbol\varepsilon`` and ``\boldsymbol\sigma`` at a
@@ -890,8 +1023,6 @@ Not cases II and III — they are in. What is left is smaller:
 - **An arbitrary axis.** The elementary problems are written about
   ``\underline e_3``; a spheroid tilted in the global frame needs the result
   rotated, which the solver does not yet do for you.
-- **A stiffness rather than a strain concentration.** `property_contribution`
-  is assembled layer by layer; the compliance-side twin is not written.
 
 [The roadmap](@ref dev-elastic-spheroid) carries the numerical traps that apply
 throughout.

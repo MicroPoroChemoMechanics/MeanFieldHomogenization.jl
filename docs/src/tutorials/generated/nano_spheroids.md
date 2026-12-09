@@ -63,7 +63,7 @@ a = 1.0                      ## in-plane semi-axis
 
 # Aspect ratio X = ω = c/a: oblate below 1, prolate above.
 function Cint_components(X)
-    ell = X < 1 ? Ellipsoid(a, a, X * a) : (X > 1 ? Ellipsoid(X * a, a, a) : Ellipsoid(a))
+    ell = X < 1 ? Ellipsoid(a, a, X * a) : (X > 1 ? Ellipsoid(X * a, a, a) : Sphere(a))
     A = canonical_components(surface_stiffness(ell, κs, μs))
     # Read in the frame of the symmetry axis: e₃ for oblate/sphere, e₁ for prolate.
     return X > 1 ? (A[2, 2, 2, 2], A[1, 1, 1, 1], A[2, 2, 3, 3], A[1, 2, 1, 2]) :
@@ -99,7 +99,7 @@ spherical case is exact rather than merely close.
 ````@example nano_spheroids
 println("Spherical limit X = 1, closed form:")
 R = 1.0
-A = canonical_components(surface_stiffness(Ellipsoid(R), κs, μs))
+A = canonical_components(surface_stiffness(Sphere(R), κs, μs))
 @printf "  C_1111 = %.6f   vs  8(κs+μs)/(5R) = %.6f\n" A[1, 1, 1, 1] 8 * (κs + μs) / (5R)
 @printf "  C_1122 = %.6f   vs  2(3κs-2μs)/(5R) = %.6f\n" A[1, 1, 2, 2] 2 * (3κs - 2μs) / (5R)
 @printf "  C_1313 = %.6f   vs  (κs+6μs)/(5R) = %.6f\n" A[1, 3, 1, 3] (κs + 6μs) / (5R)
@@ -132,10 +132,10 @@ C_i = TensISO{3}(3 * 120.0, 2 * 80.0)       ## a stiff filler
 f = 0.15
 
 function mt_with_interface(radius; with_interface = true)
-    sph = Ellipsoid(radius)
+    sph = Sphere(radius)
     C_eq = with_interface ? equivalent_particle(C_i, sph, κs * 1.0e-9, μs * 1.0e-9) : C_i
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     add_phase!(rve, :nano, sph, Dict(:C => C_eq); fraction = f)
     return canonical_components(homogenize(rve, MoriTanaka(), :C))[1, 2, 1, 2]
 end
@@ -174,7 +174,7 @@ for X in Xs2
     ell = X < 1 ? Ellipsoid(a0, a0, X * a0) : Ellipsoid(X * a0, a0, a0)
     C_eq = equivalent_particle(C_i, ell, κs * 1.0e-9, μs * 1.0e-9)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     add_phase!(rve, :nano, ell, Dict(:C => C_eq); fraction = f, symmetrize = :iso)
     push!(μ_shape, canonical_components(homogenize(rve, MoriTanaka(), :C))[1, 2, 1, 2])
 end

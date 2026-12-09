@@ -286,7 +286,7 @@ want("contrast") && let
                 nradial = 20, radius_ratio = 4.0
             )
             rve = RVE()
-            add_phase!(rve, :m, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+            add_phase!(rve, :m, Sphere(), Dict(:C => C₀); fraction = :rest)
             add_phase!(rve, :rca, incl, Dict(:C => C₀); fraction = fracs)
             k, μ = k_mu(iso(homogenize(rve, MoriTanaka(), :C)))
             push!(vals, 9k * μ / (3k + μ) / E_paste)
@@ -300,7 +300,7 @@ want("contrast") && let
         C2 = ce(c * E_paste, ν_paste)
         sph = LayeredSphere((cbrt(W_CORE), 1.0), (C_AGG, C2))
         rve = RVE()
-        add_phase!(rve, :m, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+        add_phase!(rve, :m, Sphere(), Dict(:C => C₀); fraction = :rest)
         add_phase!(rve, :rca, sph, Dict(:C => C₀); fraction = fracs)
         k, μ = k_mu(iso(homogenize(rve, MoriTanaka(), :C)))
         push!(exact, 9k * μ / (3k + μ) / E_paste)

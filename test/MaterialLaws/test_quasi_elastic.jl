@@ -18,8 +18,8 @@ const MP_QE = MeanFieldHomogenization.MaterialLaws
 
 function _rve_qe(f)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = f)
     return rve
 end
 _step_qe(c, E, st, Δt) = MP_QE._mandel_update(c, E, st, Δt; algorithm = LocalNewton(), external = (;))
@@ -51,8 +51,8 @@ end
     r = point_response(c, LoadingPath(times; σ11 = Σ))
     # At the start, the elastic Mori–Tanaka estimate.
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness_young_poisson(E₀, 0.3)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness_young_poisson(E₁, 0.25)); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness_young_poisson(E₀, 0.3)); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => iso_stiffness_young_poisson(E₁, 0.25)); fraction = f)
     C = mandel(homogenize(rve, MoriTanaka(), :C))
     @test r[:ε11][2] ≈ (C \ SVector(Σ, 0, 0, 0, 0, 0))[1] rtol = 1.0e-4
     # In the steady regime, the creep rate of the Mori–Tanaka estimate of the

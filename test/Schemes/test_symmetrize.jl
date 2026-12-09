@@ -152,7 +152,7 @@ import ForwardDiff as FD
         C_m = TensISO{3}(216.0, 64.0)
         C_i = TensISO{3}(3.0e-6, 2.0e-6)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
         add_phase!(
             rve, :I, Spheroid(0.2), Dict(:C => C_i);
             fraction = 0.2, symmetrize = TISymmetrize((0.0, 0.0, 1.0))
@@ -173,11 +173,11 @@ import ForwardDiff as FD
         C_m = TensISO{3}(3 * 20.0, 2 * 12.0)
         C_i = TensISO{3}(3 * 80.0, 2 * 50.0)
         rve1 = RVE()
-        add_phase!(rve1, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+        add_phase!(rve1, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
         add_phase!(rve1, :I, Spheroid(5.0), Dict(:C => C_i); fraction = 0.2)
         C_ref = homogenize(rve1, MoriTanaka(), :C)
         rve2 = RVE()
-        add_phase!(rve2, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+        add_phase!(rve2, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
         add_phase!(
             rve2, :I, Spheroid(5.0), Dict(:C => C_i);
             fraction = 0.2, symmetrize = TISymmetrize((0.0, 0.0, 1.0))
@@ -195,14 +195,14 @@ import ForwardDiff as FD
         C_m = TensISO{3}(3 * 20.0, 2 * 12.0)
         C_i = TensISO{3}(3 * 80.0, 2 * 50.0)
         rve_iso = RVE()
-        add_phase!(rve_iso, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+        add_phase!(rve_iso, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
         add_phase!(rve_iso, :I, Spheroid(5.0), Dict(:C => C_i); fraction = 0.15, symmetrize = :iso)
         Aiso = TensND.components(homogenize(rve_iso, MoriTanaka(), :C))
         ez = (0.0, 0.0, 1.0)
         errs = Float64[]
         for nθ in (10, 20)
             rve_bins = RVE()
-            add_phase!(rve_bins, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+            add_phase!(rve_bins, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
             edges = range(0, π / 2; length = nθ + 1)
             for k in 1:nθ
                 θm, θp = edges[k], edges[k + 1]
@@ -230,7 +230,7 @@ import ForwardDiff as FD
         θs = (0.0, π / 4, π / 2)
         build = x -> begin
             rv = RVE()
-            add_phase!(rv, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 20.0 * x, 2 * 12.0 * x)); fraction = :rest)
+            add_phase!(rv, :M, Sphere(), Dict(:C => TensISO{3}(3 * 20.0 * x, 2 * 12.0 * x)); fraction = :rest)
             for (k, θ) in enumerate(θs)
                 add_phase!(
                     rv, Symbol(:I, k),
@@ -269,7 +269,7 @@ end
     K_I = Tens([2.0 0.3 0.0; 0.3 5.0 0.0; 0.0 0.0 9.0])
     ell = Ellipsoid(1.0, 0.5, 0.2)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => K_M); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:K => K_M); fraction = :rest)
     add_phase!(rve, :I, ell, Dict(:K => K_I); fraction = 0.2, symmetrize = :iso)
     A, B = MeanFieldHomogenization.Schemes._phase_dilute_and_stress_average(rve, :I, :K, K_M)
     A_raw = gradient_gradient_concentration(ell, K_I, K_M)
@@ -287,7 +287,7 @@ end
     C_i = TensISO{3}(216.0, 64.0)
     function rve_with(C_m, sym; matrix_sym = nothing)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest, symmetrize = matrix_sym)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest, symmetrize = matrix_sym)
         add_phase!(
             rve, :I, Ellipsoid(3.0, 1.0, 1.0; euler_angles = (0.7, 0.3, 1.1)), Dict(:C => C_i);
             fraction = 0.2, symmetrize = sym

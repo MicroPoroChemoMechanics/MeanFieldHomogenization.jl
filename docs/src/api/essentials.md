@@ -17,7 +17,7 @@ The tensors are those of TensND, whose own essentials are in
 ```@example essentials
 using MeanFieldHomogenization
 C₀ = iso_stiffness(30.0, 10.0)                 # bulk and shear moduli of the matrix
-P = hill_tensor(Ellipsoid(1.0), C₀)            # a sphere
+P = hill_tensor(Sphere(), C₀)            # a sphere
 k_mu(inv(P))
 ```
 
@@ -74,8 +74,8 @@ every function in the API pages [Layered sphere](layered_sphere.md),
 
 ```@example essentials
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
-add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(60.0, 20.0)); fraction = 0.2)
+add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
+add_phase!(rve, :I, Sphere(), Dict(:C => iso_stiffness(60.0, 20.0)); fraction = 0.2)
 phase_names(rve), volume_fraction(rve, :M)
 ```
 

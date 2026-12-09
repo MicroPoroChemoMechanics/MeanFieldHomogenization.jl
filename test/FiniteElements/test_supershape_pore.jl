@@ -85,7 +85,7 @@ const _K0 = TensND.TensISO{3}(1.0)
 
     @testset "it reaches the schemes, in both physics" begin
         rve = RVE()
-        add_phase!(rve, :m, Ellipsoid(1.0), Dict(:C => _C0, :K => _K0); fraction = :rest)
+        add_phase!(rve, :m, Sphere(), Dict(:C => _C0, :K => _K0); fraction = :rest)
         add_phase!(rve, :p, pore, Dict(:C => _C0, :K => _K0); fraction = 0.05)
 
         Cd = homogenize(rve, Dilute(), :C)
@@ -146,7 +146,7 @@ const _K0 = TensND.TensISO{3}(1.0)
         @test_throws ErrorException derivative(
             let
                 rve = RVE()
-                add_phase!(rve, :m, Ellipsoid(1.0), Dict(:C => _C0); fraction = :rest)
+                add_phase!(rve, :m, Sphere(), Dict(:C => _C0); fraction = :rest)
                 add_phase!(rve, :p, pore, Dict(:C => _C0); fraction = 0.05)
                 rve
             end,

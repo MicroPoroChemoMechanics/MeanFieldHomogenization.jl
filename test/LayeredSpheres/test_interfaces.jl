@@ -131,7 +131,7 @@ end
     agg = LayeredSphere((1.0,), (Cagg,); interfaces = (MembraneInterface(5.0, 3.0),))
     for (f, E_echoes) in ((0.1, 32.92649594), (0.5, 47.94244729))
         r = RVE()
-        add_phase!(r, :CEMENT, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+        add_phase!(r, :CEMENT, Sphere(), Dict(:C => C₀); fraction = :rest)
         add_phase!(r, :AGG, agg, Dict(:C => Cagg); fraction = f)
         @test E_nu(homogenize(r, MoriTanaka(), :C))[1] ≈ E_echoes rtol = 1.0e-7
     end

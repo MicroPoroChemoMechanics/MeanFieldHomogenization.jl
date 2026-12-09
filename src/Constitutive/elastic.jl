@@ -25,8 +25,8 @@ frame (see `to_tensors`).
 
 ```julia
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 30.0, 2 * 18.0)); fraction = :rest)
-add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 90.0, 2 * 60.0)); fraction = 0.2)
+add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(3 * 30.0, 2 * 18.0)); fraction = :rest)
+add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(3 * 90.0, 2 * 60.0)); fraction = 0.2)
 
 mat = HomogenizedElastic(rve, MoriTanaka())
 r   = material_response(mat, ε, initial_state(mat), 0.0)

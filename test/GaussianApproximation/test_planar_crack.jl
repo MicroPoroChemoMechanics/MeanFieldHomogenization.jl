@@ -242,16 +242,16 @@ end
     gauss, exact = PlanarCrack(Disk(1.0); n = 48), PennyCrack(1.0)
     for scheme in (Dilute(), MoriTanaka(), SelfConsistent())
         C = map((gauss, exact)) do crack
-            rve = RVE(; distribution_shape = Ellipsoid(1.0))
-            add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => GP_C); fraction = :rest)
+            rve = RVE(; distribution_shape = Sphere())
+            add_phase!(rve, :M, Sphere(), Dict(:C => GP_C); fraction = :rest)
             add_phase!(rve, :F, crack, Dict(:C => GP_C); density = ε, symmetrize = IsoSymmetrize())
             homogenize(rve, scheme, :C)
         end
         @test _gp_err(C[1], C[2]) < 1.0e-3
     end
     K = map((gauss, exact)) do crack
-        rve = RVE(; distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => GP_K); fraction = :rest)
+        rve = RVE(; distribution_shape = Sphere())
+        add_phase!(rve, :M, Sphere(), Dict(:K => GP_K); fraction = :rest)
         add_phase!(rve, :F, crack, Dict(:K => GP_K); density = ε)
         homogenize(rve, MoriTanaka(), :K)
     end

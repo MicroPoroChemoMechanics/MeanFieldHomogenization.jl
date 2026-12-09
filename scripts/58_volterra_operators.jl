@@ -66,15 +66,15 @@ t_dense = minimum(@elapsed(volterra_inverse(D * D)) for _ in 1:5)
 # A mortar: the paste with 30 % of stiff spheres. Its phases are operators, so
 # the grid is read on them.
 mortar = RVE()
-add_phase!(mortar, :paste, Ellipsoid(1.0), Dict(:C => paste); fraction = :rest)
-add_phase!(mortar, :sand, Ellipsoid(1.0), Dict(:C => sand); fraction = 0.3)
+add_phase!(mortar, :paste, Sphere(), Dict(:C => paste); fraction = :rest)
+add_phase!(mortar, :sand, Sphere(), Dict(:C => sand); fraction = 0.3)
 R_mortar = homogenize_alv(mortar, MoriTanaka(:paste), :C)
 println("mortar: ", R_mortar)
 
 # A concrete: the mortar, not computed beforehand, with 40 % of prolate
 # aggregates along e₃. The result is transversely isotropic about e₃.
 concrete = RVE()
-add_phase!(concrete, :mortar, Ellipsoid(1.0), Dict(:C => Homogenized(mortar, MoriTanaka(:paste))); fraction = :rest)
+add_phase!(concrete, :mortar, Sphere(), Dict(:C => Homogenized(mortar, MoriTanaka(:paste))); fraction = :rest)
 add_phase!(concrete, :gravel, Ellipsoid(1.0, 1.0, 3.0), Dict(:C => sand); fraction = 0.4)
 R_concrete = homogenize_alv(concrete, MoriTanaka(:mortar), :C)
 println("concrete: ", R_concrete)

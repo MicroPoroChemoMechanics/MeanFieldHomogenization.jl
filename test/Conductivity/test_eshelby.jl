@@ -4,7 +4,7 @@ using TensND
 
 @testset "eshelby_tensor — sphere in isotropic conductivity" begin
     K₀ = TensISO{3}(2.5)
-    sphere = Ellipsoid(1.0)
+    sphere = Sphere()
     s = eshelby_tensor(sphere, K₀)
 
     # s = P · K₀ and for a sphere in isotropic K₀ = K·I, P = I/(3K)
@@ -28,7 +28,7 @@ end
 
 @testset "eshelby_tensor — 2D sphere (circle) in isotropic 2-D conductivity" begin
     K₀ = TensISO{2}(1.0)
-    circle = Ellipsoid(1.0; dim = 2)
+    circle = Circle()
     s = eshelby_tensor(circle, K₀)
     @test s[1, 1] ≈ 1 / 2  rtol = 1.0e-12
     @test s[2, 2] ≈ 1 / 2  rtol = 1.0e-12

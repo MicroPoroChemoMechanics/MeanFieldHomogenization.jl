@@ -152,7 +152,7 @@ _axp_pore(sh; nradial = 24, radius_ratio = 8.0, kw...) = FEAxiSupershapePore(
     @testset "it reaches the schemes" begin
         pore = _axp_pore(Superspheroid(1.0, 2.0, 0.8); nradial = 14, radius_ratio = 4.0)
         rve = RVE()
-        add_phase!(rve, :m, Ellipsoid(1.0), Dict(:C => _AXP_C0, :K => _AXP_K0); fraction = :rest)
+        add_phase!(rve, :m, Sphere(), Dict(:C => _AXP_C0, :K => _AXP_K0); fraction = :rest)
         add_phase!(rve, :pores, pore, Dict(:C => _AXP_C0, :K => _AXP_K0); fraction = 0.04)
         C = homogenize(rve, MoriTanaka(), :C)
         K = homogenize(rve, MoriTanaka(), :K)

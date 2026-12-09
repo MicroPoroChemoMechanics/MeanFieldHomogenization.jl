@@ -32,6 +32,7 @@ name alphabetically, with a link to the page that carries it.
 | Page | Covers |
 | :--- | :--- |
 | [LayeredSphere](@ref api-layered-sphere) | the layered sphere, its interfaces, its layer accessors and its pointwise fields |
+| [ExcenteredSphere](@ref api-excentered-sphere) | nested spheres that do not share a center: the type, the dipole of its far field and the coefficients of its series |
 | [LayeredCylinder](@ref api-layered-cylinder) | the layered cylinder and its fields |
 | [LayeredSpheroid](@ref api-layered-spheroid) | the confocal layered spheroid |
 | [LayeredEllipsoid](@ref api-layered-ellipsoid) | the confocal layered ellipsoid |

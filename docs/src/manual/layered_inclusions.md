@@ -25,16 +25,17 @@ scheme needs — the family enters through
 [level B](@ref man-custom-inclusions), supplying both concentration tensors
 directly.
 
-Four families are shipped, and they share their whole surface:
+Five families are shipped, and they share their whole surface:
 
 | Type | Geometry | Layers | Physics |
 |:--|:--|:--|:--|
 | [`LayeredSphere`](@ref MeanFieldHomogenization.LayeredSpheres.LayeredSphere) | concentric spheres | isotropic or transversely isotropic about the radius, uniform or graded | elasticity, conduction, aging viscoelasticity |
+| [`ExcenteredSphere`](@ref MeanFieldHomogenization.ExcenteredSpheres.ExcenteredSphere) | nested spheres of different centers | isotropic | elasticity and conduction |
 | [`LayeredCylinder`](@ref MeanFieldHomogenization.LayeredCylinders.LayeredCylinder) | coaxial infinite cylinders | isotropic, transversely isotropic about the axis or about the radius, uniform or graded | elasticity, conduction, aging viscoelasticity |
 | [`LayeredSpheroid`](@ref MeanFieldHomogenization.LayeredSpheroids.LayeredSpheroid) | **confocal** spheroids | isotropic | elasticity and conduction |
 | [`LayeredEllipsoid`](@ref MeanFieldHomogenization.LayeredEllipsoids.LayeredEllipsoid) | **confocal** ellipsoids of three unequal axes | isotropic | conduction |
 
-The general syntax comes first below; the four geometries, and what is
+The general syntax comes first below; the five geometries, and what is
 specific to each, come after.
 
 ## The general syntax
@@ -84,7 +85,7 @@ the cylinder unchanged.
 C₀ = iso_stiffness(30.0, 12.0)
 
 rve = RVE()
-add_phase!(rve, :m, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(rve, :m, Sphere(), Dict(:C => C₀); fraction = :rest)
 add_phase!(rve, :grains, sphere, Dict(:C => C₀); fraction = 0.3)
 
 k_mu(homogenize(rve, MoriTanaka(), :C))    # bulk and shear moduli
@@ -273,7 +274,7 @@ fiber = LayeredCylinder((0.8, 1.0), (carbon, iso_stiffness(4.0, 1.5)))
 hill_moduli(best_fit_ti(property_contribution(fiber, iso_stiffness(3.0, 1.2)), ez))
 ```
 
-## The four geometries
+## The five geometries
 
 ### Concentric spheres
 
@@ -304,7 +305,7 @@ shell = radial_ti(SphericalChart(); n = 12.0, l = 5.0, k = 19.0, m = 11.0, p = 4
 particle = LayeredSphere((0.6, 1.0), (core, shell))
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 6.0)); fraction = :rest)
+add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness(10.0, 6.0)); fraction = :rest)
 add_phase!(rve, :I, particle, Dict(:C => core); fraction = 0.3)
 k_mu(homogenize(rve, MoriTanaka(), :C))
 ```
@@ -377,6 +378,52 @@ fields are not available with them. An elastic zone whose bulk and shear
 moduli are functions of the radius, with a spring and a membrane at chosen
 radii, is worked through in
 [Graded isotropic layers with interfaces at given radii](@ref tut-graded-layers-interfaces).
+
+### [Spheres that do not share a center](@id man-excentered-sphere)
+
+[`ExcenteredSphere`](@ref MeanFieldHomogenization.ExcenteredSpheres.ExcenteredSphere)
+takes one more tuple than the layered sphere, the centers of its interfaces,
+each sphere strictly inside the next. A core of radius 0.5 moved by 0.3 along
+``\underline e_3`` inside a coating of radius 1, behind a Kapitza resistance:
+
+```@example manlayered_excentered
+using MeanFieldHomogenization, TensND
+core, coating, K₀ = TensISO{3}(10.0), TensISO{3}(2.0), TensISO{3}(1.0)
+off = ExcenteredSphere((0.5, 1.0), ((0.0, 0.0, 0.3), (0.0, 0.0, 0.0)), (core, coating);
+    interfaces = (KapitzaInterface(0.1), PerfectInterface{Float64}()))
+canonical_components(property_contribution(off, core, K₀))
+```
+
+The tensors are no longer isotropic: the line of the centers is an axis of the
+particle. It enters the schemes as the other families do:
+
+```@example manlayered_excentered
+rve = RVE()
+add_phase!(rve, :matrix, Sphere(), Dict(:K => K₀); fraction = :rest)
+add_phase!(rve, :grains, off, Dict(:K => core); fraction = 0.3)
+canonical_components(homogenize(rve, MoriTanaka(), :K))
+```
+
+Elasticity takes the same particle with stiffnesses, and the springs and
+membranes of the layered sphere on its interfaces:
+
+```@example manlayered_excentered
+grain = ExcenteredSphere((0.5, 1.0), ((0.0, 0.0, 0.3), (0.0, 0.0, 0.0)),
+    (iso_stiffness(50.0, 30.0), iso_stiffness(2.0, 1.0));
+    interfaces = (SpringInterface(100.0, 50.0), PerfectInterface{Float64}()))
+cell = RVE()
+add_phase!(cell, :paste, Sphere(), Dict(:C => iso_stiffness(10.0, 6.0)); fraction = :rest)
+add_phase!(cell, :grains, grain, Dict(:C => iso_stiffness(50.0, 30.0)); fraction = 0.3)
+round.(mandel(homogenize(cell, MoriTanaka(), :C), CanonicalBasis{3, Float64}())[[1, 3], [1, 3]]; digits = 4)
+```
+
+The solution is a series of solid harmonics about the successive centers,
+truncated at the degree `nmax` (12 by default in conduction, 8 in elasticity),
+which every function above takes as a keyword. The error decreases
+geometrically with it, and more slowly as two spheres come close
+([Excentered sphere, sections 5 and 6](@ref th-excentered-sphere)). The layers
+and the reference medium are isotropic; with equal centers, use `LayeredSphere`,
+whose solution is closed.
 
 ### [Coaxial cylinders](@id man-layered-cylinders)
 
@@ -479,6 +526,28 @@ conduction: the confocal surfaces are not homothetic, so the harmonic degrees
 couple across a *perfect* interface too, and one global system is assembled
 rather than a chain of transfer matrices. `Nseries` sets the truncation.
 
+In elasticity the interfaces are perfect, springs or membranes. An imperfect
+one turns the exact matching into a truncated projection, which converges
+geometrically with the number `D` of degrees kept per family (16 by default,
+6 when every interface is perfect); the asymmetry of the contribution tensor,
+zero for the exact solution, tells how far the truncation is:
+
+```@example layered
+using LinearAlgebra: norm
+soft, stiff = iso_stiffness(10.0, 6.0), iso_stiffness(60.0, 30.0)
+filmed = LayeredSpheroid((2.0,), (1.0,), (stiff,); interfaces = (MembraneInterface(5.0, 3.0),))
+asymmetry(D) = (N = mandel(property_contribution(filmed, stiff, soft; D), CanonicalBasis{3, Float64}());
+    norm(N - N') / norm(N))
+[(D, round(asymmetry(D); sigdigits = 2)) for D in (6, 10, 16)]
+```
+
+The membrane carries part of the stress of the particle, which
+`flux_gradient_concentration` and `property_contribution` count.
+[The spring](@ref th-spheroid-imperfect) and
+[the membrane](@ref th-spheroid-membrane) are derived on the theory page. A
+thin confocal interphase is not a substitute for a uniform interface: such a
+shell is exactly ``\omega`` times thicker at the equator than at the pole.
+
 ### Confocal ellipsoids
 
 [`LayeredEllipsoid`](@ref MeanFieldHomogenization.LayeredEllipsoids.LayeredEllipsoid)
@@ -507,15 +576,6 @@ perfect; the conductivities may be symbols.
 
 ## What is not available, and why
 
-- **Imperfect interfaces on the elastic spheroid.** They fit the sphere and the
-  spheroid in conduction, and not the elastic spheroid: a spring or membrane law
-  puts an *odd* power of the metric factor ``w = \sqrt{q^2-p^2}`` into the
-  matching condition, so it stops being a polynomial identity in ``p`` and takes
-  both the exactness of the projection and the banding with it. The workable
-  approach is a thin confocal interphase — an extra layer, already handled — but
-  not an *equivalent* one: such a shell is exactly ``\omega`` times thicker at
-  the equator than at the pole, so it models a compliance that varies along the
-  interface.
 - **Pointwise elastic fields on the spheroid**, and an arbitrary symmetry axis:
   the solver returns harmonic amplitudes and the sums are simply not written
   yet. Conduction already has them.

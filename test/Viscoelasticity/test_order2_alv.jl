@@ -72,13 +72,13 @@ end
     f_I = 0.25
 
     function _setup_alv()
-        rve = RVE(; distribution_shape = Ellipsoid(1.0))
+        rve = RVE(; distribution_shape = Sphere())
         add_phase!(rve, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:K => law_M); fraction = :rest)
         add_phase!(rve, :I, Ellipsoid(1.0, 1.0, 1.0), Dict(:K => law_I); fraction = f_I)
         return rve
     end
     function _setup_el()
-        rve = RVE(; distribution_shape = Ellipsoid(1.0))
+        rve = RVE(; distribution_shape = Sphere())
         add_phase!(rve, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:K => K_M_t); fraction = :rest)
         add_phase!(rve, :I, Ellipsoid(1.0, 1.0, 1.0), Dict(:K => K_I_t); fraction = f_I)
         return rve
@@ -125,8 +125,8 @@ end
     K_M = ViscoLaw((t, tp) -> TensISO{3}(g(tp) * (0.5 + 5.0 * exp(-(t - tp) / 2.0))))
     K_I = ViscoLaw((t, tp) -> TensISO{3}(1 / 10.0 + (1 - exp(-(t - tp) / 1.5)) / (4.0 * g(tp))), :creep)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => K_M); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => K_I); fraction = 0.4)
+    add_phase!(rve, :M, Sphere(), Dict(:K => K_M); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:K => K_I); fraction = 0.4)
     k = iso_order2_params_from_blocks(homogenize_alv(rve, AsymmetricSelfConsistent(:M; reltol = 1.0e-14), :K; times))
     ref = [5.136399124402743 0.0 0.0; -1.4761384881311708 4.31697804559142 0.0; -0.18075626805017733 -2.9436794441176257 3.985995740647445]
     @test k ≈ ref rtol = 1.0e-9
@@ -137,8 +137,8 @@ end
     for (k_I, f) in ((10.0, 0.3), (0.1, 0.4))
         el, al = RVE(), RVE()
         for (r, w) in ((el, identity), (al, heaviside_law))
-            add_phase!(r, :M, Ellipsoid(1.0), Dict(:K => w(TensISO{3}(2.0))); fraction = :rest)
-            add_phase!(r, :I, Ellipsoid(1.0), Dict(:K => w(TensISO{3}(k_I))); fraction = f)
+            add_phase!(r, :M, Sphere(), Dict(:K => w(TensISO{3}(2.0))); fraction = :rest)
+            add_phase!(r, :I, Sphere(), Dict(:K => w(TensISO{3}(k_I))); fraction = f)
             add_phase!(r, :F, PennyCrack(1.0), Dict(:K => w(TensISO{3}(2.0))); density = 0.1, symmetrize = :iso)
         end
         E = Array(canonical_components(homogenize(el, AsymmetricSelfConsistent(:M; reltol = 1.0e-14), :K)))
@@ -147,7 +147,7 @@ end
     end
     # Aligned spheroids would take the estimate out of the isotropic class.
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:K => K_M); fraction = :rest)
+    add_phase!(r, :M, Sphere(), Dict(:K => K_M); fraction = :rest)
     add_phase!(r, :I, Spheroid(0.3), Dict(:K => TensISO{3}(10.0)); fraction = 0.2)
     @test_throws "asymmetric_self_consistent_alv: the shape or the anisotropy of phase :I" homogenize_alv(r, AsymmetricSelfConsistent(:M), :K; times)
 end
@@ -199,7 +199,7 @@ end
     k = 2.0
     times = collect(range(0.0, 1.0; length = 4))
     n = length(times)
-    for ell in (Ellipsoid(1.0), Ellipsoid(3.0, 1.0, 0.4; euler_angles = (0.2, 0.9, 0.1)))
+    for ell in (Sphere(), Ellipsoid(3.0, 1.0, 0.4; euler_angles = (0.2, 0.9, 0.1)))
         Q = second_hill_kernel_order2(ell, heaviside_law(TensISO{3}(k)), times)
         @test size(Q) == (3n, 3n)
         Q_e = Array(canonical_components(second_hill_tensor(ell, TensISO{3}(k))))
@@ -208,7 +208,7 @@ end
             i == j ? (@test block ≈ Q_e rtol = 1.0e-12) : (@test maximum(abs, block) ≤ 1.0e-12)
         end
     end
-    @test second_hill_kernel_order2(Ellipsoid(1.0), heaviside_law(TensISO{3}(k)), times)[1:3, 1:3] ≈ (2k / 3) * I(3) rtol = 1.0e-12
+    @test second_hill_kernel_order2(Sphere(), heaviside_law(TensISO{3}(k)), times)[1:3, 1:3] ≈ (2k / 3) * I(3) rtol = 1.0e-12
 end
 
 @testset "order2_alv — self-consistent in the classes, under ForwardDiff" begin
@@ -217,7 +217,7 @@ end
     times = collect(range(0.0, 2.0; length = 5))
     function sc(k)
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:K => ViscoLaw((t, tp) -> TensISO{3}(k * (2 + exp(-(t - tp)))))); fraction = :rest)
+        add_phase!(r, :M, Sphere(), Dict(:K => ViscoLaw((t, tp) -> TensISO{3}(k * (2 + exp(-(t - tp)))))); fraction = :rest)
         add_phase!(r, :I, Ellipsoid(1.0, 1.0, 3.0), Dict(:K => heaviside_law(TensISO{3}(9k))); fraction = 0.3, symmetrize = :iso)
         return homogenize_alv(r, SelfConsistent(reltol = 1.0e-14), :K; times)
     end
@@ -231,7 +231,7 @@ end
     # resistivity counterpart −R̃ ∘ Ñ ∘ R̃ of each contribution.
     times = collect(range(0.0, 2.0; length = 5))
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:K => ViscoLaw((t, tp) -> (1 - 0.5exp(-tp)) * TensISO{3}(2 + exp(-(t - tp))))); fraction = :rest)
+    add_phase!(r, :M, Sphere(), Dict(:K => ViscoLaw((t, tp) -> (1 - 0.5exp(-tp)) * TensISO{3}(2 + exp(-(t - tp))))); fraction = :rest)
     add_phase!(r, :I, Ellipsoid(1.0, 1.0, 3.0), Dict(:K => heaviside_law(TensISO{3}(9.0))); fraction = 0.3, symmetrize = :iso)
     tol = (abstol = 1.0e-12, reltol = 1.0e-10)
     K_s = homogenize_alv(r, DifferentialScheme(; tol...), :K; times)

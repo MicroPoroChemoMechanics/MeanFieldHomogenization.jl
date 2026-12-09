@@ -46,7 +46,7 @@ Ci = iso_stiffness(ki, μi)     # inclusion stiffness = TensISO{3}(3kᵢ, 2μᵢ
 # Float64 unit sphere already gives a fully symbolic P once C0 is symbolic —
 # no need for a symbolic radius (see 05_symbolic.jl §3b for the caveats of
 # symbolic geometry).
-sphere = Ellipsoid(1.0)
+sphere = Sphere()
 
 println("  Matrix moduli   : k₀, μ₀  (symbolic, positive)")
 println("  Inclusion moduli: kᵢ, μᵢ  (symbolic, positive)")
@@ -246,8 +246,8 @@ end
 println("\n  Numerical cross-check vs. homogenize(..., SelfConsistent(), :C):")
 k0n, μ0n, fn = 30.0, 15.0, 0.2
 rve_por_num = RVE()
-add_phase!(rve_por_num, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(k0n, μ0n)); fraction = :rest)
-add_phase!(rve_por_num, :V, Ellipsoid(1.0), Dict(:C => iso_stiffness(1.0e-6, 1.0e-6)); fraction = fn)
+add_phase!(rve_por_num, :M, Sphere(), Dict(:C => iso_stiffness(k0n, μ0n)); fraction = :rest)
+add_phase!(rve_por_num, :V, Sphere(), Dict(:C => iso_stiffness(1.0e-6, 1.0e-6)); fraction = fn)
 k_sc_num, μ_sc_num = k_mu(homogenize(rve_por_num, AsymmetricSelfConsistent(; abstol = 1.0e-12, maxiters = 200, select_best = true), :C))
 
 if !isempty(sol_por)

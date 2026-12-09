@@ -90,10 +90,10 @@ spherical: its relaxation operator on `times`.
 function hydrate_mix(composition, times; rh = 1.0)
     total = sum(values(composition))
     rve = RVE()
-    add_phase!(rve, :SEED, Ellipsoid(1.0), Dict(:C => hydrate_law("C-S-H"; rh)); fraction = :rest)
+    add_phase!(rve, :SEED, Sphere(), Dict(:C => hydrate_law("C-S-H"; rh)); fraction = :rest)
     for (name, v) in composition
         add_phase!(
-            rve, Symbol(replace(name, "-" => "")), Ellipsoid(1.0), Dict(:C => hydrate_law(name; rh));
+            rve, Symbol(replace(name, "-" => "")), Sphere(), Dict(:C => hydrate_law(name; rh));
             fraction = v / total * _SC_SLACK
         )
     end
@@ -113,7 +113,7 @@ hydrates as needles of aspect ratio `ω_hyd` randomly oriented.
 function foam_law(i, porosity, mixes, times)
     n = length(times)
     rve = RVE()
-    add_phase!(rve, :SEED, Ellipsoid(1.0), Dict(:C => TINY_VOID); fraction = :rest)
+    add_phase!(rve, :SEED, Sphere(), Dict(:C => TINY_VOID); fraction = :rest)
     for j in i:n
         f = j == i ? 1 - porosity[i] : porosity[j - 1] - porosity[j]
         (f > 0 && mixes[j] !== nothing) || continue
@@ -122,7 +122,7 @@ function foam_law(i, porosity, mixes, times)
             fraction = f * _SC_SLACK, symmetrize = :iso
         )
     end
-    add_phase!(rve, :PORE, Ellipsoid(1.0), Dict(:C => TINY_VOID); fraction = porosity[n] * _SC_SLACK)
+    add_phase!(rve, :PORE, Sphere(), Dict(:C => TINY_VOID); fraction = porosity[n] * _SC_SLACK)
     return homogenize_alv(rve, SelfConsistent(), :C; times)
 end
 
@@ -158,22 +158,22 @@ function concrete_relaxation(fs, times; f_aggregate, rh = 1.0)
     end
 
     paste = RVE()
-    add_phase!(paste, :FOAM1, Ellipsoid(1.0), Dict(:C => foams[1]); fraction = :rest)
+    add_phase!(paste, :FOAM1, Sphere(), Dict(:C => foams[1]); fraction = :rest)
     for name in PASTE_INCLUSIONS
         grain = VolterraOperator(_stiff(name), times)
         reactant(n, name) > 0 && add_phase!(
-            paste, Symbol(name), Ellipsoid(1.0), Dict(:C => grain); fraction = reactant(n, name)
+            paste, Symbol(name), Sphere(), Dict(:C => grain); fraction = reactant(n, name)
         )
         for i in 2:n
             consumed(i, name) || continue
             R = dissolved(grain, times[i]) + precipitated(foams[i], times[i])
-            add_phase!(paste, Symbol(name, :_, i), Ellipsoid(1.0), Dict(:C => R); fraction = reactant(i - 1, name) - reactant(i, name))
+            add_phase!(paste, Symbol(name, :_, i), Sphere(), Dict(:C => R); fraction = reactant(i - 1, name) - reactant(i, name))
         end
     end
     # The paste is homogenized where the concrete needs it, on the same grid.
     concrete = RVE()
-    add_phase!(concrete, :PASTE, Ellipsoid(1.0), Dict(:C => Homogenized(paste, MoriTanaka())); fraction = :rest)
-    add_phase!(concrete, :AGG, Ellipsoid(1.0), Dict(:C => _stiff("aggregate")); fraction = f_aggregate)
+    add_phase!(concrete, :PASTE, Sphere(), Dict(:C => Homogenized(paste, MoriTanaka())); fraction = :rest)
+    add_phase!(concrete, :AGG, Sphere(), Dict(:C => _stiff("aggregate")); fraction = f_aggregate)
     return homogenize_alv(concrete, MoriTanaka(), :C; times)
 end
 

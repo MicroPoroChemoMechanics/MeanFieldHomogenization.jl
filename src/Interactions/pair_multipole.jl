@@ -142,8 +142,8 @@ Volume (3D) or area (2D) of an inclusion — the factor that turns a
 polarization density into a polarization moment.
 """
 _inclusion_volume(ell::Ellipsoid{3}) =
-    4 * π * ell.semi_axes[1] * ell.semi_axes[2] * ell.semi_axes[3] / 3
-_inclusion_volume(ell::Ellipsoid{2}) = π * ell.semi_axes[1] * ell.semi_axes[2]
+    4 * oftype(float(ell.semi_axes[1]), π) * ell.semi_axes[1] * ell.semi_axes[2] * ell.semi_axes[3] / 3
+_inclusion_volume(ell::Ellipsoid{2}) = oftype(float(ell.semi_axes[1]), π) * ell.semi_axes[1] * ell.semi_axes[2]
 
 _inclusion_volume(incl::MFH_Core.AbstractInclusion) = throw(
     ArgumentError(

@@ -31,27 +31,33 @@
 #  and grad Y_k^l = U⁽¹⁾_{k,l}. The response and the near pairs are those of
 #  `mem_shaped_elasticity.jl`, the conditions imposed at the quadrature points
 #  of the surface of `_mem_ellipsoid_projection`.
+#
+#  NUMBER TYPES. The semi-axes may carry derivatives, as the moduli, the
+#  interface and the centers. They stay at the precision of `Float64`: the
+#  spherical form is truncated, and the response fitted, at its rounding.
 # =============================================================================
 
 # The shape of an ellipsoid: its geometry, its Lamé functions of the degrees
 # 0 to nmax (the class j of the degree n at index n² + j) and the quadrature
-# of the functions of the second kind.
-struct _MemEllipsoidShape
-    g::_MemEllipsoidGeometry
-    lame::Vector{TensND.LameFunction}
-    nodes::Tuple{Vector{Float64}, Vector{Float64}}
+# of the functions of the second kind; T the number type of the semi-axes, P
+# the floating-point type under it.
+struct _MemEllipsoidShape{T, P}
+    g::_MemEllipsoidGeometry{T}
+    lame::Vector{TensND.LameFunction{T}}
+    nodes::Tuple{Vector{P}, Vector{P}}
 end
 
-_mem_focal(s::_MemEllipsoidShape) = s.g.h2
+_mem_focal(s::_MemEllipsoidShape) = TensND.primal(s.g.h2)
 
 # The solutions at x, four per 𝔽_k, as u = P + ν Q: columns 4(k − 1) + j, j = 1,
 # 2, 3 for B_j and j = 4 for B₀.
-function _mem_emitted(s::_MemEllipsoidShape, x, nmax::Int)
-    potentials(y) = _mem_ellipsoidal_irregular!(zeros(eltype(y), length(s.lame)), y, s.g, s.lame, s.nodes)
+function _mem_emitted(s::_MemEllipsoidShape{T}, x, nmax::Int) where {T}
+    # the point and the semi-axes may each carry a derivative
+    potentials(y) = _mem_ellipsoidal_irregular!(zeros(promote_type(T, eltype(y)), length(s.lame)), y, s.g, s.lame, s.nodes)
     F = potentials(x)
     ∇F = ForwardDiff.jacobian(potentials, x)
-    T = promote_type(eltype(F), eltype(∇F))
-    P, Q = zeros(T, 3, 4 * length(F)), zeros(T, 3, 4 * length(F))
+    R = promote_type(eltype(F), eltype(∇F))
+    P, Q = zeros(R, 3, 4 * length(F)), zeros(R, 3, 4 * length(F))
     for k in eachindex(F)
         for j in 1:3
             P[:, 4(k - 1) + j] .= -x[j] .* view(∇F, k, :)
@@ -74,7 +80,7 @@ _mem_lame_through(g, nmax::Int) = reduce(vcat, [lame_functions(g.chart, n) for n
 function _mem_ellipsoid_elastic_far_map(s::_MemEllipsoidShape, ν₀, K::Int)
     nf = length(s.lame)
     μ = _mem_sphere_coefficients((f, x) -> _mem_ellipsoidal_irregular!(f, x, s.g, s.lame, s.nodes), nf, 2 * s.g.a[1], K - 1)
-    C = Complex{promote_type(Float64, typeof(ν₀))}
+    C = Complex{promote_type(real(eltype(μ)), typeof(ν₀))}
     out = zeros(C, _mem_eblock(K), 4 * nf)
     # i_j in the complex basis: the coefficients of e₁, e₂, e₃
     cartesian = ((1, 1, 0), (-im, im, 0), (0, 0, 1))
@@ -128,9 +134,11 @@ end
 # (κ₀, μ₀).
 function _mem_elastic_ellipsoid(semi, κ₀, μ₀, ν₀, κ₁, μ₁, interface, nmax::Int)
     g = _mem_ellipsoid_geometry(semi...)
-    shape = _MemEllipsoidShape(g, _mem_lame_through(g, nmax), LayeredSpheroids.QuadGK.gauss(nmax + 24, 0.0, 1.0))
+    T = eltype(g.a)
+    _mem_elastic_precision(T, "the semi-axes of an ellipsoid")
+    shape = _MemEllipsoidShape(g, _mem_lame_through(g, nmax), _mem_lame_nodes(T, nmax))
     higher = shape.lame[2:end]
-    _, surface, _, w, _ = _mem_ellipsoid_projection(g, higher, ones(length(higher)), nmax)
+    _, surface, _, w, _ = _mem_ellipsoid_projection(g, higher, ones(T, length(higher)), nmax)
     points = [SVector{3}(view(surface, :, k)) for k in axes(surface, 2)]
     normals = [normalize(x ./ SVector{3}(g.a) .^ 2) for x in points]
     rows = _mem_interface_rows(y -> _mem_emitted(shape, y, nmax), points, normals, κ₀, μ₀, κ₁, μ₁, nmax)
@@ -140,7 +148,7 @@ function _mem_elastic_ellipsoid(semi, κ₀, μ₀, ν₀, κ₁, μ₁, interfa
     # it makes the four potentials nearly redundant: kept at all of them, the
     # stiffness differs by 1e-6 between plain and dual arithmetic, 1e-13 here
     sent = [c for c in 1:nout if c % 4 != 0 || isqrt(c ÷ 4 - 1) == 2]
-    A, b = _mem_interface_system(rows, sent, 1:_mem_eblock(nmax), w, g.a[1] / TensND.primal(μ₀), _mem_compliances(interface))
+    A, b = _mem_interface_system(rows, sent, 1:_mem_eblock(nmax), w, g.a[1] / μ₀, _mem_compliances(interface))
     sol = _mem_column_scaled_solve(A, b)
     Z = zeros(eltype(sol), nout, size(sol, 2))
     Z[sent, :] .= sol[1:length(sent), :]

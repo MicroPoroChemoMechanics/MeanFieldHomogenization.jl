@@ -15,8 +15,8 @@ bcase(
     "laws/homogenized.step"; group = :laws, tags = [:material_law],
     setup = () -> begin
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 50.0e3, 2 * 1.0e4)); fraction = :rest)
-        add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 100.0e3, 2 * 4.0e4)); fraction = 0.3)
+        add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(3 * 50.0e3, 2 * 1.0e4)); fraction = :rest)
+        add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(3 * 100.0e3, 2 * 4.0e4)); fraction = 0.3)
         power = (m, σ₀) -> PowerLawElasticity(; k = 50.0e3, σ₀, ε₀ = 1.0e-3, m)
         h = NonlinearHomogenized(rve, Dict(:M => power(0.2, 100.0), :I => power(0.5, 300.0)))
         (h, initial_state(h))
@@ -39,7 +39,7 @@ let C0 = TensISO{3}(3 * 30.0, 2 * 18.0), KS = 1.0e-18
         "laws/microcracked.step"; group = :laws, tags = [:constitutive, :cracks],
         setup = () -> begin
             rve = RVE()
-            add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C0); fraction = :rest)
+            add_phase!(rve, :M, Sphere(), Dict(:C => C0); fraction = :rest)
             add_phase!(rve, :F1, PennyCrack(1.0; euler_angles = (0.0, 0.0)), Dict(:C => C0); density = 0.1)
             mat = MicrocrackedMaterial(rve, MoriTanaka(); ω₀ = (1.0e-3,))
             (mat, initial_state(mat))
@@ -51,7 +51,7 @@ let C0 = TensISO{3}(3 * 30.0, 2 * 18.0), KS = 1.0e-18
         setup = () -> begin
             props = Dict(:C => C0, :K => TensISO{3}(KS))
             rve = RVE()
-            add_phase!(rve, :M, Ellipsoid(1.0), props; fraction = :rest)
+            add_phase!(rve, :M, Sphere(), props; fraction = :rest)
             add_phase!(rve, :F, ConductiveCrack(1.0; conductivity = 4.0e-18), props; density = 0.1)
             mat = FracturedPoroelasticRock(rve, MoriTanaka(); ω₀ = (1.0e-3,), k_matrix = KS)
             (mat, initial_state(mat))
@@ -90,8 +90,8 @@ for (name, scheme) in (("mt", () -> MoriTanaka(:M)), ("sc", () -> SelfConsistent
     bcase(
         "laws/concentrations.$name"; group = :laws, tags = [:concentration, :scheme],
         setup = () -> begin
-            rve = RVE(; distribution_shape = Ellipsoid(1.0))
-            add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+            rve = RVE(; distribution_shape = Sphere())
+            add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
             add_phase!(rve, :I, Ellipsoid(1.0, 1.0, 0.4), Dict(:C => TensISO{3}(90.0, 40.0)); fraction = 0.2)
             rve
         end,

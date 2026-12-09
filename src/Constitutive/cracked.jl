@@ -94,7 +94,7 @@ is split at the crossing.
 
 ```julia
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
 add_phase!(rve, :F1, PennyCrack(1.0), Dict(:C => C₀); density = 0.1)
 
 mat = MicrocrackedMaterial(rve, MoriTanaka(); ω₀ = (1.0e-3,))

@@ -33,26 +33,26 @@ _idx(C) = components(C)[1, 2, 1, 2]
 @testset "Multiscale — assembly as the inner cell of an RVE" begin
     inner = cubic_lattice(:sc, Dict(:C => _Cm()), Dict(:C => _Ci()); fraction = 0.3, cutoff = 2.0)
     outer = RVE()
-    add_phase!(outer, :M, Ellipsoid(1.0), Dict(:C => Homogenized(inner, ClusterModel())); fraction = :rest)
-    add_phase!(outer, :F, Ellipsoid(1.0), Dict(:C => _Cf()); fraction = 0.2)
+    add_phase!(outer, :M, Sphere(), Dict(:C => Homogenized(inner, ClusterModel())); fraction = :rest)
+    add_phase!(outer, :F, Sphere(), Dict(:C => _Cf()); fraction = 0.2)
     C_nested = components(homogenize(outer, MoriTanaka(), :C))
 
     # The same thing done by hand, in two steps.
     ref = RVE()
-    add_phase!(ref, :M, Ellipsoid(1.0), Dict(:C => homogenize(inner, ClusterModel(), :C)); fraction = :rest)
-    add_phase!(ref, :F, Ellipsoid(1.0), Dict(:C => _Cf()); fraction = 0.2)
+    add_phase!(ref, :M, Sphere(), Dict(:C => homogenize(inner, ClusterModel(), :C)); fraction = :rest)
+    add_phase!(ref, :F, Sphere(), Dict(:C => _Cf()); fraction = 0.2)
     @test maximum(abs.(C_nested .- components(homogenize(ref, MoriTanaka(), :C)))) ≈ 0.0 atol = 1.0e-14
 end
 
 @testset "Multiscale — assembly as the outer cell" begin
     sub = RVE()
-    add_phase!(sub, :S, Ellipsoid(1.0), Dict(:C => _Ci()); fraction = :rest)
-    add_phase!(sub, :n, Ellipsoid(1.0), Dict(:C => _Cf()); fraction = 0.25)
+    add_phase!(sub, :S, Sphere(), Dict(:C => _Ci()); fraction = :rest)
+    add_phase!(sub, :n, Sphere(), Dict(:C => _Cf()); fraction = 0.25)
 
     asm = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 2.0))
     add_matrix!(asm, Dict(:C => _Cm()))
     add_particle!(
-        asm, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.3),
+        asm, :p1, (0.0, 0.0, 0.0), Sphere(0.3),
         Dict(:C => Homogenized(sub, MoriTanaka()))
     )
     C_nested = components(homogenize(asm, ClusterModel(), :C))
@@ -60,7 +60,7 @@ end
     flat = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 2.0))
     add_matrix!(flat, Dict(:C => _Cm()))
     add_particle!(
-        flat, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.3),
+        flat, :p1, (0.0, 0.0, 0.0), Sphere(0.3),
         Dict(:C => homogenize(sub, MoriTanaka(), :C))
     )
     @test maximum(abs.(C_nested .- components(homogenize(flat, ClusterModel(), :C)))) ≈ 0.0 atol = 1.0e-14
@@ -77,14 +77,14 @@ end
 
     lvl2 = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 1.5))
     add_matrix!(lvl2, Dict(:C => Homogenized(lvl1, ClusterModel())))
-    add_particle!(lvl2, :q, (0.0, 0.0, 0.0), Ellipsoid(0.25), Dict(:C => _Cf()))
+    add_particle!(lvl2, :q, (0.0, 0.0, 0.0), Sphere(0.25), Dict(:C => _Cf()))
     C2 = components(homogenize(lvl2, ClusterModel(), :C))
     @test all(isfinite, C2)
     @test C2[1, 1, 1, 1] > C1[1, 1, 1, 1]        # a stiff particle stiffens it
 
     lvl3 = RVE()
-    add_phase!(lvl3, :T, Ellipsoid(1.0), Dict(:C => Homogenized(lvl2, ClusterModel())); fraction = :rest)
-    add_phase!(lvl3, :v, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0e-9, 1.0e-9)); fraction = 0.05)
+    add_phase!(lvl3, :T, Sphere(), Dict(:C => Homogenized(lvl2, ClusterModel())); fraction = :rest)
+    add_phase!(lvl3, :v, Sphere(), Dict(:C => TensISO{3}(1.0e-9, 1.0e-9)); fraction = 0.05)
     C3 = components(homogenize(lvl3, MoriTanaka(), :C))
     @test all(isfinite, C3)
     @test C3[1, 1, 1, 1] < C2[1, 1, 1, 1]        # adding porosity softens it
@@ -120,15 +120,15 @@ end
 @testset "Multiscale — introspection and the raw accessor" begin
     inner = cubic_lattice(:sc, Dict(:C => _Cm()), Dict(:C => _Ci()); fraction = 0.2, cutoff = 1.0)
     outer = RVE()
-    add_phase!(outer, :M, Ellipsoid(1.0), Dict(:C => Homogenized(inner, ClusterModel())); fraction = :rest)
-    add_phase!(outer, :F, Ellipsoid(1.0), Dict(:C => _Cf()); fraction = 0.2)
+    add_phase!(outer, :M, Sphere(), Dict(:C => Homogenized(inner, ClusterModel())); fraction = :rest)
+    add_phase!(outer, :F, Sphere(), Dict(:C => _Cf()); fraction = 0.2)
     @test MeanFieldHomogenization.Core.has_nested_property(outer, :C)
     # A member that lacks the property is skipped, not an error.
     @test !MeanFieldHomogenization.Core.has_nested_property(outer, :K)
 
     asm = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 1.0))
     add_matrix!(asm, Dict(:C => _Cm()))
-    add_particle!(asm, :p, (0.0, 0.0, 0.0), Ellipsoid(0.2), Dict(:C => _Ci()))
+    add_particle!(asm, :p, (0.0, 0.0, 0.0), Sphere(0.2), Dict(:C => _Ci()))
     @test !MeanFieldHomogenization.Core.has_nested_property(asm, :C)
 
     MC = MeanFieldHomogenization.Core
@@ -159,8 +159,8 @@ end
 @testset "Multiscale — nested sensitivity through the scales" begin
     inner = cubic_lattice(:sc, Dict(:C => _Cm()), Dict(:C => _Ci()); fraction = 0.3, cutoff = 2.0)
     outer = RVE()
-    add_phase!(outer, :M, Ellipsoid(1.0), Dict(:C => Homogenized(inner, ClusterModel())); fraction = :rest)
-    add_phase!(outer, :F, Ellipsoid(1.0), Dict(:C => _Cf()); fraction = 0.2)
+    add_phase!(outer, :M, Sphere(), Dict(:C => Homogenized(inner, ClusterModel())); fraction = :rest)
+    add_phase!(outer, :F, Sphere(), Dict(:C => _Cf()); fraction = 0.2)
 
     # A modulus of the assembly's own matrix, two scales down.
     lens = nested(:M, :C, property(:matrix, :C, :μ))

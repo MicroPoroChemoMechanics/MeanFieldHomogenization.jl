@@ -360,7 +360,7 @@ depolarization factors already available through [`tens_IA`](@ref) and
 [`hill_tensor`](@ref) for a single spheroid. That closed form is used as an
 exact reference in `test/LayeredSpheroids/test_conductivity.jl`.
 
-## 7. Numerical precision: quadrature, not the monomial series
+## [7. Numerical precision: quadrature, not the monomial series](@id th-spheroid-precision)
 
 The reference implementation of [barthelemyBignonnetIJES2020](@citet) computes
 ``I``, ``J``, ``K``, ``L`` by expanding the products ``P_i(x)P_j(x)`` into
@@ -380,20 +380,44 @@ thumb — a working precision of about ``0.8\,(2\mathcal{N}-1)`` decimal digits 
 is exactly this cancellation bound, and is why the reference implementation
 needs `mpmath` arbitrary precision once ``\mathcal{N}\gtrsim 10``.
 
-`MeanFieldHomogenization` integrates the definitions above directly by Gauss quadrature
-(`QuadGK`), evaluating ``P_i(x)``, ``P_i^{1}(x)`` and their derivatives through
-the **stable three-term recurrence**, never through the monomial expansion:
+`MeanFieldHomogenization` integrates the definitions above directly by an
+adaptive Gauss–Kronrod quadrature (`QuadGK`), evaluating ``P_i(x)``,
+``P_i^{1}(x)`` and their derivatives through the **stable three-term
+recurrence**, never through the monomial expansion. The integrand is smooth and
+bounded on ``[-1,1]`` for a prolate ``q``, and complex-analytic with no real
+singularity for an oblate ``q = \mathrm{i}\tau``: no sum alternates, so the
+result keeps the precision of the data, whatever ``\mathcal{N}``.
 
-```julia
-coupling_matrices(q, Nseries; method = :quadrature)   # default
-coupling_matrices(q, Nseries; method = :series)       # BigFloat validation reference
+The monomial series is kept as an independent reference,
+`method = :series`. It is carried at the precision of ``q`` plus the
+``0.8\,(2\mathcal{N}-1)`` digits the cancellation costs. The two routes are
+compared here for ``\mathcal{N} = 6`` on the matrix ``I``, the reference being
+the series at 512 bits:
+
+```@example precision
+using MeanFieldHomogenization, LinearAlgebra
+using MeanFieldHomogenization.LayeredSpheroids: coupling_matrices
+
+relerr(A, B) = Float64(norm(A - B) / norm(B))
+𝒩, q = 6, big"1.3"
+Iref = setprecision(() -> coupling_matrices(q, 𝒩; method = :series)[1], BigFloat, 512)
+I64 = coupling_matrices(1.3, 𝒩)[1]                                    # Float64
+I256 = setprecision(() -> coupling_matrices(q, 𝒩)[1], BigFloat, 256)  # 77 digits
+(Float64 = relerr(I64, Iref), BigFloat256 = relerr(I256, Iref))
 ```
 
-The integrand is smooth and bounded on ``[-1,1]`` for a prolate ``q``, and
-complex-analytic with no real singularity for an oblate ``q = \mathrm{i}\tau``:
-`Float64` quadrature reaches machine precision for any ``\mathcal{N}``. The
-`BigFloat` port of the monomial series is kept as an independent reference
-(`test/LayeredSpheroids/test_coupling.jl`).
+In `Float64` the quadrature is at machine precision without any extended
+arithmetic. With `BigFloat` data the nodes of the rule are computed in
+`BigFloat` too, and its order grows with the precision, so the extra digits are
+obtained. Under dual numbers the nodes stay plain floats, since they are
+constants of the rule, and the derivative goes through the integrand:
+
+```@example precision
+import ForwardDiff
+I₁₁(q) = coupling_matrices(q, 𝒩)[1][1, 1]           # ∫ x² / √(q² − x²) dx
+dI₁₁(q) = 2q * asin(1 / q) - 2q / sqrt(q^2 - 1)     # its derivative, closed form
+ForwardDiff.derivative(I₁₁, 1.3) / dI₁₁(1.3) - 1
+```
 
 ## 8. Integration with the schemes
 

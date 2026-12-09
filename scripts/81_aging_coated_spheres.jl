@@ -86,8 +86,8 @@ length(times)
 
 function two_phases(fraction)
     rve = RVE()
-    add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:C => matrix); fraction = :rest)
-    add_phase!(rve, :spheres, Ellipsoid(1.0), Dict(:C => core); fraction)
+    add_phase!(rve, :matrix, Sphere(), Dict(:C => matrix); fraction = :rest)
+    add_phase!(rve, :spheres, Sphere(), Dict(:C => core); fraction)
     return rve
 end
 fraction = quantity("inclusion_fraction")

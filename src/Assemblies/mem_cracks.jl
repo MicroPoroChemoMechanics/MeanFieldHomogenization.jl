@@ -86,7 +86,7 @@ end
 function _mem_lip_points(a::R, nmax::Int) where {R}
     nη = 2 * nmax + 24
     nφ = 2 * nη
-    xg, wg = LayeredSpheroids.QuadGK.gauss(nη)
+    xg, wg = LayeredSpheroids.QuadGK.gauss(LayeredSpheroids._quad_eltype(R), nη)
     lip = zeros(R, 3, nη * nφ)
     coords = Vector{NTuple{3, R}}(undef, nη * nφ)          # (η, φ, weight)
     for j in 1:nη, i in 1:nφ
@@ -132,14 +132,9 @@ end
 #  lip, the only part of it the crack answers.
 
 function _mem_elastic_spheroid(crack::Cracks.EllipticCrack, name::Symbol, κ₀, μ₀, ν₀, nmax::Int)
-    a = crack.a
-    a isa Float64 || throw(
-        ArgumentError(
-            "MultipoleExpansion: the radius of the crack :$(name) is a plain floating-point " *
-                "number in elasticity, got $(typeof(a))"
-        )
-    )
-    shape = _MemSpheroidShape(complex(0.0, -a))
+    a = float(crack.a)
+    _mem_elastic_precision(typeof(a), "the radius of the crack :$(name)")
+    shape = _MemSpheroidShape(complex(zero(a), -a))
     on = _MemOnChart(TensND.OblateSpheroidalChart(a))
     p, w = LayeredSpheroids.QuadGK.gauss(2 * nmax + 24)
     rows = [
@@ -150,7 +145,7 @@ function _mem_elastic_spheroid(crack::Cracks.EllipticCrack, name::Symbol, κ₀,
             n = n,
         ) for (ξ, n) in ((SVector(0.0, pk, 0.0), SVector(0.0, 0.0, sign(pk))) for pk in p)
     ]
-    Z = _mem_orderwise_response(rows, w, a / TensND.primal(μ₀), (false, false), nmax)
+    Z = _mem_orderwise_response(rows, w, a / μ₀, (false, false), nmax)
     K = nmax + _MEM_ELASTIC_EXTRA
     lip, coords = _mem_lip_points(a, nmax)
     return _mem_elastic_shaped(

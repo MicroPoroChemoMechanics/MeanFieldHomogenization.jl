@@ -32,9 +32,9 @@ _ct_bulk(A) = (_CT_1 ⊡ A ⊡ _CT_1) / 3
 _ct_shear(A) = 2 * components(A)[1, 2, 1, 2]
 
 function _ct_cell(; cracks = true)
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
+    rve = RVE(; distribution_shape = Sphere())
     add_phase!(
-        rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0), :K => TensISO{3}(2.0));
+        rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0), :K => TensISO{3}(2.0));
         fraction = :rest
     )
     add_phase!(
@@ -42,7 +42,7 @@ function _ct_cell(; cracks = true)
         Dict(:C => TensISO{3}(90.0, 40.0), :K => TensISO{3}(8.0)); fraction = 0.2
     )
     add_phase!(
-        rve, :P, Ellipsoid(1.0), Dict(:C => TensISO{3}(3.0, 1.0), :K => TensISO{3}(0.1));
+        rve, :P, Sphere(), Dict(:C => TensISO{3}(3.0, 1.0), :K => TensISO{3}(0.1));
         fraction = 0.1
     )
     cracks && add_phase!(
@@ -133,8 +133,8 @@ end
     # the dilute one in the matrix for the schemes built on it, the differential
     # scheme included, whose medium never leaves the matrix.
     C₀, C₁ = TensISO{3}(30.0, 10.0), TensISO{3}(90.0, 40.0)
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
     add_phase!(rve, :I, Ellipsoid(1.0, 1.0, 0.4), Dict(:C => C₁); fraction = 0.0)
     A_dil = gradient_gradient_concentration(concentration_tensors(rve, Dilute(:M), :C), :I)
     for sch in _CT_SCHEMES
@@ -182,13 +182,13 @@ _ct_mt(a, f) = a / (1 - f + f * a)
 _ct_aK(K₀, K₁) = 3K₀ / (2K₀ + K₁)
 
 function _ct_spheres(k₀, μ₀, k₁, μ₁, f; K₀ = 2.0, K₁ = 7.0, T = Float64)
-    rve = RVE(; T = T, distribution_shape = Ellipsoid(1.0))
+    rve = RVE(; T = T, distribution_shape = Sphere())
     add_phase!(
-        rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3k₀, 2μ₀), :K => TensISO{3}(K₀));
+        rve, :M, Sphere(), Dict(:C => TensISO{3}(3k₀, 2μ₀), :K => TensISO{3}(K₀));
         fraction = :rest
     )
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(3k₁, 2μ₁), :K => TensISO{3}(K₁));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(3k₁, 2μ₁), :K => TensISO{3}(K₁));
         fraction = f
     )
     return rve
@@ -230,9 +230,9 @@ _ct_levin_exact(α₁, α₂, S₁, S₂, S) = α₁ + (α₂ - α₁) ⊡ inv(S
 @testset "Levin — exact for two phases, under every scheme" begin
     C₁, C₂ = TensISO{3}(30.0, 10.0), TensISO{3}(150.0, 60.0)
     α₁, α₂ = 1.0e-5 * _CT_1, 4.0e-5 * _CT_1
-    for shape in (Ellipsoid(1.0), Ellipsoid(1.0, 1.0, 0.3))
-        rve = RVE(; distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₁); fraction = :rest)
+    for shape in (Sphere(), Ellipsoid(1.0, 1.0, 0.3))
+        rve = RVE(; distribution_shape = Sphere())
+        add_phase!(rve, :M, Sphere(), Dict(:C => C₁); fraction = :rest)
         add_phase!(rve, :I, shape, Dict(:C => C₂); fraction = 0.3)
         for sch in _CT_SCHEMES
             ct = concentration_tensors(rve, sch, :C)
@@ -257,7 +257,7 @@ end
 @testset "Levin — Biot tensor of a porous solid" begin
     C_s = TensISO{3}(30.0, 10.0)
     rve = RVE()
-    add_phase!(rve, :S, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
+    add_phase!(rve, :S, Sphere(), Dict(:C => C_s); fraction = :rest)
     add_phase!(rve, :P, Ellipsoid(1.0, 1.0, 0.2), Dict(:C => zero(C_s)); fraction = 0.2)
     for sch in (MoriTanaka(:S), SelfConsistent(), DifferentialScheme(:S))
         ct = concentration_tensors(rve, sch, :C)
@@ -286,9 +286,9 @@ _ct_levin_exact_K(g₁, g₂, R₁, R₂, R) = g₁ + (g₂ - g₁) ⋅ inv(R₂
 @testset "Levin — exact for two phases in conduction, under every scheme" begin
     K₁, K₂ = TensISO{3}(2.0), TensISO{3}(9.0)
     g₁, g₂ = Tens([1.0, 0.0, 0.5]), Tens([0.0, 2.0, -1.0])
-    for shape in (Ellipsoid(1.0), Ellipsoid(1.0, 1.0, 0.3))
-        rve = RVE(; distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => K₁); fraction = :rest)
+    for shape in (Sphere(), Ellipsoid(1.0, 1.0, 0.3))
+        rve = RVE(; distribution_shape = Sphere())
+        add_phase!(rve, :M, Sphere(), Dict(:K => K₁); fraction = :rest)
         add_phase!(rve, :I, shape, Dict(:K => K₂); fraction = 0.3)
         for sch in _CT_SCHEMES
             ct = concentration_tensors(rve, sch, :K)
@@ -372,9 +372,9 @@ if _CT_HAS_SYMPY
     # import above has run.
     @eval @testset "Concentration tensors — SymPy closed forms" begin
         SymPyPythonCall.@syms k0::positive μ0::positive k1::positive μ1::positive f::positive
-        rve = RVE(; distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3k0, 2μ0)); fraction = :rest)
-        add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(3k1, 2μ1)); fraction = f)
+        rve = RVE(; distribution_shape = Sphere())
+        add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(3k0, 2μ0)); fraction = :rest)
+        add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(3k1, 2μ1)); fraction = f)
         ak, aμ = _ct_ak(k0, μ0, k1), _ct_aμ(k0, μ0, μ1)
         for sch in (MoriTanaka(:M), Maxwell(:M))
             ct = concentration_tensors(rve, sch, :C)
@@ -397,9 +397,9 @@ if _CT_HAS_SYMPY
         @test SymPyPythonCall.simplify(components(E)[1, 1] - α_ref) == 0
         @test SymPyPythonCall.simplify(components(E)[1, 2]) == 0
         # Biot coefficient of the porous limit, b = 1 - k^hom / k₀.
-        rve_p = RVE(; distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve_p, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3k0, 2μ0)); fraction = :rest)
-        add_phase!(rve_p, :P, Ellipsoid(1.0), Dict(:C => zero(TensISO{3}(3k0, 2μ0))); fraction = f)
+        rve_p = RVE(; distribution_shape = Sphere())
+        add_phase!(rve_p, :M, Sphere(), Dict(:C => TensISO{3}(3k0, 2μ0)); fraction = :rest)
+        add_phase!(rve_p, :P, Sphere(), Dict(:C => zero(TensISO{3}(3k0, 2μ0))); fraction = f)
         ct = concentration_tensors(rve_p, MoriTanaka(:M), :C)
         b = -levin_preflux(ct, Dict(:P => -one2))
         k_p = k0 + f * (0 - k0) * _ct_mt(_ct_ak(k0, μ0, 0), f)
@@ -408,9 +408,9 @@ if _CT_HAS_SYMPY
         # Conduction: the gradient concentration and the free gradient of the
         # Mori–Tanaka estimate on spheres, in closed form.
         SymPyPythonCall.@syms K0::positive K1::positive g0::real g1::real
-        rve_K = RVE(; distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve_K, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(K0)); fraction = :rest)
-        add_phase!(rve_K, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(K1)); fraction = f)
+        rve_K = RVE(; distribution_shape = Sphere())
+        add_phase!(rve_K, :M, Sphere(), Dict(:K => TensISO{3}(K0)); fraction = :rest)
+        add_phase!(rve_K, :I, Sphere(), Dict(:K => TensISO{3}(K1)); fraction = f)
         ct = concentration_tensors(rve_K, MoriTanaka(:M), :K)
         aK = _ct_aK(K0, K1)
         @test SymPyPythonCall.simplify(components(gradient_gradient_concentration(ct, :I))[1, 1] - _ct_mt(aK, f)) == 0
@@ -434,9 +434,9 @@ if _CT_HAS_SYMBOLICS
     # conditional import above has run.
     @eval @testset "Concentration tensors — Symbolics.jl closed forms" begin
         Symbolics.@variables k0 μ0 k1 μ1 f
-        rve = RVE(; T = Symbolics.Num, distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3k0, 2μ0)); fraction = :rest)
-        add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(3k1, 2μ1)); fraction = f)
+        rve = RVE(; T = Symbolics.Num, distribution_shape = Sphere())
+        add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(3k0, 2μ0)); fraction = :rest)
+        add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(3k1, 2μ1)); fraction = f)
         ak, aμ = _ct_ak(k0, μ0, k1), _ct_aμ(k0, μ0, μ1)
         point = Dict(k0 => 10.0, μ0 => 4.0, k1 => 40.0, μ1 => 25.0, f => 0.3)
         _num(x) = Symbolics.value(Symbolics.substitute(x, point))
@@ -452,9 +452,9 @@ if _CT_HAS_SYMBOLICS
         end
         # Conduction, through the same schemes.
         Symbolics.@variables K0 K1
-        rve_K = RVE(; T = Symbolics.Num, distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve_K, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(K0)); fraction = :rest)
-        add_phase!(rve_K, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(K1)); fraction = f)
+        rve_K = RVE(; T = Symbolics.Num, distribution_shape = Sphere())
+        add_phase!(rve_K, :M, Sphere(), Dict(:K => TensISO{3}(K0)); fraction = :rest)
+        add_phase!(rve_K, :I, Sphere(), Dict(:K => TensISO{3}(K1)); fraction = f)
         point_K = Dict(K0 => 2.0, K1 => 7.0, f => 0.3)
         _numK(x) = Symbolics.value(Symbolics.substitute(x, point_K))
         aK = _ct_aK(K0, K1)
@@ -543,9 +543,9 @@ end
         [:matrix, :family_1]
     # One sphere in a spherical SVE: the equivalent inclusion method is
     # Mori–Tanaka exactly, concentration tensors included.
-    asm = ParticleAssembly(; boundary = MixedBC(Ellipsoid(3.0)))
+    asm = ParticleAssembly(; boundary = MixedBC(Sphere(3.0)))
     add_matrix!(asm, Dict(:C => Cm))
-    add_particle!(asm, :p1, (0.0, 0.0, 0.0), Ellipsoid(1.0), Dict(:C => Ci))
+    add_particle!(asm, :p1, (0.0, 0.0, 0.0), Sphere(), Dict(:C => Ci))
     f = particle_volume_fraction(asm, :p1)
     ct = concentration_tensors(asm, EquivalentInclusion(), :C)
     km = coefficients(Cm)[1] / 3, coefficients(Cm)[2] / 2
@@ -590,7 +590,7 @@ end
     # leaves the transversely isotropic state, checks the full one.
     function cell(θ)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
         add_phase!(
             rve, :I, Ellipsoid(1.0, 1.0, 0.4; euler_angles = (0.3, θ, 0.0)),
             Dict(:K => TensISO{3}(8.0)); fraction = 0.2

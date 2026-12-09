@@ -47,9 +47,9 @@ const F1, F2 = 0.2, 0.2    # target volume fractions
 
 function build_rve()
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_M); fraction = :rest)
-    add_phase!(rve, :I1, Ellipsoid(1.0), Dict(:C => C_I1); fraction = F1)
-    add_phase!(rve, :I2, Ellipsoid(1.0), Dict(:C => C_I2); fraction = F2)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_M); fraction = :rest)
+    add_phase!(rve, :I1, Sphere(), Dict(:C => C_I1); fraction = F1)
+    add_phase!(rve, :I2, Sphere(), Dict(:C => C_I2); fraction = F2)
     return rve
 end
 

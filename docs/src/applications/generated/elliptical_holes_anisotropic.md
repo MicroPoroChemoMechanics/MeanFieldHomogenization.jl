@@ -120,7 +120,7 @@ circle_closed_form(E₁, E₂, L) = (
     H₁₁₂₂ = -1 / sqrt(E₁ * E₂), H₁₂₁₂ = L / 4 * (1 / sqrt(E₁) + 1 / sqrt(E₂) + L),
 )
 components(H) = (h = canonical_components(H); (H₁₁₁₁ = h[1, 1, 1, 1], H₂₂₂₂ = h[2, 2, 2, 2], H₁₁₂₂ = h[1, 1, 2, 2], H₁₂₁₂ = h[1, 2, 1, 2]))
-disk = Ellipsoid(1.0; dim = 2)
+disk = Circle()
 components(hole_H(disk, C₀)), circle_closed_form(E₁, E₂, L)
 ````
 

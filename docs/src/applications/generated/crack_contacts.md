@@ -448,8 +448,8 @@ contact, and against free cracks of the reduced density
 
 ````@example crack_contacts
 function young_modulus(crack, ε)
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :matrix, Sphere(), Dict(:C => C₀); fraction = :rest)
     add_phase!(rve, :cracks, crack, Dict(:C => C₀); density = ε, symmetrize = IsoSymmetrize())
     return first(E_nu(best_fit_iso(homogenize(rve, MoriTanaka(), :C))))
 end

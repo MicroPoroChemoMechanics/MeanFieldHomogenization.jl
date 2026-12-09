@@ -1,5 +1,158 @@
 # Changelog
 
+## v0.34.0 — spheres that do not share a center, membranes on the elastic spheroid, extended precision
+
+### Breaking
+
+- **TensND 0.21 is required** (`[compat] TensND = "0.21"`): the excentered sphere
+  rests on the translations of solid harmonics it adds, and the ellipsoids of
+  the multipole expansion on its Lamé functions, whose type is now
+  `LameFunction{T}`. No function of this package changes its signature.
+- **`MultipoleExpansion` on ellipsoids: `Float64` results move in their last
+  digits.** The spherical form of the ellipsoidal harmonics is read on a rule
+  whose points lie off the planes ``x_2 = 0`` and ``x_3 = 0``, where the
+  ellipsoidal coordinates have no derivative with respect to the semi-axes.
+  The results move by 2e-16 at most in conduction (far pairs and periodic
+  cells of ellipsoids) and by 3e-11 at most for elastic ellipsoids, one of
+  which now agrees with Mori–Tanaka to 2e-13; every other result is unchanged
+  to the bit.
+
+### Added
+
+- **`ExcenteredSphere`: nested spheres that do not share a center, in
+  conduction and in elasticity.** A core off the center of its coating, and
+  more generally `N` spheres each strictly inside the next, with isotropic
+  layers and the interfaces of the layered sphere (Kapitza resistance and
+  surface conductance, springs and membranes). The field of each layer is a
+  series of solid harmonics, or of solutions of the Lamé equation, about the
+  centers of the two spheres that bound it; each interface, diagonal in the
+  harmonics about its own center, is reached by the two addition theorems that
+  TensND adds (regular to regular, a finite sum, and decaying to decaying). The
+  schemes read the average gradient and the average flux of the particle from
+  the dipoles of its far field. The error decreases geometrically with the
+  truncation degree `nmax`: in conduction, 6e-11 at the default of 12 for a core
+  moved by 0.4 in a coating of radius 1; in elasticity, 2e-7 at the default of
+  8 for a core moved by 0.38. With equal centers the result is that of
+  `LayeredSphere` to rounding, imperfect interfaces included; with one property
+  in every layer it is the homogeneous sphere wherever the inner spheres sit;
+  the fields rebuilt from their series satisfy the interface conditions point
+  by point; and the finite-element `FEExcenteredSphere` agrees to its own
+  accuracy. Radii, centers, moduli and interface parameters accept nested dual
+  numbers and `BigFloat`.
+- **Membrane interfaces on the elastic `LayeredSpheroid`.** A
+  `MembraneInterface(κs, μs)`, which the elastic solve refused, is now taken on
+  any interface of a confocal spheroid, alone or with springs. The displacement
+  is continuous and the traction jumps by the surface divergence of the surface
+  stress, ``[\![\boldsymbol\sigma]\!]\cdot\underline e_q = -\operatorname{div}_{\mathrm s}\boldsymbol\sigma^{\mathrm s}``;
+  the average stress of the particle counts the stress the film carries,
+  ``\tfrac1V\oint\boldsymbol\sigma^{\mathrm s}\,\mathrm dS``. Like the spring, the
+  membrane is solved by a truncated projection, 16 degrees per family by
+  default: the major asymmetry of the contribution tensor is 4e-6 for a prolate
+  spheroid of aspect ratio 3 and 9e-6 for an oblate one of 1/3. The surface
+  divergence is checked against a Cartesian computation from the displacement
+  alone, the membrane without stiffness gives the perfect interface exactly,
+  and a nearly spherical spheroid tends to the `LayeredSphere` with the same
+  membranes. The surface moduli and the layer moduli accept nested dual
+  numbers.
+- **The average stress of an elastic `LayeredSpheroid` was refused**, so
+  `flux_gradient_concentration` and `flux_flux_concentration` raised an
+  `ArgumentError`, and so did what reads the stress of a phase: the
+  self-consistent schemes and the per-phase concentration tensors of an RVE
+  could not take an elastic composite spheroid. The average stress is now the sum
+  over the layers, ``\sum_k f_k\,\mathbb C_k:\mathbb A_k``, from the layer
+  strains the module already computes; a spring interface transmits the
+  traction, so its opening adds strain and no stress. It agrees with the stress
+  measured by `FEAxiLayeredSpheroid` on the same body to the tolerance of the
+  strain side (3e-4 prolate, 5e-4 oblate), and reduces to Eshelby's
+  ``\mathbb C_1:\mathbb A`` for one layer. `property_contribution` is unchanged
+  up to rounding: it is now this tensor minus ``\mathbb C_0:\mathbb A``.
+- `inverse_property_contribution` of an elastic `LayeredSpheroid` is tested
+  against the product ``(\mathbb S_1-\mathbb S_0):\mathbb A_{\sigma\sigma}`` of the
+  equivalent homogeneous spheroid.
+- **`MultipoleExpansion`: the geometry of the particles may carry
+  derivatives.** The semi-axes of spheroids and ellipsoids, the radius of a
+  crack and of a sphere of anisotropic conductivity, and the conductivity of an
+  anisotropic matrix (which sets the shapes of the particles once mapped) take
+  `ForwardDiff` dual numbers, nested ones included, in conduction and in
+  elasticity. One particle agrees with the Mori–Tanaka or Maxwell estimate
+  differentiated itself to 1e-14 (1e-12 for an elastic ellipsoid); pairs and
+  periodic cells agree with centered differences to 1e-8. Two semi-axes equal
+  in value whose derivatives differ are refused.
+- **`MultipoleExpansion` in extended precision beyond spheres.** In
+  conduction, one spheroid, one crack, one perfectly bonded isotropic
+  ellipsoid, one sphere or spheroid of anisotropic conductivity in a finite
+  domain, and a sphere in a transversely isotropic matrix are solved at the
+  precision of the data: 1e-62 for the ellipsoid and 1e-76 for the others at
+  256 bits. What stays at the rounding of `Float64` is refused with its reason
+  instead of being returned with digits that mean nothing: several spheroids,
+  cracks or ellipsoids or one in a periodic cell (also when only the moduli are
+  `BigFloat`), an ellipsoid with a Kapitza interface or an anisotropic
+  conductivity, and spheroids, cracks and ellipsoids in elasticity.
+- **`Sphere(r = 1.0)` and `Circle(r = 1.0)`**, the sphere and the circle under
+  the name of their shape, next to `Spheroid`: the same objects as
+  `Ellipsoid(r)` and `Ellipsoid(r; dim = 2)`, which keep working. The
+  documentation, the scripts and the tests use them.
+
+### Fixed
+
+- **Extended precision was not reached by the coupling matrices of the
+  conducting layered spheroid.** The quadrature took its nodes in `Float64`
+  whatever the data, so a `BigFloat` spheroid was accurate to 1e-16 only. The
+  nodes now follow the precision of the data and the order of the rule grows
+  with it: at 256 bits the matrices agree with the monomial series carried at
+  512 bits to 1e-71, about 70 times faster than the default order would. In
+  `Float64` nothing changes. Under dual numbers the nodes stay plain floats,
+  also when the dual wraps a `BigFloat`.
+- **`MultipoleExpansion`: the derivative with respect to the position of an
+  elastic crack or spheroid next to another one failed** with a conversion
+  error, the tractions being written to a buffer typed on the moduli alone. The
+  buffer now takes its element type from the point as well; the derivative
+  agrees with a centered difference to 1e-9 and the values are unchanged.
+- **`MultipoleExpansion` on spheres: extended precision was capped at 1e-16**
+  by constants taken in `Float64` (``\pi`` in the dipole formulas, the volumes
+  and the lattice background; the norms of the harmonics). They follow the
+  precision of the data: with `BigFloat` moduli, radii, centers and period, the
+  dipoles of a simple cubic array give the Maxwell formula to 1e-77 at 256 bits,
+  and one elastic sphere in a ball gives Mori–Tanaka to 1e-60. `Float64` results
+  are unchanged.
+- **`MultipoleExpansion`: `BigFloat` semi-axes of an ellipsoid were rounded to
+  `Float64` without a word**, and the result came back as a `BigFloat` whose
+  digits beyond the sixteenth meant nothing. They are now either carried at
+  their precision or refused with the reason (see above).
+- **`MultipoleExpansion` in elasticity: the derivative with respect to the
+  moduli of the matrix was wrong for spheroids and ellipsoids**, by 2 % for an
+  ellipsoid with spring interfaces and by 2e-6 for a pair of bonded spheroids.
+  The response of such a particle is a least-squares fit whose tractions are
+  weighted by a length over the shear modulus of the matrix; the weight was
+  taken without its derivative, so that the derivative returned was that of
+  another fit than the one evaluated. It now satisfies the homogeneity of the
+  effective stiffness in the moduli to 1e-14; the values are unchanged to the
+  bit.
+- `MultipoleExpansion`: an anisotropic particle in a matrix whose isotropic
+  conductivity carries a derivative raised a `MethodError`; the derivative now
+  agrees with that of Mori–Tanaka to 1e-15.
+- `MultipoleExpansion`: the ordering of the semi-axes of an ellipsoid and the
+  choice between the near and the far forms compared dual numbers, which
+  ForwardDiff orders by their partials when the values are equal; they compare
+  values.
+- A `ParticleAssembly` of two cracks whose radii are `BigFloat` raised a
+  `MethodError` in the overlap check; the assembly is built, and
+  `MultipoleExpansion` answers with its refusal.
+- The reference route `coupling_matrices(q, N; method = :series)` ignored the
+  precision of its argument and worked at about 20 digits. It is now carried at
+  the precision of `q` plus the ``0.8\,(2\mathcal N-1)`` digits the alternating
+  sums lose.
+
+### Documentation
+
+- The roadmap states what is left as the code stands: several items described
+  pieces that ship (the FEniCSx driver, depth-4 Anderson in the material laws,
+  layers transversely isotropic about the radius, nested coaxial spheroids by
+  finite elements, aging laws through `ViscoLaw(t, t′)`, spring interfaces on
+  the elastic spheroid).
+- The manual of layered inclusions no longer says that the elastic spheroid
+  takes no imperfect interface: it takes springs and membranes.
+
 ## v0.33.0 — corrections found by reading the sources, repeated work removed, five names retired
 
 A release without a new capability. The sources were read in full against the

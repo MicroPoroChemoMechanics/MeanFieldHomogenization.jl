@@ -84,7 +84,7 @@ rel_err = abs(P_aniso[2, 2, 2, 2] - P_ref[2, 2, 2, 2]) / abs(P_ref[2, 2, 2, 2])
 @printf "  Δrel vs DECUHR limit (a=1e6) : %.2e\n" rel_err
 
 # ─── § 4 — Redirection from Ellipsoid ───────────────────────────────────────
-println("\n§ 4 — Redirection  Ellipsoid(…) → Cylinder / Crack")
+println("\n§ 4 — Redirection  Sphere(…) → Cylinder / Crack")
 for args in ((Inf, 2.0, 1.0), (1.0, 1.0, Inf), (2.0, 1.0, 0.0), (Inf, 1.0, 0.0))
     obj = Ellipsoid(args...)
     @printf "  Ellipsoid%-22s → %s\n" string(args) typeof(obj).name.name

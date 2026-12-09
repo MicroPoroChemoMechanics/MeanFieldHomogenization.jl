@@ -40,8 +40,8 @@ MATERIALS = {
     "j2": "J2Plasticity(; E = 200.0e3, ν = 0.3, σ₀ = 250.0, H = 2.0e3)",
     "composite": """let
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
-        add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = 0.2)
+        add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
+        add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = 0.2)
         QuasiElasticComposite(rve, (M = NortonViscoplasticity(; E = 70.0e3, ν = 0.3, K = 300.0, n = 3),
                                     I = NortonViscoplasticity(; E = 400.0e3, ν = 0.25, K = 900.0, n = 3)))
     end""",

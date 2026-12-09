@@ -58,8 +58,8 @@ function _build_setup(n::Int; transversely_isotropic::Bool = false)
     end
     law_M = ViscoLaw(R_iso, :relaxation)
 
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
 
     C_I_t = TensISO{3}(60.0, 20.0)
     add_phase!(rve, :I, Ellipsoid(1.0, 1.0, 0.5),

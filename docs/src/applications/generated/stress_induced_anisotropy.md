@@ -60,7 +60,7 @@ end
 K₀, μ₀, σc, ε₀ = 40.0e3, 25.0e3, 20.0, 0.3                      # MPa
 C₀ = TensISO{3}(3K₀, 2μ₀)
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
 for (i, (n, w)) in enumerate(lebedev_normals())
     crack = PennyCrack(1.0; euler_angles = (acos(n[3]), atan(n[2], n[1])))
     add_phase!(rve, Symbol(:F, i), crack, Dict(:C => C₀); density = ε₀ * w)

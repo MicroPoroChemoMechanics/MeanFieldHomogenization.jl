@@ -38,8 +38,8 @@ _kappa(C) = (𝟏 ⊡ C ⊡ 𝟏) / 9          # 𝟏 : ℂ : 𝟏 / 9
 
 function _mt_rve(f, Ci; Cm = _Cm())
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => Cm); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => Ci); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:C => Cm); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => Ci); fraction = f)
     return rve
 end
 
@@ -60,9 +60,9 @@ end
         fraction = 0.2, cutoff = 0.0
     )
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => _Cm()); fraction = :rest)
-    add_phase!(rve, :I1, Ellipsoid(1.0), Dict(:C => _Ci()); fraction = 0.1)
-    add_phase!(rve, :I2, Ellipsoid(1.0), Dict(:C => _Cvoid()); fraction = 0.1)
+    add_phase!(rve, :M, Sphere(), Dict(:C => _Cm()); fraction = :rest)
+    add_phase!(rve, :I1, Sphere(), Dict(:C => _Ci()); fraction = 0.1)
+    add_phase!(rve, :I2, Sphere(), Dict(:C => _Cvoid()); fraction = 0.1)
     C_cl = components(homogenize(asm, ClusterModel(), :C))
     C_mt = components(homogenize(rve, MoriTanaka(), :C))
     @test maximum(abs.(C_cl .- C_mt)) < RTOL_EXACT * maximum(abs.(C_mt))
@@ -168,8 +168,8 @@ end
     asm = cubic_lattice(:sc, Dict(:K => K_m), Dict(:K => K_i); fraction = f, cutoff = 0.0)
     K_cl = components(homogenize(asm, ClusterModel(), :K))
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => K_m); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => K_i); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:K => K_m); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:K => K_i); fraction = f)
     K_mt = components(homogenize(rve, MoriTanaka(), :K))
     @test maximum(abs.(K_cl .- K_mt)) < RTOL_EXACT * maximum(abs.(K_mt))
     # With a cluster the array stays cubic, hence isotropic at second order.
@@ -198,8 +198,8 @@ end
     # cell of the package has.
     base = ParticleAssembly(; boundary = PeriodicBox(1.0; cutoff = 2.0))
     add_matrix!(base, Dict(:C => _Cm()))
-    add_particle!(base, :p1, (0.0, 0.0, 0.0), Ellipsoid(0.2), Dict(:C => _Ci()))
-    add_particle!(base, :p2, (0.5, 0.5, 0.5), Ellipsoid(0.2), Dict(:C => _Ci()))
+    add_particle!(base, :p1, (0.0, 0.0, 0.0), Sphere(0.2), Dict(:C => _Ci()))
+    add_particle!(base, :p2, (0.5, 0.5, 0.5), Sphere(0.2), Dict(:C => _Ci()))
     fx = x -> _mu(homogenize(set_param(base, center_param(:p2, 1), x), ClusterModel(), :C))
     d_ad = ForwardDiff.derivative(fx, 0.5)
     d_fd = (fx(0.5 + 1.0e-6) - fx(0.5 - 1.0e-6)) / 2.0e-6

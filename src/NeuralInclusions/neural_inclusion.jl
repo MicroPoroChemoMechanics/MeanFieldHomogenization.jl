@@ -224,7 +224,7 @@ s = load_surrogate(NeuralInclusions.model_path("spheroid_hill_iso_elastic"))
 incl = NeuralHillInclusion((1.0, 1.0, 0.2); elastic = s)
 
 rve = RVE()
-add_phase!(rve, :m, Ellipsoid(1.0), Dict(:C => iso_stiffness(20.0, 12.0)); fraction = :rest)
+add_phase!(rve, :m, Sphere(), Dict(:C => iso_stiffness(20.0, 12.0)); fraction = :rest)
 add_phase!(rve, :i, incl, Dict(:C => iso_stiffness(60.0, 30.0)); fraction = 0.2)
 homogenize(rve, MoriTanaka(), :C)
 ```

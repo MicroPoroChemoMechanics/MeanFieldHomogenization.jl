@@ -39,8 +39,8 @@ end
     ncells, nqp = 7, 4
     n = ncells * nqp
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = 0.2)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = 0.2)
     laws = (M = NortonViscoplasticity(; E = 70.0e3, ν = 0.3, K = 300.0, n = 3), I = NortonViscoplasticity(; E = 400.0e3, ν = 0.25, K = 900.0, n = 3))
     for (material, scale) in ((J2Plasticity(; E = 200.0e3, ν = 0.3, σ₀ = 250.0, H = 2.0e3), 2.0e-3), (QuasiElasticComposite(rve, laws), 1.0e-3))
         ε = _up_strains(rng, n, scale)
@@ -91,7 +91,7 @@ end
     # A poroelastic material has 7 gradient and 7 flux components: arrays of 6
     # rows are refused with the sizes it needs.
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 30.0e3, 2 * 20.0e3)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(3 * 30.0e3, 2 * 20.0e3)); fraction = :rest)
     add_phase!(rve, :F, PennyCrack(1.0), Dict(:C => TensISO{3}(3 * 30.0e3, 2 * 20.0e3)); density = 0.1)
     poro = ClosingCrackPoroelasticity(rve; closure = ExponentialClosure(20.0), porosity = 0.005)
     @test_throws DimensionMismatch update_points!(zeros(6, 6), zeros(6, 6, 6), zeros(6, 6), QuadratureStates(poro, 2, 3), 1.0, poro)
@@ -107,7 +107,7 @@ end
     # The gradients of each point stacked in one column, the strain then the
     # pressure; the fluxes the stress then the fluid content; a 7 × 7 tangent.
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 30.0e3, 2 * 20.0e3)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(3 * 30.0e3, 2 * 20.0e3)); fraction = :rest)
     add_phase!(rve, :F, PennyCrack(1.0; euler_angles = (0.3, 1.1)), Dict(:C => TensISO{3}(3 * 30.0e3, 2 * 20.0e3)); density = 0.1)
     rng = Random.Xoshiro(7)
     for material in (

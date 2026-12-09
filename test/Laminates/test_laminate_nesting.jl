@@ -37,9 +37,9 @@ end
 
 function _outer(prop_value; kw...)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => _ison(1.0, 0.4), :K => TensISO{3}(1.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => _ison(1.0, 0.4), :K => TensISO{3}(1.0)); fraction = :rest)
     add_phase!(
-        rve, :agg, Ellipsoid(1.0), prop_value;
+        rve, :agg, Sphere(), prop_value;
         fraction = 0.3, symmetrize = :iso, kw...
     )
     return rve
@@ -57,8 +57,8 @@ end
 
 @testset "Nesting — RVE in laminate (the other direction)" begin
     inner = RVE()
-    add_phase!(inner, :M, Ellipsoid(1.0), Dict(:C => _ison(3.0, 1.2)); fraction = :rest)
-    add_phase!(inner, :pore, Ellipsoid(1.0), Dict(:C => _ison(1.0e-9, 1.0e-9)); fraction = 0.2)
+    add_phase!(inner, :M, Sphere(), Dict(:C => _ison(3.0, 1.2)); fraction = :rest)
+    add_phase!(inner, :pore, Sphere(), Dict(:C => _ison(1.0e-9, 1.0e-9)); fraction = 0.2)
 
     lam_d = Laminate(; normal = (0, 0, 1))
     add_layer!(lam_d, :A, Dict(:C => Homogenized(inner, MoriTanaka())); fraction = 0.4)
@@ -76,8 +76,8 @@ end
     # scale 0: an RVE ; scale 1: a laminate containing it ; scale 2: an RVE
     # containing that laminate.
     inner = RVE()
-    add_phase!(inner, :M, Ellipsoid(1.0), Dict(:C => _ison(3.0, 1.2)); fraction = :rest)
-    add_phase!(inner, :pore, Ellipsoid(1.0), Dict(:C => _ison(1.0e-9, 1.0e-9)); fraction = 0.2)
+    add_phase!(inner, :M, Sphere(), Dict(:C => _ison(3.0, 1.2)); fraction = :rest)
+    add_phase!(inner, :pore, Sphere(), Dict(:C => _ison(1.0e-9, 1.0e-9)); fraction = 0.2)
 
     mid_d = Laminate(; normal = (0, 0, 1))
     add_layer!(mid_d, :A, Dict(:C => Homogenized(inner, MoriTanaka())); fraction = 0.4)
@@ -108,8 +108,8 @@ end
     # An explicit `property` reads a different key from the inner cell.
     h2 = Homogenized(lam, Laminated(); property = :K)
     rve2 = RVE()
-    add_phase!(rve2, :M, Ellipsoid(1.0), Dict(:X => TensISO{3}(1.0)); fraction = :rest)
-    add_phase!(rve2, :agg, Ellipsoid(1.0), Dict(:X => h2); fraction = 0.3, symmetrize = :iso)
+    add_phase!(rve2, :M, Sphere(), Dict(:X => TensISO{3}(1.0)); fraction = :rest)
+    add_phase!(rve2, :agg, Sphere(), Dict(:X => h2); fraction = 0.3, symmetrize = :iso)
     @test homogenize(rve2, MoriTanaka(), :X) ≈
         homogenize(_outer(Dict(:K => homogenize(lam, Laminated(), :K))), MoriTanaka(), :K)
 end
@@ -212,10 +212,10 @@ end
     deep = _ison(1.0, 0.4)
     for _ in 1:(MFHC_N.MAX_NESTING + 3)
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => deep); fraction = :rest)
+        add_phase!(r, :M, Sphere(), Dict(:C => deep); fraction = :rest)
         deep = Homogenized(r, Voigt())
     end
     top = RVE()
-    add_phase!(top, :M, Ellipsoid(1.0), Dict(:C => deep); fraction = :rest)
+    add_phase!(top, :M, Sphere(), Dict(:C => deep); fraction = :rest)
     @test_throws ErrorException homogenize(top, Voigt(), :C)
 end

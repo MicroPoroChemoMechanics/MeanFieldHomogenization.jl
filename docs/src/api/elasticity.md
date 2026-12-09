@@ -11,6 +11,8 @@ MeanFieldHomogenization.Circular
 MeanFieldHomogenization.Elasticity.Elliptic
 MeanFieldHomogenization.Ellipsoid
 MeanFieldHomogenization.Spheroid
+MeanFieldHomogenization.Sphere
+MeanFieldHomogenization.Circle
 MeanFieldHomogenization.Cylinder
 MeanFieldHomogenization.CylindricalShape
 MeanFieldHomogenization.CircularCylindrical

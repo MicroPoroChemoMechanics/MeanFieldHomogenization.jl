@@ -222,7 +222,7 @@ end
     # conductivity and the force as gradient.
     P = PermeabilityForm()
     B = gradient_gradient_concentration(BrinkmanSphere(1.0e7; form = P), _br_iso(k₁), _br_iso(k₀))
-    @test canonical_components(B) ≈ canonical_components(gradient_gradient_concentration(Ellipsoid(1.0), _br_iso(k₁), _br_iso(k₀))) rtol = 1.0e-6
+    @test canonical_components(B) ≈ canonical_components(gradient_gradient_concentration(Sphere(), _br_iso(k₁), _br_iso(k₀))) rtol = 1.0e-6
     n = (0.0, 0.0, 1.0)
     Bc = gradient_gradient_concentration(BrinkmanCylinder(1.0e8; form = P), _br_iso(k₁), _br_iso(k₀))
     @test canonical_components(Bc) ≈ canonical_components(TensND.TensTI{2}(2k₀ / (k₀ + k₁), 1.0, n)) rtol = 1.0e-6
@@ -277,8 +277,8 @@ end
     # Maxwell in the permeability form with a spherical distribution: the Darcy
     # Hill tensor 1/(3k₀) of eq. (54).
     k₀, R, φ = 1.0, 3.0, 0.3
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :m, Ellipsoid(1.0), Dict(:k => _br_iso(k₀)); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :m, Sphere(), Dict(:k => _br_iso(k₀)); fraction = :rest)
     pore = BrinkmanSphere(R, BrinkmanFluid(); form = PermeabilityForm())
     add_phase!(rve, :p, pore, Dict(:k => _br_iso(0.0)); fraction = φ)
     N = φ * (_br_val(flux_gradient_concentration(pore, _br_iso(0.0), _br_iso(k₀))) - k₀ * _br_val(gradient_gradient_concentration(pore, _br_iso(0.0), _br_iso(k₀))))

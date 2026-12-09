@@ -183,7 +183,7 @@ end
     @test_throws ErrorException homogenize(lam, MoriTanaka(), :C)
     # ... and symmetrically, `Laminated` on an RVE.
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => _ISO_L(2.0, 0.8)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => _ISO_L(2.0, 0.8)); fraction = :rest)
     @test_throws ErrorException homogenize(rve, Laminated(), :C)
 end
 

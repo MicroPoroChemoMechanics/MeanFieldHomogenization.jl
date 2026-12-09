@@ -72,6 +72,7 @@ pages = [
             # patterns it serves, each on one page.
             "theory/radial_problems.md",
             "theory/layered_sphere.md",
+            "theory/excentered_sphere.md",
             "theory/layered_cylinder.md",
             "theory/layered_spheroid.md",
             "theory/layered_spheroid_elasticity.md",
@@ -522,6 +523,7 @@ pages = [
         ],
         "Morphological patterns" => [
             "api/layered_sphere.md",
+            "api/excentered_sphere.md",
             "api/layered_cylinder.md",
             "api/layered_spheroid.md",
             "api/layered_ellipsoid.md",

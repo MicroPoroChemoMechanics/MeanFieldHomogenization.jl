@@ -6,7 +6,7 @@
 #
 #      teacher(x_shape::AbstractVector, P₀) -> AbstractTens
 #
-#  Today the caller closes over `hill_tensor(Ellipsoid(…), P₀)`, whose labels
+#  Today the caller closes over `hill_tensor(Sphere(…), P₀)`, whose labels
 #  are exact.  Tomorrow it closes over a finite-element solve, or over anything
 #  else that can answer the same question.  Nothing else in the module knows
 #  the difference.
@@ -427,11 +427,11 @@ _reference_medium(::Union{HillISO2, HillTI2}, ::SampleBox, _x_full) = TensND.Ten
 # reference has to be built from them. Guessing one here would train on
 # corrupted labels, which is the one failure this file exists to prevent.
 #
-# The restriction is on the *morphology*, not on the class. A transversely
-# isotropic **cavity** — a superspheroidal pore — is of degree 0 in the
-# reference just as the cubic one is, and would take the same method as
-# `GradientConcentrationCubic`. It has none yet only because nothing generates such a
-# dataset: see the roadmap.
+# Those datasets pass their reference through the `reference` keyword of
+# `generate_dataset`. A transversely isotropic **cavity** (a superspheroidal
+# pore) does the same (`scripts/nn/train_supershape.jl`), although it is of
+# degree 0 in the reference like the cubic one: one class serves both kinds of
+# morphology, so the class alone cannot choose the reference.
 _reference_medium(::GradientConcentrationCubic, box::SampleBox, x_full) =
     _iso_ref(x_full[feature_index(box, :nu0)])
 

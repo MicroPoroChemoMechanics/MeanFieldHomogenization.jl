@@ -109,7 +109,7 @@ The sphere in a transversely isotropic medium has a closed form, the case
 back, it is the Hill tensor of the spheroid, with no quadrature.
 
 ````@example hill_reduction
-P_reduced = hill_by_reduction(spheroid, C_ti, C̃ -> hill_tensor(Ellipsoid(1.0), best_fit_ti(C̃, e₃)))
+P_reduced = hill_by_reduction(spheroid, C_ti, C̃ -> hill_tensor(Sphere(), best_fit_ti(C̃, e₃)))
 against_numerics(P_reduced, spheroid, C_ti)
 ````
 
@@ -173,7 +173,7 @@ M = [
 C_tri = TensND.from_mandel(M, CanonicalBasis{3, Float64}())
 rotated = Ellipsoid(2.0, 1.0, 0.5; euler_angles = (0.3, 0.8, -0.5))
 
-P_reduced = hill_by_reduction(rotated, C_tri, C̃ -> hill_tensor(Ellipsoid(1.0), C̃; method = :residues, TOL...))
+P_reduced = hill_by_reduction(rotated, C_tri, C̃ -> hill_tensor(Sphere(), C̃; method = :residues, TOL...))
 against_numerics(P_reduced, rotated, C_tri)
 ````
 

@@ -109,29 +109,6 @@ _als_C(E, ν) = iso_stiffness(E / (3 * (1 - 2ν)), E / (2 * (1 + ν)))
         @test_throws ArgumentError FEAxiLayeredSpheroid((0.5, 1.4), (1.1, 1.0), K)
     end
 
-    @testset "the generic stress side refuses a heterogeneous inclusion" begin
-        # `flux_gradient_concentration`'s generic evaluates `ℂ₁ : 𝔸_εε`, which needs a
-        # single uniform stiffness. Its docstring has said so since the contract
-        # was written; nothing enforced it, and `LayeredSpheroid` — which
-        # declares itself heterogeneous and supplies no elastic stress side —
-        # was quietly getting a value wrong by 110 %. Found by comparing a
-        # finite-element cell that measures *both* sides against the analytic
-        # solution of the same body: only the stress side disagreed, uniformly
-        # at every aspect ratio, which is a wrong quantity and not a coarse mesh.
-        ar, dr = confocal_layer_radii(2.0, 1.0, (0.3, 0.7))
-        Cs = (_als_C(4.0, 0.2), _als_C(1.5, 0.3))
-        C₀ = _als_C(1.0, 0.25)
-        @test_throws ArgumentError flux_gradient_concentration(
-            LayeredSpheroid(ar, dr, Cs), C₀, C₀
-        )
-        # The types that do supply one are unaffected — and a homogeneous
-        # inclusion still gets the generic, which is correct for it.
-        @test flux_gradient_concentration(Ellipsoid(1.0, 1.0, 2.0), Cs[1], C₀) isa
-            TensND.AbstractTens{4, 3}
-        fe = FEAxiLayeredSpheroid(ar, dr, Cs; opts = _als_opts(10, 4.0))
-        @test flux_gradient_concentration(fe, C₀, C₀) isa TensND.AbstractTens{4, 3}
-    end
-
     @testset "a sensitivity is refused, not answered with a zero" begin
         # The solve runs in `Float64` and memoizes on the reference medium
         # alone, so a derivative with respect to a layer radius would come back
@@ -284,10 +261,16 @@ _als_C(E, ν) = iso_stiffness(E / (3 * (1 - 2ν)), E / (2 * (1 + ν)))
             ar, dr = confocal_layer_radii(ω, 1.0, fr)
             Cs = (_als_C(4.0, 0.2), _als_C(1.5, 0.3))
             C₀ = _als_C(1.0, 0.25)
-            Aex = _als_k(gradient_gradient_concentration(LayeredSpheroid(ar, dr, Cs), C₀, C₀))
+            ana = LayeredSpheroid(ar, dr, Cs)
+            Aex = _als_k(gradient_gradient_concentration(ana, C₀, C₀))
+            Bex = _als_k(flux_gradient_concentration(ana, C₀, C₀))
             fe = FEAxiLayeredSpheroid(ar, dr, Cs; opts = _als_opts(12, 6.0))
             A = _als_k(gradient_gradient_concentration(fe, C₀, C₀))
             @test norm(A - Aex) / norm(Aex) < tol
+            # The stress side, measured by the cell and summed over the layers
+            # of the analytic solution: two independent routes.
+            B = _als_k(flux_gradient_concentration(fe, C₀, C₀))
+            @test norm(B - Bex) / norm(Bex) < tol
             # The class identity, free and structural.
             @test A[6, 6] / 2 ≈ (A[1, 1] - A[1, 2]) / 2 atol = 1.0e-10
         end
@@ -388,7 +371,7 @@ _als_C(E, ν) = iso_stiffness(E / (3 * (1 - 2ν)), E / (2 * (1 + ν)))
         Cs = (_als_C(4.0, 0.2), _als_C(2.0, 0.3))
         fe = FEAxiLayeredSpheroid(ar, dr, Cs; opts = _als_opts(10, 4.0))
         rve = RVE()
-        add_phase!(rve, :m, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+        add_phase!(rve, :m, Sphere(), Dict(:C => C₀); fraction = :rest)
         # `IsoSymmetrize` is not optional on the iterative schemes: they
         # re-evaluate the inclusion in their own running estimate, which for
         # an oriented spheroid is transversely isotropic, and the dipole

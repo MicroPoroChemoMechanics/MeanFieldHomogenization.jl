@@ -247,7 +247,7 @@ in the multi-inclusion model. The system above returns both:
 
 ````@example coated_inclusion_estimates
 let f = 0.3, C = [iso_stiffness(40.0, 12.0), iso_stiffness(3.0, 2.0)], C₀ = iso_stiffness(9.0, 5.0)
-    shapes = [Ellipsoid(cbrt(f)), Ellipsoid(1.0)]
+    shapes = [Sphere(cbrt(f)), Sphere()]
     P₀, P₂ = hill(shapes[2], C₀), hill(shapes[2], C[2])
     Δ₁, Δ₂, Δ₁₂ = km(C[1]) - km(C₀), km(C[2]) - km(C₀), km(C[1]) - km(C[2])
     closed = (Revisited() => inv(I + (1 - f) * P₂ * Δ₁₂), MultiInclusion() => inv(I + P₀ * ((1 - f) * Δ₁ + f * Δ₂)) * (I + P₀ * Δ₂))
@@ -313,7 +313,7 @@ effective_shear(inclusion, C_matrix) = shear_modulus(effective(inclusion, C_matr
 effective_bulk(inclusion, C_matrix) = bulk_modulus(effective(inclusion, C_matrix))
 exact(μs, fractions) = effective_shear(LayeredSphere(Tuple(radii(fractions)), Tuple(stiffness.(μs))), stiffness(last(μs)))
 estimate(closure, μs, fractions) =
-    effective_shear(coated_estimate(closure, [Ellipsoid(r) for r in radii(fractions)], stiffness.(μs)), stiffness(last(μs)))
+    effective_shear(coated_estimate(closure, [Sphere(r) for r in radii(fractions)], stiffness.(μs)), stiffness(last(μs)))
 nothing #hide
 ````
 
@@ -446,7 +446,7 @@ let μs = (6.0, 0.1), ω = (1 / 1.2^3, 1.0), C₀ = stiffness(1.0)
     exact_strains = [shear_ratio(gradient_gradient_concentration(sphere, C₀; layer)) for layer in 1:2]
     @printf "%-16s  core %.4f   coating %.4f\n" "exact" exact_strains...
     for (name, closure) in ("multi-inclusion" => MultiInclusion(), "revisited" => Revisited())
-        ε, _ = mean_strains(closure, [Ellipsoid(cbrt(w)) for w in ω], collect(stiffness.(μs)), C₀)
+        ε, _ = mean_strains(closure, [Sphere(cbrt(w)) for w in ω], collect(stiffness.(μs)), C₀)
         @printf "%-16s  core %.4f   coating %.4f\n" name ε[1][6, 6] ε[2][6, 6]
     end
 end
@@ -471,7 +471,7 @@ println("μ_c/μ_M     exact     multi-inclusion   revisited")
 for μ in (1.0e-1, 1.0e-2, 1.0e-3, 1.0e-4)
     μs, ω, C₀ = (6.0, μ), (1 / 1.2^3, 1.0), stiffness(1.0)
     sphere = LayeredSphere(Tuple(cbrt.(ω)), Tuple(stiffness.(μs)))
-    core_stress(closure) = 6.0 * first(mean_strains(closure, [Ellipsoid(cbrt(w)) for w in ω], collect(stiffness.(μs)), C₀))[1][6, 6]
+    core_stress(closure) = 6.0 * first(mean_strains(closure, [Sphere(cbrt(w)) for w in ω], collect(stiffness.(μs)), C₀))[1][6, 6]
     @printf "%-8.0e  %9.2e   %9.2e       %9.2e\n" μ 6.0 * shear_ratio(gradient_gradient_concentration(sphere, C₀; layer = 1)) core_stress(MultiInclusion()) core_stress(Revisited())
 end
 ````
@@ -510,7 +510,7 @@ modulus on the last example:
 μs, fs = (6.0, 25.0, 1.0), coated(0.2)
 reference = effective_bulk(LayeredSphere(Tuple(radii(fs)), Tuple(stiffness.(μs))), stiffness(1.0))
 for (name, closure) in ("multi-inclusion" => MultiInclusion(), "revisited" => Revisited())
-    k = effective_bulk(coated_estimate(closure, [Ellipsoid(r) for r in radii(fs)], stiffness.(μs)), stiffness(1.0))
+    k = effective_bulk(coated_estimate(closure, [Sphere(r) for r in radii(fs)], stiffness.(μs)), stiffness(1.0))
     @printf "%-16s  k_eff / k_exact - 1 = %+.1e\n" name k / reference - 1
 end
 ````

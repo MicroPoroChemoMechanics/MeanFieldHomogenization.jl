@@ -37,16 +37,16 @@ const RTOL_SC = 1.0e-8
 @testset "SelfConsistent — sanity (single-phase)" begin
     C_m = TensISO{3}(30.0, 10.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     @test homogenize(rve, SelfConsistent()) ≈ C_m
     @test homogenize(rve, AsymmetricSelfConsistent()) ≈ C_m
 end
 
 @testset "SelfConsistent — bracketed by Voigt/Reuss" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
 
@@ -58,9 +58,9 @@ end
 
 @testset "SelfConsistent — fixed-point self-consistency" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     C_eff = homogenize(rve, SelfConsistent(; abstol = 1.0e-12, maxiters = 200))
@@ -74,9 +74,9 @@ end
     # tensor — not because the stiffness form was selected. See the testset
     # "ASC ≡ SC iff every phase shares one Hill tensor" below.
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     @test homogenize(rve, AsymmetricSelfConsistent()) ≈
@@ -86,9 +86,9 @@ end
 @testset "AsymmetricSelfConsistent — uses compliance form when matrix is stiff" begin
     # Soft inclusion in stiff matrix → ASC switches to compliance-form
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(3.0, 1.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(3.0, 1.0));
         fraction = 0.3
     )
     C_asc = homogenize(rve, AsymmetricSelfConsistent())
@@ -101,9 +101,9 @@ end
 
 @testset "SelfConsistent — conductivity" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(8.0));
+        rve, :I, Sphere(), Dict(:K => TensISO{3}(8.0));
         fraction = 0.3
     )
     Kv = components(homogenize(rve, Voigt(); property = :K))[1, 1]
@@ -116,9 +116,9 @@ end
     f_sc(f) = begin
         DT = typeof(f)
         rve = RVE(; T = DT)
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
         add_phase!(
-            rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+            rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
             fraction = f
         )
         components(homogenize(rve, SelfConsistent()))[1, 1, 1, 1]
@@ -137,8 +137,8 @@ end
     # Reference: NewtonDefault from the default start.
     function rve_f(f)
         r = RVE(; T = typeof(f))
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
-        add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = f)
+        add_phase!(r, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+        add_phase!(r, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = f)
         return r
     end
     C11(f, alg; init = nothing) = components(homogenize(rve_f(f), SelfConsistent(; algorithm = alg, init)))[1, 1, 1, 1]
@@ -158,9 +158,9 @@ end
     # `NewtonDefault` SC solver ships with the package — quadratic
     # convergence on iso / TI / ortho canonical components.
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     C_anderson = homogenize(rve, SelfConsistent(; algorithm = AndersonDefault()))
@@ -177,9 +177,9 @@ end
     # from `eltype(p0)` alone); it must now match a central finite
     # difference for every such parameter.
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     idxC = C -> components(C)[1, 1, 1, 1]
@@ -195,14 +195,14 @@ end
 
     function f_modulus(K_I)
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
-        add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(K_I, 20.0)); fraction = 0.3)
+        add_phase!(r, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+        add_phase!(r, :I, Sphere(), Dict(:C => TensISO{3}(K_I, 20.0)); fraction = 0.3)
         return idxC(homogenize(r, SelfConsistent(; algorithm = NewtonDefault())))
     end
     function f_fraction(f)
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
-        add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = f)
+        add_phase!(r, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+        add_phase!(r, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = f)
         return idxC(homogenize(r, SelfConsistent(; algorithm = NewtonDefault())))
     end
     h = 1.0e-5
@@ -215,9 +215,9 @@ end
 
 @testset "SelfConsistent / ASC — Symbol shortcuts" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     @test homogenize(rve, :sc) ≈ homogenize(rve, SelfConsistent())
@@ -251,9 +251,9 @@ end
 
     function build(sym)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
         add_phase!(
-            rve, :agg, Ellipsoid(1.0), Dict(:C => C_i);
+            rve, :agg, Sphere(), Dict(:C => C_i);
             fraction = 0.3, symmetrize = sym
         )
         return rve
@@ -316,7 +316,7 @@ end
     dev_I(T) = maximum(abs, collect(TensND.mandel(T)) - Matrix{Float64}(I, 6, 6))
 
     @testset "equal shapes — spheres" begin
-        rve = build(Ellipsoid(1.0), Ellipsoid(1.0))
+        rve = build(Sphere(), Sphere())
         C_sc = homogenize(rve, SelfConsistent(; tol...), :C)
         @test dev_I(sum_fA(rve, C_sc)) < 1.0e-7
         @test homogenize(rve, AsymmetricSelfConsistent(; tol...), :C) ≈ C_sc rtol = 1.0e-6
@@ -334,7 +334,7 @@ end
     @testset "unequal shapes disagree, and the gap tracks ‖Σ f A − 𝟙‖" begin
         gaps, devs = Float64[], Float64[]
         for ω in (0.2, 0.05)
-            rve = build(Ellipsoid(1.0), Spheroid(ω); sym = :iso)
+            rve = build(Sphere(), Spheroid(ω); sym = :iso)
             C_sc = homogenize(rve, SelfConsistent(; tol...), :C)
             C_asc = homogenize(rve, AsymmetricSelfConsistent(; tol...), :C)
             push!(devs, dev_I(sum_fA(rve, C_sc)))
@@ -357,8 +357,8 @@ end
     C_s = iso_stiffness(30.0, 20.0)
     C_w = iso_stiffness(1.0e-6, 1.0e-6)
     rve = RVE()
-    add_phase!(rve, :S, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
-    add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => C_w); fraction = 0.3)
+    add_phase!(rve, :S, Sphere(), Dict(:C => C_s); fraction = :rest)
+    add_phase!(rve, :P, Sphere(), Dict(:C => C_w); fraction = 0.3)
 
     ref = homogenize(rve, SelfConsistent(; abstol = 0.0, reltol = 1.0e-14, maxiters = 5_000), :C)
     for algo in (AndersonDefault(), NewtonDefault())
@@ -390,7 +390,7 @@ end
 
     C_iso = iso_stiffness(30.0, 20.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_iso); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_iso); fraction = :rest)
     add_phase!(rve, :I, Ellipsoid(1.0, 1.0, 0.2), Dict(:C => iso_stiffness(120.0, 80.0)); fraction = 0.2)
     C_ti = homogenize(rve, MoriTanaka(), :C)
 
@@ -440,7 +440,7 @@ end
     k_m = 2.0
     for ε in (0.05, 0.1)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(k_m)); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:K => TensISO{3}(k_m)); fraction = :rest)
         add_phase!(rve, :F, PennyCrack(1.0), Dict(:K => TensISO{3}(k_m)); density = ε, symmetrize = :iso)
         K = homogenize(rve, AsymmetricSelfConsistent(); property = :K)
         @test components(K)[1, 1] ≈ k_m * (1 - 8ε / 9) rtol = 1.0e-7
@@ -457,7 +457,7 @@ end
     C₁ = TensISO{3}(3 * 70.0, 2 * 40.0)
     for shape in (Ellipsoid(3.0, 1.0, 1.0), Ellipsoid(1.0, 1.0, 0.3), Ellipsoid(3.0, 1.0, 1.0; euler_angles = (0.3, 0.7, 0.0)))
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
         add_phase!(rve, :I, shape, Dict(:C => C₁); fraction = 0.3)
         MeanFieldHomogenization.Core.reset_counters!()
         x = homogenize(rve, SelfConsistent())
@@ -535,7 +535,7 @@ end
     # (Newton). The condition is checked here by one pass of the scheme,
     # without the guard.
     iso(E, ν) = TensISO{3}(E / (1 - 2ν), E / (1 + ν))
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
+    rve = RVE(; distribution_shape = Sphere())
     add_phase!(rve, :M, Ellipsoid(1.0, 1.0, 3.0), Dict(:C => iso(10.0, -0.4)); fraction = :rest)
     add_phase!(rve, :I, Ellipsoid(1.0, 1.0, 3.0), Dict(:C => iso(30.0, -0.3)); fraction = 0.4)
     estimates = map((AndersonDefault(), NewtonDefault())) do algorithm
@@ -591,15 +591,15 @@ end
     k₁, k₂, f = 1.0, 1000.0, 0.6
     b = (3f - 1) * k₂ + (2 - 3f) * k₁
     rK = RVE()
-    add_phase!(rK, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(k₁)); fraction = :rest)
-    add_phase!(rK, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(k₂)); fraction = f)
+    add_phase!(rK, :M, Sphere(), Dict(:K => TensISO{3}(k₁)); fraction = :rest)
+    add_phase!(rK, :I, Sphere(), Dict(:K => TensISO{3}(k₂)); fraction = f)
     K = homogenize(rK, SelfConsistent(algorithm = NewtonDefault(), reltol = 1.0e-13), :K)
     @test TensND.coefficients(K)[1] ≈ (b + sqrt(b^2 + 8k₁ * k₂)) / 4 rtol = 1.0e-12
     Cm, Ci = TensISO{3}(30.0, 12.0), TensISO{3}(3.0e4, 1.4e4)
     for ε in (0.0, 0.3)
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => Cm); fraction = :rest)
-        add_phase!(r, :I, Ellipsoid(1.0), Dict(:C => Ci); fraction = f)
+        add_phase!(r, :M, Sphere(), Dict(:C => Cm); fraction = :rest)
+        add_phase!(r, :I, Sphere(), Dict(:C => Ci); fraction = f)
         ε > 0 && add_phase!(r, :F, PennyCrack(1.0), Dict(:C => Cm); density = ε, symmetrize = :iso)
         picard = homogenize(r, SelfConsistent(reltol = 1.0e-14, abstol = 0.0, maxiters = 2000), :C)
         newton = homogenize(r, SelfConsistent(algorithm = NewtonDefault(), reltol = 1.0e-13), :C)

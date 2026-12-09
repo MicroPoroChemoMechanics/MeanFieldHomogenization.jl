@@ -82,7 +82,7 @@ function, set operations, voxels) or `shape` (an [`Ellipsoid`](@ref), a
 ```julia
 pore = GaussianInclusion(Torus(1.0, 0.3))
 rve = RVE()
-add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(rve, :matrix, Sphere(), Dict(:C => C₀); fraction = :rest)
 add_phase!(rve, :pores, pore, Dict(:C => 1.0e-9 * C₀); fraction = 0.1, symmetrize = IsoSymmetrize())
 ```
 """

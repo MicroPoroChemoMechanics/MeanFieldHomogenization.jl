@@ -151,8 +151,9 @@ end
 _MemSpheroid{C, R}(c, ξ₀, scales, Z, Π, surface, dipole, gradient) where {C, R} =
     _MemSpheroid{C, R, _MemValues}(c, ξ₀, scales, Z, Π, surface, dipole, gradient, _MemValues())
 
-# The radius of the sphere that holds the singularities of the decaying harmonics.
-_mem_focal(d::_MemSpheroid) = abs(d.c)
+# The radius of the sphere that holds the singularities of the decaying
+# harmonics: a threshold on distances, compared, hence a value.
+_mem_focal(d::_MemSpheroid) = TensND.primal(abs(d.c))
 _mem_far_degree(::_MemSpheroid, nmax::Int) = 2 * (nmax + _MEM_FAR_TERMS)
 
 # The same in another element type, to bring the particles of an assembly to one.
@@ -207,7 +208,8 @@ function _mem_surface_projection(c::C, ξ₀::C, nmax::Int) where {C}
     R = real(C)
     nη = 2 * nmax + 24
     nφ = 2 * nη
-    xg, wg = LayeredSpheroids.QuadGK.gauss(nη)
+    # the nodes in the floating-point type under the data: plain under duals
+    xg, wg = LayeredSpheroids.QuadGK.gauss(LayeredSpheroids._quad_eltype(R), nη)
     nb = _mem_block(nmax)
     Π = zeros(C, nb, nη * nφ)
     surface = zeros(R, 3, nη * nφ)
@@ -273,7 +275,7 @@ end
 
 # The spheroidal chart of TensND of a focal distance c: real, a prolate one;
 # −i·f, an oblate one.
-_mem_chart(c) = iszero(imag(c)) ? TensND.ProlateSpheroidalChart(real(c)) : TensND.OblateSpheroidalChart(abs(imag(c)))
+_mem_chart(c) = iszero(TensND.primal(imag(c))) ? TensND.ProlateSpheroidalChart(real(c)) : TensND.OblateSpheroidalChart(abs(imag(c)))
 
 _mem_spheroidal_scale(c, t::Int) = c^(t + 1) / LayeredSpheroids._double_factorial(real(typeof(c)), 2t + 1)
 
@@ -442,6 +444,7 @@ function _mem_shaped_solve(
     data = [_mem_convert(d, C) for d in raw]
     X = [SVector{3, TX}(c) for c in centers]
     N, nb = length(data), _mem_block(nmax)
+    _mem_check_precision(boundary, N, C)
     _check_system_size(N * nb, C, N, nmax)
     M = zeros(C, N * nb, N * nb)
     B = zeros(eltype(M), N * nb, 3)
@@ -466,6 +469,28 @@ function _mem_shaped_solve(
     )
 end
 
+# In extended precision one particle in a finite domain is solved to the
+# rounding of its number type: its response is in closed form or integrated by
+# rules that follow the precision. The translations between particles are not:
+# their series and near readings are truncated at the rounding of `Float64`
+# (`_MEM_NEAR`, `_MEM_FAR_TERMS`), the lattice sums near 1e-9
+# (`_mem_far_sums`). Several particles, or one in a periodic cell, are then
+# refused rather than returned with digits they do not have. Spheres of
+# anisotropic conductivity, solved here too, are held to the same rule. N is
+# the number of particles, C a number type of the problem.
+function _mem_check_precision(boundary, N::Int, ::Type{C}) where {C}
+    LayeredSpheroids._quad_eltype(C) === Float64 && return nothing
+    N == 1 && boundary isa MixedBC && return nothing
+    throw(
+        ArgumentError(
+            "MultipoleExpansion: several spheroids, ellipsoids or cracks, or one in a periodic " *
+                "cell, are solved at the precision of Float64, at which the translations " *
+                "between them are truncated; got numbers of type $(real(C)) (one such particle " *
+                "in a finite domain is solved at their precision)"
+        )
+    )
+end
+
 _mem_spheroid_solve(asm::ParticleAssembly, K₀, names, spheroids, nmax::Int) =
     _mem_shaped_solve(asm, names, [_mem_spheroid_data(s, K₀, nmax) for s in spheroids], nmax)
 
@@ -482,5 +507,6 @@ function _mem_contribution(asm::ParticleAssembly, K₀::TensND.AbstractTens{2, 3
     # back to the frame of the assembly
     Dg = zeros(eltype(D), 3, 3)
     Dg[collect(sol.axes), collect(sol.axes)] .= D
-    return TensND.Tens((-4π * k₀ / assembly_volume(asm)) .* (Dg .+ transpose(Dg)) ./ 2)
+    V = assembly_volume(asm)
+    return TensND.Tens((-4 * _mem_pi(one(eltype(Dg)) * k₀ * V) * k₀ / V) .* (Dg .+ transpose(Dg)) ./ 2)
 end

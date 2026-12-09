@@ -191,7 +191,7 @@ tensors of the plane:
 A sheet with circular holes, at the porosity ``f``, in plane stress:
 
 ```@example manplane
-disk = Ellipsoid(1.0; dim = 2)
+disk = Circle()
 function sheet(c, f; hole = disk, kw...)
     rve = RVE()
     add_phase!(rve, :matrix, disk, Dict(:C => c); fraction = :rest)
@@ -508,7 +508,7 @@ with a message that names the two dimensions:
 
 ```@example manplane
 try
-    gradient_gradient_concentration(Ellipsoid(1.0), 0 * c, c)        # a sphere, a tensor of the plane
+    gradient_gradient_concentration(Sphere(), 0 * c, c)        # a sphere, a tensor of the plane
 catch err
     print(first(split(sprint(showerror, err), ". ")))
 end

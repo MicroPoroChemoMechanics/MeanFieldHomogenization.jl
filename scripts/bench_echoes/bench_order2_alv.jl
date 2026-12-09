@@ -56,7 +56,7 @@ const py_Ri = O2.py_Ri
 
 # Build comparable Julia / ECHOES homogenize calls -----------------------
 function julia_run(omega, T, sch, frac)
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
+    rve = RVE(; distribution_shape = Sphere())
     add_phase!(rve, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:Y => law_M); fraction = :rest)
     add_phase!(
         rve, :I,

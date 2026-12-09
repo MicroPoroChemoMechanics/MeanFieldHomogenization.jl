@@ -282,7 +282,7 @@ directions of the plane.
 ````@example conformal_holes
 function plane_moduli(hole, f)
     rve = RVE()
-    add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    add_phase!(rve, :matrix, Sphere(), Dict(:C => C₀); fraction = :rest)
     add_phase!(rve, :pores, hole, Dict(:C => void); fraction = f)
     C = canonical_components(homogenize(rve, MoriTanaka(), :C))
     return (; k = (C[2, 2, 2, 2] + C[2, 2, 3, 3]) / 2, μ = (C[2, 3, 2, 3] + (C[2, 2, 2, 2] - C[2, 2, 3, 3]) / 2) / 2)
@@ -318,7 +318,7 @@ plane of the matrix, a tensor of dimension 2, and the pores as their
 sections ([Plane problems](@ref man-plane-problems)).
 
 ````@example conformal_holes
-const disk = Ellipsoid(1.0; dim = 2)
+const disk = Circle()
 function plane_cell(c, hole, f; kw...)
     rve = RVE()
     add_phase!(rve, :matrix, disk, Dict(:C => c); fraction = :rest)

@@ -36,9 +36,9 @@ k_I, μ_I, α_I = 40.0, 30.0, 5.0e-6
 C_M, C_I = iso_stiffness(k_M, μ_M), iso_stiffness(k_I, μ_I)
 𝟏 = TensISO{3}(1.0)   # second-order identity
 
-function composite(f; shape = Ellipsoid(1.0))
+function composite(f; shape = Sphere())
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_M); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_M); fraction = :rest)
     add_phase!(rve, :I, shape, Dict(:C => C_I); fraction = f)
     return rve
 end
@@ -138,8 +138,8 @@ filled with the same fluid:
 
 ```@example tutlevin
 rve = RVE()
-add_phase!(rve, :S, Ellipsoid(1.0), Dict(:C => C_M); fraction = :rest)
-add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => zero(C_M)); fraction = 0.1)
+add_phase!(rve, :S, Sphere(), Dict(:C => C_M); fraction = :rest)
+add_phase!(rve, :P, Sphere(), Dict(:C => zero(C_M)); fraction = 0.1)
 add_phase!(rve, :c, PennyCrack(1.0), Dict(:C => C_M); density = 0.1)
 
 ct = concentration_tensors(rve, MoriTanaka(:S), :C)
@@ -177,8 +177,8 @@ using SymPyPythonCall
 𝟏 = TensISO{3}(Sym(1))
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(k0, μ0)); fraction = :rest)
-add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(k1, μ1)); fraction = f)
+add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness(k0, μ0)); fraction = :rest)
+add_phase!(rve, :I, Sphere(), Dict(:C => iso_stiffness(k1, μ1)); fraction = f)
 ct = concentration_tensors(rve, MoriTanaka(:M), :C)
 α_MT = levin_free_gradient(ct, Dict(:M => α0 * 𝟏, :I => α1 * 𝟏))[1, 1]
 nothing # hide
@@ -210,8 +210,8 @@ effective stress, and to the porosity ``f`` as ``k_0 \to 0``:
 
 ```@example tutlevinsym
 rve_p = RVE()
-add_phase!(rve_p, :S, Ellipsoid(1.0), Dict(:C => iso_stiffness(k0, μ0)); fraction = :rest)
-add_phase!(rve_p, :P, Ellipsoid(1.0), Dict(:C => zero(iso_stiffness(k0, μ0))); fraction = f)
+add_phase!(rve_p, :S, Sphere(), Dict(:C => iso_stiffness(k0, μ0)); fraction = :rest)
+add_phase!(rve_p, :P, Sphere(), Dict(:C => zero(iso_stiffness(k0, μ0))); fraction = f)
 ct_p = concentration_tensors(rve_p, MoriTanaka(:S), :C)
 b_MT = -levin_preflux(ct_p, Dict(:P => -𝟏))[1, 1]
 simplify(b_MT - f * (3k0 + 4μ0) / (3f * k0 + 4μ0))

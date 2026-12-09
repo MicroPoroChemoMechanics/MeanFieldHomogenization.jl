@@ -173,9 +173,9 @@ end
     @test !has_visco_property(_elastic_laminate(), :C)
     # ... and through a declaratively nested cell, without resolving it.
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => heaviside_law(_isoa(1.0, 0.4))); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => heaviside_law(_isoa(1.0, 0.4))); fraction = :rest)
     add_phase!(
-        rve, :agg, Ellipsoid(1.0),
+        rve, :agg, Sphere(),
         Dict(:C => Homogenized(_heaviside_laminate(), Laminated())); fraction = 0.2
     )
     @test has_visco_property(rve, :C)

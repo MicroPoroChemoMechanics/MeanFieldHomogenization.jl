@@ -470,7 +470,7 @@ with the holes as `ConformalHole` and as `Ellipsoid`:
 ````@example elliptic_hole
 function perforated(C, f; shape = hole)
     rve = RVE()
-    add_phase!(rve, :matrix, Ellipsoid(1.0; dim = 2), Dict(:C => C); fraction = :rest)
+    add_phase!(rve, :matrix, Circle(), Dict(:C => C); fraction = :rest)
     add_phase!(rve, :holes, shape, Dict(:C => 0 * C); fraction = f)
     return rve
 end

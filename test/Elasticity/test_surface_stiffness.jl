@@ -41,7 +41,7 @@ end
 @testset "Surface stiffness — spherical limit, Dormieux et al. Eq. (74)" begin
     κs, μs = _κs(), _μs()
     for R in (0.5, 2.0, 10.0)
-        A = components(surface_stiffness(Ellipsoid(R), κs, μs))
+        A = components(surface_stiffness(Sphere(R), κs, μs))
         ref = _iso_ref(2 * (6μs + κs) / (5R), 4κs / R)
         @test maximum(abs.(A .- ref)) < RTOL_SS * maximum(abs.(ref))
         # And the component form quoted in the paper's text.
@@ -83,7 +83,7 @@ end
     # must hold at every aspect ratio, not only in the limits.
     κs, μs = _κs(), _μs()
     for X in (0.05, 0.5, 0.9, 1.0, 1.1, 3.0, 20.0)
-        ell = X < 1 ? Ellipsoid(1.0, 1.0, X) : (X > 1 ? Ellipsoid(X, 1.0, 1.0) : Ellipsoid(1.0))
+        ell = X < 1 ? Ellipsoid(1.0, 1.0, X) : (X > 1 ? Ellipsoid(X, 1.0, 1.0) : Sphere())
         A = components(surface_stiffness(ell, κs, μs))
         # In-plane indices depend on where the symmetry axis sits.
         (i, j, k) = X > 1 ? (2, 3, 1) : (1, 2, 3)
@@ -98,7 +98,7 @@ end
     κs, μs = _κs(), _μs()
     C(X) = components(
         surface_stiffness(
-            X < 1 ? Ellipsoid(1.0, 1.0, X) : (X > 1 ? Ellipsoid(X, 1.0, 1.0) : Ellipsoid(1.0)),
+            X < 1 ? Ellipsoid(1.0, 1.0, X) : (X > 1 ? Ellipsoid(X, 1.0, 1.0) : Sphere()),
             κs, μs
         )
     )[1, 1, 1, 1]
@@ -152,25 +152,25 @@ end
     C_m = TensISO{3}(3 * 1.0, 2 * 0.4)
     C_i = TensISO{3}(3 * 4.0, 2 * 2.0)
     f, R = 0.15, 0.01                       # 10 nm particles
-    sph = Ellipsoid(R)
+    sph = Sphere(R)
     C_eq = equivalent_particle(C_i, sph, κs, μs)
     @test C_eq ≈ C_i .+ canonical_components(surface_stiffness(sph, κs, μs)) rtol = 1.0e-14
 
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     add_phase!(rve, :nano, sph, Dict(:C => C_eq); fraction = f)
     C_nano = components(homogenize(rve, MoriTanaka(), :C))
 
     rve0 = RVE()
-    add_phase!(rve0, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve0, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     add_phase!(rve0, :bulk, sph, Dict(:C => C_i); fraction = f)
     C_bulk = components(homogenize(rve0, MoriTanaka(), :C))
     # A positive surface energy stiffens the composite, and the effect is a
     # size effect: it must shrink as the particle grows.
     @test C_nano[1, 2, 1, 2] > C_bulk[1, 2, 1, 2]
-    big = Ellipsoid(1.0)
+    big = Sphere()
     rve1 = RVE()
-    add_phase!(rve1, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve1, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     add_phase!(rve1, :nano, big, Dict(:C => equivalent_particle(C_i, big, κs, μs)); fraction = f)
     C_big = components(homogenize(rve1, MoriTanaka(), :C))
     @test abs(C_big[1, 2, 1, 2] - C_bulk[1, 2, 1, 2]) <

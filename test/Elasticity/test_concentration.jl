@@ -19,7 +19,7 @@ using SymPyPythonCall   # top level on purpose: `@syms` below is expanded before
     μ₀ = E₀ / (2 * (1 + ν₀))
     C₀ = TensISO{3}(3k₀, 2μ₀)
 
-    ell = Ellipsoid(1.0)
+    ell = Sphere()
 
     # C₁ = C₀ → A = 𝕀
     A₀ = gradient_gradient_concentration(ell, C₀, C₀)
@@ -38,7 +38,7 @@ end
     μ₀ = E₀ / (2 * (1 + ν₀))
     C₀ = TensISO{3}(3k₀, 2μ₀)
     C₁ = TensISO{3}(3k₀ * 1.8, 2μ₀ * 1.4)
-    ell = Ellipsoid(1.0)
+    ell = Sphere()
 
     A_εε = gradient_gradient_concentration(ell, C₁, C₀)
     A_σε = flux_gradient_concentration(ell, C₁, C₀)
@@ -82,7 +82,7 @@ end
     @syms k0 m0 kk1 mm1
     C₀ = TensISO{3}(3k0, 2m0)
     C₁ = TensISO{3}(3kk1, 2mm1)
-    ell = Ellipsoid(1.0)
+    ell = Sphere()
     A = gradient_gradient_concentration(ell, C₁, C₀)
     # Expression should be symbolic in k0, m0, kk1, mm1
     @test string(A[1, 1, 1, 1]) isa String    # smoke
@@ -93,7 +93,7 @@ end
 
 @testset "Concentration — ForwardDiff.Dual" begin
     # Derivative of A_εε[3,3,3,3] w.r.t. Poisson's ratio of matrix
-    ell = Ellipsoid(1.0)
+    ell = Sphere()
     f = ν -> begin
         E = 1.0
         k = E / (3 * (1 - 2ν))

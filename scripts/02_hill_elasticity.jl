@@ -83,7 +83,7 @@ end;
 # P_{1111} = \frac{1}{5(\lambda + 2\mu)} + \frac{2}{15\,\mu}.
 # ```
 
-let ell = Ellipsoid(1.0)
+let ell = Sphere()
     P = hill_tensor(ell, C_iso)
     P1111_theory = 1 / (5 * (λ_ref + 2μ_ref)) + 2 / (15μ_ref)
 
@@ -182,7 +182,7 @@ end
 let
     C_iso2 = plane_strain_stiffness(C_iso)          # 2(λ + μ) 𝕁 + 2μ 𝕂, a tensor of the plane
 
-    P = hill_tensor(Ellipsoid(1.0; dim = 2), C_iso2)
+    P = hill_tensor(Circle(), C_iso2)
     @printf "circle   : P[1111] = %.9e,  isotropy err = %.2e\n" P[1, 1, 1, 1] abs(P[1, 1, 1, 1] - P[2, 2, 2, 2])
 
     P = hill_tensor(Ellipsoid(4.0, 1.0), C_iso2)
@@ -217,7 +217,7 @@ end
 # S_{1212} = \frac{4-5\nu}{15(1-\nu)} .
 # ```
 
-let ell = Ellipsoid(1.0)
+let ell = Sphere()
     S = hill_tensor(ell, C_iso) ⊡ C_iso
 
     S1111_th = (7 - 5ν_ref) / (15 * (1 - ν_ref))
@@ -250,7 +250,7 @@ end
 
 let
     f = 0.05
-    P = hill_tensor(Ellipsoid(1.0), C_iso)
+    P = hill_tensor(Sphere(), C_iso)
 
     M₀ = mandel(C_iso)
     Mδ = -M₀
@@ -279,8 +279,8 @@ end
 let
     f = 0.05
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_iso); fraction = :rest)
-    add_phase!(rve, :PORE, Ellipsoid(1.0), Dict(:C => TensISO{3}(0.0, 0.0)); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_iso); fraction = :rest)
+    add_phase!(rve, :PORE, Sphere(), Dict(:C => TensISO{3}(0.0, 0.0)); fraction = f)
 
     k_eff, μ_eff = k_mu(homogenize(rve, Dilute(), :C))
     @printf "  homogenize(rve, Dilute(), :C):  k_eff = %.1f MPa,  μ_eff = %.1f MPa\n" k_eff μ_eff

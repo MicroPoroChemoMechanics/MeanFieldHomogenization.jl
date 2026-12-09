@@ -848,7 +848,7 @@ the frame that turns with the point. The derivative with respect to
 
 ```@example layered_sphere
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
 add_phase!(rve, :I, LayeredSphere((0.6, 1.0), (C₁, shell)), Dict(:C => C₁); fraction = 0.3)
 shear(C) = k_mu(C)[2]
 [name => derivative(rve, MoriTanaka(), layer_param(:I, 2, name); indexer = shear) for name in (:Crrrr, :Cθθθθ, :Cθθφφ, :Crrθθ, :Crθrθ)]
@@ -867,7 +867,7 @@ that: an isotropic layer is moved along a radial field.
 
 ```@example layered_sphere
 iso_rve = RVE()
-add_phase!(iso_rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(iso_rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
 add_phase!(iso_rve, :I, isotropic, Dict(:C => C₁); fraction = 0.3)
 E = Tens(Symmetric([1.0 0.2 0.1; 0.2 -0.5 0.3; 0.1 0.3 0.7]))
 𝕎₁ = radial_ti(SphericalChart(), 1.0, 0.0, 0.0, 0.0, 0.0)
@@ -966,8 +966,11 @@ homogenize_alv(rve_alv, MoriTanaka(), :C; times)
 
 ## Where to go next
 
-The next page, [Layered cylinder](@ref th-layered-cylinder), solves the same
-problem for a coated fiber, by the same two strategies; its layers may be
+The next page, [Excentered sphere](@ref th-excentered-sphere), lets the
+interfaces have different centers: the harmonics then couple, and the transfer
+matrices give way to a series.
+[Layered cylinder](@ref th-layered-cylinder) solves the problem of this page
+for a coated fiber, by the same two strategies; its layers may be
 transversely isotropic about its axis as well.
 [Layered spheroid](@ref th-layered-spheroid) solves the problem for confocal
 spheroidal layers, in conduction and in elasticity; there an imperfect

@@ -18,8 +18,8 @@ const MP_EV = MeanFieldHomogenization.MaterialLaws
 
 function _rve_ev(f; M = TensISO{3}(1.0, 1.0), I = TensISO{3}(1.0, 1.0))
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => M); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => I); fraction = f)
+    add_phase!(rve, :M, Sphere(), Dict(:C => M); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => I); fraction = f)
     return rve
 end
 

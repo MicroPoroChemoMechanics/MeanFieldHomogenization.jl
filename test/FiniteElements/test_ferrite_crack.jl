@@ -124,7 +124,7 @@ using LinearAlgebra
         ε = 0.05
         function chom(geom, scheme; kw...)
             r = RVE()
-            add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => C₀_fe); fraction = :rest)
+            add_phase!(r, :M, Sphere(), Dict(:C => C₀_fe); fraction = :rest)
             add_phase!(r, :cr, geom, Dict(:C => C₀_fe); density = ε, kw...)
             return homogenize(r, scheme, :C)
         end
@@ -172,13 +172,13 @@ using LinearAlgebra
         # Parallel FE cracks make the self-consistent iterate transversely
         # isotropic — out of scope, and refused explicitly.
         rve_par = RVE()
-        add_phase!(rve_par, :M, Ellipsoid(1.0), Dict(:C => C₀_fe); fraction = :rest)
+        add_phase!(rve_par, :M, Sphere(), Dict(:C => C₀_fe); fraction = :rest)
         add_phase!(rve_par, :cr, crack4, Dict(:C => C₀_fe); density = 0.05)
         @test_throws ArgumentError homogenize(rve_par, SelfConsistent(), :C)
 
         # Isotropically averaged, the reference stays isotropic and it runs.
         rve_iso = RVE()
-        add_phase!(rve_iso, :M, Ellipsoid(1.0), Dict(:C => C₀_fe); fraction = :rest)
+        add_phase!(rve_iso, :M, Sphere(), Dict(:C => C₀_fe); fraction = :rest)
         add_phase!(
             rve_iso, :cr, crack4, Dict(:C => C₀_fe);
             density = 0.05, symmetrize = IsoSymmetrize()

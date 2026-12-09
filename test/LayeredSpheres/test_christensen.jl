@@ -82,7 +82,7 @@ end
     N2 = property_contribution(s2, C₀)
 
     # Reference: single-sphere Eshelby result scaled by (a/b)³.
-    ell = Ellipsoid(a)
+    ell = Sphere(a)
     N_ref_ell = property_contribution(ell, C₁, C₀)
     scale = (a / b)^3
     # Compare shear coefficients.

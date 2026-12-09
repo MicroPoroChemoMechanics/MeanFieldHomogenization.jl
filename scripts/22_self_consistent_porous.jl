@@ -23,9 +23,9 @@ fs = collect(range(0.0, 0.5; length = 20))
 
 function bulk_at(f, scheme)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(k_solid, μ_solid)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(k_solid, μ_solid)); fraction = :rest)
     f > 0 && add_phase!(
-        rve, :V, Ellipsoid(1.0),
+        rve, :V, Sphere(),
         Dict(:C => TensISO{3}(k_void, μ_void)); fraction = f
     )
     return components(homogenize(rve, scheme))[1, 1, 1, 1]

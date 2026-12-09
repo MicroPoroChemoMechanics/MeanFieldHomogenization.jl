@@ -191,7 +191,7 @@ end
         @test TensND.coefficients(property_contribution(inclined, rc_C₀, rc_C₀)) |> collect ≈ collect(TensND.coefficients(property_contribution(straight, rc_C₀, rc_C₀))) rtol = 1.0e-12
         # Voigt, Mori-Tanaka and Reuss, on the energy of a strain.
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => rc_C₀); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => rc_C₀); fraction = :rest)
         add_phase!(rve, :I, straight, Dict(:C => rc_C₀); fraction = 0.3)
         W = [rc_E ⊡ (homogenize(rve, s, :C) ⊡ rc_E) for s in (Reuss(), MoriTanaka(), Voigt())]
         @test issorted(W)
@@ -200,7 +200,7 @@ end
     @testset "the parameters of a layer, and second moments in a layer" begin
         function cell(cyl)
             rve = RVE()
-            add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => rc_C₀); fraction = :rest)
+            add_phase!(rve, :M, Sphere(), Dict(:C => rc_C₀); fraction = :rest)
             add_phase!(rve, :I, cyl, Dict(:C => rc_C₀); fraction = 0.3)
             return rve
         end
@@ -306,7 +306,7 @@ end
         @test_throws ArgumentError property_contribution(LayeredCylinder(rc_radii, (rc_C[1], r -> lc_tensor(LC_F))), rc_C₀, rc_C₀)
         @test_throws ArgumentError property_contribution(LayeredCylinder(rc_radii, (rc_K[1], r -> TensND.TensTI{2}(1.0, 2.0, (0.0, 0.0, 1.0)))), TensISO{3}(1.0), TensISO{3}(1.0))
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => rc_C₀); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => rc_C₀); fraction = :rest)
         add_phase!(rve, :I, LayeredCylinder(rc_radii, (PowerLawLayer(rc_shell, 1.5), wound)), Dict(:C => rc_C₀); fraction = 0.3)
         @test_throws ArgumentError get_param(rve, layer_param(:I, 2, :Crrrr))
         @test_throws ArgumentError set_param(rve, layer_param(:I, 1, :Crrrr), 1.0)

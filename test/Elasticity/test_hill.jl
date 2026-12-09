@@ -9,7 +9,7 @@ using TensND
     C = TensISO{3}(3k, 2μ)
 
     # Sphere, ISO
-    ell = Ellipsoid(1.0)
+    ell = Sphere()
     P = hill_tensor(ell, C)
     @test P[1, 1, 1, 1] ≈ P[2, 2, 2, 2] atol = 1.0e-12
 

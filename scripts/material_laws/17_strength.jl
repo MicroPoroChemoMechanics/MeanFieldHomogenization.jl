@@ -118,8 +118,8 @@ using MeanFieldHomogenization, TensND, Plots
 
 φ, σo = 0.15, 1.0
 rve = RVE()
-add_phase!(rve, :S, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
-add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => TensISO{3}(1e-12, 1e-12)); fraction = φ)
+add_phase!(rve, :S, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
+add_phase!(rve, :P, Sphere(), Dict(:C => TensISO{3}(1e-12, 1e-12)); fraction = φ)
 solid(m) = PowerLawElasticity(; k = 1e6, σ₀ = sqrt(3 / 2) * σo, ε₀ = 1.0, m)
 nothing #hide
 #
@@ -189,7 +189,7 @@ scatter!(Σm, Σd; ms = 3, label = "NonlinearHomogenized, m = 0")
 ω = 0.1
 scheme = SelfConsistent(; abstol = 1e-12, maxiters = 500)
 function grains(μ_s::T) where {T}
-    r = RVE(; T = T, distribution_shape = Ellipsoid(1.0))
+    r = RVE(; T = T, distribution_shape = Sphere())
     add_phase!(r, :S, Spheroid(ω), Dict(:C => iso_stiffness(convert(T, 1e6), μ_s)); fraction = :rest, symmetrize = IsoSymmetrize())
     add_phase!(r, :P, Spheroid(ω), Dict(:C => iso_stiffness(convert(T, 1e-12), convert(T, 1e-12))); fraction = convert(T, φ), symmetrize = IsoSymmetrize())
     return r

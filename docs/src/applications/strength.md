@@ -121,11 +121,11 @@ function build_hf_iso(wc, α_p; ω = ω_aspect, sc_tol = SC_TOL)
     fthyd, ftw, ftair = foam_fractions(wc, α_p)
     C_hyd = TensISO{3}(3K_hyd_ref, 2μ_hyd_ref)
     rve = RVE()
-    add_phase!(rve, :CP, Ellipsoid(1.0), Dict(:C => C_hyd); fraction = :rest)
+    add_phase!(rve, :CP, Sphere(), Dict(:C => C_hyd); fraction = :rest)
     add_phase!(rve, :HYD, Spheroid(ω), Dict(:C => C_hyd); fraction = fthyd, symmetrize = :iso)
     C_tiny = TensISO{3}(3TINY, 2TINY)
-    add_phase!(rve, :W, Ellipsoid(1.0), Dict(:C => C_tiny); fraction = ftw)
-    add_phase!(rve, :AIR, Ellipsoid(1.0), Dict(:C => C_tiny); fraction = ftair)
+    add_phase!(rve, :W, Sphere(), Dict(:C => C_tiny); fraction = ftw)
+    add_phase!(rve, :AIR, Sphere(), Dict(:C => C_tiny); fraction = ftair)
     return homogenize(rve, SelfConsistent(; sc_tol..., maxiters = 1000), :C; select_best = true)
 end
 
@@ -143,7 +143,7 @@ function hf_cell(wc, α_p, μ_b0; N = NTHETA, ω = ω_aspect)
     # Zero-volume matrix = SC seed only (Σ inclusion fractions = 1). The spheres
     # (seed, water, air) are not averaged: an isotropic sphere contributes with
     # the symmetry of the reference already, transversely isotropic about e₃.
-    add_phase!(rve, :CP, Ellipsoid(1.0), Dict(:C => TensISO{3}(convert(T, 3K_hyd_ref), convert(T, 2μ_hyd_ref))); fraction = :rest)
+    add_phase!(rve, :CP, Sphere(), Dict(:C => TensISO{3}(convert(T, 3K_hyd_ref), convert(T, 2μ_hyd_ref))); fraction = :rest)
     for (i, bin) in enumerate(polar_orientation_bins(N))
         μ_h = i == 1 ? μ_b0 : convert(T, μ_hyd_ref)
         add_phase!(
@@ -154,8 +154,8 @@ function hf_cell(wc, α_p, μ_b0; N = NTHETA, ω = ω_aspect)
         )
     end
     C_tiny = TensISO{3}(convert(T, 3TINY), convert(T, 2TINY))
-    add_phase!(rve, :W, Ellipsoid(1.0), Dict(:C => C_tiny); fraction = ftw)
-    add_phase!(rve, :AIR, Ellipsoid(1.0), Dict(:C => C_tiny); fraction = ftair)
+    add_phase!(rve, :W, Sphere(), Dict(:C => C_tiny); fraction = ftw)
+    add_phase!(rve, :AIR, Sphere(), Dict(:C => C_tiny); fraction = ftair)
     return rve
 end
 hf_scheme(wc, α_p, T; ω = ω_aspect, start = :iso, sc_tol = SC_TOL) =
@@ -179,9 +179,9 @@ sand grains in the paste matrix (MO).
 function build_cp(wc, α_p, C_hf)
     T = eltype(C_hf)
     rve = RVE(; T = T)
-    add_phase!(rve, :CP, Ellipsoid(1.0), Dict(:C => C_hf); fraction = :rest)
+    add_phase!(rve, :CP, Sphere(), Dict(:C => C_hf); fraction = :rest)
     add_phase!(
-        rve, :CLIN, Ellipsoid(1.0),
+        rve, :CLIN, Sphere(),
         Dict(:C => TensISO{3}(convert(T, 3K_clin), convert(T, 2μ_clin)));
         fraction = f_clin(wc, α_p)
     )
@@ -191,9 +191,9 @@ end
 function build_mo(wc, sc, C_cp)
     T = eltype(C_cp)
     rve = RVE(; T = T)
-    add_phase!(rve, :CP, Ellipsoid(1.0), Dict(:C => C_cp); fraction = :rest)
+    add_phase!(rve, :CP, Sphere(), Dict(:C => C_cp); fraction = :rest)
     add_phase!(
-        rve, :SAN, Ellipsoid(1.0),
+        rve, :SAN, Sphere(),
         Dict(:C => TensISO{3}(convert(T, 3K_san), convert(T, 2μ_san)));
         fraction = fh_san(wc, sc)
     )
@@ -492,14 +492,14 @@ port directly:
 function cp_mo_declarative(wc, sc, α_p, C_hf)
     T = eltype(C_hf)
     cp = RVE(; T = T)
-    add_phase!(cp, :HF, Ellipsoid(1.0), Dict(:C => C_hf); fraction = :rest)
-    add_phase!(cp, :CLIN, Ellipsoid(1.0),
+    add_phase!(cp, :HF, Sphere(), Dict(:C => C_hf); fraction = :rest)
+    add_phase!(cp, :CLIN, Sphere(),
         Dict(:C => TensISO{3}(convert(T, 3K_clin), convert(T, 2μ_clin)));
         fraction = f_clin(wc, α_p))
 
     mo = RVE(; T = T)
-    add_phase!(mo, :CP, Ellipsoid(1.0), Dict(:C => Homogenized(cp, MoriTanaka())); fraction = :rest)
-    add_phase!(mo, :SAN, Ellipsoid(1.0),
+    add_phase!(mo, :CP, Sphere(), Dict(:C => Homogenized(cp, MoriTanaka())); fraction = :rest)
+    add_phase!(mo, :SAN, Sphere(),
         Dict(:C => TensISO{3}(convert(T, 3K_san), convert(T, 2μ_san)));
         fraction = fh_san(wc, sc))
     return mo

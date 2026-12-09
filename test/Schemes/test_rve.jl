@@ -26,7 +26,7 @@ using ForwardDiff
 
     # Matrix
     C₀ = TensISO{3}(30.0, 10.0)
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
     @test rve.phases[:M] isa Phase
     @test phase_property(rve, :M, :C) === C₀
 
@@ -63,23 +63,23 @@ end
     # Cannot add a phase before the matrix...
     @test_throws ArgumentError validate_rve(rve)
 
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
     # Cannot add the matrix twice
-    @test_throws ArgumentError add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    @test_throws ArgumentError add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
     # Cannot use the matrix name for a phase
-    @test_throws ArgumentError add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = 0.1)
+    @test_throws ArgumentError add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = 0.1)
 
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C₀); fraction = 0.2)
+    add_phase!(rve, :I, Sphere(), Dict(:C => C₀); fraction = 0.2)
     # Duplicate phase name
-    @test_throws ArgumentError add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C₀); fraction = 0.1)
+    @test_throws ArgumentError add_phase!(rve, :I, Sphere(), Dict(:C => C₀); fraction = 0.1)
     # Must specify exactly one of fraction / density
-    @test_throws ArgumentError add_phase!(rve, :J, Ellipsoid(1.0), Dict(:C => C₀))
+    @test_throws ArgumentError add_phase!(rve, :J, Sphere(), Dict(:C => C₀))
     @test_throws ArgumentError add_phase!(
-        rve, :J, Ellipsoid(1.0), Dict(:C => C₀);
+        rve, :J, Sphere(), Dict(:C => C₀);
         fraction = 0.1, density = 0.1
     )
     # Negative amount caught by validate_rve
-    add_phase!(rve, :J, Ellipsoid(1.0), Dict(:C => C₀); fraction = -0.1)
+    add_phase!(rve, :J, Sphere(), Dict(:C => C₀); fraction = -0.1)
     @test_throws ArgumentError validate_rve(rve)
 end
 
@@ -110,9 +110,9 @@ end
     rve_dual = RVE(; T = DT)
     @test rve_dual isa RVE{DT}
     C₀ = TensISO{3}(30.0, 10.0)
-    add_phase!(rve_dual, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    add_phase!(rve_dual, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
     add_phase!(
-        rve_dual, :I, Ellipsoid(1.0), Dict(:C => C₀);
+        rve_dual, :I, Sphere(), Dict(:C => C₀);
         fraction = ForwardDiff.Dual{Nothing}(0.2, 1.0)
     )
     @test rve_dual.amounts[:I] isa VolumeFraction{DT}
@@ -122,9 +122,9 @@ end
     # Complex{Float64} amounts (frequency-domain volume-fraction sweep —
     # rarely useful, but compatibility must hold).
     rve_c = RVE(; T = Complex{Float64})
-    add_phase!(rve_c, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    add_phase!(rve_c, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
     add_phase!(
-        rve_c, :I, Ellipsoid(1.0), Dict(:C => C₀);
+        rve_c, :I, Sphere(), Dict(:C => C₀);
         fraction = 0.2 + 0.0im
     )
     @test rve_c.amounts[:I] isa VolumeFraction{Complex{Float64}}
@@ -146,25 +146,25 @@ end
     # no `T = …` is needed to differentiate w.r.t. a fraction, or to sweep a
     # complex one.
     rve = RVE()                                # floor = Float64
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C₀); fraction = d)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => C₀); fraction = d)
     @test rve.amounts[:I] isa VolumeFraction{DT}
     @test eltype(rve) === DT                     # effective eltype
     @test eltype(typeof(rve)) === Float64        # declared floor
     @test ForwardDiff.partials(remainder_volume_fraction(rve))[1] ≈ -1.0
 
     rve_c = RVE()
-    add_phase!(rve_c, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
-    add_phase!(rve_c, :I, Ellipsoid(1.0), Dict(:C => C₀); fraction = 0.2 + 0.01im)
+    add_phase!(rve_c, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
+    add_phase!(rve_c, :I, Sphere(), Dict(:C => C₀); fraction = 0.2 + 0.01im)
     @test rve_c.amounts[:I] isa VolumeFraction{Complex{Float64}}
     @test remainder_volume_fraction(rve_c) ≈ 0.8 - 0.01im
 
     # Amounts of different element types coexist in one RVE and promote only
     # where the values meet.
     rve_mix = RVE()
-    add_phase!(rve_mix, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
-    add_phase!(rve_mix, :I, Ellipsoid(1.0), Dict(:C => C₀); fraction = d)
-    add_phase!(rve_mix, :J, Ellipsoid(1.0), Dict(:C => C₀); fraction = 0.1)
+    add_phase!(rve_mix, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
+    add_phase!(rve_mix, :I, Sphere(), Dict(:C => C₀); fraction = d)
+    add_phase!(rve_mix, :J, Sphere(), Dict(:C => C₀); fraction = 0.1)
     add_phase!(rve_mix, :CRACK, PennyCrack(1.0), Dict(:C => C₀); density = 0.05)
     @test rve_mix.amounts[:I] isa VolumeFraction{DT}
     @test rve_mix.amounts[:J] isa VolumeFraction{Float64}
@@ -179,13 +179,13 @@ end
     # A NARROWER amount is still widened to the declared floor (no silent
     # narrowing of the RVE, and `Int` fractions keep behaving as before).
     rve_floor = RVE{Complex{Float64}}()
-    add_phase!(rve_floor, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
-    add_phase!(rve_floor, :I, Ellipsoid(1.0), Dict(:C => C₀); fraction = 0.2)
+    add_phase!(rve_floor, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
+    add_phase!(rve_floor, :I, Sphere(), Dict(:C => C₀); fraction = 0.2)
     @test rve_floor.amounts[:I] isa VolumeFraction{Complex{Float64}}
 
     rve_int = RVE()
-    add_phase!(rve_int, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
-    add_phase!(rve_int, :I, Ellipsoid(1.0), Dict(:C => C₀); fraction = 0)
+    add_phase!(rve_int, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
+    add_phase!(rve_int, :I, Sphere(), Dict(:C => C₀); fraction = 0)
     @test remainder_volume_fraction(rve_int) === 1.0
 
     # promote_rve / convert force a floor after the fact.

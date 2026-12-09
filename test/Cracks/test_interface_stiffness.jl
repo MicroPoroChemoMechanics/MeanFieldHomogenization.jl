@@ -122,14 +122,14 @@ end
 
     # Two RVEs with same crack density, one TF, one with finite Rn = Rt = law_K
     rve_TF = RVE()
-    add_phase!(rve_TF, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
+    add_phase!(rve_TF, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
     add_phase!(
         rve_TF, :CRACK, PennyCrack(1.0), Dict(:C => law_M);
         density = 0.05, symmetrize = :iso
     )
 
     rve_IS = RVE()
-    add_phase!(rve_IS, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
+    add_phase!(rve_IS, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
     add_phase!(
         rve_IS, :CRACK, PennyCrack(1.0),
         Dict(:C => law_M, :Rn => law_K, :Rt => law_K);
@@ -149,7 +149,7 @@ end
     # K → ∞ recovers the matrix without crack effect
     law_huge = ViscoLaw((t, tp) -> 1.0e10, :relaxation)
     rve_rigid = RVE()
-    add_phase!(rve_rigid, :M, Ellipsoid(1.0), Dict(:C => law_M); fraction = :rest)
+    add_phase!(rve_rigid, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
     add_phase!(
         rve_rigid, :CRACK, PennyCrack(1.0),
         Dict(:C => law_M, :Rn => law_huge, :Rt => law_huge);
@@ -171,7 +171,7 @@ end
     times = [0.0, 0.5, 1.0]
     function rve_with(alv::Bool)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => alv ? heaviside_law(C_M) : C_M); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => alv ? heaviside_law(C_M) : C_M); fraction = :rest)
         props = alv ? Dict(:C => heaviside_law(C_M), :Rn => heaviside_law(k), :Rt => heaviside_law(k)) :
             Dict(:C => C_M, :K_interface => TensISO{3}(k))
         add_phase!(rve, :CRACK, PennyCrack(1.0), props; density = 0.05, symmetrize = :iso)

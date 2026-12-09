@@ -70,13 +70,13 @@ end
 
     # Unknown alias raises a clear error
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     @test_throws ArgumentError homogenize(rve, :bogus)
 end
 
 @testset "homogenize — unknown Symbol fallback" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     @test_throws ArgumentError homogenize(rve, :not_a_scheme)
     @test_throws ArgumentError homogenize(rve, :foobar)
 end

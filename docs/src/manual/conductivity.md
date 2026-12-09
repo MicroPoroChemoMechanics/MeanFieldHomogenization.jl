@@ -18,8 +18,8 @@ using MeanFieldHomogenization, TensND
 C₀ = iso_stiffness(70.0, 30.0)        # order 4 → elasticity
 K₀ = TensISO{3}(5.0)                  # order 2 → conduction
 
-hill_tensor(Ellipsoid(1.0), C₀)       # order-4 Hill tensor ℙ
-hill_tensor(Ellipsoid(1.0), K₀)       # order-2 Hill tensor 𝐏
+hill_tensor(Sphere(), C₀)       # order-4 Hill tensor ℙ
+hill_tensor(Sphere(), K₀)       # order-2 Hill tensor 𝐏
 ```
 
 !!! note "The stress analog is minus the flux"
@@ -76,8 +76,8 @@ works unchanged:
 
 ```@example conductivity
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
-add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(20.0)); fraction = 0.3)
+add_phase!(rve, :M, Sphere(), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
+add_phase!(rve, :I, Sphere(), Dict(:K => TensISO{3}(20.0)); fraction = 0.3)
 
 K_MT = homogenize(rve, MoriTanaka(), :K)
 K_SC = homogenize(rve, SelfConsistent(), :K)

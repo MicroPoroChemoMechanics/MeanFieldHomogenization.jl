@@ -107,6 +107,10 @@ include("Laminates/Laminates.jl")
 # `Assemblies` follows the same pattern as `Laminates`: the scheme *types* are
 # declared in `Schemes`, their kernels live here with the cell they act on.
 include("Assemblies/Assemblies.jl")
+# `ExcenteredSpheres` shares the bookkeeping of the solutions of the Lamé
+# equation, and the polarization of their dipoles, with the multipole expansion
+# of `Assemblies`.
+include("ExcenteredSpheres/ExcenteredSpheres.jl")
 # `Poromechanics` is a *post-processor* of a homogenized stiffness, not a
 # scheme: it only needs `Schemes` for the RVE convenience layer, and adds no
 # `_evaluate` method. Placed here so the poroelastic parameters are available
@@ -125,6 +129,7 @@ using .Conductivity
 using .Interactions
 using .LayeredSpheres
 using .LayeredSpheroids
+using .ExcenteredSpheres
 using .LayeredEllipsoids
 using .LayeredCylinders
 using .Schemes
@@ -212,7 +217,7 @@ export interaction_tensor, self_interaction_tensor
 export lattice_interaction_tensor, periodic_images
 
 # ── Elasticity ───────────────────────────────────────────────────────────────
-export Ellipsoid, Spheroid
+export Ellipsoid, Spheroid, Sphere, Circle
 export EllipsoidShape, Spherical, Prolate, Oblate, Triaxial, Circular, Elliptic
 export Cylinder, CylindricalShape, CircularCylindrical, EllipticCylindrical
 export newton_potential_3d_cylinder
@@ -337,6 +342,9 @@ export cylinder_gradient_average, cylinder_flux_average,
 
 # ── LayeredSpheroid (Barthélémy-Bignonnet confocal spheroid, conduction and elasticity)
 export LayeredSpheroid, layered_spheroid_from_fractions, confocal_layer_radii
+# ── ExcenteredSphere (nested spheres of different centers, series of solid harmonics)
+export ExcenteredSphere, excentered_dipole, excentered_conduction_solve
+export excentered_elasticity_solve, excentered_strain_and_polarization
 # ── LayeredEllipsoid (confocal ellipsoid of three unequal axes, conduction)
 export LayeredEllipsoid, layered_ellipsoid_from_fractions
 export layer_q, layer_semiaxes, outer_semiaxes

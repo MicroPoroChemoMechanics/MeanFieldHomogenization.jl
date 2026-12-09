@@ -88,9 +88,9 @@ julia> using MeanFieldHomogenization, TensND
 
 julia> rve = RVE();
 
-julia> add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 6.0)); fraction = :rest);
+julia> add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness(10.0, 6.0)); fraction = :rest);
 
-julia> add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => iso_stiffness(40.0, 20.0)); fraction = 0.3);
+julia> add_phase!(rve, :I, Sphere(), Dict(:C => iso_stiffness(40.0, 20.0)); fraction = 0.3);
 
 julia> E = TensISO{3}(1.0);          # a unit strain 𝟏: tr 𝐄 = 3
 

@@ -51,9 +51,6 @@ end
     r = _SPS.spheroid_layer_strain_concentration(inner, C₀)
     sum_layers = sum(layer_volume_fraction(inner, k) * _sps_mandel(r.layers[k]) for k in 1:2)
     @test norm(_sps_mandel(r.A) - sum_layers) > 1.0e-3 * norm(sum_layers)
-    @test_throws ArgumentError _SPS.spheroid_strain_concentration(
-        LayeredSpheroid((0.4,), (1.0,), (C₁,); interfaces = (MembraneInterface(1.0, 1.0),)), C₀
-    )
 end
 
 @testset "spring spheroid — Kushch (2018), Table 2" begin

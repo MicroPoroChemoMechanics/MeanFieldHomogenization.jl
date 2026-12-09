@@ -142,7 +142,7 @@ _mrb_spd4(rng) = Array(canonical_components(rand(rng, Tens{4, 3}; definite = tru
         K = _mrb_spd3(rng)
         function rve_cond(Ki)
             r = RVE()
-            add_phase!(r, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
+            add_phase!(r, :M, Sphere(), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
             add_phase!(r, :I, ell, Dict(:K => Ki); fraction = 0.2)
             return r
         end
@@ -153,7 +153,7 @@ _mrb_spd4(rng) = Array(canonical_components(rand(rng, Tens{4, 3}; definite = tru
         C = _mrb_spd4(rng)
         function rve_el(Ci)
             r = RVE()
-            add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 30.0, 2 * 20.0)); fraction = :rest)
+            add_phase!(r, :M, Sphere(), Dict(:C => TensISO{3}(3 * 30.0, 2 * 20.0)); fraction = :rest)
             add_phase!(r, :I, ell, Dict(:C => Ci); fraction = 0.2)
             return r
         end

@@ -8,10 +8,10 @@
 
 let Cm = TensISO{3}(3 * 1.0, 2 * 0.4), Ci = TensISO{3}(3 * 10.0, 2 * 6.0), Cνμ = (μ, ν) -> TensISO{3}(2μ * (1 + ν) / (1 - 2ν), 2μ)
     pair = () -> begin
-        asm = ParticleAssembly(; boundary = MixedBC(Ellipsoid(4.0)))
+        asm = ParticleAssembly(; boundary = MixedBC(Sphere(4.0)))
         add_matrix!(asm, Dict(:C => Cm))
-        add_particle!(asm, :p1, (-1.5, 0.0, 0.0), Ellipsoid(1.0), Dict(:C => Ci))
-        add_particle!(asm, :p2, (1.5, 0.0, 0.0), Ellipsoid(1.0), Dict(:C => Ci))
+        add_particle!(asm, :p1, (-1.5, 0.0, 0.0), Sphere(), Dict(:C => Ci))
+        add_particle!(asm, :p2, (1.5, 0.0, 0.0), Sphere(), Dict(:C => Ci))
         asm
     end
     lattice = (prop, P₀, P₁) -> cubic_lattice(:sc, Dict(prop => P₀), Dict(prop => P₁); fraction = 0.25, cutoff = 1.5)
@@ -21,22 +21,22 @@ let Cm = TensISO{3}(3 * 1.0, 2 * 0.4), Ci = TensISO{3}(3 * 10.0, 2 * 6.0), Cνμ
         centers = ([0.0, 0.0, 0.0], [1.0, 0.2, -0.1], [-0.3, 1.2, 0.4])
         stiffnesses = (Cνμ(20.0, 0.2), TensISO{3}(0.0, 0.0), Cνμ(0.2, 0.4))
         for (i, (c, R, C)) in enumerate(zip(centers, (0.5, 0.4, 0.6), stiffnesses))
-            add_particle!(asm, Symbol(:p, i), c, Ellipsoid(R), Dict(:C => C))
+            add_particle!(asm, Symbol(:p, i), c, Sphere(R), Dict(:C => C))
         end
         asm
     end
     periodic = () -> begin
         asm = ParticleAssembly(; boundary = PeriodicBox(1.0))
         add_matrix!(asm, Dict(:K => TensISO{3}(1.0)))
-        add_particle!(asm, :a, [0.0, 0.0, 0.0], Ellipsoid(0.25), Dict(:K => TensISO{3}(12.0)))
-        add_particle!(asm, :b, [0.4, 0.45, 0.5], Ellipsoid(0.2), Dict(:K => TensISO{3}(0.1)))
+        add_particle!(asm, :a, [0.0, 0.0, 0.0], Sphere(0.25), Dict(:K => TensISO{3}(12.0)))
+        add_particle!(asm, :b, [0.4, 0.45, 0.5], Sphere(0.2), Dict(:K => TensISO{3}(0.1)))
         asm
     end
     periodic_elastic = () -> begin
         asm = ParticleAssembly(; boundary = PeriodicBox(1.0))
         add_matrix!(asm, Dict(:C => Cνμ(1.0, 0.3)))
-        add_particle!(asm, :a, [0.0, 0.0, 0.0], Ellipsoid(0.25), Dict(:C => Cνμ(12.0, 0.2)))
-        add_particle!(asm, :b, [0.4, 0.45, 0.5], Ellipsoid(0.2), Dict(:C => Cνμ(0.1, 0.4)))
+        add_particle!(asm, :a, [0.0, 0.0, 0.0], Sphere(0.25), Dict(:C => Cνμ(12.0, 0.2)))
+        add_particle!(asm, :b, [0.4, 0.45, 0.5], Sphere(0.2), Dict(:C => Cνμ(0.1, 0.4)))
         asm
     end
 

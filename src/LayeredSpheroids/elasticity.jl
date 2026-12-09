@@ -95,17 +95,6 @@ function _case1_modes(𝒩::Int, role::Symbol)
 end
 
 """
-    _quad_eltype(::Type{T}) -> Type
-
-Element type of the Gauss–Legendre nodes. They are *constants* of the
-quadrature, so a `ForwardDiff.Dual` element type wants ordinary `Float64`
-nodes — computing them in dual arithmetic would only carry zero partials
-around. `BigFloat` is the one case worth honoring, because there the nodes
-themselves must be more accurate.
-"""
-@inline _quad_eltype(::Type{T}) where {T} = real(T) === BigFloat ? BigFloat : Float64
-
-"""
     _case1_block(modes, q, c, μ, ν, 𝒩, xg, wg, even, odd) -> Matrix
 
 The ``4\\mathcal{N}`` × `length(modes)` contribution of one region to the conditions at

@@ -90,15 +90,15 @@ C_pore, C_hyd, C_clin = iso_stiffness(1.0e-6, 1.0e-6), iso_stiffness(15.0, 10.0)
 
 # scale 0 — the hydrate foam
 foam = RVE()
-add_phase!(foam, :PORE, Ellipsoid(1.0), Dict(:C => C_pore); fraction = :rest)
+add_phase!(foam, :PORE, Sphere(), Dict(:C => C_pore); fraction = :rest)
 add_phase!(foam, :hyd, Spheroid(0.02), Dict(:C => C_hyd);
            fraction = 0.7, symmetrize = :iso)
 C_foam = homogenize(foam, SelfConsistent(), :C)
 
 # scale 1 — the cement paste, built ON that result
 paste = RVE()
-add_phase!(paste, :FOAM, Ellipsoid(1.0), Dict(:C => C_foam); fraction = :rest)
-add_phase!(paste, :clinker, Ellipsoid(1.0), Dict(:C => C_clin); fraction = 0.2)
+add_phase!(paste, :FOAM, Sphere(), Dict(:C => C_foam); fraction = :rest)
+add_phase!(paste, :clinker, Sphere(), Dict(:C => C_clin); fraction = 0.2)
 C_paste = homogenize(paste, MoriTanaka(), :C)
 ```
 
@@ -118,13 +118,13 @@ imposed.
 
 ```@example multiscale
 foam = RVE()
-add_phase!(foam, :PORE, Ellipsoid(1.0), Dict(:C => C_pore); fraction = :rest)
+add_phase!(foam, :PORE, Sphere(), Dict(:C => C_pore); fraction = :rest)
 add_phase!(foam, :hyd, Spheroid(0.02), Dict(:C => C_hyd);
            fraction = 0.7, symmetrize = :iso)
 
 paste = RVE()
-add_phase!(paste, :FOAM, Ellipsoid(1.0), Dict(:C => Homogenized(foam, SelfConsistent())); fraction = :rest)   # ← the nested homogenization
-add_phase!(paste, :clinker, Ellipsoid(1.0), Dict(:C => C_clin); fraction = 0.2)
+add_phase!(paste, :FOAM, Sphere(), Dict(:C => Homogenized(foam, SelfConsistent())); fraction = :rest)   # ← the nested homogenization
+add_phase!(paste, :clinker, Sphere(), Dict(:C => C_clin); fraction = 0.2)
 
 C_nested = homogenize(paste, MoriTanaka(), :C)   # resolves `foam` on the way
 C_nested == C_paste                              # the explicit chain, to the last bit
@@ -159,13 +159,13 @@ microstructure once instead of twice.
 
 ```@example multiscale
 foam_CK = RVE()
-add_phase!(foam_CK, :PORE, Ellipsoid(1.0), Dict(:C => C_pore, :K => TensISO{3}(1.0)); fraction = :rest)
+add_phase!(foam_CK, :PORE, Sphere(), Dict(:C => C_pore, :K => TensISO{3}(1.0)); fraction = :rest)
 add_phase!(foam_CK, :hyd, Spheroid(0.02), Dict(:C => C_hyd, :K => TensISO{3}(0.01));
            fraction = 0.7, symmetrize = :iso)
 h = Homogenized(foam_CK, SelfConsistent())
 paste_CK = RVE()
-add_phase!(paste_CK, :FOAM, Ellipsoid(1.0), Dict(:C => h, :K => h); fraction = :rest)
-add_phase!(paste_CK, :clinker, Ellipsoid(1.0), Dict(:C => C_clin, :K => TensISO{3}(0.01)); fraction = 0.2)
+add_phase!(paste_CK, :FOAM, Sphere(), Dict(:C => h, :K => h); fraction = :rest)
+add_phase!(paste_CK, :clinker, Sphere(), Dict(:C => C_clin, :K => TensISO{3}(0.01)); fraction = 0.2)
 k_mu(homogenize(paste_CK, MoriTanaka(), :C)), canonical_components(homogenize(paste_CK, MoriTanaka(), :K))[1, 1]
 ```
 

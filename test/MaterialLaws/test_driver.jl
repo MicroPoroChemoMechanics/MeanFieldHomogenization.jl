@@ -83,8 +83,8 @@ end
 @testset "driving the materials of the contract" begin
     C0, C1 = TensISO{3}(3 * 30.0, 2 * 18.0), TensISO{3}(3 * 90.0, 2 * 60.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C0); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C1); fraction = 0.2)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C0); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => C1); fraction = 0.2)
     he = HomogenizedElastic(rve, MoriTanaka())
     r = point_response(he, LoadingPath(0:0.5:1; ε11 = t -> 1.0e-3 * t))
     # Uniaxial stress: σ₁₁ = ε₁₁ / S₁₁₁₁, S the homogenized compliance.
@@ -94,7 +94,7 @@ end
 
     # A poroelastic material of the contract: two gradients, four blocks.
     prve = RVE()
-    add_phase!(prve, :M, Ellipsoid(1.0), Dict(:C => C0, :K => TensISO{3}(1.0e-18)); fraction = :rest)
+    add_phase!(prve, :M, Sphere(), Dict(:C => C0, :K => TensISO{3}(1.0e-18)); fraction = :rest)
     add_phase!(prve, :F, PennyCrack(1.0), Dict(:C => C0, :K => TensISO{3}(1.0e-18)); density = 0.1)
     rock = FracturedPoroelasticRock(prve, MoriTanaka(); ω₀ = (1.0e-3,), k_matrix = 1.0e-18)
     path = LoadingPath(0:0.5:1; ε33 = t -> -1.0e-5 * t, ε11 = 0, ε22 = 0, ε23 = 0, ε13 = 0, ε12 = 0, p = t -> 0.1 * t)

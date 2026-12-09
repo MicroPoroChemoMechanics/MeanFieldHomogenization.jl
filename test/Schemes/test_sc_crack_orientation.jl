@@ -26,7 +26,7 @@ const CANON_SCO = TensND.CanonicalBasis{3, Float64}()
 
 function _cracked_rve(fams)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => CS_SCO); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => CS_SCO); fraction = :rest)
     for (i, (θ, d)) in enumerate(fams)
         add_phase!(
             rve, Symbol("F", i), PennyCrack(1.0; euler_angles = (θ, 0.0)),

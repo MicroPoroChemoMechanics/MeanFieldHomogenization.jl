@@ -77,7 +77,7 @@ A_fit = best_fit_ti(A, n)                     # TensTI{4,T,5}
 
 function homogenize_with(symmode)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
     add_phase!(
         rve, :I, incl, Dict(:C => C₁);
         fraction = 0.2, symmetrize = symmode

@@ -58,8 +58,8 @@ stiffness, that varies smoothly.
 ```@example tutporous
 function bulk_at(f, scheme)
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => C_solid); fraction = :rest)
-    f > 0 && add_phase!(r, :V, Ellipsoid(1.0), Dict(:C => C_void); fraction = f)
+    add_phase!(r, :M, Sphere(), Dict(:C => C_solid); fraction = :rest)
+    f > 0 && add_phase!(r, :V, Sphere(), Dict(:C => C_void); fraction = f)
     k, _ = k_mu(homogenize(r, scheme, :C))
     return k
 end
@@ -156,7 +156,7 @@ nothing # hide
 
 ```@example tutporousbench
 function build_rve(φ; ω_s = 1.0, ω_p = 1.0, sym_s = nothing, sym_p = nothing)
-    r = RVE(; distribution_shape = Ellipsoid(1.0))
+    r = RVE(; distribution_shape = Sphere())
     add_phase!(r, :SOLID, Spheroid(ω_s), Dict(:C => C_s); fraction = :rest, symmetrize = sym_s)
     add_phase!(r, :PORE, Spheroid(ω_p), Dict(:C => C_p); fraction = φ, symmetrize = sym_p)
     return r

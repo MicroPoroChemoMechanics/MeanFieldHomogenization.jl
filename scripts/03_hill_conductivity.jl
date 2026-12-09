@@ -50,7 +50,7 @@ println("  P(A, K₀) = I^A / k, where I^A is the 2nd-order auxiliary tensor.")
 
 # ─── 1a. Sphere ──────────────────────────────────────────────────────────────
 println("\n── Sphere  (a = b = c = 1) ──────────────────────────────────────────")
-let ell = Ellipsoid(1.0)
+let ell = Sphere()
     P = hill_tensor(ell, K_iso)
     IA = tens_IA(ell)
 
@@ -100,7 +100,7 @@ let
     @printf "\nAnisotropic K₀ = diag(%.0f, %.0f, %.0f) W/(m·K)\n" k1 k2 k3
 
     println("\n── Sphere  (a = b = c = 1) in anisotropic K₀:")
-    ell = Ellipsoid(1.0)
+    ell = Sphere()
     P = hill_tensor(ell, K_aniso)
     print_P2(P, 3)
     @printf "  Note: P is no longer isotropic (diagonal but k₁≠k₂≠k₃)\n"
@@ -123,7 +123,7 @@ let
     K_offdiag = Tens(K_arr)
 
     println("\n── Sphere in off-diagonal K₀ (π/4 rotation of diag(100,20,50)):")
-    P = hill_tensor(Ellipsoid(1.0), K_offdiag)
+    P = hill_tensor(Sphere(), K_offdiag)
     print_P2(P, 3)
     println("  Note: P acquires off-diagonal components following K₀'s anisotropy.")
 end
@@ -138,7 +138,7 @@ let
     K_iso2 = TensISO{2}(k₀_2d)
 
     println("\n── Circle  (r=1)  isotropic K₀:")
-    P = hill_tensor(Ellipsoid(1.0; dim = 2), K_iso2)
+    P = hill_tensor(Circle(), K_iso2)
     @printf "  P[1,1] = %12.9f  (expected 1/(2k₀) = %.9f)\n" P[1, 1] 1 / (2k₀_2d)
     @printf "  P[2,2] = %12.9f  (expected 1/(2k₀) = %.9f)\n" P[2, 2] 1 / (2k₀_2d)
     @printf "  P[1,2] = %12.2e\n" P[1, 2]
@@ -177,7 +177,7 @@ let
     K_iso_i = TensISO{3}(K_i_val)
 
     for (shape_label, ell) in (
-            ("Sphere    (a=b=c=1)", Ellipsoid(1.0)),
+            ("Sphere    (a=b=c=1)", Sphere()),
             ("Needle    (a=50,b=c=1)", Ellipsoid(50.0, 1.0, 1.0)),
             ("Platelet  (a=b=50,c=1)", Ellipsoid(50.0, 50.0, 1.0)),
         )

@@ -21,9 +21,9 @@ _power_af(k, σ₀, m) = PowerLawElasticity(; k, σ₀, ε₀ = 1.0e-3, m)
 _stress_af(law, ε) = MP_AF._fluxes(law, ε, SVector{0, Float64}())
 _tangent_af(law, ε) = ForwardDiff.jacobian(e -> _stress_af(law, e), ε)
 
-function _rve_af(shape = Ellipsoid(1.0); M = TensISO{3}(1.0, 1.0), I = TensISO{3}(1.0, 1.0))
+function _rve_af(shape = Sphere(); M = TensISO{3}(1.0, 1.0), I = TensISO{3}(1.0, 1.0))
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => M); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => M); fraction = :rest)
     add_phase!(rve, :I, shape, Dict(:C => I); fraction = 0.3)
     return rve
 end

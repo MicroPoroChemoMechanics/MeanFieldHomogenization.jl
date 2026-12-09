@@ -14,6 +14,8 @@ using JSON
 #  with perfect, low-conducting and highly conducting interfaces.
 # =============================================================================
 
+isdefined(@__MODULE__, :rotate4) || include(joinpath(@__DIR__, "..", "common.jl"))
+
 const _MSP = MeanFieldHomogenization.Assemblies
 const _MSP_K0 = Dict(:K => TensISO{3}(1.0))
 _msp_literature() = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", "kushch2015.json"))
@@ -37,6 +39,9 @@ function _msp_lattice(kind, c; e = 1 / 3, k₁ = 1000.0, interface = PerfectInte
     return asm
 end
 _msp_k(asm, nmax) = (K = canonical_components(homogenize(asm, MultipoleExpansion(; nmax), :K)); (K[1, 1], K[3, 3]))
+# One tag for the derivatives of the expansion: each closure handed to
+# `ForwardDiff.derivative` would compile it again for a tag of its own.
+const _MSP_TAG = typeof(ForwardDiff.Tag(_msp_k, Float64))
 
 @testset "MEM spheroids — one spheroid is Mori-Tanaka at any degree" begin
     for (axis, disk) in ((0.6, 0.3), (0.2, 0.5)), nmax in (1, 3)
@@ -105,10 +110,63 @@ end
 end
 
 @testset "MEM spheroids — derivatives" begin
-    # with respect to the contrast, on a periodic lattice, against a centered difference
-    k(k₁) = _msp_k(_msp_lattice(:sp, 0.2; k₁), 3)[2]
-    h = 1.0e-5
-    @test ForwardDiff.derivative(k, 10.0) ≈ (k(10.0 + h) - k(10.0 - h)) / 2h rtol = 1.0e-6
+    # with respect to the conductivity of the spheroids on a periodic lattice:
+    # K(λk₀, λk₁) = λK, so that k₁ ∂K/∂k₁ = K − k₀ ∂K/∂k₀, the latter taken by
+    # another seed; every number carries the dual, the lengths unseeded
+    function lattice(s)
+        e, l₁ = 1 / 3, _msp_l1(:sp, 0.2)
+        asm = ParticleAssembly(; boundary = PeriodicBox((s(:L), s(:L), e * s(:L))))
+        add_matrix!(asm, Dict(:K => TensISO{3}(s(:k₀))))
+        s₁ = LayeredSpheroid((e * l₁ * s(:L),), (l₁ * s(:L),), (TensISO{3}(10.0 * s(:k₁)),))
+        add_particle!(asm, :p, (0.0, 0.0, 0.0) .* s(:L), s₁, Dict{Symbol, Any}())
+        return canonical_components(homogenize(asm, MultipoleExpansion(; nmax = 3), :K))
+    end
+    @test euler_residual(lattice, _MSP_TAG, (:k₁,), (:k₀,); degree = 1) ≤ 1.0e-13
+end
+
+@testset "MEM spheroids — semi-axes carrying a derivative, extended precision" begin
+    one_in(disk, axis, P = TensISO{3}(8.0)) = begin
+        asm = ParticleAssembly(; boundary = MixedBC(Ellipsoid(2disk, 2disk, 2axis)))
+        add_matrix!(asm, Dict(:K => TensISO{3}(one(disk))))
+        add_particle!(asm, :p, (zero(disk), zero(disk), zero(disk)), Ellipsoid(disk, disk, axis), Dict(:K => P))
+        asm
+    end
+    K(asm, scheme) = canonical_components(homogenize(asm, scheme, :K))
+    derivative(f) = ForwardDiff.partials.(f(ForwardDiff.Dual{_MSP_TAG}(0.0, 1.0)), 1)
+    # one spheroid in a domain of its shape is Mori-Tanaka, differentiated
+    # itself with respect to each semi-axis; oblate, then prolate
+    for (disk, axis) in ((0.5, 0.2), (0.3, 0.6)), (δd, δa) in ((1, 0), (0, 1))
+        own(scheme, x) = K(one_in(disk + δd * x, axis + δa * x), scheme)
+        @test derivative(x -> own(MultipoleExpansion(; nmax = 2), x)) ≈ derivative(x -> own(MoriTanaka(), x)) rtol = 1.0e-12
+    end
+    # pairs in their near and far forms and a periodic cell: K is unchanged when
+    # every length is multiplied by λ, so that the derivative along the axis of
+    # one spheroid balances the derivative along all the other lengths (the
+    # semi-axes, the centers, the radius of the domain or the periods)
+    function pair(s, z, periodic)
+        boundary = periodic ? PeriodicBox((1.6, 1.6, 1.0) .* s(:L)) : MixedBC(6.0 * s(:L))
+        asm = ParticleAssembly(; boundary)
+        add_matrix!(asm, Dict(:K => TensISO{3}(s(:k₀))))
+        add_particle!(asm, :a, (0.0, 0.0, 0.0) .* s(:xa), Ellipsoid(0.5 * s(:da), 0.5 * s(:da), 0.2 * s(:ca)), Dict(:K => TensISO{3}(20.0 * s(:k₁))))
+        add_particle!(asm, :b, (0.2 * s(:xb), 0.1 * s(:yb), z * s(:zb)), Ellipsoid(0.5 * s(:db), 0.5 * s(:db), 0.2 * s(:cb)), Dict(:K => TensISO{3}(20.0 * s(:k₁))))
+        return K(asm, MultipoleExpansion(; nmax = 3))
+    end
+    for (z, periodic) in ((0.9, false), (3.5, false), (0.5, true))
+        @test euler_residual(s -> pair(s, z, periodic), _MSP_TAG, (:ca,), (:da, :db, :cb, :xa, :xb, :yb, :zb, :L)) ≤ 1.0e-13
+    end
+    # extended precision: one spheroid is Mori-Tanaka carried at the same
+    # precision; several, whose translations are truncated at the rounding of
+    # Float64, are refused
+    setprecision(BigFloat, 256) do
+        asm = one_in(big"0.5", big"0.2", TensISO{3}(big"8.0"))
+        for nmax in (1, 3)
+            k = K(asm, MultipoleExpansion(; nmax))
+            @test eltype(k) == BigFloat
+            @test k ≈ K(asm, MoriTanaka()) rtol = 1.0e-70
+        end
+        add_particle!(asm, :q, (big"0.0", big"0.0", big"0.5"), Ellipsoid(big"0.3", big"0.3", big"0.1"), Dict(:K => TensISO{3}(big"8.0")))
+        @test_throws ArgumentError homogenize(asm, MultipoleExpansion(; nmax = 1), :K)
+    end
 end
 
 @testset "MEM spheroids — refusals" begin
@@ -123,7 +181,7 @@ end
     mixed = ParticleAssembly(; boundary = MixedBC(4.0))
     add_matrix!(mixed, _MSP_K0)
     add_particle!(mixed, :a, (0.0, 0.0, 0.0), Ellipsoid(0.5, 0.5, 0.2), Dict(:K => TensISO{3}(5.0)))
-    add_particle!(mixed, :b, (2.0, 0.0, 0.0), Ellipsoid(0.4), Dict(:K => TensISO{3}(5.0)))
+    add_particle!(mixed, :b, (2.0, 0.0, 0.0), Sphere(0.4), Dict(:K => TensISO{3}(5.0)))
     @test_throws ArgumentError homogenize(mixed, MultipoleExpansion(), :K)
     spheroids = _msp_lattice(:sp, 0.1)
     @test_throws ArgumentError concentration_tensors(spheroids, MultipoleExpansion(; nmax = 1), :K)
@@ -157,7 +215,7 @@ end
         a = ParticleAssembly(; boundary = MixedBC(3.0))
         add_matrix!(a, _MSP_K0)
         add_particle!(a, :a, (0.0, 0.0, 0.0), Ellipsoid(0.5, 0.5, 0.1), Dict(:K => TensISO{3}(5.0)))
-        add_particle!(a, :b, (x, 0.0, 0.0), Ellipsoid(0.3), Dict(:K => TensISO{3}(5.0)))
+        add_particle!(a, :b, (x, 0.0, 0.0), Sphere(0.3), Dict(:K => TensISO{3}(5.0)))
         validate_assembly(a)
     end
     @test ball(0.81) isa ParticleAssembly

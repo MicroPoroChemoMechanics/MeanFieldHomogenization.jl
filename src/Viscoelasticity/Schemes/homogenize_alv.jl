@@ -172,7 +172,7 @@ Supports three inclusion-geometry families, in both orders:
 
 **Cells of the plane.** When the properties are tensors of the plane (a
 `TensISO{2}(α, β)` in plane strain, a law returning them, an operator of the
-plane), the cell is two-dimensional, of disks and ellipses (`Ellipsoid(r; dim = 2)`,
+plane), the cell is two-dimensional, of disks and ellipses (`Circle(r)`,
 `Ellipsoid(a, b)`), segments (`RibbonCrack(b; angle)`) and concentric rings
 ([`LayeredCylinder`](@ref) of tensors of the plane), as in elasticity. `Voigt`,
 `Reuss`, `Dilute`, `DiluteDual`, `MoriTanaka`, `Maxwell`, `PonteCastanedaWillis` and

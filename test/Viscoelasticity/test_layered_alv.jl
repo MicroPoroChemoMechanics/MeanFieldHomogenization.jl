@@ -528,14 +528,14 @@ end
     stiff, soft = heaviside_law(TensISO{3}(90.0, 40.0)), heaviside_law(TensISO{3}(30.0, 20.0))
     function cell(shape)
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => matrix); fraction = :rest)
+        add_phase!(r, :M, Sphere(), Dict(:C => matrix); fraction = :rest)
         add_phase!(r, :A, Ellipsoid(1.0, 1.0, 3.0), Dict(:C => stiff); fraction = 0.15, symmetrize = :iso)
         add_phase!(r, :B, shape, Dict(:C => soft); fraction = 0.2)
         return r
     end
     for scheme in (SelfConsistent, AsymmetricSelfConsistent), opts in ((;), (; maxiters = 2), (; maxiters = 2, select_best = true))
         s = scheme(; reltol = 1.0e-13, opts...)
-        classes = homogenize_alv(cell(Ellipsoid(1.0)), s, :C; times)
+        classes = homogenize_alv(cell(Sphere()), s, :C; times)
         full = homogenize_alv(cell(LayeredSphere((1.0,), (soft,))), s, :C; times)
         @test Matrix(classes) ≈ Matrix(full) rtol = 1.0e-11
     end

@@ -127,3 +127,16 @@ end
         @test rel(canon(hill_tensor(Spheroid(ω), C_ti)), canon(hill_tensor(Spheroid(ω), C_iso))) < 1.0e-13
     end
 end
+
+@testset "Sphere and Circle are the ellipsoids of one radius" begin
+    @test Sphere() == Ellipsoid(1.0)
+    @test Sphere(0.5) == Ellipsoid(0.5)
+    @test Sphere() isa Ellipsoid{3, Spherical}
+    @test Circle() == Ellipsoid(1.0; dim = 2)
+    @test Circle(2) == Ellipsoid(2; dim = 2)
+    @test Circle() isa Ellipsoid{2, Circular}
+    # the radius keeps its number type
+    d = ForwardDiff.Dual(0.3, 1.0)
+    @test eltype(Sphere(d).semi_axes) === typeof(d)
+    @test eltype(Circle(big"0.3").semi_axes) === BigFloat
+end

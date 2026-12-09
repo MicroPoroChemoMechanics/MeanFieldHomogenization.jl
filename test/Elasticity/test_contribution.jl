@@ -14,7 +14,7 @@ import Symbolics
     k₀ = 100.0
     μ₀ = 70.0
     C₀ = TensISO{3}(3k₀, 2μ₀)
-    ell = Ellipsoid(1.0)
+    ell = Sphere()
 
     # C₁ = C₀ → N = 0
     N0 = property_contribution(ell, C₀, C₀)
@@ -31,7 +31,7 @@ end
     μ₀ = 0.5
     C₀ = TensISO{3}(3k₀, 2μ₀)
     C₁ = TensISO{3}(3k₀ * 3.0, 2μ₀ * 3.0)   # stiff inclusion
-    ell = Ellipsoid(1.0)
+    ell = Sphere()
 
     N = property_contribution(ell, C₁, C₀)
     H = inverse_property_contribution(ell, C₁, C₀)
@@ -65,7 +65,7 @@ end
     μ₀ = 70.0
     C₀ = TensISO{3}(3k₀, 2μ₀)
     C₁ = TensISO{3}(3k₀ * 2, 2μ₀ * 2)
-    ell = Ellipsoid(1.0)
+    ell = Sphere()
     N = property_contribution(ell, C₁, C₀)
     H = inverse_property_contribution(ell, C₁, C₀)
 
@@ -88,7 +88,7 @@ end
     hK(k, μ) = 5 * (3k + 4μ) / (2μ * (9k + 8μ))
     k₀, μ₀ = 10.0, 5.0
     C₀ = TensISO{3}(3k₀, 2μ₀)
-    sphere = Ellipsoid(1.0)
+    sphere = Sphere()
 
     H = @inferred inverse_property_contribution(sphere, zero(C₀), C₀)
     @test H ≈ TensISO{3}(hJ(k₀, μ₀), hK(k₀, μ₀)) rtol = 1.0e-13

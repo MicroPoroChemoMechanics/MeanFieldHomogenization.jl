@@ -69,7 +69,7 @@ blob = CustomInclusion((3.0, 1.0, 1.0);
     hill_tensor = (P₀; kw...) -> hill_tensor(ell, P₀; kw...))
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
+add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
 add_phase!(rve, :I, blob, Dict(:C => iso_stiffness(60.0, 20.0)); fraction = 0.25)
 
 homogenize(rve, MoriTanaka(), :C)
@@ -80,7 +80,7 @@ callback receives a 2nd-order tensor:
 
 ```@example custom
 rve_K = RVE()
-add_phase!(rve_K, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
+add_phase!(rve_K, :M, Sphere(), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
 add_phase!(rve_K, :I, blob, Dict(:K => TensISO{3}(10.0)); fraction = 0.25)
 homogenize(rve_K, MoriTanaka(), :K)
 ```
@@ -169,7 +169,7 @@ MeanFieldHomogenization.Elasticity.hill_tensor(b::MyBlob, P₀::TensND.AbstractT
     hill_tensor(_equivalent(b), P₀; kw...)
 
 mine = RVE()
-add_phase!(mine, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
+add_phase!(mine, :M, Sphere(), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
 add_phase!(mine, :I, MyBlob(1.0, 0.3, CanonicalBasis{3, Float64}()), Dict(:C => iso_stiffness(60.0, 20.0)); fraction = 0.2)
 homogenize(mine, Dilute(), :C)
 ```

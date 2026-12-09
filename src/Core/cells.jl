@@ -219,8 +219,8 @@ add_layer!(inner, :A, Dict(:C => C_A); fraction = 0.4)
 add_layer!(inner, :B, Dict(:C => C_B); fraction = 0.6)
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_matrix); fraction = :rest)
-add_phase!(rve, :agg, Ellipsoid(1.0),
+add_phase!(rve, :M, Sphere(), Dict(:C => C_matrix); fraction = :rest)
+add_phase!(rve, :agg, Sphere(),
            Dict(:C => Homogenized(inner, Laminated())); fraction = 0.3)
 
 homogenize(rve, MoriTanaka(), :C)     # resolves `inner` on the way

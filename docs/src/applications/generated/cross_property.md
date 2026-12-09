@@ -122,7 +122,7 @@ and `:K`, homogenized twice by [`DiluteDual`](@ref)
 function cracked_cell(E₀, ν₀, k₀, ρ)
     C₀, K₀ = iso_stiffness_young_poisson(E₀, ν₀), TensISO{3}(k₀)
     rve = RVE()
-    add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:C => C₀, :K => K₀); fraction = :rest)
+    add_phase!(rve, :matrix, Sphere(), Dict(:C => C₀, :K => K₀); fraction = :rest)
     add_phase!(rve, :cracks, penny, Dict(:C => C₀, :K => K₀); density = ρ, symmetrize = IsoSymmetrize())
     return rve
 end
@@ -178,7 +178,7 @@ Eq. (5.12a)):
 
 ````@example cross_property
 sphere_ψ(ν) = (1 - ν) * (9 + 5ν) / (7 - 5ν)
-sphere = Ellipsoid(1.0)
+sphere = Sphere()
 [(ν₀ = ν, computed = connection(sphere, ν), closed_form = sphere_ψ(ν)) for ν in (0.0, 0.2, 0.33, 0.45)]
 ````
 
@@ -541,7 +541,7 @@ iso_E_G(E, G) = iso_stiffness_young_poisson(E, E / (2G) - 1)
 fiber_axis(i) = (Spheroid(16.0; euler_angles = (π / 2, 0.0)), Spheroid(16.0; euler_angles = (π / 2, π / 2)), Spheroid(16.0))[i]
 function fiber_cell(φ, w)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_E_G(matrix["E_GPa"], matrix["G_GPa"]), :K => TensISO{3}(matrix["K_mW_per_cm_K"])); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => iso_E_G(matrix["E_GPa"], matrix["G_GPa"]), :K => TensISO{3}(matrix["K_mW_per_cm_K"])); fraction = :rest)
     for i in 1:3
         add_phase!(rve, Symbol(:F, i), fiber_axis(i), Dict(:C => iso_E_G(glass["E_GPa"], glass["G_GPa"]), :K => TensISO{3}(glass["K_mW_per_cm_K"])); fraction = φ * w[i])
     end

@@ -55,22 +55,22 @@ end
     E_O = heaviside_law(TensISO{3}(60.0, 45.0))
     f, g = 0.3, 0.6
     inner = RVE()
-    add_phase!(inner, :M, Ellipsoid(1.0), Dict(:C => sl_maxwell()); fraction = :rest)
-    add_phase!(inner, :I, Ellipsoid(1.0), Dict(:C => E_I); fraction = f)
+    add_phase!(inner, :M, Sphere(), Dict(:C => sl_maxwell()); fraction = :rest)
+    add_phase!(inner, :I, Sphere(), Dict(:C => E_I); fraction = f)
     R_in = homogenize_alv(inner, Voigt(), :C; times = SL_TIMES)
     outer = RVE()
-    add_phase!(outer, :A, Ellipsoid(1.0), Dict(:C => operator_law(R_in, SL_TIMES)); fraction = g)
-    add_phase!(outer, :O, Ellipsoid(1.0), Dict(:C => E_O); fraction = :rest)
+    add_phase!(outer, :A, Sphere(), Dict(:C => operator_law(R_in, SL_TIMES)); fraction = g)
+    add_phase!(outer, :O, Sphere(), Dict(:C => E_O); fraction = :rest)
     two = homogenize_alv(outer, Voigt(), :C; times = SL_TIMES)
     # The Voigt average is linear: the two scales are one, with the products of fractions.
     one_scale = RVE()
-    add_phase!(one_scale, :M, Ellipsoid(1.0), Dict(:C => sl_maxwell()); fraction = g * (1 - f))
-    add_phase!(one_scale, :I, Ellipsoid(1.0), Dict(:C => E_I); fraction = g * f)
-    add_phase!(one_scale, :O, Ellipsoid(1.0), Dict(:C => E_O); fraction = :rest)
+    add_phase!(one_scale, :M, Sphere(), Dict(:C => sl_maxwell()); fraction = g * (1 - f))
+    add_phase!(one_scale, :I, Sphere(), Dict(:C => E_I); fraction = g * f)
+    add_phase!(one_scale, :O, Sphere(), Dict(:C => E_O); fraction = :rest)
     @test sl_rel(two, homogenize_alv(one_scale, Voigt(), :C; times = SL_TIMES)) < 1.0e-13
     # A phase given by the operator of its own law is that law, in a Mori-Tanaka cell too.
     mt(law) = (
-        r = RVE(); add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => law); fraction = :rest);
+        r = RVE(); add_phase!(r, :M, Sphere(), Dict(:C => law); fraction = :rest);
         add_phase!(r, :I, Spheroid(4.0), Dict(:C => E_I); fraction = 0.25, symmetrize = :iso);
         homogenize_alv(r, MoriTanaka(), :C; times = SL_TIMES)
     )
@@ -115,12 +115,12 @@ end
     E_O = heaviside_law(TensISO{3}(60.0, 45.0))
     function two_scales(k)
         inner = RVE()
-        add_phase!(inner, :M, Ellipsoid(1.0), Dict(:C => maxwell_iso(k, 6.0, 0.8, 2.5)); fraction = :rest)
-        add_phase!(inner, :I, Ellipsoid(1.0), Dict(:C => heaviside_law(TensISO{3}(30.0, 20.0))); fraction = 0.3)
+        add_phase!(inner, :M, Sphere(), Dict(:C => maxwell_iso(k, 6.0, 0.8, 2.5)); fraction = :rest)
+        add_phase!(inner, :I, Sphere(), Dict(:C => heaviside_law(TensISO{3}(30.0, 20.0))); fraction = 0.3)
         R_in = homogenize_alv(inner, Voigt(), :C; times = SL_TIMES)
         outer = RVE()
-        add_phase!(outer, :A, Ellipsoid(1.0), Dict(:C => operator_law(R_in, SL_TIMES)); fraction = 0.6)
-        add_phase!(outer, :O, Ellipsoid(1.0), Dict(:C => E_O); fraction = :rest)
+        add_phase!(outer, :A, Sphere(), Dict(:C => operator_law(R_in, SL_TIMES)); fraction = 0.6)
+        add_phase!(outer, :O, Sphere(), Dict(:C => E_O); fraction = :rest)
         return homogenize_alv(outer, Voigt(), :C; times = SL_TIMES)[SL_ROW, 1]
     end
     # The Voigt estimate is linear in the phases: its derivative is 0.6 × 0.7 times that of

@@ -9,10 +9,15 @@ using DocumenterVitepress
 using Logging
 using MeanFieldHomogenization
 # SymPyPythonCall installs its Python through CondaPkg the first time it loads,
-# and logs that installation. Done here, quietly and before any page runs, so
-# that no page captures the log in its output.
+# and logs that installation. It is loaded once here, quietly and in a process
+# of its own, so that no page captures the log in its output. Not in this
+# process: loaded with the package, it slows the compilation of everything
+# that follows several fold (the multipole expansion of an ellipsoid with a
+# Kapitza interface: 8.5 s alone, 68 s with it), and it took the shard of the
+# applications past its timeout. The pages that compute symbolically load it
+# themselves.
 ENV["JULIA_CONDAPKG_VERBOSITY"] = get(ENV, "JULIA_CONDAPKG_VERBOSITY", "-1")
-import SymPyPythonCall
+run(pipeline(`$(Base.julia_cmd()) --project=$(Base.active_project()) -e "import SymPyPythonCall"`; stdout = devnull, stderr = devnull))
 
 # GR needs a headless display driver on CI runners; without this the figures in
 # the Applications pages fail to render.

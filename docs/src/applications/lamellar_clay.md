@@ -272,7 +272,7 @@ discretized here.
 @syms κ::positive μ::positive φ::positive
 
 C_ac = TensISO{3}(3κ, 2μ)
-sphere = Ellipsoid(1.0)
+sphere = Sphere()
 A_par = gradient_gradient_concentration(sphere, Cpar, C_ac)    # (𝕀 + ℙ:(ℂᵖᵃʳ − ℂᵃᶜ))⁻¹
 
 # The macropores have zero stiffness: they contribute nothing to ⟨ℂ:𝔸⟩, so the

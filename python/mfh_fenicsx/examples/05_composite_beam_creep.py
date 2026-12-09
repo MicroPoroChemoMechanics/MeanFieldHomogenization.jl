@@ -50,8 +50,8 @@ phases = jl.seval(
 composite = jl.seval(
     """phases -> let
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
-        add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = 0.2)
+        add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
+        add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = 0.2)
         QuasiElasticComposite(rve, phases)
     end"""
 )(phases)

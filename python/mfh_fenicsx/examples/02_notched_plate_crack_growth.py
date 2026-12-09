@@ -65,7 +65,7 @@ cracked = jl.seval(
         k, μ = 30e3, 20e3                                                # MPa
         C₀ = TensISO{3}(3k, 2μ)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
         add_phase!(rve, :F, PennyCrack(1.0), Dict(:C => C₀); density = 0.05, symmetrize = :iso)
         griffith = CrackGrowthResistance(; Gc = 0.02, a₀ = 1.0, d₀ = 0.05)  # N/mm, mm
         CrackGrowthDamage(rve; resistance = griffith, τ)

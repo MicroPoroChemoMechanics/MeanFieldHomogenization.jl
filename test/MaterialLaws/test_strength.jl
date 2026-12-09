@@ -26,8 +26,8 @@ _rigid_plastic(σo; k = 1.0e6) = PowerLawElasticity(; k, σ₀ = sqrt(3 / 2) * �
 
 function _porous_spheres(φ)
     rve = RVE()
-    add_phase!(rve, :S, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
-    add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0e-12, 1.0e-12)); fraction = φ)
+    add_phase!(rve, :S, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
+    add_phase!(rve, :P, Sphere(), Dict(:C => TensISO{3}(1.0e-12, 1.0e-12)); fraction = φ)
     return rve
 end
 
@@ -67,7 +67,7 @@ end
     k_s, ω, φ, σo = 1.0e6, 0.1, 0.15, 1.0
     scheme = SelfConsistent(; abstol = 1.0e-12, maxiters = 500)
     function rve_of(μ_s::T) where {T}
-        r = RVE(; T = T, distribution_shape = Ellipsoid(1.0))
+        r = RVE(; T = T, distribution_shape = Sphere())
         add_phase!(r, :S, Spheroid(ω), Dict(:C => iso_stiffness(convert(T, k_s), μ_s)); fraction = :rest, symmetrize = IsoSymmetrize())
         add_phase!(r, :P, Spheroid(ω), Dict(:C => iso_stiffness(convert(T, 1.0e-12), convert(T, 1.0e-12))); fraction = convert(T, φ), symmetrize = IsoSymmetrize())
         return r

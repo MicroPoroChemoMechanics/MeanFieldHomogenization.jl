@@ -71,7 +71,7 @@ C = iso_stiffness(k, μ)
 S_sym = LayeredSphere((R,), (iso_stiffness(ks, μs),); interfaces = (SpringInterface(kn, kt),))
 αS, βS = coefficients(gradient_gradient_concentration(S_sym, C, C))
 aS, bS = coefficients(flux_gradient_concentration(S_sym, C, C))
-αP, βP = coefficients(gradient_gradient_concentration(Ellipsoid(1.0), iso_stiffness(0, 0), C))
+αP, βP = coefficients(gradient_gradient_concentration(Sphere(), iso_stiffness(0, 0), C))
 
 k_sc = simplify(solve(3k * ((1 - φ) * αS + φ * αP) - (1 - φ) * aS, k)[1])
 ```
@@ -125,7 +125,7 @@ point; above ``\varphi = 1/3`` the moduli fall to the order of ``k_tR`` as
 function moduli(μs, kt, φ)
     rve = RVE()
     add_phase!(rve, :S, brick(μs, kt), Dict(:C => iso_stiffness(1.0, 1.0)); fraction = 1 - φ)
-    add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => iso_stiffness(0.0, 0.0)); fraction = φ)
+    add_phase!(rve, :P, Sphere(), Dict(:C => iso_stiffness(0.0, 0.0)); fraction = φ)
     start = ForwardDiff.value(min(μs, kt))    # the scale of the moduli, also under a Dual
     sc = SelfConsistent(init = iso_stiffness(start, start), abstol = 1.0e-15, reltol = 1.0e-13, maxiters = 2000)
     return collect(k_mu(homogenize(rve, sc, :C)))

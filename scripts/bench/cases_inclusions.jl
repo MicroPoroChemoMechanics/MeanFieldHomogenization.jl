@@ -8,7 +8,7 @@
 
 function two_phase(shape, prop, P_M, P_I; fraction = 0.3, kw...)
     rve = RVE(; kw...)
-    add_phase!(rve, :M, get(kw, :distribution_shape, Ellipsoid(1.0)), Dict(prop => P_M); fraction = :rest)
+    add_phase!(rve, :M, get(kw, :distribution_shape, Sphere()), Dict(prop => P_M); fraction = :rest)
     add_phase!(rve, :I, shape, Dict(prop => P_I); fraction)
     return rve
 end
@@ -86,7 +86,7 @@ let gaussian_A = (k₁, k₀) -> gradient_gradient_concentration(GaussianInclusi
     bcase(
         "inclusions/gaussian.elastic.n10"; group = :inclusions, tags = [:gaussian],
         setup = () -> (MeanFieldHomogenization.iso_stiffness_E_nu(100.0, 0.2), MeanFieldHomogenization.iso_stiffness_E_nu(10.0, 0.3)),
-        body = C -> gradient_gradient_concentration(GaussianInclusion(Ellipsoid(1.0); n = 10), C[1], C[2]),
+        body = C -> gradient_gradient_concentration(GaussianInclusion(Sphere(); n = 10), C[1], C[2]),
     )
 end
 
@@ -101,7 +101,7 @@ let c₀ = () -> plane_strain_stiffness(iso_stiffness_young_poisson(70.0, 0.25))
         setup = () -> (Ellipsoid(1.0, 0.5), TensND.Tens(Array(TensISO{2}(3 * 5.0, 2 * 2.0)))), body = ctx -> hill_tensor(ctx...),
     )
     plane_cell = (prop, P₀, P₁) -> begin
-        disk = Ellipsoid(1.0; dim = 2)
+        disk = Circle()
         rve = RVE()
         add_phase!(rve, :M, disk, Dict(prop => P₀); fraction = :rest)
         add_phase!(rve, :I, disk, Dict(prop => P₁); fraction = 0.2)

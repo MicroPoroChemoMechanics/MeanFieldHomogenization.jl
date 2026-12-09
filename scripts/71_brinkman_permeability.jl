@@ -617,7 +617,7 @@ plt_meso2d
 
 function mesopores_3d(φ, a; maxwell = false)
     Rm = a * sqrt(kμ)
-    rve = maxwell ? RVE(; distribution_shape = Ellipsoid(1.0)) : RVE()
+    rve = maxwell ? RVE(; distribution_shape = Sphere()) : RVE()
     add_phase!(rve, :m, BrinkmanSphere(Rm; form = Pf), Dict(:k => iso(kμ)); fraction = :rest)
     add_phase!(rve, :p, BrinkmanSphere(Rm, BrinkmanFluid(); form = Pf), Dict(:k => iso(0.0)); fraction = φ)
     return rve

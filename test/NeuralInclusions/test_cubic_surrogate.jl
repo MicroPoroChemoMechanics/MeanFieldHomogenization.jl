@@ -133,7 +133,7 @@ const NI = MeanFieldHomogenization.NeuralInclusions
             C₀ = iso_stiffness(2.0, 0.75)
             pore = FESupershapePore(Supersphere(1.0, 0.7); elastic = s)
             rve = RVE()
-            add_phase!(rve, :m, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+            add_phase!(rve, :m, Sphere(), Dict(:C => C₀); fraction = :rest)
             add_phase!(rve, :p, pore, Dict(:C => C₀); fraction = 0.05)
             Cd = homogenize(rve, Dilute(), :C)
             N = property_contribution(pore, C₀, C₀)
@@ -149,7 +149,7 @@ const NI = MeanFieldHomogenization.NeuralInclusions
             C₀ = iso_stiffness(2.0, 0.75)
             build_rve = p -> begin
                 r = RVE()
-                add_phase!(r, :m, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+                add_phase!(r, :m, Sphere(), Dict(:C => C₀); fraction = :rest)
                 add_phase!(
                     r, :p, FESupershapePore(Supersphere(1.0, p); elastic = s),
                     Dict(:C => C₀); fraction = 0.05,
@@ -171,7 +171,7 @@ const NI = MeanFieldHomogenization.NeuralInclusions
             # The meshed pore refuses the same request rather than returning a
             # silent zero -- the contrast that is the whole point.
             plain = RVE()
-            add_phase!(plain, :m, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+            add_phase!(plain, :m, Sphere(), Dict(:C => C₀); fraction = :rest)
             add_phase!(
                 plain, :p, FESupershapePore(Supersphere(1.0, 0.7)),
                 Dict(:C => C₀); fraction = 0.05,

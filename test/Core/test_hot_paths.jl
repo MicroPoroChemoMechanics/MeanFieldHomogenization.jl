@@ -10,7 +10,7 @@ _allocs(f, args...) = (f(args...); @allocated f(args...))
 
 @testset "Hot paths: the default method is resolved at compile time" begin
     C = TensISO{3}(3 * 30.0, 2 * 18.0)
-    sph, pen = Ellipsoid(1.0), PennyCrack(1.0)
+    sph, pen = Sphere(), PennyCrack(1.0)
     # `method = :auto`, the default, used to reach `Val(method)` at run time:
     # a dynamic dispatch and a dynamic keyword call on every Hill tensor and
     # every COD tensor, and a result of type `Any` for every caller.
@@ -126,8 +126,8 @@ end
     C1 = iso_stiffness(150.0, 80.0)
     Cn = iso_stiffness(40.0, 15.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C0); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C1); fraction = 0.3)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C0); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => C1); fraction = 0.3)
     views = S._phase_views(rve, S._volume_phase_names(rve, :M), :C)
     @test views isa Tuple
     # The step on the views is the step read phase by phase from the RVE, to the bit.
@@ -149,9 +149,9 @@ end
     # are one phase of the total fraction: the same estimate, up to the rounding
     # of the nine-term sums.
     many = RVE()
-    add_phase!(many, :M, Ellipsoid(1.0), Dict(:C => C0); fraction = :rest)
+    add_phase!(many, :M, Sphere(), Dict(:C => C0); fraction = :rest)
     for i in 1:9
-        add_phase!(many, Symbol(:I, i), Ellipsoid(1.0), Dict(:C => C1); fraction = 0.3 / 9)
+        add_phase!(many, Symbol(:I, i), Sphere(), Dict(:C => C1); fraction = 0.3 / 9)
     end
     @test S._phase_views(many, S._volume_phase_names(many, :M), :C) isa Vector
     for sch in (

@@ -16,10 +16,10 @@ _rel(A, B) = norm(A - B) / norm(B)
 # filled with the stiffness Cf (ignored by `squirt_flow`, used for the sealed cell).
 function _squirt_rve(Cf; ξ = 1.0e-3, φc = 6.0e-4, φp = 0.1)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C0_SQ); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C0_SQ); fraction = :rest)
     add_phase!(rve, :c1, Spheroid(ξ), Dict(:C => Cf); fraction = φc)
     add_phase!(rve, :c2, Spheroid(ξ; euler_angles = (1.2, 0.4, 0.0)), Dict(:C => Cf); fraction = φc)
-    φp > 0 && add_phase!(rve, :p, Ellipsoid(1.0), Dict(:C => Cf); fraction = φp)
+    φp > 0 && add_phase!(rve, :p, Sphere(), Dict(:C => Cf); fraction = φp)
     return rve
 end
 const DRY_SQ = TensISO{3}(0.0, 0.0)
@@ -57,11 +57,11 @@ end
 # isotropic tensors of complex components on orthogonal axes.
 @testset "squirt flow: families on orthogonal axes" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C0_SQ); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C0_SQ); fraction = :rest)
     add_phase!(rve, :c1, Spheroid(1.0e-3), Dict(:C => DRY_SQ); fraction = 6.0e-4)
     add_phase!(rve, :c2, Spheroid(1.0e-3; euler_angles = (π / 2, 0.0, 0.0)), Dict(:C => DRY_SQ); fraction = 6.0e-4)
     sealed = RVE()
-    add_phase!(sealed, :M, Ellipsoid(1.0), Dict(:C => C0_SQ); fraction = :rest)
+    add_phase!(sealed, :M, Sphere(), Dict(:C => C0_SQ); fraction = :rest)
     for (name, angles) in ((:c1, ()), (:c2, (π / 2, 0.0, 0.0)))
         add_phase!(sealed, name, Spheroid(1.0e-3; euler_angles = angles), Dict(:C => TensISO{3}(3 * KF_SQ, 0.0)); fraction = 6.0e-4)
     end
@@ -73,7 +73,7 @@ end
 
 @testset "squirt flow: one aligned family does not disperse" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C0_SQ); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C0_SQ); fraction = :rest)
     add_phase!(rve, :c, Spheroid(1.0e-3), Dict(:C => DRY_SQ); fraction = 6.0e-4)
     C(ωτ) = _km(squirt_flow(rve, MoriTanaka(), ωτ; fluid = [:c], k_f = KF_SQ).stiffness)
     @test _rel(C(0.0), C(Inf)) < 1.0e-13

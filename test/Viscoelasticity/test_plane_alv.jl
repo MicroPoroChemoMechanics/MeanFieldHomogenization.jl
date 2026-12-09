@@ -121,7 +121,7 @@ end
 # Plane-strain stiffnesses: the matrix, the inclusions.
 const PA_C0 = plane_strain_stiffness(iso_stiffness_young_poisson(70.0, 0.25))
 const PA_C1 = plane_strain_stiffness(iso_stiffness_young_poisson(200.0, 0.3))
-const PA_DISK = Ellipsoid(1.0; dim = 2)
+const PA_DISK = Circle()
 
 function pa_cell(c₀, c₁, f; inclusion = PA_DISK, kw...)
     rve = RVE(; distribution_shape = PA_DISK)

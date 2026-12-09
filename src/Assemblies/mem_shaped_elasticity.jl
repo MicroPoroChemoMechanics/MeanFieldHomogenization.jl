@@ -29,6 +29,18 @@
 # decrease at least as 5^{−n′}.
 const _MEM_ELASTIC_EXTRA = 12
 
+# The response of a particle other than a sphere is fitted by least squares
+# and its spherical form truncated at `_MEM_ELASTIC_EXTRA` degrees, both at the
+# rounding of `Float64`: a geometry in extended precision would not gain a
+# digit, and is refused. T is the number type of the geometry.
+_mem_elastic_precision(::Type{T}, what::String) where {T} = LayeredSpheroids._quad_eltype(T) === Float64 || throw(
+    ArgumentError(
+        "MultipoleExpansion: in elasticity $(what) are machine floating-point numbers, with " *
+            "or without derivatives (got $(real(T))): the spherical form of the response is " *
+            "truncated at the rounding of Float64"
+    )
+)
+
 # A point given by its coordinates (φ, p, τ) on the oblate chart of focal
 # distance a, where the lips of a penny-shaped crack are τ = 0, p ≷ 0.
 struct _MemOnChart{C}
@@ -51,22 +63,24 @@ end
 #   Π        what the particle reads at the points `surface` (3 rows per
 #            point) → received â: the displacements, or for a crack the
 #            tractions on its plane (`_MemNormalTraction`).
-struct _MemElasticShaped{C, T, S, D <: Union{_MemValues, _MemNormalTraction}}
+# G is the number type of the geometry (R and the points of the surface),
+# which may carry a derivative.
+struct _MemElasticShaped{C, T, S, D <: Union{_MemValues, _MemNormalTraction}, G}
     shape::S
-    R::Float64
+    R::G
     K::Int
     ν₀::T
     Ẑ::Matrix{C}
     W::Matrix{C}
     Π::Matrix{C}
-    surface::Matrix{Float64}
+    surface::Matrix{G}
     reading::D
 end
 
 _mem_sent_degree(d::_MemElasticShaped, nmax::Int) = d.K
 _mem_focal(d::_MemElasticShaped) = _mem_focal(d.shape)
-_mem_convert(d::_MemElasticShaped{<:Any, T, S, D}, ::Type{C}) where {C, T, S, D} =
-    _MemElasticShaped{C, T, S, D}(d.shape, d.R, d.K, d.ν₀, d.Ẑ, d.W, d.Π, d.surface, d.reading)
+_mem_convert(d::_MemElasticShaped{<:Any, T, S, D, G}, ::Type{C}) where {C, T, S, D, G} =
+    _MemElasticShaped{C, T, S, D, G}(d.shape, d.R, d.K, d.ν₀, d.Ẑ, d.W, d.Π, d.surface, d.reading)
 
 # The data from the natural response Z (received a → emitted coefficients) and
 # the spherical form μ of the emitted solutions (emitted → sent b, degree ≤ K).
@@ -75,7 +89,8 @@ function _mem_elastic_shaped(shape, Z, μ, R, K::Int, ν₀, surface, weights, n
     Ẑ = _mem_sent_scales(R, K) .* (μ * W)
     Π = _mem_near_projection(reading, surface, weights, R, ν₀, nmax)
     C = promote_type(eltype(Ẑ), eltype(W), eltype(Π))
-    return _MemElasticShaped{C, typeof(ν₀), typeof(shape), typeof(reading)}(shape, R, K, ν₀, Ẑ, W, Π, surface, reading)
+    G = promote_type(typeof(R), eltype(surface))
+    return _MemElasticShaped{C, typeof(ν₀), typeof(shape), typeof(reading), G}(shape, R, K, ν₀, Ẑ, W, Π, surface, reading)
 end
 
 # ─── Spherical solutions ─────────────────────────────────────────────────────
@@ -124,7 +139,7 @@ _mem_values_tractions(fields::F, x::SVector{3}, n, κ, μ) where {F} =
 # The same at the point of coordinates ξ on a chart (`_MemOnChart`), the fields
 # being functions of ξ: the gradients are ∂/∂ξ · (∂x/∂ξ)⁻¹, which holds where
 # the Cartesian coordinates do not tell the point (the two lips of a crack).
-function _mem_values_tractions(fields::F, ξ::SVector{3, Float64}, on::_MemOnChart, n, κ, μ) where {F}
+function _mem_values_tractions(fields::F, ξ::SVector{3}, on::_MemOnChart, n, κ, μ) where {F}
     Jξ = ForwardDiff.jacobian(y -> _mem_packed_parts(fields(y)...), ξ)
     return _mem_values_tractions(fields(ξ)..., Jξ / _mem_chart_jacobian(on, ξ), n, κ, μ)
 end
@@ -132,7 +147,9 @@ function _mem_values_tractions(P, Q, J, n, κ, μ)
     nc = size(P, 2)
     ν = LayeredSpheres._lame_poisson(κ, μ)
     λ = κ - 2μ / 3
-    out = zeros(Complex{promote_type(typeof(κ), typeof(μ))}, 6, nc)
+    # the point may carry a derivative that the moduli do not (a position)
+    T = promote_type(typeof(κ), typeof(μ), real(eltype(P)), real(eltype(Q)), eltype(J), eltype(n))
+    out = zeros(Complex{T}, 6, nc)
     # rows of the Jacobian for component a of column j: part offset + (j−1)·3 + a
     block(off, j) = view(J, (off + 3 * (j - 1) + 1):(off + 3 * j), :)
     L = 3 * nc
@@ -169,7 +186,10 @@ _mem_is_cavity(κ₁, μ₁) = iszero(TensND.primal(μ₁)) && iszero(TensND.pri
 # The least-squares system for the emitted columns `sent` and the received
 # columns `received`: unknowns the emitted coefficients and, for an inclusion,
 # those of the inner field; one block of rows per point, weighted by √w and
-# the traction by `tscale`; (sₙ, sₜ) the compliances of the interface.
+# the traction by `tscale`; (sₙ, sₜ) the compliances of the interface. The
+# weight `tscale`, a length over the shear modulus of the matrix, chooses which
+# least-squares problem is solved: it carries the derivatives of both, or the
+# derivative would be that of a problem other than the one evaluated.
 function _mem_interface_system(rows, sent, received, w, tscale, compliances)
     blocks = [
         _mem_interface_block(r.out[:, sent], r.remote[:, received], r.inner, received, r.n, sqrt(wk), tscale, compliances)

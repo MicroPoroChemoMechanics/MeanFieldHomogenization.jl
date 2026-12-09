@@ -36,8 +36,8 @@ _ci_k11(K) = components(K)[1, 1]
 
 "Build a two-phase RVE whose inclusion geometry is `geom`."
 function _ci_rve_with(geom, prop_m, prop_i, key; kwargs...)
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(key => prop_m); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(key => prop_m); fraction = :rest)
     add_phase!(rve, :I, geom, Dict(key => prop_i); kwargs...)
     return rve
 end
@@ -287,7 +287,7 @@ MeanFieldHomogenization.Elasticity._kernel(
 
 @testset "AbstractCustomInclusion subtype through the `_kernel` table" begin
     blob = KernelBlob(1.0, TensND.CanonicalBasis{3, Float64}())
-    ell = Ellipsoid(1.0)
+    ell = Sphere()
 
     @test hill_tensor(blob, CI_C_M) ≈ hill_tensor(ell, CI_C_M)
     @test eshelby_tensor(blob, CI_C_M) ≈ eshelby_tensor(ell, CI_C_M)
@@ -333,7 +333,7 @@ end
 
     @test !MeanFieldHomogenization.is_homogeneous_inclusion(het)
     @test MeanFieldHomogenization.is_homogeneous_inclusion(
-        CustomInclusion(; hill_tensor = (P₀; kw...) -> hill_tensor(Ellipsoid(1.0), P₀; kw...))
+        CustomInclusion(; hill_tensor = (P₀; kw...) -> hill_tensor(Sphere(), P₀; kw...))
     )
 
     ref = _ci_rve_with(sphere, CI_C_M, C_i, :C; fraction = 0.2)
@@ -398,7 +398,7 @@ end
 @testset "shape_tensor is optional" begin
     # A custom inclusion supplies its own response; it owes the package nothing
     # about an equivalent ellipsoidal envelope.
-    ell = Ellipsoid(1.0)
+    ell = Sphere()
     shapeless = CustomInclusion(; hill_tensor = (P₀; kw...) -> hill_tensor(ell, P₀; kw...))
     @test MeanFieldHomogenization.dimension(shapeless) == 3
     @test_throws ArgumentError MeanFieldHomogenization.shape_tensor(shapeless)
@@ -475,7 +475,7 @@ MeanFieldHomogenization.Elasticity.hill_tensor(b::SensBlob, C₀::TensND.Abstrac
 end
 
 @testset "check_inclusion_interface" begin
-    ell = Ellipsoid(1.0)
+    ell = Sphere()
 
     @test check_inclusion_interface(ell; verbose = false)
     @test check_inclusion_interface(ell; physics = :conduction, verbose = false)
@@ -515,7 +515,7 @@ end
 end
 
 @testset "CustomInclusion — guard rails" begin
-    ell = Ellipsoid(1.0)
+    ell = Sphere()
     @test_throws ArgumentError CustomInclusion((1.0, 1.0, 1.0))
     @test_throws ArgumentError CustomInclusion(
         (1.0, 1.0, 1.0); hil_tensor = (P₀; kw...) -> hill_tensor(ell, P₀; kw...)
@@ -547,7 +547,7 @@ struct _ShapelessInclusion <: MeanFieldHomogenization.Core.AbstractInclusion{Flo
     # The contract `Schemes._replace_geom_field` relies on: the positional
     # constructor, called with the fields, gives back the same object.
     rebuilt(x) = typeof(x).name.wrapper(getfield.(Ref(x), fieldnames(typeof(x)))...)
-    hill = (P₀; kw...) -> hill_tensor(Ellipsoid(1.0), P₀; kw...)
+    hill = (P₀; kw...) -> hill_tensor(Sphere(), P₀; kw...)
     with_axes = CustomInclusion((2.0, 1.0, 0.5); hill_tensor = hill, density_factor = 0.5)
     without_axes = CustomInclusion(; hill_tensor = hill)
     @test without_axes.semi_axes === nothing

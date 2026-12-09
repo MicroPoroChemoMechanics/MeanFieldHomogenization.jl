@@ -94,7 +94,7 @@ end
     @test collect(_iso(gradient_gradient_concentration(s2, C₀; layer = 2, internal = true))) ≈ layer_eE[2].int rtol = 1.0e-12
 
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = 0.6)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = 0.6)
     add_phase!(rve, :S, s2, Dict(:C => C₀); fraction = 0.4)
     @test collect(k_mu(homogenize(rve, MoriTanaka(:M), :C))) ≈
         [1.6636285981441048, 1.2312245370614585] rtol = 1.0e-12
@@ -105,7 +105,7 @@ end
     grain = LayeredSphere((1.0,), (iso_stiffness(10.0, 1.0),); interfaces = (SpringInterface(10.0, 1.0),))
     rock = RVE()
     add_phase!(rock, :S, grain, Dict(:C => iso_stiffness(1.0, 1.0)); fraction = 0.75)
-    add_phase!(rock, :P, Ellipsoid(1.0), Dict(:C => iso_stiffness(0.0, 0.0)); fraction = 0.25)
+    add_phase!(rock, :P, Sphere(), Dict(:C => iso_stiffness(0.0, 0.0)); fraction = 0.25)
     @test collect(k_mu(homogenize(rock, SelfConsistent(), :C))) ≈
         [0.696776997860494, 0.277209167665217] rtol = 1.0e-7
 
@@ -129,7 +129,7 @@ end
     end
     @test _iso(LS_IJ.flux_gradient_concentration(k2, K₀, K₀))[1] ≈ 1.1578461538461537 rtol = 1.0e-12
     rk = RVE()
-    add_phase!(rk, :M, Ellipsoid(1.0), Dict(:K => K₀); fraction = 0.6)
+    add_phase!(rk, :M, Sphere(), Dict(:K => K₀); fraction = 0.6)
     add_phase!(rk, :S, k2, Dict(:K => K₀); fraction = 0.4)
     @test _iso(homogenize(rk, MoriTanaka(:M), :K))[1] ≈ 1.533955785112 rtol = 1.0e-11
 end
@@ -263,7 +263,7 @@ end
         grain = LayeredSphere((R,), (iso_stiffness(kₛ, μₛ),); interfaces = (SpringInterface(kₙ, kₜ),))
         rve = RVE()
         add_phase!(rve, :S, grain, Dict(:C => iso_stiffness(1.0, 1.0)); fraction = 1 - φ)
-        add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => iso_stiffness(0.0, 0.0)); fraction = φ)
+        add_phase!(rve, :P, Sphere(), Dict(:C => iso_stiffness(0.0, 0.0)); fraction = φ)
         scheme = SelfConsistent(init = iso_stiffness(1.0, 1.0), abstol = 1.0e-15, reltol = 1.0e-13, maxiters = 500)
         return k_mu(homogenize(rve, scheme, :C))
     end
@@ -281,7 +281,7 @@ end
     grain = LayeredSphere((1.0,), (iso_stiffness(Inf, 1.0),); interfaces = (SpringInterface(Inf, 1.0),))
     rve = RVE()
     add_phase!(rve, :S, grain, Dict(:C => iso_stiffness(1.0, 1.0)); fraction = 0.75)
-    add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => iso_stiffness(0.0, 0.0)); fraction = 0.25)
+    add_phase!(rve, :P, Sphere(), Dict(:C => iso_stiffness(0.0, 0.0)); fraction = 0.25)
     @test_throws ArgumentError homogenize(rve, SelfConsistent(), :C)
 end
 

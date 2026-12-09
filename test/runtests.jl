@@ -111,12 +111,21 @@ const TEST_PARTS = Dict(
     # the quasi-elastic and finite-element files, `affine-laws` took 50 to 80
     # minutes and `material-laws` 29 to 30: those three files went back.
     "affine-laws" => ("AffineLaws",),
-    "schemes" => ("Schemes", "Assemblies", "CustomInclusions"),
+    "schemes" => ("Schemes", "CustomInclusions"),
+    # Its own part since 0.34.0: the multipole expansion on every particle
+    # shape, mostly compilation, took `schemes` from 40 to 50 minutes to 86 and
+    # past the 90-minute timeout on the minimum Julia version.
+    "assemblies" => ("Assemblies",),
+    # The elastic multipole expansion in a part of its own: with it,
+    # `assemblies` took 65 minutes on Julia 1 and crossed the 90-minute timeout
+    # on the minimum Julia version.
+    "assemblies-elasticity" => ("AssembliesElasticity",),
     # Its own part since 0.25.0: mostly compilation, half of `schemes`, which a slow
     # runner took past the timeout on the prerelease of Julia.
     "polycrystals" => ("Polycrystals",),
     "patterns" => (
-        "LayeredSpheres", "LayeredCylinders", "Laminates", "LayeredSpheroids", "LayeredEllipsoids", "Superspheres",
+        "LayeredSpheres", "LayeredCylinders", "Laminates", "LayeredSpheroids", "ExcenteredSpheres", "LayeredEllipsoids",
+        "Superspheres",
         "FiniteElementInclusions", "GaussianApproximation",
     ),
     "visco-neural" => ("Viscoelasticity", "NeuralInclusions"),
@@ -232,12 +241,16 @@ end
         include("Assemblies/test_mem_spheroids.jl")
         include("Assemblies/test_mem_ellipsoids.jl")
         include("Assemblies/test_mem_anisotropic.jl")
+        include("Assemblies/test_as_rve.jl")
+        include("Assemblies/test_multiscale.jl")
+    end
+
+    # The multipole expansion in elasticity, and the cracks it carries.
+    rungroup("AssembliesElasticity") && @testset "AssembliesElasticity" begin
         include("Assemblies/test_mem_elasticity.jl")
         include("Assemblies/test_mem_spheroid_elasticity.jl")
         include("Assemblies/test_mem_ellipsoid_elasticity.jl")
         include("Assemblies/test_mem_cracks.jl")
-        include("Assemblies/test_as_rve.jl")
-        include("Assemblies/test_multiscale.jl")
     end
 
     rungroup("Schemes") && @testset "Schemes" begin
@@ -427,12 +440,18 @@ end
         HAS_SYMBOLIC_BACKENDS && include("LayeredEllipsoids/test_layered_ellipsoid_symbolic.jl")
     end
 
+    rungroup("ExcenteredSpheres") && @testset "ExcenteredSpheres" begin
+        include("ExcenteredSpheres/test_excentered_conduction.jl")
+        include("ExcenteredSpheres/test_excentered_elasticity.jl")
+    end
+
     rungroup("LayeredSpheroids") && @testset "LayeredSpheroids" begin
         include("LayeredSpheroids/test_legendre.jl")
         include("LayeredSpheroids/test_coupling.jl")
         include("LayeredSpheroids/test_conductivity.jl")
         include("LayeredSpheroids/test_harmonic_response.jl")
         include("LayeredSpheroids/test_spring_spheroid.jl")
+        include("LayeredSpheroids/test_membrane_spheroid.jl")
         include("LayeredSpheroids/test_scheme_integration.jl")
         include("LayeredSpheroids/test_legendre_stability.jl")
         include("LayeredSpheroids/test_local_fields.jl")

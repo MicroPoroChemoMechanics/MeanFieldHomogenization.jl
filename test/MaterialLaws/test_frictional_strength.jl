@@ -22,8 +22,8 @@ const DD_FS = sqrt(1.5)
 
 function _two_phase_cell(φ)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3.0, 2.0)); fraction = :rest)
-    add_phase!(rve, :H, Ellipsoid(1.0), Dict(:C => TensISO{3}(3.0, 2.0)); fraction = φ)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(3.0, 2.0)); fraction = :rest)
+    add_phase!(rve, :H, Sphere(), Dict(:C => TensISO{3}(3.0, 2.0)); fraction = φ)
     return rve
 end
 
@@ -39,7 +39,7 @@ _reinforced(φ, dp; a = 1.0e-3) = FrictionalComposite(_two_phase_cell(φ), dp; h
     @test_throws ArgumentError FrictionalComposite(_two_phase_cell(0.1), dp; matrix_phase = :X, heterogeneities = Pores())
     @test_throws ArgumentError FrictionalComposite(_two_phase_cell(0.1), dp; heterogeneities = Pores(), regularization = 0.0)
     single = RVE()
-    add_phase!(single, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3.0, 2.0)); fraction = :rest)
+    add_phase!(single, :M, Sphere(), Dict(:C => TensISO{3}(3.0, 2.0)); fraction = :rest)
     @test_throws ArgumentError FrictionalComposite(single, dp; heterogeneities = Pores())
 end
 
@@ -116,8 +116,8 @@ end
     # with a rigid–perfectly plastic solid computes it by another route.
     φ, σo = 0.15, 1.0
     pores = RVE()
-    add_phase!(pores, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
-    add_phase!(pores, :H, Ellipsoid(1.0), Dict(:C => TensISO{3}(1.0e-12, 1.0e-12)); fraction = φ)
+    add_phase!(pores, :M, Sphere(), Dict(:C => TensISO{3}(1.0, 1.0)); fraction = :rest)
+    add_phase!(pores, :H, Sphere(), Dict(:C => TensISO{3}(1.0e-12, 1.0e-12)); fraction = φ)
     rp = NonlinearHomogenized(pores, Dict(:M => PowerLawElasticity(; k = 1.0e6, σ₀ = sqrt(1.5) * σo, ε₀ = 1.0, m = 0.0)))
     gap(T, Dv) = (
         Σdp = limit_stress(_porous(φ, DruckerPrager(; h = σo / T, friction = T)), _rate(Dv)).σ;

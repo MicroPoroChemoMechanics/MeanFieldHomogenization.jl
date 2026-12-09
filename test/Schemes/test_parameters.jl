@@ -13,9 +13,9 @@ using ForwardDiff
 
 @testset "AmountParameter — round-trip & type promotion" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.2
     )
     add_phase!(
@@ -63,9 +63,9 @@ end
 
 @testset "PropertyParameter — TensISO selectors" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.2
     )
 
@@ -91,9 +91,9 @@ end
 
 @testset "PropertyParameter — error on unknown selector" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.2
     )
 
@@ -167,9 +167,9 @@ end
 @testset "DistributionShapeParameter — UniformDistribution(Ellipsoid)" begin
     shape = Ellipsoid(2.0, 1.0, 0.5)
     rve = RVE(; distribution_shape = shape)
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.2
     )
 
@@ -185,9 +185,9 @@ end
 
 @testset "_set_many — batch composition" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.2
     )
 

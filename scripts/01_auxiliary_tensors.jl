@@ -62,7 +62,7 @@ println("  1.  SPHERE   a = b = c = 1")
 println("─"^70)
 # ═══════════════════════════════════════════════════════════════════════
 
-let ell = Ellipsoid(1.0)
+let ell = Sphere()
     IA = tens_IA(ell);  UA = tens_UA(ell);  VA = tens_VA(ell)
 
     println("\n  I^A (by symmetry: each component = 1/3):")
@@ -173,7 +173,7 @@ println("  6.  2D — CIRCLE  r = 1")
 println("─"^70)
 # ═══════════════════════════════════════════════════════════════════════
 
-let ell = Ellipsoid(1.0; dim = 2)
+let ell = Circle()
     IA = tens_IA(ell);  UA = tens_UA(ell);  VA = tens_VA(ell)
 
     println("\n  I^A (isotropic: each = 1/2):")

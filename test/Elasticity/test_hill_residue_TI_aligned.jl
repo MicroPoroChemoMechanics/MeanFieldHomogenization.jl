@@ -120,7 +120,7 @@ function _ti_km(C11, C12, C13, C33, C44, C66)
 end
 
 @testset "Hill residue — roots of multiplicity 2 and 3, and what is refused" begin
-    sphere = Ellipsoid(1.0)
+    sphere = Sphere()
     # An isotropic matrix, entered as a general tensor so that the residues are
     # used: around a sphere `Q = Q₆ (z² + 1)³`, a triple root at i, which the
     # closed form of multiplicity 3 handles. The reference is Eshelby's tensor.
@@ -171,8 +171,8 @@ end
     tight = (; abstol = 1.0e-13, reltol = 1.0e-12)
     cases = [
         # Two roots near i, where the inner integrand has its double pole.
-        (Ellipsoid(1.0), _ti_km(60.0, 60.0 - 40.0 * (1 + 1.0e-3), 15.0, 45.0, 20.0, 20.0 * (1 + 1.0e-3))),
-        (Ellipsoid(1.0), _ti_km(60.0, 60.0 - 40.0 * (1 + 1.0e-6), 15.0, 45.0, 20.0, 20.0 * (1 + 1.0e-6))),
+        (Sphere(), _ti_km(60.0, 60.0 - 40.0 * (1 + 1.0e-3), 15.0, 45.0, 20.0, 20.0 * (1 + 1.0e-3))),
+        (Sphere(), _ti_km(60.0, 60.0 - 40.0 * (1 + 1.0e-6), 15.0, 45.0, 20.0, 20.0 * (1 + 1.0e-6))),
         # Three roots near the triple one of an isotropic matrix, away from i.
         (Ellipsoid(1.0, 1.0, 0.5), _ti_km(66.0 + 1.0e-4, 30.0, 30.0, 66.0 + 1.0e-4, 18.0, 18.0)),
         # A cubic matrix around a prolate spheroid.

@@ -112,6 +112,47 @@ end
     @test ax_mandel(N) ≈ Nid rtol = 1.0e-10
 end
 
+
+@testset "Off-center core against the series of solid harmonics (elasticity)" begin
+    # The two solutions share nothing: finite elements on a meridian mesh on one
+    # side, a series of solutions of the Lamé equation about the two centers on
+    # the other (`ExcenteredSphere`). The tensors do not depend on the sense of
+    # the offset along the axis.
+    FE = MeanFieldHomogenization.FiniteElements
+    for α in (0.4, 0.8)
+        incl = FEExcenteredSphere(
+            1.0, (AX_C_CORE, AX_C_SHELL); core_fraction = AX_W,
+            eccentricity = α, nradial = 24, radius_ratio = 4.0
+        )
+        A, B = fe_axi_concentration(incl, AX_C_MAT)
+        series = ExcenteredSphere(
+            (FE.core_radius(incl), 1.0), ((0.0, 0.0, FE.core_offset(incl)), (0.0, 0.0, 0.0)), (AX_C_CORE, AX_C_SHELL)
+        )
+        Aex = ax_mandel(gradient_gradient_concentration(series, AX_C_MAT, AX_C_MAT; nmax = 10))
+        Bex = ax_mandel(flux_gradient_concentration(series, AX_C_MAT, AX_C_MAT; nmax = 10))
+        @test norm(ax_mandel(A) - Aex) ≤ 3.0e-3 * norm(Aex)
+        @test norm(ax_mandel(B) - Bex) ≤ 3.0e-3 * norm(Bex)
+        # the offset is seen by both: the tensors are transversely isotropic, not isotropic
+        @test abs(Aex[3, 3] - Aex[1, 1]) > 1.0e-4 * abs(Aex[1, 1])
+    end
+end
+
+@testset "Off-center core against the series of solid harmonics (conduction)" begin
+    FE = MeanFieldHomogenization.FiniteElements
+    incl = FEExcenteredSphere(
+        1.0, (AX_K_CORE, AX_K_SHELL); core_fraction = AX_W,
+        eccentricity = 0.8, nradial = 24, radius_ratio = 4.0
+    )
+    A, B = fe_axi_concentration(incl, AX_K_MAT)
+    series = ExcenteredSphere(
+        (FE.core_radius(incl), 1.0), ((0.0, 0.0, FE.core_offset(incl)), (0.0, 0.0, 0.0)), (AX_K_CORE, AX_K_SHELL)
+    )
+    Aex = TensND.canonical_components(gradient_gradient_concentration(series, AX_K_MAT, AX_K_MAT; nmax = 20))
+    Bex = TensND.canonical_components(flux_gradient_concentration(series, AX_K_MAT, AX_K_MAT; nmax = 20))
+    @test norm(TensND.canonical_components(A) - Aex) ≤ 2.0e-3 * norm(Aex)
+    @test norm(TensND.canonical_components(B) - Bex) ≤ 2.0e-3 * norm(Bex)
+end
+
 @testset "Concentric limit reproduces LayeredSphere (conduction)" begin
     incl = FEExcenteredSphere(
         1.0, (AX_K_CORE, AX_K_SHELL); core_fraction = AX_W,
@@ -209,11 +250,11 @@ end
     sph = LayeredSphere((cbrt(AX_W), 1.0), (AX_C_CORE, AX_C_SHELL))
 
     for scheme in (Dilute(), MoriTanaka(), Maxwell(), PonteCastanedaWillis())
-        rve_fe = RVE(; distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve_fe, :m, Ellipsoid(1.0), Dict(:C => AX_C_MAT); fraction = :rest)
+        rve_fe = RVE(; distribution_shape = Sphere())
+        add_phase!(rve_fe, :m, Sphere(), Dict(:C => AX_C_MAT); fraction = :rest)
         add_phase!(rve_fe, :i, incl, Dict(:C => AX_C_MAT); fraction = 0.2)
-        rve_ex = RVE(; distribution_shape = Ellipsoid(1.0))
-        add_phase!(rve_ex, :m, Ellipsoid(1.0), Dict(:C => AX_C_MAT); fraction = :rest)
+        rve_ex = RVE(; distribution_shape = Sphere())
+        add_phase!(rve_ex, :m, Sphere(), Dict(:C => AX_C_MAT); fraction = :rest)
         add_phase!(rve_ex, :i, sph, Dict(:C => AX_C_MAT); fraction = 0.2)
         # The finite-element estimate is isotropic in *content* but not in
         # type, so both are projected before comparison.
@@ -230,10 +271,10 @@ end
     # solve is involved at all.
     for scheme in (Voigt(), Reuss())
         rve_fe = RVE()
-        add_phase!(rve_fe, :m, Ellipsoid(1.0), Dict(:C => AX_C_MAT); fraction = :rest)
+        add_phase!(rve_fe, :m, Sphere(), Dict(:C => AX_C_MAT); fraction = :rest)
         add_phase!(rve_fe, :i, incl, Dict(:C => AX_C_MAT); fraction = 0.2)
         rve_ex = RVE()
-        add_phase!(rve_ex, :m, Ellipsoid(1.0), Dict(:C => AX_C_MAT); fraction = :rest)
+        add_phase!(rve_ex, :m, Sphere(), Dict(:C => AX_C_MAT); fraction = :rest)
         add_phase!(rve_ex, :i, sph, Dict(:C => AX_C_MAT); fraction = 0.2)
         @test k_mu(homogenize(rve_fe, scheme, :C))[1] ≈
             k_mu(homogenize(rve_ex, scheme, :C))[1] rtol = 1.0e-12
@@ -256,7 +297,7 @@ end
             (SelfConsistent(), AsymmetricSelfConsistent())
 
         rve = RVE()
-        add_phase!(rve, :m, Ellipsoid(1.0), Dict(:C => AX_C_MAT); fraction = :rest)
+        add_phase!(rve, :m, Sphere(), Dict(:C => AX_C_MAT); fraction = :rest)
         add_phase!(rve, :i, geom, Dict(:C => AX_C_MAT); fraction = 0.25)
         res[(tag, nameof(typeof(scheme)))] =
             k_mu(MeanFieldHomogenization.Core.isotropify(homogenize(rve, scheme, :C)))

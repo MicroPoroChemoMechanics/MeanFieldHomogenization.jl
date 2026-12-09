@@ -165,8 +165,8 @@ C_void  = iso_stiffness(0.01, 0.005)
 
 function bulk(f, scheme)
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => C_solid); fraction = :rest)
-    f > 0 && add_phase!(r, :V, Ellipsoid(1.0), Dict(:C => C_void); fraction = f)
+    add_phase!(r, :M, Sphere(), Dict(:C => C_solid); fraction = :rest)
+    f > 0 && add_phase!(r, :V, Sphere(), Dict(:C => C_void); fraction = f)
     return first(k_mu(homogenize(r, scheme, :C)))
 end
 

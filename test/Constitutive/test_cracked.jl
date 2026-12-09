@@ -13,7 +13,7 @@ _ε33(e) = from_tensors(
 
 function _cracked_rve(θs, ds)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C0_CR); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C0_CR); fraction = :rest)
     for (i, (θ, d)) in enumerate(zip(θs, ds))
         add_phase!(
             rve, Symbol("F", i), PennyCrack(1.0; euler_angles = (θ, 0.0)),
@@ -86,10 +86,10 @@ end
     # families (see `crack_family_compliances`).
     C_I = TensISO{3}(3 * 60.0, 2 * 40.0)
     rve = _cracked_rve((0.0,), (0.1,))
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C_I); fraction = 0.2)
+    add_phase!(rve, :I, Sphere(), Dict(:C => C_I); fraction = 0.2)
     ref = RVE()
-    add_phase!(ref, :M, Ellipsoid(1.0), Dict(:C => C0_CR); fraction = :rest)
-    add_phase!(ref, :I, Ellipsoid(1.0), Dict(:C => C_I); fraction = 0.2)
+    add_phase!(ref, :M, Sphere(), Dict(:C => C0_CR); fraction = :rest)
+    add_phase!(ref, :I, Sphere(), Dict(:C => C_I); fraction = 0.2)
     mat = MicrocrackedMaterial(rve, SelfConsistent(); ω₀ = (1.0e-3,))
     out = _drive(mat, -2.0e-3, 1)
     @test open_set(out.st) == (false,)
@@ -187,8 +187,8 @@ end
 
 @testset "guards" begin
     rve_nocrack = RVE()
-    add_phase!(rve_nocrack, :M, Ellipsoid(1.0), Dict(:C => C0_CR); fraction = :rest)
-    add_phase!(rve_nocrack, :I, Ellipsoid(1.0), Dict(:C => C0_CR); fraction = 0.1)
+    add_phase!(rve_nocrack, :M, Sphere(), Dict(:C => C0_CR); fraction = :rest)
+    add_phase!(rve_nocrack, :I, Sphere(), Dict(:C => C0_CR); fraction = 0.1)
     @test_throws ArgumentError MicrocrackedMaterial(rve_nocrack, MoriTanaka())
 
     rve = _cracked_rve((0.0,), (0.1,))
@@ -204,7 +204,7 @@ end
     # of a third of it.
     C_s = TensISO{3}(3 * 20.0, 2 * 12.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_s); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_s); fraction = :rest)
     normals = (
         (0.48205384537251994, -0.28748147215753056, -0.8276342751044725),
         (-0.5743650288382304, -0.8185906453394395, 0.0037641745999194482),

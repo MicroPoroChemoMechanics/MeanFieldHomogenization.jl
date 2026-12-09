@@ -66,12 +66,12 @@ abstract type AbstractCrack{T} <: AbstractInclusion{T} end
     AbstractLayeredInclusion{dim,T} <: AbstractInclusion{T}
 
 Supertype for multi-layer inclusions.  The concrete `LayeredSphere`
-(concentric isotropic shells, Hervé-Zaoui recurrences for bulk, shear and
+(concentric shells, Hervé-Zaoui recurrences for bulk, shear and
 conductivity, with five interface types) is shipped in the `LayeredSpheres`
 sub-module and extended to the aging-viscoelastic setting in
-`Viscoelasticity/Layered/layered_alv.jl`.  Open extensions (coated cylinders,
-anisotropic layers, excentered spheres) are tracked in
-`docs/src/developer/roadmap.md`.
+`Viscoelasticity/Layered/layered_alv.jl`; its layers may also be transversely
+isotropic about the radius. Coated cylinders are `LayeredCylinder`. Open
+extensions are tracked in `docs/src/developer/roadmap.md`.
 """
 abstract type AbstractLayeredInclusion{dim, T} <: AbstractInclusion{T} end
 
@@ -132,7 +132,7 @@ admits_dimension(incl::AbstractInclusion, d::Integer) = dimension(incl) == d
     ArgumentError(
         "an inclusion of type $(nameof(typeof(incl))), of dimension $(dimension(incl)), cannot be a " *
             "phase of a cell whose properties are tensors of dimension $(TensND.dimension(P₀)). In a two-dimensional cell the phases are " *
-            "`Ellipsoid(r; dim = 2)`, `Ellipsoid(a, b; angle)`, `LayeredCylinder`, " *
+            "`Circle(r)`, `Ellipsoid(a, b; angle)`, `LayeredCylinder`, " *
             "`ConformalHole` or `RibbonCrack(b; angle)`, and every property a tensor of the " *
             "plane (`plane_strain_stiffness`, `plane_stress_stiffness`); in a " *
             "three-dimensional cell every property is a tensor of dimension 3"

@@ -27,10 +27,10 @@ _fd_centered(f, x, h) = (f(x + h) - f(x - h)) / (2h)
 
 # Reference two-phase spherical RVE
 function _ref_rve(; f = 0.25)
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    rve = RVE(; distribution_shape = Sphere())
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0),
+        rve, :I, Sphere(),
         Dict(:C => TensISO{3}(60.0, 20.0)); fraction = f
     )
     return rve
@@ -131,9 +131,9 @@ end
     ∂k_∂f_ref = Δk * ζm * (ζm + Δk) / D^2
 
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(3k_m, 2μ_m)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(3k_m, 2μ_m)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(3k_i, 2μ_i));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(3k_i, 2μ_i));
         fraction = f
     )
 
@@ -203,9 +203,9 @@ end
     function build_mortar(K_inner)
         # Inner RVE
         rve1 = RVE()
-        add_phase!(rve1, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+        add_phase!(rve1, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
         add_phase!(
-            rve1, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(K_inner, 20.0));
+            rve1, :I, Sphere(), Dict(:C => TensISO{3}(K_inner, 20.0));
             fraction = 0.3
         )
         return idxC(homogenize(rve1, MoriTanaka()))
@@ -254,7 +254,7 @@ MeanFieldHomogenization.eshelby_tensor(b::Blob, C₀; kw...) =
 @testset "User-defined inclusion (Blob) — geometry derivative works without code change" begin
     rve = RVE()
     basis = TensND.CanonicalBasis{3, Float64}()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
         rve, :B, Blob{Float64, typeof(basis)}(1.0, basis),
         Dict(:C => TensISO{3}(60.0, 20.0)); fraction = 0.2

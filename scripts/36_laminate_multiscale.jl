@@ -51,8 +51,8 @@ K_solid, K_pore, K_stiff, K_binder = TensISO{3}(2.0), TensISO{3}(1.0e-9), TensIS
 
 function micro_cell(; φ = 0.2)
     r = RVE()
-    add_phase!(r, :SOLID, Ellipsoid(1.0), Dict(:C => C_solid, :K => K_solid); fraction = :rest)
-    add_phase!(r, :pore, Ellipsoid(1.0), Dict(:C => C_pore, :K => K_pore); fraction = φ)
+    add_phase!(r, :SOLID, Sphere(), Dict(:C => C_solid, :K => K_solid); fraction = :rest)
+    add_phase!(r, :pore, Sphere(), Dict(:C => C_pore, :K => K_pore); fraction = φ)
     return r
 end;
 
@@ -67,9 +67,9 @@ function explicit_chain(; φ = 0.2, f_lay = 0.4, f_agg = 0.3)
     C_meso = homogenize(meso, Laminated(), :C)
 
     macro_rve = RVE()
-    add_phase!(macro_rve, :BINDER, Ellipsoid(1.0), Dict(:C => C_binder); fraction = :rest)
+    add_phase!(macro_rve, :BINDER, Sphere(), Dict(:C => C_binder); fraction = :rest)
     add_phase!(
-        macro_rve, :agg, Ellipsoid(1.0), Dict(:C => C_meso);
+        macro_rve, :agg, Sphere(), Dict(:C => C_meso);
         fraction = f_agg, symmetrize = :iso
     )
     return homogenize(macro_rve, MoriTanaka(), :C)
@@ -90,9 +90,9 @@ function declarative_model(; φ = 0.2, f_lay = 0.4, f_agg = 0.3)
     add_layer!(meso, :STIFF, Dict(:C => C_stiff); fraction = 1 - f_lay)
 
     macro_rve = RVE()
-    add_phase!(macro_rve, :BINDER, Ellipsoid(1.0), Dict(:C => C_binder); fraction = :rest)
+    add_phase!(macro_rve, :BINDER, Sphere(), Dict(:C => C_binder); fraction = :rest)
     add_phase!(
-        macro_rve, :agg, Ellipsoid(1.0),
+        macro_rve, :agg, Sphere(),
         Dict(:C => Homogenized(meso, Laminated()));                    # ← scale 2 → 3
         fraction = f_agg, symmetrize = :iso
     )
@@ -122,17 +122,17 @@ dμ = derivative(model, MoriTanaka(), p_μ; indexer = C -> k_mu(C)[2])
 # Against a central finite difference through the explicit chain:
 function μ_macro_explicit(x)
     C_micro = let r = RVE()
-        add_phase!(r, :SOLID, Ellipsoid(1.0), Dict(:C => iso(3.0, x)); fraction = :rest)
-        add_phase!(r, :pore, Ellipsoid(1.0), Dict(:C => C_pore); fraction = 0.2)
+        add_phase!(r, :SOLID, Sphere(), Dict(:C => iso(3.0, x)); fraction = :rest)
+        add_phase!(r, :pore, Sphere(), Dict(:C => C_pore); fraction = 0.2)
         homogenize(r, MoriTanaka(), :C)
     end
     meso = Laminate(; normal = (0, 0, 1))
     add_layer!(meso, :POROUS, Dict(:C => C_micro); fraction = 0.4)
     add_layer!(meso, :STIFF, Dict(:C => C_stiff); fraction = 0.6)
     m = RVE()
-    add_phase!(m, :BINDER, Ellipsoid(1.0), Dict(:C => C_binder); fraction = :rest)
+    add_phase!(m, :BINDER, Sphere(), Dict(:C => C_binder); fraction = :rest)
     add_phase!(
-        m, :agg, Ellipsoid(1.0), Dict(:C => homogenize(meso, Laminated(), :C));
+        m, :agg, Sphere(), Dict(:C => homogenize(meso, Laminated(), :C));
         fraction = 0.3, symmetrize = :iso
     )
     return k_mu(homogenize(m, MoriTanaka(), :C))[2]
@@ -166,9 +166,9 @@ add_layer!(meso, :STIFF, Dict(:C => C_stiff, :K => K_stiff); fraction = 0.6)
 
 h_meso = Homogenized(meso, Laminated())
 macro_rve = RVE()
-add_phase!(macro_rve, :BINDER, Ellipsoid(1.0), Dict(:C => C_binder, :K => K_binder); fraction = :rest)
+add_phase!(macro_rve, :BINDER, Sphere(), Dict(:C => C_binder, :K => K_binder); fraction = :rest)
 add_phase!(
-    macro_rve, :agg, Ellipsoid(1.0), Dict(:C => h_meso, :K => h_meso);
+    macro_rve, :agg, Sphere(), Dict(:C => h_meso, :K => h_meso);
     fraction = 0.3, symmetrize = :iso
 )
 
@@ -193,7 +193,7 @@ t_sc = @elapsed homogenize(declarative_model(), SelfConsistent(), :C)
 C_sc_d = homogenize(declarative_model(), SelfConsistent(), :C)
 C_sc_x = let
     m = RVE()
-    add_phase!(m, :BINDER, Ellipsoid(1.0), Dict(:C => C_binder); fraction = :rest)
+    add_phase!(m, :BINDER, Sphere(), Dict(:C => C_binder); fraction = :rest)
     meso_x = Laminate(; normal = (0, 0, 1))
     add_layer!(
         meso_x, :POROUS, Dict(:C => homogenize(micro_cell(), MoriTanaka(), :C));
@@ -201,7 +201,7 @@ C_sc_x = let
     )
     add_layer!(meso_x, :STIFF, Dict(:C => C_stiff); fraction = 0.6)
     add_phase!(
-        m, :agg, Ellipsoid(1.0), Dict(:C => homogenize(meso_x, Laminated(), :C));
+        m, :agg, Sphere(), Dict(:C => homogenize(meso_x, Laminated(), :C));
         fraction = 0.3, symmetrize = :iso
     )
     homogenize(m, SelfConsistent(), :C)

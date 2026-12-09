@@ -269,7 +269,7 @@ _ch_uniaxial(α) = (d = [cos(α), sin(α)]; Tens(d * d'))
 
     @testset "in a scheme" begin
         f = 0.12
-        cell(pore) = (rve = RVE(); add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:C => _ch_C₀); fraction = :rest); add_phase!(rve, :pores, pore, Dict(:C => 0 * _ch_C₀); fraction = f); rve)
+        cell(pore) = (rve = RVE(); add_phase!(rve, :matrix, Sphere(), Dict(:C => _ch_C₀); fraction = :rest); add_phase!(rve, :pores, pore, Dict(:C => 0 * _ch_C₀); fraction = f); rve)
         for scheme in (Dilute(), MoriTanaka())
             @test canonical_components(homogenize(cell(ConformalHole((0.5,))), scheme, :C)) ≈ canonical_components(homogenize(cell(Cylinder(3.0, 1.0)), scheme, :C)) rtol = 1.0e-9
         end
@@ -331,11 +331,11 @@ _ch_uniaxial(α) = (d = [cos(α), sin(α)]; Tens(d * d'))
         # schemes run, and the first satisfies its equation: the matrix is a sphere
         # in the estimate, and C : ⟨A⟩ = ⟨C : A⟩ with the tensors of the two phases.
         f = 0.15
-        cell(pore) = (rve = RVE(); add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:C => _ch_C₀); fraction = :rest); add_phase!(rve, :pores, pore, Dict(:C => 0 * _ch_C₀); fraction = f); rve)
+        cell(pore) = (rve = RVE(); add_phase!(rve, :matrix, Sphere(), Dict(:C => _ch_C₀); fraction = :rest); add_phase!(rve, :pores, pore, Dict(:C => 0 * _ch_C₀); fraction = f); rve)
         triangle = ConformalHole(polygon_map(3, 4)...)
         Csc = homogenize(cell(triangle), SelfConsistent(), :C)
         Apore = gradient_gradient_concentration(triangle, 0 * _ch_C₀, Csc)
-        Amatrix = gradient_gradient_concentration(Ellipsoid(1.0), _ch_C₀, Csc)
+        Amatrix = gradient_gradient_concentration(Sphere(), _ch_C₀, Csc)
         @test canonical_components(Csc ⊡ ((1 - f) * Amatrix + f * Apore)) ≈ canonical_components((1 - f) * (_ch_C₀ ⊡ Amatrix)) rtol = 1.0e-7
         for scheme in (SelfConsistent(), DifferentialScheme())
             @test canonical_components(homogenize(cell(ConformalHole(())), scheme, :C)) ≈ canonical_components(homogenize(cell(Cylinder(1.0, 1.0)), scheme, :C)) rtol = 1.0e-6

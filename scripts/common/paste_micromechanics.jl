@@ -143,12 +143,12 @@ function build_hydrates(f; T = _fT(f))
     _val(total) > 0 || return nothing         # nothing has precipitated yet
 
     rve = RVE(; T = T)
-    add_phase!(rve, :PASTE, Ellipsoid(1.0), Dict(:C => _stiff("C-S-H", T)); fraction = :rest, symmetrize = :iso)
+    add_phase!(rve, :PASTE, Sphere(), Dict(:C => _stiff("C-S-H", T)); fraction = :rest, symmetrize = :iso)
     for name in PASTE_HYDRATES
         frac = f_h[name] / total
         _val(frac) > 0 || continue
         add_phase!(
-            rve, Symbol(replace(name, "-" => "")), Ellipsoid(1.0),
+            rve, Symbol(replace(name, "-" => "")), Sphere(),
             Dict(:C => _stiff(name, T)); fraction = frac * _SC_SLACK, symmetrize = :iso
         )
     end
@@ -174,7 +174,7 @@ function build_foam(f, C_hyd; N::Int = NTHETA_PASTE, ω::Real = ω_hyd, K_water 
     # The spheres are not averaged: the self-consistent reference is transversely
     # isotropic about e₃ (the orientation bins are), not isotropic, and an
     # isotropic sphere already contributes with the symmetry of the reference.
-    add_phase!(rve, :PASTE, Ellipsoid(1.0), Dict(:C => C_hyd); fraction = :rest)
+    add_phase!(rve, :PASTE, Sphere(), Dict(:C => C_hyd); fraction = :rest)
 
     for bin in polar_orientation_bins(N)
         add_phase!(
@@ -189,13 +189,13 @@ function build_foam(f, C_hyd; N::Int = NTHETA_PASTE, ω::Real = ω_hyd, K_water 
     # Water-filled capillary porosity: bulk K_water, no shear.
     C_w = TensISO{3}(convert(T, 3 * max(K_water, TINY_LAV)), convert(T, 2 * TINY_LAV))
     add_phase!(
-        rve, :WATER, Ellipsoid(1.0), Dict(:C => C_w);
+        rve, :WATER, Sphere(), Dict(:C => C_w);
         fraction = (f_water / total) * _SC_SLACK
     )
     # Empty porosity left by the chemical shrinkage.
     C_v = TensISO{3}(convert(T, 3 * TINY_LAV), convert(T, 2 * TINY_LAV))
     add_phase!(
-        rve, :VOID, Ellipsoid(1.0), Dict(:C => C_v);
+        rve, :VOID, Sphere(), Dict(:C => C_v);
         fraction = (f_void / total) * _SC_SLACK
     )
 
@@ -209,12 +209,12 @@ end
 function build_paste(f, C_foam)
     T = promote_type(_fT(f), eltype(C_foam))
     rve = RVE(; T = T)
-    add_phase!(rve, :PASTE, Ellipsoid(1.0), Dict(:C => C_foam); fraction = :rest)
+    add_phase!(rve, :PASTE, Sphere(), Dict(:C => C_foam); fraction = :rest)
     for name in PASTE_INCLUSIONS
         frac = convert(T, get(f, name, 0.0))
         _val(frac) > 0 || continue
         add_phase!(
-            rve, Symbol(name), Ellipsoid(1.0), Dict(:C => _stiff(name, T)); fraction = frac
+            rve, Symbol(name), Sphere(), Dict(:C => _stiff(name, T)); fraction = frac
         )
     end
     return homogenize(rve, MoriTanaka(), :C)
@@ -224,12 +224,12 @@ end
 function build_concrete(C_paste, f_aggregate, f_air)
     T = eltype(C_paste)
     rve = RVE(; T = T)
-    add_phase!(rve, :PASTE, Ellipsoid(1.0), Dict(:C => C_paste); fraction = :rest)
+    add_phase!(rve, :PASTE, Sphere(), Dict(:C => C_paste); fraction = :rest)
     f_aggregate > 0 && add_phase!(
-        rve, :AGG, Ellipsoid(1.0), Dict(:C => _stiff("aggregate")); fraction = f_aggregate
+        rve, :AGG, Sphere(), Dict(:C => _stiff("aggregate")); fraction = f_aggregate
     )
     f_air > 0 && add_phase!(
-        rve, :AIR, Ellipsoid(1.0),
+        rve, :AIR, Sphere(),
         Dict(:C => TensISO{3}(convert(T, 3 * TINY_LAV), convert(T, 2 * TINY_LAV)));
         fraction = f_air
     )

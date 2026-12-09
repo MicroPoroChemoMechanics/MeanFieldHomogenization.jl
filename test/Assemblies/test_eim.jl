@@ -68,13 +68,13 @@ end
     # polarization.  Exact at every volume fraction, not only in the dilute
     # limit, which is what makes it a test of the ℙ_Ω term itself.
     for R in (2.0, 3.0, 10.0)
-        asm = ParticleAssembly(; boundary = MixedBC(Ellipsoid(R)))
+        asm = ParticleAssembly(; boundary = MixedBC(Sphere(R)))
         add_matrix!(asm, Dict(:C => _Cm()))
-        add_particle!(asm, :p1, (0.0, 0.0, 0.0), Ellipsoid(1.0), Dict(:C => _Ci()))
+        add_particle!(asm, :p1, (0.0, 0.0, 0.0), Sphere(), Dict(:C => _Ci()))
         f = particle_volume_fraction(asm, :p1)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => _Cm()); fraction = :rest)
-        add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => _Ci()); fraction = f)
+        add_phase!(rve, :M, Sphere(), Dict(:C => _Cm()); fraction = :rest)
+        add_phase!(rve, :I, Sphere(), Dict(:C => _Ci()); fraction = f)
         C_eim = components(homogenize(asm, EquivalentInclusion(), :C))
         C_mt = components(homogenize(rve, MoriTanaka(), :C))
         @test maximum(abs.(C_eim .- C_mt)) < RTOL_EXACT * maximum(abs.(C_mt))
@@ -86,13 +86,13 @@ end
     # the dilute one.
     errs = Float64[]
     for R in (5.0, 10.0, 20.0)
-        asm = ParticleAssembly(; boundary = MixedBC(Ellipsoid(R)))
+        asm = ParticleAssembly(; boundary = MixedBC(Sphere(R)))
         add_matrix!(asm, Dict(:C => _Cm()))
-        add_particle!(asm, :p1, (0.0, 0.0, 0.0), Ellipsoid(1.0), Dict(:C => _Ci()))
+        add_particle!(asm, :p1, (0.0, 0.0, 0.0), Sphere(), Dict(:C => _Ci()))
         f = particle_volume_fraction(asm, :p1)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => _Cm()); fraction = :rest)
-        add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => _Ci()); fraction = f)
+        add_phase!(rve, :M, Sphere(), Dict(:C => _Cm()); fraction = :rest)
+        add_phase!(rve, :I, Sphere(), Dict(:C => _Ci()); fraction = f)
         C_eim = components(homogenize(asm, EquivalentInclusion(), :C))
         C_dil = components(homogenize(rve, Dilute(), :C))
         push!(errs, maximum(abs.(C_eim .- C_dil)) / maximum(abs.(C_dil)))
@@ -187,10 +187,10 @@ end
 end
 
 @testset "EIM — ForwardDiff" begin
-    base = ParticleAssembly(; boundary = MixedBC(Ellipsoid(4.0)))
+    base = ParticleAssembly(; boundary = MixedBC(Sphere(4.0)))
     add_matrix!(base, Dict(:C => _Cm()))
-    add_particle!(base, :p1, (-1.5, 0.0, 0.0), Ellipsoid(1.0), Dict(:C => _Ci()))
-    add_particle!(base, :p2, (1.5, 0.0, 0.0), Ellipsoid(1.0), Dict(:C => _Ci()))
+    add_particle!(base, :p1, (-1.5, 0.0, 0.0), Sphere(), Dict(:C => _Ci()))
+    add_particle!(base, :p2, (1.5, 0.0, 0.0), Sphere(), Dict(:C => _Ci()))
     fx = x -> _mu(homogenize(set_param(base, center_param(:p2, 1), x), EquivalentInclusion(), :C))
     d_ad = ForwardDiff.derivative(fx, 1.5)
     d_fd = (fx(1.5 + 1.0e-6) - fx(1.5 - 1.0e-6)) / 2.0e-6
@@ -226,7 +226,7 @@ end
         add_matrix!(asm, Dict(:K => K_m))
         particles = (
             p = ((0.0, 0.0, 0.0), Ellipsoid(1.0, 1.0, 0.5), K_i),
-            q = ((2.0, 2.0, 2.0), Ellipsoid(0.8), TensISO{3}(0.1)),
+            q = ((2.0, 2.0, 2.0), Sphere(0.8), TensISO{3}(0.1)),
         )
         for name in order
             center, shape, K = particles[name]

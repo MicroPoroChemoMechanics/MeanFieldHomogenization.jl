@@ -338,8 +338,8 @@ stack = Laminate(; normal = (0, 0, 1))
 add_layer!(stack, :A, Dict(:C => C_A); fraction = 0.3)
 add_layer!(stack, :B, Dict(:C => C_B); fraction = 0.7)
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_matrix); fraction = :rest)
-add_phase!(rve, :agg, Ellipsoid(1.0),
+add_phase!(rve, :M, Sphere(), Dict(:C => C_matrix); fraction = :rest)
+add_phase!(rve, :agg, Sphere(),
            Dict(:C => Homogenized(stack, Laminated())); fraction = 0.3)
 homogenize(rve, MoriTanaka(), :C)
 ```

@@ -4,6 +4,7 @@ using TensND
 using LinearAlgebra
 using ForwardDiff
 using JSON
+isdefined(@__MODULE__, :rotate4) || include(joinpath(@__DIR__, "..", "common.jl"))
 
 # Published values: data/literature/kushch2013.json and kushch2014.json.
 _mem_literature(key) = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), "data", "literature", key * ".json"))
@@ -13,6 +14,11 @@ _mem_literature(key) = JSON.parsefile(joinpath(pkgdir(MeanFieldHomogenization), 
 # =============================================================================
 
 const _MEM_K0 = TensISO{3}(1.0)
+_mem_K(asm, nmax) = canonical_components(homogenize(asm, MultipoleExpansion(; nmax), :K))
+# One tag for the derivatives of the expansion with respect to the geometry:
+# each closure handed to `ForwardDiff.derivative` would compile it again for a
+# tag of its own.
+const _MEM_TAG = typeof(ForwardDiff.Tag(_mem_K, Float64))
 
 # Simple cubic block of n³ equal spheres of total fraction c inside the ball of
 # the same fraction (the finite-cluster model of kushch2013, appendix A.1).
@@ -25,7 +31,7 @@ function _mem_cubic_cluster(n, c, K₁; a = 1.0)
     for i in 1:n, j in 1:n, k in 1:n
         add_particle!(
             asm, Symbol(:p, i, j, k), (a * (i - 1 - o), a * (j - 1 - o), a * (k - 1 - o)),
-            Ellipsoid(R), Dict(:K => K₁)
+            Sphere(R), Dict(:K => K₁)
         )
     end
     return asm
@@ -35,7 +41,7 @@ end
     for k₁ in (10.0, 0.1, 1.0), nmax in (1, 4)
         asm = ParticleAssembly(; boundary = MixedBC(2.0))
         add_matrix!(asm, Dict(:K => _MEM_K0))
-        add_particle!(asm, :p, (0.3, -0.2, 0.1), Ellipsoid(1.1), Dict(:K => TensISO{3}(k₁)))
+        add_particle!(asm, :p, (0.3, -0.2, 0.1), Sphere(1.1), Dict(:K => TensISO{3}(k₁)))
         f = (1.1 / 2.0)^3
         β = (k₁ - 1) / (k₁ + 2)
         K = homogenize(asm, MultipoleExpansion(; nmax), :K)
@@ -64,7 +70,7 @@ function _mem_four_spheres(centers; k = (8.0, 0.2, 3.0, 15.0), R = (0.5, 0.35, 0
     asm = ParticleAssembly(; boundary = MixedBC(3.0))
     add_matrix!(asm, Dict(:K => _MEM_K0))
     for i in 1:4
-        add_particle!(asm, Symbol(:p, i), centers[i], Ellipsoid(R[i]), Dict(:K => TensISO{3}(k[i])))
+        add_particle!(asm, Symbol(:p, i), centers[i], Sphere(R[i]), Dict(:K => TensISO{3}(k[i])))
     end
     return asm
 end
@@ -86,7 +92,7 @@ const _MEM_CENTERS = ([0.0, 0.0, 0.0], [1.0, 0.2, -0.1], [-0.3, 1.2, 0.4], [0.2,
     ref = ParticleAssembly(; boundary = MixedBC(3.0))
     add_matrix!(ref, Dict(:K => _MEM_K0))
     for (i, k, R) in ((1, 8.0, 0.5), (2, 0.2, 0.35), (4, 15.0, 0.4))
-        add_particle!(ref, Symbol(:p, i), _MEM_CENTERS[i], Ellipsoid(R), Dict(:K => TensISO{3}(k)))
+        add_particle!(ref, Symbol(:p, i), _MEM_CENTERS[i], Sphere(R), Dict(:K => TensISO{3}(k)))
     end
     @test canonical_components(homogenize(asm, MultipoleExpansion(; nmax = 3), :K)) ≈
         canonical_components(homogenize(ref, MultipoleExpansion(; nmax = 3), :K)) rtol = 1.0e-13
@@ -154,10 +160,23 @@ end
     big = ParticleAssembly(; boundary = PeriodicBox(2.0))
     add_matrix!(big, M)
     for i in 0:1, j in 0:1, k in 0:1
-        add_particle!(big, Symbol(:p, i, j, k), (0.3 + i, -0.2 + j, 0.1 + k), Ellipsoid(R), P(10.0))
+        add_particle!(big, Symbol(:p, i, j, k), (0.3 + i, -0.2 + j, 0.1 + k), Sphere(R), P(10.0))
     end
     @test Kzz(big, 5) ≈ Kzz(one_cell, 5) rtol = 1.0e-10
     @test box_periods(big.boundary) == (2.0, 2.0, 2.0)
+end
+
+@testset "MEM conduction — extended precision" begin
+    # the dipoles alone on a simple cubic array are the Maxwell formula, to the
+    # digits of the data: the lattice sums, π and the norms of the harmonics all
+    # follow them
+    setprecision(BigFloat, 256) do
+        c, k = big(3) / 10, big(10)
+        asm = cubic_lattice(:sc, Dict(:K => TensISO{3}(big(1))), Dict(:K => TensISO{3}(k)); fraction = c, period = big(1), T = BigFloat)
+        K = canonical_components(homogenize(asm, MultipoleExpansion(; nmax = 1), :K))[1, 1]
+        @test K isa BigFloat
+        @test abs(K / ((1 + 2c * (k - 1) / (k + 2)) / (1 - c * (k - 1) / (k + 2))) - 1) < 1.0e-70
+    end
 end
 
 @testset "MEM conduction — derivatives" begin
@@ -171,33 +190,48 @@ end
     @test ForwardDiff.derivative(periodic, 10.0) ≈ ForwardDiff.derivative(maxwell, 10.0) rtol = 1.0e-11
     @test ForwardDiff.derivative(k -> ForwardDiff.derivative(periodic, k), 10.0) ≈
         ForwardDiff.derivative(k -> ForwardDiff.derivative(maxwell, k), 10.0) rtol = 1.0e-10
-    # position and radius of one sphere of a pair, against a centered difference
-    function pair(z, r)
-        a = ParticleAssembly(; boundary = MixedBC(3.0))
-        add_matrix!(a, M)
-        add_particle!(a, :a, [0.0, 0.0, z], Ellipsoid(r), Dict(:K => TensISO{3}(12.0)))
-        add_particle!(a, :b, [0.0, 0.3, -0.9], Ellipsoid(0.7), Dict(:K => TensISO{3}(0.1)))
-        return canonical_components(homogenize(a, MultipoleExpansion(; nmax = 4), :K))[3, 3]
+    # position and radius of one sphere of a pair. Every number carries the
+    # dual of one tag; `s(:q)` stretches the length q, `s(:tz…) - 1` shifts a
+    # center along e₃ and `s(:θ) - 1` turns every center about e₁. K is
+    # unchanged when every length is multiplied by λ (the radius of the ball
+    # included), so that the derivative along one length balances the
+    # derivative along all the others; a common translation leaves K unchanged;
+    # the spheres and the matrix being isotropic, a rotation Q of the centers
+    # turns K into Q K Qᵀ.
+    function pair(s)
+        a = ParticleAssembly(; boundary = MixedBC(3.0 * s(:L)))
+        add_matrix!(a, Dict(:K => TensISO{3}(s(:k₀))))
+        θ = s(:θ) - 1
+        turned(y, z) = [zero(θ), cos(θ) * y - sin(θ) * z, sin(θ) * y + cos(θ) * z]
+        add_particle!(a, :a, turned(0.0, 0.9 * s(:za) + s(:tza) - 1), Sphere(0.8 * s(:ra)), Dict(:K => TensISO{3}(12.0 * s(:k₀))))
+        add_particle!(a, :b, turned(0.3 * s(:yb), -0.9 * s(:zb) + s(:tzb) - 1), Sphere(0.7 * s(:rb)), Dict(:K => TensISO{3}(0.1 * s(:k₀))))
+        return _mem_K(a, 4)
     end
-    h = 1.0e-5
-    @test ForwardDiff.derivative(z -> pair(z, 0.8), 0.9) ≈ (pair(0.9 + h, 0.8) - pair(0.9 - h, 0.8)) / 2h rtol = 1.0e-7
-    @test ForwardDiff.derivative(r -> pair(0.9, r), 0.8) ≈ (pair(0.9, 0.8 + h) - pair(0.9, 0.8 - h)) / 2h rtol = 1.0e-7
-    # the position of a sphere of a periodic cell, through the lattice sums
-    function cell(x)
-        a = ParticleAssembly(; boundary = PeriodicBox(1.0))
-        add_matrix!(a, M)
-        add_particle!(a, :a, [0.0, 0.0, 0.0], Ellipsoid(0.25), Dict(:K => TensISO{3}(12.0)))
-        add_particle!(a, :b, [x, 0.45, 0.5], Ellipsoid(0.2), Dict(:K => TensISO{3}(0.1)))
-        return canonical_components(homogenize(a, MultipoleExpansion(; nmax = 3), :K))[1, 1]
+    @test euler_residual(pair, _MEM_TAG, (:za,), (:ra, :rb, :yb, :zb, :L)) ≤ 1.0e-13
+    @test euler_residual(pair, _MEM_TAG, (:ra,), (:za, :rb, :yb, :zb, :L)) ≤ 1.0e-13
+    @test translation_residual(pair, _MEM_TAG, :tza, :tzb) ≤ 1.0e-14
+    W = [0 0 0; 0 0 -1; 0 1 0]
+    K = ForwardDiff.value.(pair(DualSeeds{_MEM_TAG}()))
+    @test ForwardDiff.partials.(pair(DualSeeds{_MEM_TAG}(:θ)), 1) ≈ W * K - K * W rtol = 1.0e-13
+    # the position of a sphere of a periodic cell, through the lattice sums: K
+    # is unchanged when the lengths, the period included, are multiplied by λ,
+    # and when both spheres are shifted along e₁
+    function cell(s)
+        a = ParticleAssembly(; boundary = PeriodicBox(s(:L)))
+        add_matrix!(a, Dict(:K => TensISO{3}(s(:k₀))))
+        add_particle!(a, :a, [s(:txa) - 1, 0.0, 0.0], Sphere(0.25 * s(:ra)), Dict(:K => TensISO{3}(12.0 * s(:k₀))))
+        add_particle!(a, :b, [0.4 * s(:xb) + s(:txb) - 1, 0.45 * s(:yb), 0.5 * s(:zb)], Sphere(0.2 * s(:rb)), Dict(:K => TensISO{3}(0.1 * s(:k₀))))
+        return _mem_K(a, 3)
     end
-    @test ForwardDiff.derivative(cell, 0.4) ≈ (cell(0.4 + h) - cell(0.4 - h)) / 2h rtol = 1.0e-6
+    @test euler_residual(cell, _MEM_TAG, (:xb,), (:ra, :rb, :yb, :zb, :L)) ≤ 1.0e-13
+    @test translation_residual(cell, _MEM_TAG, :txa, :txb) ≤ 1.0e-14
 end
 
 @testset "MEM — refusals" begin
     M = Dict(:K => _MEM_K0)
     base() = (a = ParticleAssembly(; boundary = MixedBC(3.0)); add_matrix!(a, M); a)
     asm = base()
-    add_particle!(asm, :p, (0.0, 0.0, 0.0), Ellipsoid(0.5), Dict(:K => TensISO{3}(5.0)))
+    add_particle!(asm, :p, (0.0, 0.0, 0.0), Sphere(0.5), Dict(:K => TensISO{3}(5.0)))
     @test_throws ArgumentError homogenize(asm, MultipoleExpansion(; nmax = 0), :K)
     # a plane assembly
     plane = ParticleAssembly(; boundary = MixedBC(Ellipsoid(3.0, 3.0)))
@@ -223,7 +257,7 @@ end
     # one and a ball of the matrix conductivity; and a periodic cell
     finite = ParticleAssembly(; boundary = MixedBC(3.0))
     add_matrix!(finite, M)
-    add_particle!(finite, :ball, _MEM_CENTERS[1], Ellipsoid(0.5), Dict(:K => TensISO{3}(8.0)))
+    add_particle!(finite, :ball, _MEM_CENTERS[1], Sphere(0.5), Dict(:K => TensISO{3}(8.0)))
     add_particle!(
         finite, :kapitza, _MEM_CENTERS[2],
         LayeredSphere((0.35,), (TensISO{3}(6.0),); interfaces = (KapitzaInterface(0.3),)), Dict{Symbol, Any}()
@@ -233,11 +267,11 @@ end
         LayeredSphere((0.3, 0.6), (TensISO{3}(0.2), TensISO{3}(4.0)); interfaces = (PerfectInterface{Float64}(), SurfaceConductiveInterface(0.7))),
         Dict{Symbol, Any}()
     )
-    add_particle!(finite, :silent, _MEM_CENTERS[4], Ellipsoid(0.4), Dict(:K => _MEM_K0))
+    add_particle!(finite, :silent, _MEM_CENTERS[4], Sphere(0.4), Dict(:K => _MEM_K0))
     periodic = ParticleAssembly(; boundary = PeriodicBox(1.0))
     add_matrix!(periodic, M)
-    add_particle!(periodic, :a, [0.0, 0.0, 0.0], Ellipsoid(0.25), Dict(:K => TensISO{3}(12.0)))
-    add_particle!(periodic, :b, [0.4, 0.45, 0.5], Ellipsoid(0.2), Dict(:K => TensISO{3}(0.1)))
+    add_particle!(periodic, :a, [0.0, 0.0, 0.0], Sphere(0.25), Dict(:K => TensISO{3}(12.0)))
+    add_particle!(periodic, :b, [0.4, 0.45, 0.5], Sphere(0.2), Dict(:K => TensISO{3}(0.1)))
     for asm in (finite, periodic)
         scheme = MultipoleExpansion(; nmax = 4)
         ct = concentration_tensors(asm, scheme, :K)
@@ -259,7 +293,7 @@ end
     # one ball in a ball: the concentration of Mori-Tanaka
     one_ball = ParticleAssembly(; boundary = MixedBC(2.0))
     add_matrix!(one_ball, M)
-    add_particle!(one_ball, :p, (0.0, 0.0, 0.0), Ellipsoid(1.1), Dict(:K => TensISO{3}(10.0)))
+    add_particle!(one_ball, :p, (0.0, 0.0, 0.0), Sphere(1.1), Dict(:K => TensISO{3}(10.0)))
     f, a = (1.1 / 2.0)^3, 3 / (10.0 + 2)
     @test rel(concentration_tensors(one_ball, MultipoleExpansion(), :K).strain[:p], TensISO{3}(a / (1 - f + f * a))) < 1.0e-12
 end
@@ -269,7 +303,7 @@ end
     k₁, R = 10.0, 1.1
     asm = ParticleAssembly(; boundary = MixedBC(2.0))
     add_matrix!(asm, Dict(:K => _MEM_K0))
-    add_particle!(asm, :p, (0.0, 0.0, 0.0), Ellipsoid(R), Dict(:K => TensISO{3}(k₁)))
+    add_particle!(asm, :p, (0.0, 0.0, 0.0), Sphere(R), Dict(:K => TensISO{3}(k₁)))
     c = multipole_coefficients(asm; scheme = MultipoleExpansion(; nmax = 3))
     b₁ = -(k₁ - 1) * R^3 / (k₁ + 2)
     @test c[:p, 1, 0] ≈ [0, 0, b₁]                      # A₁₀ = b₁ G₃
@@ -288,7 +322,7 @@ end
     centers = Dict(:a => [0.0, 0.1, 1.0], :b => [0.2, 0.0, -1.0])
     radii = Dict(:a => 0.6, :b => 0.5)
     for n in (:a, :b)
-        add_particle!(pair, n, centers[n], Ellipsoid(radii[n]), Dict(:K => TensISO{3}(1.0e12)))
+        add_particle!(pair, n, centers[n], Sphere(radii[n]), Dict(:K => TensISO{3}(1.0e12)))
     end
     nmax = 12
     cp = multipole_coefficients(pair; scheme = MultipoleExpansion(; nmax))
@@ -308,16 +342,25 @@ end
 end
 
 @testset "conduction: the derivative along the center of a particle" begin
+    # the abscissa of :p2 set by `set_param`, stretched by `s(:x2)` and shifted
+    # by `s(:t2) - 1`; K is unchanged when every length is multiplied by λ and
+    # when both spheres are shifted along e₁
+    function k(s)
+        base = ParticleAssembly(; boundary = MixedBC(3.0 * s(:L)))
+        add_matrix!(base, Dict(:K => TensISO{3}(s(:k₀))))
+        add_particle!(base, :p1, [-0.6 * s(:x1) + s(:t1) - 1, 0.0, 0.0], Sphere(0.4 * s(:r1)), Dict(:K => TensISO{3}(12.0 * s(:k₀))))
+        add_particle!(base, :p2, [0.0, 0.1 * s(:y2), 0.0], Sphere(0.4 * s(:r2)), Dict(:K => TensISO{3}(0.1 * s(:k₀))))
+        moved = set_param(base, center_param(:p2, 1), 0.6 * s(:x2) + s(:t2) - 1)
+        return TensND.canonical_components(homogenize(moved, MultipoleExpansion(; nmax = 2), :K))
+    end
+    dk = ForwardDiff.partials.(k(DualSeeds{_MEM_TAG}(:x2)), 1)
+    @test all(isfinite, dk) && maximum(abs, dk) > 0
+    @test euler_residual(k, _MEM_TAG, (:x2,), (:x1, :y2, :r1, :r2, :L)) ≤ 1.0e-13
+    @test translation_residual(k, _MEM_TAG, :t1, :t2) ≤ 1.0e-14
+    # The center keeps one element type.
     base = ParticleAssembly(; boundary = MixedBC(3.0))
     add_matrix!(base, Dict(:K => _MEM_K0))
-    add_particle!(base, :p1, [-0.6, 0.0, 0.0], Ellipsoid(0.4), Dict(:K => TensISO{3}(12.0)))
-    add_particle!(base, :p2, [0.6, 0.1, 0.0], Ellipsoid(0.4), Dict(:K => TensISO{3}(0.1)))
-    k(x) = TensND.canonical_components(homogenize(set_param(base, center_param(:p2, 1), x), MultipoleExpansion(; nmax = 2), :K))
-    x₀, h = 0.6, 1.0e-5
-    dk = ForwardDiff.derivative(k, x₀)
-    @test all(isfinite, dk) && maximum(abs, dk) > 0
-    @test dk ≈ (k(x₀ + h) - k(x₀ - h)) / 2h rtol = 1.0e-6 atol = 1.0e-10
-    # The center keeps one element type.
-    moved = set_param(base, center_param(:p2, 1), ForwardDiff.Dual(x₀, 1.0))
+    add_particle!(base, :p2, [0.6, 0.1, 0.0], Sphere(0.4), Dict(:K => TensISO{3}(0.1)))
+    moved = set_param(base, center_param(:p2, 1), ForwardDiff.Dual(0.6, 1.0))
     @test eltype(particle_center(moved, :p2)) <: ForwardDiff.Dual
 end

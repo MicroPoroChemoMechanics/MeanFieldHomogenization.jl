@@ -35,15 +35,15 @@ const RTOL_DIFF = 1.0e-8
 @testset "Differential — sanity (single-phase)" begin
     C_m = TensISO{3}(30.0, 10.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     @test homogenize(rve, DifferentialScheme()) ≈ C_m
 end
 
 @testset "Differential — bracketed by Voigt/Reuss" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     Vv = components(homogenize(rve, Voigt()))[1, 1, 1, 1]
@@ -54,9 +54,9 @@ end
 
 @testset "Differential — trajectory invariance for single-inclusion RVE" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     C_prop = homogenize(rve, DifferentialScheme(; trajectory = Proportional(), nsteps = 100))
@@ -74,13 +74,13 @@ end
 
 @testset "Differential — multi-phase Proportional vs Sequential (dilute limit)" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I1, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I1, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.01
     )
     add_phase!(
-        rve, :I2, Ellipsoid(1.0), Dict(:C => TensISO{3}(15.0, 5.0));
+        rve, :I2, Sphere(), Dict(:C => TensISO{3}(15.0, 5.0));
         fraction = 0.01
     )
     Cp = components(
@@ -105,9 +105,9 @@ end
 
 @testset "Differential — CustomPath validation errors" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
 
@@ -123,13 +123,13 @@ end
 
     # Missing phase
     rve2 = RVE()
-    add_phase!(rve2, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve2, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve2, :I1, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve2, :I1, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.1
     )
     add_phase!(
-        rve2, :I2, Ellipsoid(1.0), Dict(:C => TensISO{3}(15.0, 5.0));
+        rve2, :I2, Sphere(), Dict(:C => TensISO{3}(15.0, 5.0));
         fraction = 0.1
     )
     bad_miss = CustomPath(Dict(:I1 => collect(range(0.0, 1.0; length = 101))))
@@ -138,9 +138,9 @@ end
 
 @testset "Differential — Path (functional) trajectory" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     # f(τ) = τ² is monotone with f(0)=0, f(1)=1.  Since DEM with one
@@ -157,9 +157,9 @@ end
 
 @testset "Differential — Path validation errors" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     # f(0) ≠ 0
@@ -189,9 +189,9 @@ end
     # so `nsteps` (now `saveat` density) should not affect the final
     # result beyond solver tolerance.
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     C_50 = homogenize(rve, DifferentialScheme(; nsteps = 50))
@@ -203,9 +203,9 @@ end
     # Loose tolerances should give a slightly different result than
     # tight ones — but both should be finite and within Voigt/Reuss.
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     C_loose = homogenize(rve, DifferentialScheme(; abstol = 1.0e-3, reltol = 1.0e-2))
@@ -218,7 +218,7 @@ end
 
 @testset "Differential — crack RVE reduces stiffness monotonically" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
         rve, :CRACK, PennyCrack(1.0), Dict(:C => TensISO{3}(30.0, 10.0));
         density = 0.05
@@ -230,8 +230,8 @@ end
 
 @testset "Differential — conductivity" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(8.0)); fraction = 0.3)
+    add_phase!(rve, :M, Sphere(), Dict(:K => TensISO{3}(2.0)); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:K => TensISO{3}(8.0)); fraction = 0.3)
     Kv = components(homogenize(rve, Voigt(); property = :K))[1, 1]
     Kr = components(homogenize(rve, Reuss(); property = :K))[1, 1]
     Kd = components(
@@ -247,9 +247,9 @@ end
     f_diff(f) = begin
         DT = typeof(f)
         rve = RVE(; T = DT)
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
         add_phase!(
-            rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+            rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
             fraction = f
         )
         components(homogenize(rve, DifferentialScheme(; nsteps = 50)))[1, 1, 1, 1]
@@ -276,8 +276,8 @@ end
         # (a) property of an INCLUSION phase
         f_prop = ki -> begin
             rve = RVE()
-            add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso(10.0, 5.0)); fraction = :rest)
-            add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => iso(ki, 20.0)); fraction = 0.3)
+            add_phase!(rve, :M, Sphere(), Dict(:C => iso(10.0, 5.0)); fraction = :rest)
+            add_phase!(rve, :I, Sphere(), Dict(:C => iso(ki, 20.0)); fraction = 0.3)
             return idx(homogenize(rve, sch))
         end
         @test ForwardDiff.derivative(f_prop, 40.0) ≈ _fd(f_prop, 40.0, 1.0e-4) rtol = 1.0e-5
@@ -285,7 +285,7 @@ end
         # (b) GEOMETRY of an inclusion phase (aspect ratio)
         f_geom = ω -> begin
             rve = RVE()
-            add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso(10.0, 5.0)); fraction = :rest)
+            add_phase!(rve, :M, Sphere(), Dict(:C => iso(10.0, 5.0)); fraction = :rest)
             add_phase!(
                 rve, :I, Spheroid(ω), Dict(:C => iso(40.0, 20.0));
                 fraction = 0.2, symmetrize = :iso
@@ -297,7 +297,7 @@ end
         # (c) semi-axis of a CRACK family (the crack-density kernel)
         f_crack = b -> begin
             rve = RVE()
-            add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso(10.0, 5.0)); fraction = :rest)
+            add_phase!(rve, :M, Sphere(), Dict(:C => iso(10.0, 5.0)); fraction = :rest)
             add_phase!(
                 rve, :crk, EllipticCrack(1.0, b), Dict{Symbol, Any}();
                 density = 0.05, symmetrize = :iso
@@ -309,8 +309,8 @@ end
         # (d) conductivity — same story on the 2-tensor state layout
         f_cond = ki -> begin
             rve = RVE()
-            add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
-            add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(ki)); fraction = 0.3)
+            add_phase!(rve, :M, Sphere(), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
+            add_phase!(rve, :I, Sphere(), Dict(:K => TensISO{3}(ki)); fraction = 0.3)
             return components(homogenize(rve, sch, :K))[1, 1]
         end
         @test ForwardDiff.derivative(f_cond, 10.0) ≈ _fd(f_cond, 10.0, 1.0e-5) rtol = 1.0e-5
@@ -319,7 +319,7 @@ end
         #     the state is the 5-component TI layout, not the iso one.
         f_ti = ki -> begin
             rve = RVE()
-            add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso(10.0, 5.0)); fraction = :rest)
+            add_phase!(rve, :M, Sphere(), Dict(:C => iso(10.0, 5.0)); fraction = :rest)
             add_phase!(rve, :I, Spheroid(4.0), Dict(:C => iso(ki, 20.0)); fraction = 0.2)
             return idx(homogenize(rve, sch))
         end
@@ -331,15 +331,15 @@ end
     @testset "nested cell (multiscale lens)" begin
         function outer()
             micro = RVE()
-            add_phase!(micro, :SOLID, Ellipsoid(1.0), Dict(:C => iso(3.0, 1.2)); fraction = :rest)
+            add_phase!(micro, :SOLID, Sphere(), Dict(:C => iso(3.0, 1.2)); fraction = :rest)
             add_phase!(
-                micro, :pore, Ellipsoid(1.0), Dict(:C => iso(1.0e-9, 1.0e-9));
+                micro, :pore, Sphere(), Dict(:C => iso(1.0e-9, 1.0e-9));
                 fraction = 0.2
             )
             rve = RVE()
-            add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso(1.0, 0.4)); fraction = :rest)
+            add_phase!(rve, :M, Sphere(), Dict(:C => iso(1.0, 0.4)); fraction = :rest)
             add_phase!(
-                rve, :agg, Ellipsoid(1.0),
+                rve, :agg, Sphere(),
                 Dict(:C => Homogenized(micro, MoriTanaka()));
                 fraction = 0.3, symmetrize = :iso
             )
@@ -371,9 +371,9 @@ end
 
 @testset "Differential — Symbol shortcuts" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
     add_phase!(
-        rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0));
+        rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0));
         fraction = 0.3
     )
     @test homogenize(rve, :differential) ≈ homogenize(rve, DifferentialScheme())
@@ -403,21 +403,21 @@ end
 
     @testset "ellipsoid (elasticity)" begin
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
-        add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C_i); fraction = 0.3)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
+        add_phase!(rve, :I, Sphere(), Dict(:C => C_i); fraction = 0.3)
         @test agree(rve, :C) < 1.0e-9
     end
 
     @testset "ellipsoid (conductivity)" begin
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
-        add_phase!(rve, :I, Ellipsoid(1.0), Dict(:K => TensISO{3}(10.0)); fraction = 0.3)
+        add_phase!(rve, :M, Sphere(), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
+        add_phase!(rve, :I, Sphere(), Dict(:K => TensISO{3}(10.0)); fraction = 0.3)
         @test agree(rve, :K) < 1.0e-9
     end
 
     @testset "oblate spheroid (TI running medium)" begin
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
         add_phase!(rve, :I, Spheroid(0.2), Dict(:C => C_i); fraction = 0.2)
         @test agree(rve, :C) < 1.0e-9
     end
@@ -427,13 +427,13 @@ end
     @testset "layered sphere (elasticity + conductivity)" begin
         s = LayeredSphere((0.8, 1.0), (TensISO{3}(3 * 80.0, 2 * 35.0), TensISO{3}(3 * 5.0, 2 * 2.0)))
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
         add_phase!(rve, :I, s, Dict(:C => C_i); fraction = 0.3)
         @test agree(rve, :C) < 1.0e-9
 
         sk = LayeredSphere((0.8, 1.0), (TensISO{3}(0.1), TensISO{3}(20.0)))
         rk = RVE()
-        add_phase!(rk, :M, Ellipsoid(1.0), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
+        add_phase!(rk, :M, Sphere(), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
         add_phase!(rk, :I, sk, Dict(:K => TensISO{3}(10.0)); fraction = 0.3)
         @test agree(rk, :K) < 1.0e-9
     end
@@ -441,7 +441,7 @@ end
     # Randomly oriented cracks: the running medium stays isotropic.
     @testset "penny cracks (iso orientation average)" begin
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
         add_phase!(rve, :CR, PennyCrack(1.0), Dict(:C => C_m); density = 0.15, symmetrize = :iso)
         @test agree(rve, :C) < 1.0e-8
     end
@@ -467,7 +467,7 @@ end
     # for an anisotropic reference (see `Core/dispatch.jl`).
     @testset "aligned triaxial ellipsoid" begin
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
         add_phase!(rve, :I, Ellipsoid(1.0, 0.6, 0.3), Dict(:C => C_i); fraction = 0.2)
         C = homogenize(rve, DifferentialScheme(), :C)
         @test all(isfinite, components(C))
@@ -482,7 +482,7 @@ end
 
     for geom in (Spheroid(0.2), Spheroid(3.0))
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+        add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
         add_phase!(rve, :I, geom, Dict(:C => C_i); fraction = 0.2)
         C = homogenize(rve, DifferentialScheme(), :C)
         @test all(isfinite, components(C))
@@ -497,8 +497,8 @@ end
 
 @testset "Differential — invalid formulation" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = 0.2)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = 0.2)
     @test_throws ArgumentError homogenize(rve, DifferentialScheme(; formulation = :bogus), :C)
 end
 
@@ -524,9 +524,9 @@ end
     C_m = TensISO{3}(30.0, 10.0)
     C_i = TensISO{3}(60.0, 20.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
-    add_phase!(rve, :I1, Ellipsoid(1.0), Dict(:C => C_i); fraction = 0.15)
-    add_phase!(rve, :I2, Ellipsoid(1.0), Dict(:C => C_i); fraction = 0.15)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :I1, Sphere(), Dict(:C => C_i); fraction = 0.15)
+    add_phase!(rve, :I2, Sphere(), Dict(:C => C_i); fraction = 0.15)
 
     @test Sequential(:I1, :I2).order == Sequential([:I1, :I2]).order
     @test homogenize(rve, DifferentialScheme(; trajectory = Sequential(:I1, :I2))) ≈
@@ -548,8 +548,8 @@ end
 @testset "Differential — differential_path" begin
     C_m = TensISO{3}(30.0, 10.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = 0.3)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = 0.3)
     sch = DifferentialScheme(; nsteps = 20)
     τ, Cs = differential_path(rve, sch, :C)
 
@@ -585,8 +585,8 @@ end
     tol = (abstol = 1.0e-12, reltol = 1.0e-10)
 
     mixed = RVE()
-    add_phase!(mixed, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
-    add_phase!(mixed, :I, Ellipsoid(1.0), Dict(:C => C_i); fraction = 0.3)
+    add_phase!(mixed, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
+    add_phase!(mixed, :I, Sphere(), Dict(:C => C_i); fraction = 0.3)
     add_phase!(mixed, :CR, PennyCrack(1.0), Dict(:C => C_m); density = 0.15, symmetrize = :iso)
 
     C_seq = homogenize(
@@ -594,11 +594,11 @@ end
     )
 
     solid = RVE()
-    add_phase!(solid, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
-    add_phase!(solid, :I, Ellipsoid(1.0), Dict(:C => C_i); fraction = 0.3)
+    add_phase!(solid, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
+    add_phase!(solid, :I, Sphere(), Dict(:C => C_i); fraction = 0.3)
     C_solid = homogenize(solid, DifferentialScheme(; tol...), :C)
     cracked = RVE()
-    add_phase!(cracked, :M, Ellipsoid(1.0), Dict(:C => C_solid); fraction = :rest)
+    add_phase!(cracked, :M, Sphere(), Dict(:C => C_solid); fraction = :rest)
     add_phase!(cracked, :CR, PennyCrack(1.0), Dict(:C => C_solid); density = 0.15, symmetrize = :iso)
     C_two_stage = homogenize(cracked, DifferentialScheme(; tol...), :C)
 
@@ -608,7 +608,7 @@ end
     # A crack-only RVE has no solid increment, so the correction vanishes
     # identically and the crack ODE is the plain dC/dε.
     crack_only = RVE()
-    add_phase!(crack_only, :M, Ellipsoid(1.0), Dict(:C => C_m); fraction = :rest)
+    add_phase!(crack_only, :M, Sphere(), Dict(:C => C_m); fraction = :rest)
     add_phase!(crack_only, :CR, PennyCrack(1.0), Dict(:C => C_m); density = 0.15, symmetrize = :iso)
     @test all(isfinite, components(homogenize(crack_only, DifferentialScheme(; tol...), :C)))
 
@@ -625,8 +625,8 @@ end
 @testset "compliance form — exact voids" begin
     C₀, K₀ = TensISO{3}(30.0, 10.0), TensISO{3}(2.0)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀, :K => K₀); fraction = :rest)
-    add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => zero(C₀), :K => zero(K₀)); fraction = 0.2)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C₀, :K => K₀); fraction = :rest)
+    add_phase!(rve, :P, Sphere(), Dict(:C => zero(C₀), :K => zero(K₀)); fraction = 0.2)
     for p in (:C, :K)
         stiff = homogenize(rve, DifferentialScheme(:M), p)
         compl = homogenize(rve, DifferentialScheme(:M; formulation = :compliance), p)
@@ -659,7 +659,7 @@ end
     # the Rosenbrock family is loaded here, as a user would.
     ODE = OrdinaryDiffEqRosenbrock
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness(30.0, 10.0)); fraction = :rest)
     add_phase!(rve, :I, Spheroid(0.2), Dict(:C => iso_stiffness(60.0, 40.0)); fraction = 0.3, symmetrize = IsoSymmetrize())
     ref = homogenize(rve, DifferentialScheme(; abstol = 1.0e-12, reltol = 1.0e-12))
     for alg in (ODE.Rosenbrock23(), ODE.Rodas5P())
@@ -674,8 +674,8 @@ end
 
 @testset "a path that returns NaN is refused as such" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = 0.3)
+    add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(30.0, 10.0)); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => TensISO{3}(60.0, 20.0)); fraction = 0.3)
     for path in (τ -> τ == 0 ? NaN : τ, τ -> τ == 1 ? NaN : τ)
         scheme = DifferentialScheme(; trajectory = Path(:I => path), nsteps = 50)
         @test_throws "returned NaN" homogenize(rve, scheme)

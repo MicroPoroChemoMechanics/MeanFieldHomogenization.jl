@@ -89,7 +89,7 @@ B_fe = cod_tensor(crack, C₀)                 # finite elements
 B_an = cod_tensor(EllipticCrack(1.0, 0.25), C₀)   # closed form
 
 rve = RVE()
-add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
 add_phase!(rve, :cracks, crack, Dict(:C => C₀); density = 0.05,
            symmetrize = IsoSymmetrize())
 homogenize(rve, MoriTanaka(), :C)

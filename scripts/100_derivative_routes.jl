@@ -29,8 +29,8 @@ using Printf
 C_I = iso_stiffness(40.0, 30.0)                          # k, μ
 function cell(C)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => iso_stiffness(10.0, 6.0)); fraction = :rest)
-    add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => C); fraction = 0.3)
+    add_phase!(rve, :M, Sphere(), Dict(:C => iso_stiffness(10.0, 6.0)); fraction = :rest)
+    add_phase!(rve, :I, Sphere(), Dict(:C => C); fraction = 0.3)
     return rve
 end
 f(C) = canonical_components(C)[3, 3, 3, 3]

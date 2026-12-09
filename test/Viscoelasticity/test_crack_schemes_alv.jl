@@ -28,7 +28,7 @@ function _setup_crack_elastic(; k_M = 5.0, μ_M = 2.0, ε = 0.1, n_times = 4)
 end
 
 _build_alv(ctx) = let
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
+    rve = RVE(; distribution_shape = Sphere())
     add_phase!(rve, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => ctx.law_M); fraction = :rest)
     add_phase!(
         rve, :CRACK, ctx.crack, Dict(:C => ctx.law_M);
@@ -38,7 +38,7 @@ _build_alv(ctx) = let
 end
 
 _build_el(ctx) = let
-    rve = RVE(; distribution_shape = Ellipsoid(1.0))
+    rve = RVE(; distribution_shape = Sphere())
     add_phase!(rve, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => ctx.C_M_t); fraction = :rest)
     add_phase!(
         rve, :CRACK, ctx.crack, Dict(:C => ctx.C_M_t);
@@ -191,8 +191,8 @@ end
     times = [0.0, 0.5, 1.0]
     function rve_with(law)
         rve = RVE()
-        add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => law(C_M)); fraction = :rest)
-        add_phase!(rve, :I, Ellipsoid(1.0), Dict(:C => law(C_I)); fraction = 0.1)
+        add_phase!(rve, :M, Sphere(), Dict(:C => law(C_M)); fraction = :rest)
+        add_phase!(rve, :I, Sphere(), Dict(:C => law(C_I)); fraction = 0.1)
         add_phase!(rve, :CRACK, PennyCrack(1.0), Dict(:C => law(C_M)); density = 0.05, symmetrize = :iso)
         return rve
     end
@@ -209,8 +209,8 @@ end
 
 @testset "has_visco_property — a phase without the property is passed over" begin
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => heaviside_law(TensISO{3}(30.0, 8.0))); fraction = :rest)
-    add_phase!(rve, :P, Ellipsoid(1.0), Dict(:K => TensISO{3}(1.0)); fraction = 0.1)
+    add_phase!(rve, :M, Sphere(), Dict(:C => heaviside_law(TensISO{3}(30.0, 8.0))); fraction = :rest)
+    add_phase!(rve, :P, Sphere(), Dict(:K => TensISO{3}(1.0)); fraction = 0.1)
     @test has_visco_property(rve, :C)
     @test !has_visco_property(rve, :K)
 end
@@ -235,7 +235,7 @@ end
     inclusion = heaviside_law(TensISO{3}(3 * 30.0, 2 * 20.0))
     function cell(shape)
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => matrix); fraction = :rest)
+        add_phase!(r, :M, Sphere(), Dict(:C => matrix); fraction = :rest)
         add_phase!(r, :I, shape, Dict(:C => inclusion); fraction = 0.2)
         add_phase!(
             r, :CRACK, PennyCrack(1.0),
@@ -245,7 +245,7 @@ end
         return r
     end
     for scheme in (SelfConsistent(reltol = 1.0e-13), AsymmetricSelfConsistent(reltol = 1.0e-13))
-        in_classes = homogenize_alv(cell(Ellipsoid(1.0)), scheme, :C; times)
+        in_classes = homogenize_alv(cell(Sphere()), scheme, :C; times)
         dense = homogenize_alv(cell(LayeredSphere((1.0,), (inclusion,))), scheme, :C; times)
         @test in_classes.class isa TensISO
         @test Matrix(in_classes) ≈ Matrix(dense) rtol = 1.0e-11
@@ -268,10 +268,10 @@ end
     angles = (0.4, 0.9, 0.2)
     ε, ω = 0.1, 1.0e-6
     cracked = RVE()
-    add_phase!(cracked, :M, Ellipsoid(1.0), Dict(:C => matrix); fraction = :rest)
+    add_phase!(cracked, :M, Sphere(), Dict(:C => matrix); fraction = :rest)
     add_phase!(cracked, :F, EllipticCrack(1.0, 0.4; euler_angles = angles), Dict(:C => matrix); density = ε)
     porous = RVE()
-    add_phase!(porous, :M, Ellipsoid(1.0), Dict(:C => matrix); fraction = :rest)
+    add_phase!(porous, :M, Sphere(), Dict(:C => matrix); fraction = :rest)
     add_phase!(porous, :V, Ellipsoid(1.0, 0.4, 0.4ω; euler_angles = angles), Dict(:C => void); fraction = 4π / 3 * ω * ε)
     C_crack = homogenize_alv(cracked, Dilute(:M), :C; times)
     @test C_crack.class isa TensOrtho
@@ -309,10 +309,10 @@ end
     @test all(3π / 8 .* getfield(B_ellipse, k) ≈ getfield(B, k) for k in (:B_ℓ, :B_m, :B_n))
     ε, ω = 0.1, 1.0e-6
     cracked = RVE()
-    add_phase!(cracked, :M, Ellipsoid(1.0), Dict(:C => matrix); fraction = :rest)
+    add_phase!(cracked, :M, Sphere(), Dict(:C => matrix); fraction = :rest)
     add_phase!(cracked, :F, ribbon, Dict(:C => matrix); density = ε)
     porous = RVE()
-    add_phase!(porous, :M, Ellipsoid(1.0), Dict(:C => matrix); fraction = :rest)
+    add_phase!(porous, :M, Sphere(), Dict(:C => matrix); fraction = :rest)
     add_phase!(porous, :V, Ellipsoid(Inf, 1.0, ω; euler_angles = angles), Dict(:C => ViscoLaw((t, tp) -> TensISO{3}(0.0, 0.0))); fraction = π * ω * ε)
     C_crack = homogenize_alv(cracked, Dilute(:M), :C; times)
     @test C_crack.class isa TensOrtho
@@ -335,8 +335,8 @@ end
             (DifferentialScheme(), (; symmetrize = :iso), 1.0e-8),
         )
         el, al = RVE(), RVE()
-        add_phase!(el, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
-        add_phase!(al, :M, Ellipsoid(1.0), Dict(:C => heaviside_law(C₀)); fraction = :rest)
+        add_phase!(el, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
+        add_phase!(al, :M, Sphere(), Dict(:C => heaviside_law(C₀)); fraction = :rest)
         add_phase!(el, :F, ribbon, Dict(:C => C₀); density = 0.15, kw...)
         add_phase!(al, :F, ribbon, Dict(:C => heaviside_law(C₀)); density = 0.15, kw...)
         E = _to_mandel(homogenize(el, scheme, :C))
@@ -355,7 +355,7 @@ end
     g(tp) = 1 - 0.5 * exp(-tp)
     matrix = ViscoLaw((t, tp) -> g(tp) * TensISO{3}(3 * (0.2 + 2.0 * exp(-(t - tp) / 0.8)), 2 * (0.1 + exp(-(t - tp) / 1.5))))
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => matrix); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => matrix); fraction = :rest)
     add_phase!(rve, :F, EllipticCrack(1.0, 0.4), Dict(:C => matrix); density = 0.1, symmetrize = :iso)
     α, β = V.iso_params_from_blocks(homogenize_alv(rve, SelfConsistent(reltol = 1.0e-13), :C; times))
     lower(rows) = [i >= j ? rows[i][j] : 0.0 for i in 1:3, j in 1:3]
@@ -370,10 +370,10 @@ end
     C = TensISO{3}(3 * 5.0, 2 * 2.0)
     function estimates(η, θ)
         r = RVE()
-        add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => heaviside_law(C)); fraction = :rest)
+        add_phase!(r, :M, Sphere(), Dict(:C => heaviside_law(C)); fraction = :rest)
         add_phase!(r, :F, EllipticCrack(1.0, η; euler_angles = (θ, 0.9, 0.2)), Dict(:C => heaviside_law(C)); density = 0.1)
         e = RVE()
-        add_phase!(e, :M, Ellipsoid(1.0), Dict(:C => C); fraction = :rest)
+        add_phase!(e, :M, Sphere(), Dict(:C => C); fraction = :rest)
         add_phase!(e, :F, EllipticCrack(1.0, η; euler_angles = (θ, 0.9, 0.2)), Dict(:C => C); density = 0.1)
         return Matrix(homogenize_alv(r, Dilute(:M), :C; times = [0.0, 1.0]))[7:12, 7:12], _to_mandel(homogenize(e, Dilute(:M), :C))
     end
@@ -392,7 +392,7 @@ end
     times = [0.0, 0.5, 1.0]
     matrix = maxwell_iso(10.0, 6.0, 0.8, 2.5)
     r = RVE()
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => matrix); fraction = :rest)
+    add_phase!(r, :M, Sphere(), Dict(:C => matrix); fraction = :rest)
     add_phase!(r, :F, PennyCrack(1.0), Dict(:C => matrix); density = 0.1)
     @test_throws ArgumentError homogenize_alv(r, SelfConsistent(), :C; times)
 end

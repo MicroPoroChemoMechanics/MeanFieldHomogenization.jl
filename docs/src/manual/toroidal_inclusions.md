@@ -69,7 +69,7 @@ pores make the material transversely isotropic:
 ```@example mantorus
 function porous(pore; kw...)
     rve = RVE()
-    add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:K => K₀); fraction = :rest)
+    add_phase!(rve, :matrix, Sphere(), Dict(:K => K₀); fraction = :rest)
     add_phase!(rve, :pores, pore, Dict(:K => K₀); fraction = 0.1, kw...)
     return rve
 end

@@ -343,7 +343,7 @@ end
     _shear_concentration_single_layer(sphere, C₀) -> β::T
 
 For a single-layer (``N = 1``) composite sphere, delegate the deviatoric
-concentration to the existing `Ellipsoid(r)` Eshelby machinery.
+concentration to the existing `Sphere(r)` Eshelby machinery.
 """
 function _shear_concentration_single_layer(
         sphere::LayeredSphere{T, 1}, C₀::TensND.TensISO{4, 3}

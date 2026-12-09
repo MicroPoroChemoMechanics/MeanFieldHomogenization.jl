@@ -179,8 +179,8 @@ leave the factor of the pores unchanged. The package builds the same cell:
 ````@example ellipsoidal_cavities
 function mixture(p, ρ; parallel = false, ν = ν₀)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C₀(1.0, ν)); fraction = :rest)
-    add_phase!(rve, :pores, Ellipsoid(1.0), Dict(:C => 0 * C₀(1.0, ν)); fraction = p)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C₀(1.0, ν)); fraction = :rest)
+    add_phase!(rve, :pores, Sphere(), Dict(:C => 0 * C₀(1.0, ν)); fraction = p)
     if parallel
         add_phase!(rve, :cracks, PennyCrack(1.0), Dict(:C => C₀(1.0, ν)); density = ρ)
     else

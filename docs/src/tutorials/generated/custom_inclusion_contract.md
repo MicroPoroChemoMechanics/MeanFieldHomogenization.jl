@@ -124,8 +124,8 @@ println("="^78)
 
 ````@example custom_inclusion_contract
 function rve_with(geom, prop_m, prop_i, key)
-    r = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(key => prop_m); fraction = :rest)
+    r = RVE(; distribution_shape = Sphere())
+    add_phase!(r, :M, Sphere(), Dict(key => prop_m); fraction = :rest)
     add_phase!(r, :I, geom, Dict(key => prop_i); fraction = 0.25)
     return r
 end
@@ -197,8 +197,8 @@ flat = CustomInclusion(
 )
 
 function cracked(geom, ε)
-    r = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    r = RVE(; distribution_shape = Sphere())
+    add_phase!(r, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
     add_phase!(r, :cr, geom, Dict(:C => C₀); density = ε)
     return r
 end
@@ -220,8 +220,8 @@ medium (isotropic by default).
 
 ````@example custom_inclusion_contract
 function oriented(geom_at, nbins, f)
-    r = RVE(; distribution_shape = Ellipsoid(1.0))
-    add_phase!(r, :M, Ellipsoid(1.0), Dict(:C => C₀); fraction = :rest)
+    r = RVE(; distribution_shape = Sphere())
+    add_phase!(r, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
     for (i, bin) in enumerate(polar_orientation_bins(nbins))
         add_phase!(
             r, Symbol(:I, i), geom_at(bin.θ), Dict(:C => C₁);

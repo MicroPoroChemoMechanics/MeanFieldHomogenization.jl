@@ -10,9 +10,9 @@ import Symbolics
 const K0_CP, MU0_CP = 30.0, 18.0
 const C0_CP = TensISO{3}(3 * K0_CP, 2 * MU0_CP)
 
-function _sealed_rve(φ, k_f; C_0 = C0_CP, shape = Ellipsoid(1.0))
+function _sealed_rve(φ, k_f; C_0 = C0_CP, shape = Sphere())
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C_0); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C_0); fraction = :rest)
     add_phase!(rve, :F, shape, Dict(:C => TensISO{3}(3 * k_f, zero(k_f))); fraction = φ)
     return rve
 end

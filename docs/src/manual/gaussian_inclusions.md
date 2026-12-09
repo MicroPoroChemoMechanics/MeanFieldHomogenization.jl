@@ -94,13 +94,13 @@ fe_assembly_count(torus)
 
 ```@example mangaussincl
 rve = RVE()
-add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:K => K₀); fraction = :rest)
+add_phase!(rve, :matrix, Sphere(), Dict(:K => K₀); fraction = :rest)
 add_phase!(rve, :tori, torus, Dict(:K => K₁); fraction = 0.1, symmetrize = IsoSymmetrize())
 k_tori = first(coefficients(homogenize(rve, MoriTanaka(), :K)))
 
 rve = RVE()
-add_phase!(rve, :matrix, Ellipsoid(1.0), Dict(:K => K₀); fraction = :rest)
-add_phase!(rve, :spheres, Ellipsoid(1.0), Dict(:K => K₁); fraction = 0.1)
+add_phase!(rve, :matrix, Sphere(), Dict(:K => K₀); fraction = :rest)
+add_phase!(rve, :spheres, Sphere(), Dict(:K => K₁); fraction = 0.1)
 k_spheres = first(coefficients(homogenize(rve, MoriTanaka(), :K)))
 k_tori, k_spheres
 ```

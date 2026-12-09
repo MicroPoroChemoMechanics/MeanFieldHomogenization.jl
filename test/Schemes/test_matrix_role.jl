@@ -17,15 +17,15 @@ const C_B = iso_stiffness(60.0, 25.0)
 
 _two_phase_strict() = begin
     rve = RVE(; closure = :strict)
-    add_phase!(rve, :A, Ellipsoid(1.0), Dict(:C => C_A); fraction = 0.4)
-    add_phase!(rve, :B, Ellipsoid(1.0), Dict(:C => C_B); fraction = 0.6)
+    add_phase!(rve, :A, Sphere(), Dict(:C => C_A); fraction = 0.4)
+    add_phase!(rve, :B, Sphere(), Dict(:C => C_B); fraction = 0.6)
     rve
 end
 
 _two_phase_rest() = begin
     rve = RVE()
-    add_phase!(rve, :A, Ellipsoid(1.0), Dict(:C => C_A); fraction = :rest)
-    add_phase!(rve, :B, Ellipsoid(1.0), Dict(:C => C_B); fraction = 0.6)
+    add_phase!(rve, :A, Sphere(), Dict(:C => C_A); fraction = :rest)
+    add_phase!(rve, :B, Sphere(), Dict(:C => C_B); fraction = 0.6)
     rve
 end
 
@@ -100,8 +100,8 @@ end
 @testset "fraction closures" begin
     # Strict: the declared fractions must already sum to one.
     bad = RVE(; closure = :strict)
-    add_phase!(bad, :A, Ellipsoid(1.0), Dict(:C => C_A); fraction = 0.4)
-    add_phase!(bad, :B, Ellipsoid(1.0), Dict(:C => C_B); fraction = 0.5)
+    add_phase!(bad, :A, Sphere(), Dict(:C => C_A); fraction = 0.4)
+    add_phase!(bad, :B, Sphere(), Dict(:C => C_B); fraction = 0.5)
     @test_throws ArgumentError validate_rve(bad)
     @test validate_rve(_two_phase_strict()) isa RVE
 
@@ -112,25 +112,25 @@ end
 
     # ... and a negative complement warns by default, errors on demand.
     over = RVE()
-    add_phase!(over, :A, Ellipsoid(1.0), Dict(:C => C_A); fraction = :rest)
-    add_phase!(over, :B, Ellipsoid(1.0), Dict(:C => C_B); fraction = 1.4)
+    add_phase!(over, :A, Sphere(), Dict(:C => C_A); fraction = :rest)
+    add_phase!(over, :B, Sphere(), Dict(:C => C_B); fraction = 1.4)
     @test_logs (:warn,) validate_rve(over)
     strict_over = RVE(; closure = ComplementFraction(on_negative = :error))
-    add_phase!(strict_over, :A, Ellipsoid(1.0), Dict(:C => C_A); fraction = :rest)
-    add_phase!(strict_over, :B, Ellipsoid(1.0), Dict(:C => C_B); fraction = 1.4)
+    add_phase!(strict_over, :A, Sphere(), Dict(:C => C_A); fraction = :rest)
+    add_phase!(strict_over, :B, Sphere(), Dict(:C => C_B); fraction = 1.4)
     @test_throws ArgumentError validate_rve(strict_over)
     # Fractions that sum to one up to rounding, one ulp above it here, leave a
     # complement of -2e-16, which is not an excess: no warning.
     exact = RVE()
-    add_phase!(exact, :A, Ellipsoid(1.0), Dict(:C => C_A); fraction = :rest)
-    add_phase!(exact, :B, Ellipsoid(1.0), Dict(:C => C_B); fraction = nextfloat(1.0))
+    add_phase!(exact, :A, Sphere(), Dict(:C => C_A); fraction = :rest)
+    add_phase!(exact, :B, Sphere(), Dict(:C => C_B); fraction = nextfloat(1.0))
     @test remainder_volume_fraction(exact) < 0
     @test_logs validate_rve(exact)
 
     # Rescale: only the ratios matter.
     rel = RVE(; closure = :rescale)
-    add_phase!(rel, :A, Ellipsoid(1.0), Dict(:C => C_A); fraction = 2.0)
-    add_phase!(rel, :B, Ellipsoid(1.0), Dict(:C => C_B); fraction = 3.0)
+    add_phase!(rel, :A, Sphere(), Dict(:C => C_A); fraction = 2.0)
+    add_phase!(rel, :B, Sphere(), Dict(:C => C_B); fraction = 3.0)
     @test volume_fraction(rel, :A) ≈ 0.4
     @test volume_fraction(rel, :B) ≈ 0.6
     @test k_mu(homogenize(rel, MoriTanaka(:A), :C))[1] ≈
@@ -139,17 +139,17 @@ end
     # At most one complement phase, and none at all under Rescale.
     two = _two_phase_rest()
     @test_throws ArgumentError add_phase!(
-        two, :C3, Ellipsoid(1.0), Dict(:C => C_A); fraction = :rest
+        two, :C3, Sphere(), Dict(:C => C_A); fraction = :rest
     )
     @test_throws ArgumentError add_phase!(
-        rel, :C3, Ellipsoid(1.0), Dict(:C => C_A); fraction = :rest
+        rel, :C3, Sphere(), Dict(:C => C_A); fraction = :rest
     )
 end
 
 @testset "crack densities take no part in any closure" begin
     rve = RVE(; closure = :rescale)
-    add_phase!(rve, :A, Ellipsoid(1.0), Dict(:C => C_A); fraction = 2.0)
-    add_phase!(rve, :B, Ellipsoid(1.0), Dict(:C => C_B); fraction = 3.0)
+    add_phase!(rve, :A, Sphere(), Dict(:C => C_A); fraction = 2.0)
+    add_phase!(rve, :B, Sphere(), Dict(:C => C_B); fraction = 3.0)
     add_phase!(rve, :CR, PennyCrack(1.0), Dict(:C => C_A); density = 0.05)
     # The two volumes are renormalized between themselves; the density is not
     # touched, because a flat crack carries no volume to renormalize.
@@ -165,8 +165,8 @@ end
     dC = ForwardDiff.derivative(
         f -> begin
             rve = RVE()
-            add_phase!(rve, :A, Ellipsoid(1.0), Dict(:C => C_A); fraction = :rest)
-            add_phase!(rve, :B, Ellipsoid(1.0), Dict(:C => C_B); fraction = f)
+            add_phase!(rve, :A, Sphere(), Dict(:C => C_A); fraction = :rest)
+            add_phase!(rve, :B, Sphere(), Dict(:C => C_B); fraction = f)
             k_mu(homogenize(rve, MoriTanaka(:A), :C))[1]
         end, 0.3
     )
@@ -177,8 +177,8 @@ end
     # This fails loudly if the quotient rule is not propagated.
     g(s) = begin
         rve = RVE(; closure = :rescale)
-        add_phase!(rve, :A, Ellipsoid(1.0), Dict(:C => C_A); fraction = 2.0 * s)
-        add_phase!(rve, :B, Ellipsoid(1.0), Dict(:C => C_B); fraction = 3.0 * s)
+        add_phase!(rve, :A, Sphere(), Dict(:C => C_A); fraction = 2.0 * s)
+        add_phase!(rve, :B, Sphere(), Dict(:C => C_B); fraction = 3.0 * s)
         k_mu(homogenize(rve, MoriTanaka(:A), :C))[1]
     end
     @test abs(ForwardDiff.derivative(g, 1.0)) < 1.0e-10
@@ -204,8 +204,8 @@ end
     # A phase named `:voigt` wins over the keyword — a phase name is the
     # caller's data, a keyword is ours.
     shadow = RVE(; closure = :strict)
-    add_phase!(shadow, :voigt, Ellipsoid(1.0), Dict(:C => C_A); fraction = 0.4)
-    add_phase!(shadow, :B, Ellipsoid(1.0), Dict(:C => C_B); fraction = 0.6)
+    add_phase!(shadow, :voigt, Sphere(), Dict(:C => C_A); fraction = 0.4)
+    add_phase!(shadow, :B, Sphere(), Dict(:C => C_B); fraction = 0.6)
     @test MeanFieldHomogenization.Schemes._sc_initial(:voigt, shadow, :C) === C_A
 
     @test_throws ArgumentError homogenize(rve, SelfConsistent(; init = :nope), :C)
@@ -236,12 +236,12 @@ end
     # A fraction Symbol other than `:rest` is a typo, not a feature.
     rve = RVE()
     @test_throws ArgumentError add_phase!(
-        rve, :A, Ellipsoid(1.0), Dict(:C => C_A); fraction = :bogus
+        rve, :A, Sphere(), Dict(:C => C_A); fraction = :bogus
     )
 
     # Rescaling needs something to divide by.
     empty_rel = RVE(; closure = :rescale)
-    add_phase!(empty_rel, :A, Ellipsoid(1.0), Dict(:C => C_A); fraction = 0.0)
+    add_phase!(empty_rel, :A, Sphere(), Dict(:C => C_A); fraction = 0.0)
     @test_throws ArgumentError validate_rve(empty_rel)
 
     # Setting the complement's amount is refused: it has none to set.
@@ -287,8 +287,8 @@ end
 
 @testset "poromechanics names its solid phase" begin
     rve = RVE()
-    add_phase!(rve, :S, Ellipsoid(1.0), Dict(:C => C_B); fraction = :rest)
-    add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => iso_stiffness(1.0e-6, 1.0e-6)); fraction = 0.2)
+    add_phase!(rve, :S, Sphere(), Dict(:C => C_B); fraction = :rest)
+    add_phase!(rve, :P, Sphere(), Dict(:C => iso_stiffness(1.0e-6, 1.0e-6)); fraction = 0.2)
     C_hom = homogenize(rve, MoriTanaka(:S), :C)
     b_default = biot_tensor(rve, C_hom)
     b_named = biot_tensor(rve, C_hom; solid = :S)
@@ -297,7 +297,7 @@ end
 
 @testset "matrix role: the way out named by the message" begin
     rve = RVE()
-    add_phase!(rve, :a, Ellipsoid(1.0), Dict(:C => iso_stiffness(3.0, 1.0)); fraction = 1.0)
+    add_phase!(rve, :a, Sphere(), Dict(:C => iso_stiffness(3.0, 1.0)); fraction = 1.0)
     name = MeanFieldHomogenization.Schemes.matrix_name
     # A scheme built on a matrix takes its name; the self-consistent scheme has no such argument.
     @test_throws "Name it on the scheme, e.g. MoriTanaka(:a), or declare one phase" name(MoriTanaka(), rve)

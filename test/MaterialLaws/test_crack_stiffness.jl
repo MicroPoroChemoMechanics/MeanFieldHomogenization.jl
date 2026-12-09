@@ -18,7 +18,7 @@ const SC_KS = MeanFieldHomogenization.Schemes
 function _cracked_rve(μ = 20.0e3; extra = false, oriented = true)
     C = TensISO{3}(3 * 30.0e3, 2μ)
     rve = RVE()
-    add_phase!(rve, :M, Ellipsoid(1.0), Dict(:C => C); fraction = :rest)
+    add_phase!(rve, :M, Sphere(), Dict(:C => C); fraction = :rest)
     if oriented
         rng = MersenneTwister(7)
         add_phase!(rve, :A, PennyCrack(1.0; euler_angles = (π * rand(rng), 2π * rand(rng))), Dict(:C => C); density = 0.05)
@@ -26,7 +26,7 @@ function _cracked_rve(μ = 20.0e3; extra = false, oriented = true)
     else
         add_phase!(rve, :A, PennyCrack(1.0), Dict(:C => C); density = 0.05, symmetrize = :iso)
     end
-    extra && add_phase!(rve, :P, Ellipsoid(1.0), Dict(:C => TensISO{3}(3 * 60.0e3, 2 * 40.0e3)); fraction = 0.1)
+    extra && add_phase!(rve, :P, Sphere(), Dict(:C => TensISO{3}(3 * 60.0e3, 2 * 40.0e3)); fraction = 0.1)
     return rve
 end
 

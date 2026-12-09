@@ -272,6 +272,47 @@ function Ellipsoid(r::T; dim::Int = 3) where {T <: Number}
     return Ellipsoid{dim, S, Tf, typeof(basis)}(axes, basis)
 end
 
+"""
+    Sphere(r = 1.0)
+
+Sphere of radius `r`, in three dimensions: the same object as `Ellipsoid(r)`,
+under the name of its shape. Eshelby and Hill computations do not depend on the
+size of the inclusion, so the radius matters only where a length does (a
+particle of an assembly, an interface, a surface stress).
+
+# Examples
+```jldoctest
+julia> using MeanFieldHomogenization
+
+julia> Sphere() == Ellipsoid(1.0)
+true
+
+julia> Sphere(0.5) == Ellipsoid(0.5)
+true
+```
+
+See also [`Circle`](@ref), [`Spheroid`](@ref), [`Ellipsoid`](@ref).
+"""
+Sphere(r::Number = 1.0) = Ellipsoid(r)
+
+"""
+    Circle(r = 1.0)
+
+Circle of radius `r`, the section of an inclusion of a plane problem: the same
+object as `Ellipsoid(r; dim = 2)`.
+
+# Examples
+```jldoctest
+julia> using MeanFieldHomogenization
+
+julia> Circle() == Ellipsoid(1.0; dim = 2)
+true
+```
+
+See also [`Sphere`](@ref), [`Ellipsoid`](@ref).
+"""
+Circle(r::Number = 1.0) = Ellipsoid(r; dim = 2)
+
 # ── Spheroid (axisymmetric) convenience constructors ─────────────────────────
 
 """
