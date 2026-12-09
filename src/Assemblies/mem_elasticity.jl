@@ -323,11 +323,11 @@ function _mem_background_term!(M, rows, cols, Rq, Rp, Ẑp, i, n′, j, n, m, β
 end
 
 # Integral of the polarization σ − ℂ₀:ε over a particle, in Kelvin-Mandel
-# components and per column of loading, from the scaled coefficients b̂ of the
-# decaying solutions it sends about a center, scaled on the radius R: only the
-# dipoles have one, the center of dilatation b⁽¹⁾_00 = b̂ R² and the five
-# b⁽³⁾_2m = b̂ R² / N_2m (kushch2013, Eq. (5.75)).
-function _mem_dipole_polarization(b̂::AbstractMatrix, R::T, μ₀, ν₀) where {T}
+# components and per column of loading, added to Σ, from the scaled
+# coefficients b̂ of the decaying solutions it sends about a center, scaled on
+# the radius R: only the dipoles have one, the center of dilatation
+# b⁽¹⁾_00 = b̂ R² and the five b⁽³⁾_2m = b̂ R² / N_2m (kushch2013, Eq. (5.75)).
+function _mem_dipole_polarization!(Σ::AbstractMatrix, b̂::AbstractMatrix, R::T, μ₀, ν₀) where {T}
     N₂ = _mem_degree2_norms(T)
     R² = R^2
     h = sqrt(T(2))
@@ -339,12 +339,18 @@ function _mem_dipole_polarization(b̂::AbstractMatrix, R::T, μ₀, ν₀) where
     q₁ = -16 * π₀ * μ₀ * (1 - ν₀) .* b₂(1)                  # τ₁₃ − i τ₂₃
     q₂ = -64 * π₀ * μ₀ * (1 - ν₀) .* b₂(2)                  # τ₁₁ − τ₂₂ − 2i τ₁₂
     τ₃₃ = (tr_τ .+ dev) ./ 3
-    return transpose(
-        hcat(
-            (tr_τ .- τ₃₃ .+ real.(q₂)) ./ 2, (tr_τ .- τ₃₃ .- real.(q₂)) ./ 2, τ₃₃,
-            -h .* imag.(q₁), h .* real.(q₁), -h .* imag.(q₂) ./ 2,
-        )
-    )
+    Σ[1, :] .+= (tr_τ .- τ₃₃ .+ real.(q₂)) ./ 2
+    Σ[2, :] .+= (tr_τ .- τ₃₃ .- real.(q₂)) ./ 2
+    Σ[3, :] .+= τ₃₃
+    Σ[4, :] .+= -h .* imag.(q₁)
+    Σ[5, :] .+= h .* real.(q₁)
+    Σ[6, :] .+= -h .* imag.(q₂) ./ 2
+    return Σ
+end
+# The same integral for one particle, in a matrix of its own.
+function _mem_dipole_polarization(b̂::AbstractMatrix, R, μ₀, ν₀)
+    S = promote_type(real(eltype(b̂)), typeof(R), typeof(μ₀), typeof(ν₀))
+    return _mem_dipole_polarization!(zeros(S, 6, size(b̂, 2)), b̂, R, μ₀, ν₀)
 end
 
 """
@@ -367,7 +373,7 @@ function _mem_contribution(
     for q in eachindex(sol.names)
         # the sent coefficients of the particle, scaled on its sphere
         b̂ = sol.responses[q] * view(sol.received, ((q - 1) * n + 1):(q * n), :)
-        Σ .+= _mem_dipole_polarization(b̂, sol.radii[q], μ₀, ν₀)
+        _mem_dipole_polarization!(Σ, b̂, sol.radii[q], μ₀, ν₀)
     end
     Σ ./= assembly_volume(asm)
     # back to the frame of the assembly; major-symmetric by reciprocity, the
