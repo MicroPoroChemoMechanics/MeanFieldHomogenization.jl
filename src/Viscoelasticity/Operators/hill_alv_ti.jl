@@ -52,6 +52,13 @@ _shares_axis(c::TensTI{4}, ell::Elasticity.Ellipsoid{3}) = Elasticity._ti_coaxia
 _shares_axis(c::TensTI{2}, ell::Elasticity.Ellipsoid{3}) = Elasticity._ti_coaxial(_ti_class(Val(4), TensND.axis(c)), ell)
 _shares_axis(c::TensTI, cyl::Elasticity.Cylinder) = TensND.isparallel(TensND.axis(c), TensND.tens_basis(cyl.basis, 1))
 
+# The axis of a shape of revolution other than a sphere, as a vector (the one
+# `_shares_axis` reads); none for any other shape.
+_shape_axis(ell::Elasticity.Ellipsoid{3, Elasticity.Oblate}) = TensND.tens_basis(ell.basis, 3)
+_shape_axis(ell::Elasticity.Ellipsoid{3, Elasticity.Prolate}) = TensND.tens_basis(ell.basis, 1)
+_shape_axis(cyl::Elasticity.Cylinder{Elasticity.CircularCylindrical}) = TensND.tens_basis(cyl.basis, 1)
+_shape_axis(geom) = nothing
+
 """
     _polar_directions(ell, n) -> Vector{Tuple{SVector{2, T}, Float64}}
 

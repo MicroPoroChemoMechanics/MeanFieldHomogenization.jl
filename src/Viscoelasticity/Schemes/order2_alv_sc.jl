@@ -6,12 +6,13 @@
 #
 #  over every phase, the matrix included, with Ã_α the dilute concentration of
 #  phase α in the running medium and B̃_α = K̃_α ∘ Ã_α its flux. A layered
-#  sphere gives Ã_α and B̃_α = Ñ_α + K̃ ∘ Ã_α through its recurrence.
+#  sphere gives Ã_α and B̃_α = Ñ_α + K̃ ∘ Ã_α through its recurrence. The
+#  estimate is kept in the class of `_estimate_class` (schemes_alv_sc.jl).
 # =============================================================================
 
-# Whether a phase keeps the running estimate isotropic, as the order-2 Hill
-# kernel against it requires: a sphere of isotropic conductivity, a layered
-# sphere, or an isotropic orientation average.
+# Whether a phase keeps the running estimate isotropic, where the order-2 Hill
+# kernel against it is the closed form: a sphere of isotropic conductivity, a
+# layered sphere, or an isotropic orientation average.
 _alv2_keeps_iso(geom, sym::AbstractSymmetrize, K_r) =
     sym isa IsoSymmetrize || geom isa LayeredSphere ||
     (_alv_geom_is_spherical(geom) && _is_iso_order2_block(K_r))
@@ -27,13 +28,14 @@ function _sc2_phase_AB(s::_LayeredALV, K_r, K, sym, times)
 end
 
 # The order-2 fixed point in the classes of the operators: each concentration
-# against the isotropic estimate, its Hill kernel in the class of the shape.
-function _sc2_in_classes(K_M, data, cracks, times; abstol, reltol, maxiters, damping, verbose, select_best)
+# against the estimate stored in `class`, its Hill kernel in the class of the shape
+# against an isotropic estimate.
+function _sc2_in_classes(K_M, data, cracks, class, times; abstol, reltol, maxiters, damping, verbose, select_best)
     phases = _sc2_class_phases(data, times)
     Tp = _sc2_eltype(K_M, data, cracks, times)
-    step(K) = _sc2_step_in_classes(K, phases, cracks)
+    step(K) = _sc2_step_in_classes(K, class, phases, cracks)
     return _fixed_point_in_classes(
-        step, first(phases).K_r, Tp, "SC-ALV order 2";
+        step, first(phases).K_r, class, Tp, "SC-ALV order 2";
         abstol, reltol, maxiters, damping, verbose, select_best
     )
 end
@@ -45,12 +47,12 @@ function _sc2_class_phases(data, times)
     return map(d -> merge(d, (K_r = _as_class_operator(d.K_r, grid, candidates),)), data)
 end
 
-function _sc2_step_in_classes(K, phases, cracks)
+function _sc2_step_in_classes(K, class, phases, cracks)
     terms = map(phases) do d
         A = _dilute2_in_classes(d.K_r, d.geom, K)
         d.f * _maybe_symmetrize_alv2(A, d.sym), d.f * _maybe_symmetrize_alv2(d.K_r * A, d.sym)
     end
-    return _as_iso_estimate(reduce(+, last.(terms)) * inv(_sc2_with_cracks(reduce(+, first.(terms)), K, cracks)))
+    return _as_estimate(reduce(+, last.(terms)) * inv(_sc2_with_cracks(reduce(+, first.(terms)), K, cracks)), class)
 end
 
 # The sum of the concentrations with the crack families against the running estimate
@@ -63,10 +65,10 @@ _sc2_crack_resistivity(λ::AbstractMatrix, grid::TimeGrid, cracks) = reduce(
     +, (_maybe_symmetrize_alv2(delta_inverse_property_alv(c.geom, _crack_resistivity_alv(c.geom, λ, c.A_int, grid), c.ε), c.sym) for c in cracks)
 )
 
-# The matrix kernel and the phases of an order-2 ALV self-consistent cell, read once
-# for the Picard and the Newton solvers (`who` names the caller in the messages).
-# Every phase must keep the estimate isotropic, as the order-2 Hill kernel against
-# it requires.
+# The matrix kernel, the phases of an order-2 ALV self-consistent cell and the class
+# of its running estimate, read once for the Picard and the Newton solvers (`who`
+# names the caller in the messages). Crack families and layered spheres are computed
+# against an isotropic estimate only.
 function _sc2_phases(rve::RVE, prop::Symbol, times, matrix, who::AbstractString)
     m = host_phase_name(rve, matrix, who)
     K_M_law = phase_property(rve, m, prop)
@@ -93,13 +95,28 @@ function _sc2_phases(rve::RVE, prop::Symbol, times, matrix, who::AbstractString)
         law isa ALVProperty ||
             throw(ArgumentError("$who: phase $name property is neither a viscoelastic law, a relaxation operator nor an elastic tensor"))
         K_r = _alv2_phase_kernel(ph.geometry, law, K_M, times)
-        _alv2_keeps_iso(ph.geometry, sym, K_r) ||
-            _alv_iso_error(who, name, "the shape or the anisotropy")
+        ph.geometry isa _LayeredALV && !_alv2_keeps_iso(ph.geometry, sym, K_r) &&
+            _alv_iso_error(who, name, "the transversely isotropic contribution")
         f = name === m ? volume_fraction(rve, m) : _amount_value(rve, name)
-        return (geom = ph.geometry, K_r = K_r, f = f, sym = sym)
+        return (geom = ph.geometry, K_r = K_r, f = f, sym = sym, name = name, law = law)
     end
-    return K_M, data, cracks
+    class = _sc2_estimate_class(all(d -> _alv2_keeps_iso(d.geom, d.sym, d.K_r), data), K_M_law, data, times)
+    iso_only = vcat(
+        [(d.name, "the layered inclusion") for d in data if d.geom isa _LayeredALV],
+        [(name, "the crack family") for name in crack_names]
+    )
+    _alv_refuse_iso_only(who, iso_only, class)
+    return K_M, data, cracks, class
 end
+
+# The class of the estimate: isotropic as the predicates read the kernels on full
+# matrices; otherwise from the operators of the laws, whose classes carry their axes
+# (built only then). The layered phases, isotropic only, are left to the refusal.
+_sc2_estimate_class(iso::Bool, K_M_law, data, times) =
+    iso ? _ISO2 : _estimate_class_off_iso(
+        _relaxation_operator(K_M_law, TimeGrid(times)),
+        Any[(d.geom, d.sym, _relaxation_operator(d.law, TimeGrid(times))) for d in data if !(d.geom isa _LayeredALV)]
+    )
 
 # The promoted element type of every input of the order-2 step: kernels, fractions,
 # geometry tensors, and what a layered sphere brings (a dual number in one of its
@@ -136,12 +153,15 @@ every concentration ``\\widetilde{\\boldsymbol A}_\\alpha`` being taken in the r
 the one with `fraction = :rest`). A [`LayeredSphere`](@ref MeanFieldHomogenization.LayeredSpheres.LayeredSphere) phase enters
 through its recurrence, and an insulating crack family through its resistivity
 against the estimate, in the denominator (the form of Echoes, as at order 4).
-Every phase must keep the estimate isotropic, as the order-2 Hill kernel against
-it requires: a sphere of isotropic conductivity, a layered sphere, or
-`symmetrize = :iso`, which a crack family always needs. Reached through
+The estimate is kept in the class its phases allow, as at order 4: isotropic (spheres
+of isotropic conductivity, layered spheres, `symmetrize = :iso`), transversely
+isotropic about an axis every phase is invariant about, or dense, the Hill kernel
+against it being the closed form or a quadrature over the directions; crack families
+(which need `symmetrize = :iso`) and layered spheres are computed against an isotropic
+estimate only. Reached through
 `homogenize_alv(rve, SelfConsistent(), :K; times)`;
 `SelfConsistent(algorithm = NewtonDefault())` solves the same equation by a
-Newton march through the instants.
+Newton march through the instants, on an isotropic estimate.
 """
 self_consistent_alv_order2(rve::RVE, prop::Symbol; kw...) = Matrix(_self_consistent_alv_order2(rve, prop; kw...))
 
@@ -158,11 +178,11 @@ function _self_consistent_alv_order2(
         verbose::Bool = false,
         select_best::Bool = false
     )
-    K_M, data, cracks = _sc2_phases(rve, prop, times, matrix, "self_consistent_alv_order2")
+    K_M, data, cracks, class = _sc2_phases(rve, prop, times, matrix, "self_consistent_alv_order2")
     # Without layered spheres, whose recurrences are written on full matrices, the
     # iteration runs in the classes of the operators.
     any(d -> d.geom isa _LayeredALV, data) ||
-        return _sc2_in_classes(K_M, data, cracks, times; abstol, reltol, maxiters, damping, verbose, select_best)
+        return _sc2_in_classes(K_M, data, cracks, class, times; abstol, reltol, maxiters, damping, verbose, select_best)
     return _fixed_point_dense(
         K -> _sc2_dense_step(K, data, cracks, times), K_M, "SC-ALV order 2";
         abstol, reltol, maxiters, damping, verbose, select_best

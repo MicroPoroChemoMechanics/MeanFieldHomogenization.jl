@@ -44,11 +44,14 @@ scheme, the cracks adding their compliance against the estimate,
 ``\\langle\\cdot\\rangle`` the sums over the inclusion phases weighted by their fractions;
 without cracks the two forms have the same fixed point. Solved by Picard iteration
 from the matrix kernel, in the classes of the operators (on full matrices with layered
-spheres); `homogenize_alv(rve, AsymmetricSelfConsistent(algorithm = NewtonDefault()), prop; times)`
-solves the same equation by a Newton march through the instants. The matrix kernel must
-be isotropic, and every phase must keep the estimate isotropic, as the ALV Hill kernel
-against it requires: a sphere of isotropic behavior, a layered sphere, or
-`symmetrize = :iso`, which a crack family always needs.
+spheres). The estimate is kept in the class its phases allow, as in
+[`self_consistent_alv`](@ref): isotropic, transversely isotropic about an axis every
+phase and the matrix are invariant about, or dense, the Hill kernels against it being
+the closed form or a quadrature over the directions; crack families (which need
+`symmetrize = :iso`) and layered inclusions are computed against an isotropic estimate
+only. `homogenize_alv(rve, AsymmetricSelfConsistent(algorithm = NewtonDefault()), prop; times)`
+solves the same equation by a Newton march through the instants, on an isotropic
+estimate.
 """
 asymmetric_self_consistent_alv(rve::RVE, prop::Symbol; kw...) = Matrix(_asymmetric_self_consistent_alv(rve, prop; kw...))
 
@@ -73,12 +76,12 @@ function _asc_alv(
         abstol::Real = 1.0e-10, reltol::Real = 1.0e-8, maxiters::Int = 200,
         damping::Real = 0.0, verbose::Bool = false, select_best::Bool = false
     )
-    d = _sc_alv_phases(rve, prop, times, matrix, _ASC_WHO)
+    d = _sc_alv_phases(rve, prop, times, matrix, _ASC_WHO, Val(:asc))
     opts = (; abstol, reltol, maxiters, damping, verbose, select_best)
     if isempty(d.layered_data)
         Tp = _alv_promoted_eltype(d.C_phases, d.fractions, Matrix{Float64}[], d.crack_data)
         Tp = mapreduce(g -> eltype(tens_UA(g)), promote_type, d.geometries; init = Tp)
-        return _fixed_point_in_classes(C_n -> _asc_alv_step_in_classes(C_n, d), d.C_0, Tp, "ASC-ALV"; opts...)
+        return _fixed_point_in_classes(C_n -> _asc_alv_step_in_classes(C_n, d), d.C_0, d.class, Tp, "ASC-ALV"; opts...)
     end
     dense = _sc_alv_dense_data(d)
     return _fixed_point_dense(C_n -> _asc_alv_dense_step(C_n, dense, times), _sc_alv_dense_eltype(dense, times).(dense.C_0), "ASC-ALV"; opts...)
@@ -90,13 +93,14 @@ function _asc_alv(
         abstol::Real = 1.0e-10, reltol::Real = 1.0e-8, maxiters::Int = 200,
         damping::Real = 0.0, verbose::Bool = false, select_best::Bool = false
     )
-    K_M, data, cracks = _sc2_phases(rve, prop, times, matrix, _ASC_WHO)
+    K_M, data, cracks, class = _sc2_phases(rve, prop, times, matrix, _ASC_WHO)
     opts = (; abstol, reltol, maxiters, damping, verbose, select_best)
     if !any(d -> d.geom isa _LayeredALV, data)
         phases = _sc2_class_phases(data, times)
         K_M_op = first(phases).K_r
         return _fixed_point_in_classes(
-            K -> _asc2_step_in_classes(K, K_M_op, phases, cracks), K_M_op, _sc2_eltype(K_M, data, cracks, times), "ASC-ALV order 2"; opts...
+            K -> _asc2_step_in_classes(K, class, K_M_op, phases, cracks), K_M_op, class, _sc2_eltype(K_M, data, cracks, times),
+            "ASC-ALV order 2"; opts...
         )
     end
     return _fixed_point_dense(K -> _asc2_dense_step(K, K_M, data, cracks, times), _sc2_eltype(K_M, data, cracks, times).(K_M), "ASC-ALV order 2"; opts...)
@@ -118,15 +122,15 @@ end
 _asc_sums(terms, X) = isempty(terms) ? (zero(X), zero(X)) : (reduce(+, first.(terms)), reduce(+, last.(terms)))
 
 # One ASC step in the classes of the operators, order 4: the concentrations of the
-# inclusion phases (the matrix, first in `d`, excluded) against the isotropic estimate.
+# inclusion phases (the matrix, first in `d`, excluded) against the estimate.
 function _asc_alv_step_in_classes(C_n, d)
-    J_long, J_shear = _alv_iso_inverses(C_n)
+    ref = _hill_reference(C_n)
     terms = map(Iterators.drop(zip(d.C_phases, d.geometries, d.fractions, d.symmetrizes), 1)) do (C, g, f, sym)
-        A = _dilute_in_classes(C, g, C_n, J_long, J_shear)
+        A = _dilute_in_classes(C, g, C_n, ref)
         f * _maybe_symmetrize_alv(A, sym), f * _maybe_symmetrize_alv(C * A, sym)
     end
     ΔH = isempty(d.crack_data) ? nothing : _crack_compliance_in_classes(C_n, d.crack_data)
-    return _as_iso_estimate(_asc_update(d.C_0, C_n, _asc_sums(terms, C_n)..., ΔH, inv))
+    return _as_estimate(_asc_update(d.C_0, C_n, _asc_sums(terms, C_n)..., ΔH, inv), d.class)
 end
 
 # The same on full matrices, the layered spheres through their recurrences.
@@ -145,13 +149,13 @@ end
 
 # Order 2, in the classes of the operators: `phases` the matrix first, then the
 # inclusions; the insulating crack families add their resistivity.
-function _asc2_step_in_classes(K, K_M, phases, cracks)
+function _asc2_step_in_classes(K, class, K_M, phases, cracks)
     terms = map(Iterators.drop(phases, 1)) do d
         A = _dilute2_in_classes(d.K_r, d.geom, K)
         d.f * _maybe_symmetrize_alv2(A, d.sym), d.f * _maybe_symmetrize_alv2(d.K_r * A, d.sym)
     end
     ΔR = isempty(cracks) ? nothing : _sc2_crack_resistivity(K, cracks)
-    return _as_iso_estimate(_asc_update(K_M, K, _asc_sums(terms, K)..., ΔR, inv))
+    return _as_estimate(_asc_update(K_M, K, _asc_sums(terms, K)..., ΔR, inv), class)
 end
 
 # The same on full matrices, the layered spheres through their recurrences.

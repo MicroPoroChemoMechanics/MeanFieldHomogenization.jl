@@ -145,11 +145,17 @@ end
         A = Matrix(homogenize_alv(al, AsymmetricSelfConsistent(:M; reltol = 1.0e-14, maxiters = 3000), :K; times))
         @test A[4:6, 4:6] ≈ E rtol = 1.0e-9
     end
-    # Aligned spheroids would take the estimate out of the isotropic class.
-    r = RVE()
-    add_phase!(r, :M, Sphere(), Dict(:K => K_M); fraction = :rest)
-    add_phase!(r, :I, Spheroid(0.3), Dict(:K => TensISO{3}(10.0)); fraction = 0.2)
-    @test_throws "asymmetric_self_consistent_alv: the shape or the anisotropy of phase :I" homogenize_alv(r, AsymmetricSelfConsistent(:M), :K; times)
+    # Aligned spheroids: an estimate transversely isotropic about e₃, the elastic one
+    # under constant kernels.
+    el, al = RVE(), RVE()
+    for (r, w) in ((el, identity), (al, heaviside_law))
+        add_phase!(r, :M, Sphere(), Dict(:K => w(TensISO{3}(2.0))); fraction = :rest)
+        add_phase!(r, :I, Spheroid(0.3), Dict(:K => w(TensISO{3}(10.0))); fraction = 0.2)
+    end
+    R = homogenize_alv(al, AsymmetricSelfConsistent(:M; reltol = 1.0e-14), :K; times)
+    @test R.class isa TensTI{2}
+    E = Array(canonical_components(homogenize(el, AsymmetricSelfConsistent(:M; reltol = 1.0e-14), :K)))
+    @test all(i -> isapprox(Matrix(R)[(3i - 2):(3i), (3i - 2):(3i)], E; rtol = 1.0e-9), eachindex(times))
 end
 
 @testset "order-2 ALV — self-consistent, Echoes reference" begin
@@ -168,12 +174,13 @@ end
     # Stopped before convergence, the iteration returns its last iterate.
     early = homogenize_alv(rve, SelfConsistent(; maxiters = 1), :K; times)
     @test size(early) == (9, 9) && !(iso_order2_params_from_blocks(early) ≈ ref)
-    # An aligned spheroid would take the running estimate out of the isotropic
-    # class the Hill kernel needs, unless averaged over orientations.
+    # An aligned spheroid makes the running estimate transversely isotropic about
+    # e₃; the Newton solver, on the blocks of an isotropic estimate, refuses it.
     r = RVE()
     add_phase!(r, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:K => K0); fraction = :rest)
     add_phase!(r, :I, Spheroid(0.3), Dict(:K => K1); fraction = 0.3)
-    @test_throws ArgumentError homogenize_alv(r, SelfConsistent(), :K; times)
+    @test homogenize_alv(r, SelfConsistent(), :K; times).class isa TensTI{2}
+    @test_throws "use the Picard iteration" homogenize_alv(r, SelfConsistent(algorithm = NewtonDefault()), :K; times)
 end
 
 @testset "order-2 ALV — Maxwell and PCW on the declared distribution" begin

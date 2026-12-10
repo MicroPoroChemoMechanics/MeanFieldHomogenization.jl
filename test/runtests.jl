@@ -554,6 +554,7 @@ end
         include("Viscoelasticity/test_schemes_alv.jl")
         include("Viscoelasticity/test_sc_alv.jl")
         include("Viscoelasticity/test_sc_alv_newton.jl")
+        include("Viscoelasticity/test_schemes_alv_aniso.jl")
         include("Viscoelasticity/test_layered_alv.jl")
         include("Viscoelasticity/test_layered_alv_order2.jl")
         include("Viscoelasticity/test_layered_alv_layers.jl")

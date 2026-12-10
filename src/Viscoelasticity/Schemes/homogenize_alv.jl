@@ -189,34 +189,37 @@ see [`_maybe_symmetrize_alv`](@ref) and [`_maybe_symmetrize_alv2`](@ref)).
 Volterra inverses (Reuss) directly, each over its orientation distribution
 `symmetrize`; the geometry does not enter them.
 
-!!! warning "Reference-updating schemes need an isotropic running medium"
-    Every ALV Hill kernel, order 2 and order 4 alike, is built for an
-    **isotropic** reference: that is what decouples the time and space
-    parts.  `Voigt`, `Reuss`, `Dilute`, `DiluteDual`, `MoriTanaka`,
-    `Maxwell` and `PCW` evaluate it against the fixed, isotropic matrix and
-    accept any inclusion shape or orientation.  `SelfConsistent` and
-    `DifferentialScheme` evaluate it against their *running* estimate, so
-    every inclusion phase must keep that estimate isotropic — either a
-    spherical inclusion with an isotropic phase law, or an isotropic
-    orientation average `symmetrize = :iso`, which is also what randomly
-    oriented inclusions and cracks mean physically. A `LayeredSphere`, whose
-    contribution is isotropic by construction, is always accepted; a
-    `LayeredCylinder` needs `symmetrize = :iso`.
+!!! note "Schemes on the running estimate"
+    `Voigt`, `Reuss`, `Dilute`, `DiluteDual`, `MoriTanaka`, `Maxwell` and `PCW`
+    evaluate the ALV Hill kernel against the fixed matrix; `SelfConsistent`,
+    `AsymmetricSelfConsistent` and `DifferentialScheme` against their *running*
+    estimate, which is kept in the class its phases allow. It is **isotropic** when
+    every phase keeps it so (spheres of isotropic behavior, layered spheres, phases
+    averaged with `symmetrize = :iso`, which is what randomly oriented inclusions and
+    cracks mean physically): the Hill kernel is then the closed form, time and space
+    decoupled. It is **transversely isotropic** about an axis ``\\underline{n}``
+    when the matrix and every phase are invariant about ``\\underline{n}`` (spheres,
+    spheroids and circular cylinders of axis ``\\underline{n}``, behaviors isotropic
+    or transversely isotropic about it): the kernel is a quadrature over the polar
+    angle. It is **dense** otherwise (a triaxial ellipsoid, misaligned phases, an
+    orthotropic phase): the kernel is a quadrature over the half sphere of the
+    directions, at every iteration, which costs thousands of Volterra inverses.
 
-    One cell escapes the restriction: when **every** phase, the host included, is a
-    `LayeredCylinder` of axis ``\\underline{e}_3`` without orientation average, no
-    Hill kernel is needed and the three schemes run on an estimate transversely
-    isotropic about ``\\underline{e}_3``. The moduli are then those of the layers:
+    Crack families and layered inclusions are computed against an isotropic running
+    estimate only: a crack family needs `symmetrize = :iso`, a `LayeredCylinder`
+    among phases with a Hill kernel too, and a cell whose other phases take the
+    estimate out of the isotropic class raises an `ArgumentError` naming the phase.
+    The Newton solver (`algorithm = NewtonDefault()`), whose unknowns are the blocks
+    of an isotropic estimate, refuses such a cell as well.
+
+    One cell needs no Hill kernel: when **every** phase, the host included, is a
+    `LayeredCylinder` of axis ``\\underline{e}_3`` without orientation average, the
+    three schemes run on an estimate transversely isotropic about
+    ``\\underline{e}_3``. The moduli are then those of the layers:
     `SelfConsistent` treats every phase alike, `AsymmetricSelfConsistent` and
     `DifferentialScheme` take the kernel of the matrix from the only layer of the
     host (a one-layer cylinder with a perfect interface), and the iteration is the
     Picard one (`AndersonDefault()`).
-
-    An RVE satisfying neither raises an `ArgumentError` naming the phase,
-    rather than reading iso parameters off a matrix that is not isotropic.
-    A non-isotropic ALV matrix is refused for the same reason.  The elastic
-    calculation has no such restriction — its Hill tensor is available for
-    anisotropic references.
 """
 function homogenize_alv(
         rve::RVE, scheme::HomogenizationScheme,

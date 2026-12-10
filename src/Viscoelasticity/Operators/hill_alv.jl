@@ -95,7 +95,7 @@ end
 # The longitudinal ``(\alpha + 2\beta)/3`` and shear ``\beta/2`` Volterra
 # inverses of an isotropic block matrix: what its Hill kernel is made of. A reference
 # off the isotropic class is refused: reading (α, β) off it would project it there
-# without a word, and the ALV Hill kernel is known against an isotropic one only.
+# without a word.
 function _alv_iso_inverses(C::AbstractMatrix)
     _is_iso_block(C) || _alv_hill_iso_error()
     α, β = iso_params_from_blocks(C)
@@ -106,9 +106,8 @@ _alv_iso_inverses(R::VolterraOperator{<:DenseClass{4, 2}}) =
     _is_iso_block(R) ? _alv_iso_inverses(convert_class(R, _ISO4_PLANE)) : _alv_hill_iso_error()
 _alv_hill_iso_error() = throw(
     ArgumentError(
-        "the ALV Hill kernel is known against an isotropic reference only, and this one " *
-            "is not; for a scheme on the running estimate, every phase must keep it " *
-            "isotropic (a sphere of isotropic behavior, a layered sphere, or symmetrize = :iso)"
+        "the decoupled ALV Hill kernel reads the two inverses of an isotropic reference, and " *
+            "this one is not isotropic; against any other reference the kernel is `hill_kernel`"
     )
 )
 

@@ -188,10 +188,11 @@ end
     @test isapprox(AD, FD; rtol = 1.0e-5)
 
     # `SelfConsistent` evaluates it against its RUNNING estimate, which an
-    # aligned spheroid takes out of the isotropic class — the only class the
-    # ALV Hill kernel exists for, and the one whose `(α, β)` the Picard loop
-    # reads off that estimate.  Refused rather than silently answered.
-    @test_throws ArgumentError eff_mu_vs_ω(ω₀, SelfConsistent())
+    # aligned spheroid makes transversely isotropic: differentiable there too
+    # (against a separable reference in test_schemes_alv_aniso.jl).
+    AD_ti = ForwardDiff.derivative(ω -> eff_mu_vs_ω(ω, SelfConsistent()), ω₀)
+    @test isfinite(AD_ti)
+    @test !iszero(AD_ti)
 
     # With the orientation average it is legitimate, and differentiable.
     sc_iso = ω -> eff_mu_vs_ω(ω, SelfConsistent(); symmetrize = :iso)
@@ -238,11 +239,9 @@ const _ALV2_SCHEMES = (
     end
 end
 
-# `DifferentialScheme` is included: the order-2 ALV Hill kernel exists for an
-# isotropic reference only, and the differential scheme evaluates it against
-# its RUNNING medium, so a non-spherical inclusion needs the orientation
-# average to keep that medium isotropic — which the order-2 projector now
-# actually performs (see `_maybe_symmetrize_alv2`).
+# `DifferentialScheme` is included: it evaluates the order-2 ALV Hill kernel
+# against its RUNNING medium, which the orientation average of the spheroid
+# keeps isotropic (see `_maybe_symmetrize_alv2`).
 @testset "ALV order-2 sensitivities — d/dω geometry (every order-2 scheme)" begin
     function eff_K_ω(ω, sch)
         rve = RVE(; distribution_shape = Sphere())

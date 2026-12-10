@@ -11,6 +11,13 @@
 #  estimate `C̃_m` itself.  Picard iteration with optional damping;
 #  convergence on the Frobenius norm of the residual `C̃_{m+1} − C̃_m`.
 #
+#  The estimate is kept in one symmetry class, decided once from the phases
+#  (`_estimate_class`, shared with the asymmetric and differential schemes):
+#  isotropic, where the Hill kernel against it is the closed form of
+#  `hill_alv.jl`; transversely isotropic about an axis every phase is invariant
+#  about, where it is the quadrature over the polar angle of `hill_alv_ti.jl`;
+#  dense otherwise, the quadrature over the half sphere of `hill_alv_aniso.jl`.
+#
 #  Reference: sanahuja2013 §3.2 ; barthelemyIJES2019 §4 ;
 #  ECHOES manual `viscoelasticity_time.qmd` § "SC ALV scheme".
 # =============================================================================
@@ -37,9 +44,20 @@ Self-consistent ALV homogenization.  Iterates the symmetric Picard
 fixed point on the ``6n\\times 6n`` block matrix until convergence.
 
 The initial estimate is the discretized matrix kernel ``\\widetilde{\\mathbb{C}}_0``. Each
-iteration rebuilds the per-phase Hill kernels using the current
-estimate's iso parameters, computes the dilute concentration tensors,
+iteration rebuilds the per-phase Hill kernels against the current
+estimate, computes the dilute concentration tensors,
 and forms ``\\widetilde{\\mathbb{C}}^{(m+1)}``.
+
+The estimate is kept in the class its phases allow: isotropic when every phase
+keeps it so (spheres of isotropic behavior, layered spheres, phases averaged
+with `symmetrize = :iso`), where its Hill kernels are the closed form;
+transversely isotropic about an axis ``\\underline{n}`` when every phase and the
+matrix are invariant about it (spheres, spheroids and circular cylinders of
+axis ``\\underline{n}``, behaviors isotropic or transversely isotropic about
+``\\underline{n}``), where they are a quadrature over the polar angle; of any
+anisotropy otherwise, by a quadrature over the half sphere of the directions
+([theory](@ref th-visco-hill-aniso)). Crack families and layered inclusions are
+computed against an isotropic estimate only.
 
 Returns the converged effective relaxation matrix.
 
@@ -68,14 +86,14 @@ function _self_consistent_alv(
         verbose::Bool = false,
         select_best::Bool = false
     )
-    d = _sc_alv_phases(rve, prop, times, matrix, "self_consistent_alv")
+    d = _sc_alv_phases(rve, prop, times, matrix, "self_consistent_alv", Val(:sc))
     # Without layered spheres, the iteration runs in the classes of the operators;
-    # otherwise on full matrices.
+    # otherwise on full matrices, the estimate being isotropic.
     if isempty(d.layered_data)
         Tp = _alv_promoted_eltype(d.C_phases, d.fractions, Matrix{Float64}[], d.crack_data)
         Tp = mapreduce(g -> eltype(tens_UA(g)), promote_type, d.geometries; init = Tp)
         return _sc_alv_in_classes(
-            d.C_0, d.C_phases, d.geometries, d.fractions, d.symmetrizes, d.crack_data, Tp;
+            d.C_0, d.class, d.C_phases, d.geometries, d.fractions, d.symmetrizes, d.crack_data, Tp;
             abstol, reltol, maxiters, damping, verbose, select_best
         )
     end
@@ -90,19 +108,19 @@ function _self_consistent_alv(
 end
 
 # The phases of an ALV self-consistent cell, read once for the Picard and the Newton
-# solvers (`who` names the caller in the messages): the matrix kernel, then the phases
-# with a Hill kernel, the crack families and the layered spheres, each in a list of
-# its own. Containers are eltype-generic: volume fractions, crack densities and
-# geometry-derived tensors may carry `ForwardDiff.Dual` (or any Number) coefficients.
-function _sc_alv_phases(rve::RVE, prop::Symbol, times, matrix, who::AbstractString)
+# solvers (`who` names the caller in the messages, `kind` the equation, `Val(:sc)` or
+# `Val(:asc)`): the matrix kernel, then the phases with a Hill kernel, the crack
+# families and the layered spheres, each in a list of its own, and the class of the
+# running estimate. Containers are eltype-generic: volume fractions, crack densities
+# and geometry-derived tensors may carry `ForwardDiff.Dual` (or any Number)
+# coefficients.
+function _sc_alv_phases(rve::RVE, prop::Symbol, times, matrix, who::AbstractString, kind::Val)
     m = host_phase_name(rve, matrix, who)
     C_M_law = phase_property(rve, m, prop)
     C_M_law isa ALVProperty ||
         throw(ArgumentError("$who: matrix property is neither a viscoelastic law, a relaxation operator nor an elastic tensor"))
     grid = TimeGrid(times)
     C_0 = _relaxation_operator(C_M_law, grid)
-    # The matrix kernel enters the estimate as it is: it must be isotropic.
-    C_0.class isa TensISO || _alv_iso_error(who, m, "the anisotropy of the kernel")
     # The host enters through the Hill kernel of its shape, which a layered one lacks.
     _alv_refuse_layered_host(who, m, rve.phases[m].geometry)
     C_phases = AbstractMatrix[C_0]
@@ -122,6 +140,8 @@ function _sc_alv_phases(rve::RVE, prop::Symbol, times, matrix, who::AbstractStri
     # Layered inclusions have no Hill kernel: their concentration and stress come
     # from their radial problems, against the running estimate, at every iteration.
     layered_data = NamedTuple[]
+    # The phases computed against an isotropic estimate only, with what they are.
+    iso_only = Tuple{Symbol, String}[]
     for name in inclusion_phase_names(rve, m)
         ph = rve.phases[name]
         a = rve.amounts[name]
@@ -134,34 +154,38 @@ function _sc_alv_phases(rve::RVE, prop::Symbol, times, matrix, who::AbstractStri
                 _alv_iso_error(who, name, "the transversely isotropic contribution")
             _alv_layered_estimate(who, C_0)
             push!(layered_data, (geom = ph.geometry, f = _amount_value(rve, name), sym = sym))
+            push!(iso_only, (name, "the layered inclusion"))
             continue
         end
-        # Like the differential scheme, the self-consistent one uses its RUNNING
-        # estimate as the reference of the ALV Hill kernel, built from that
-        # estimate's iso parameters (`iso_params_from_blocks(C_m)`). A phase that
-        # drags the estimate out of the isotropic class would be answered with the
-        # iso projection of a non-iso medium, so it is refused, for exactly the same
-        # reason and with the same two ways out: a crack family is transversely
-        # isotropic about its normal before an isotropic orientation average.
+        # A crack family is transversely isotropic about its normal before an
+        # isotropic orientation average, and its compliance is computed against an
+        # isotropic estimate.
         if _is_crack_family(a)
             sym isa IsoSymmetrize ||
                 _alv_iso_error(who, name, "the transversely isotropic crack contribution")
             push!(crack_data, _alv_crack_record(rve, name, a, times, who))
+            push!(iso_only, (name, "the crack family"))
             continue
         end
         C_r_law = phase_property(rve, name, prop)
         C_r_law isa ALVProperty ||
             throw(ArgumentError("$who: phase $name property is neither a viscoelastic law, a relaxation operator nor an elastic tensor"))
-        C_r = _relaxation_operator(C_r_law, grid)
-        _alv_diff_keeps_iso(ph.geometry, sym, C_r) ||
-            _alv_iso_error(who, name, "the shape or the anisotropy")
-        push!(C_phases, C_r)
+        push!(C_phases, _relaxation_operator(C_r_law, grid))
         push!(geometries, ph.geometry)
         push!(fractions, _amount_value(rve, name))
         push!(symmetrizes, sym)
     end
-    return (; C_0, C_phases, geometries, fractions, symmetrizes, crack_data, layered_data)
+    entries = Any[_sc_host_entries(kind, geometries[1], C_0)..., Iterators.drop(zip(geometries, symmetrizes, C_phases), 1)...]
+    class = _estimate_class(C_0.class isa TensISO && all(e -> _alv_diff_keeps_iso(e...), entries), C_0, entries)
+    _alv_refuse_iso_only(who, iso_only, class)
+    return (; C_0, C_phases, geometries, fractions, symmetrizes, crack_data, layered_data, class)
 end
+
+# The host as a phase of the estimate: in the symmetric scheme, through the Hill
+# kernel of its shape; in the asymmetric one, through its kernel alone, which
+# `_estimate_class` reads in any case.
+_sc_host_entries(::Val{:sc}, geom, C_0) = ((geom, NoSymmetrize(), C_0),)
+_sc_host_entries(::Val{:asc}, geom, C_0) = ()
 
 # The layered inclusions enter the iteration on full matrices, which are those of
 # space.
@@ -203,29 +227,114 @@ function _sc_alv_dense_step(C_m, dense, times)
     )
 end
 
-# ── The iteration in the classes of the operators ──────────────────────────
+# ── The class of the running estimate ──────────────────────────────────────
 #
-# The running estimate is isotropic (the guards above refuse a phase that would
-# drag it out of the class): two n×n blocks. Each phase's Hill kernel is built in
-# the class of its shape from the two scalar inverses of the estimate, computed
-# once per iteration; the concentrations are averaged and divided in the block
-# algebra, so that no 6n×6n matrix is written out.
-function _sc_alv_in_classes(
-        C_0, C_phases, geometries, fractions, symmetrizes, crack_data, ::Type{Tp};
-        abstol, reltol, maxiters, damping, verbose, select_best
-    ) where {Tp}
-    step(C_m) = _sc_alv_step_in_classes(C_m, C_phases, geometries, fractions, symmetrizes, crack_data)
-    return _fixed_point_in_classes(step, C_0, Tp, "SC-ALV"; abstol, reltol, maxiters, damping, verbose, select_best)
+# The schemes whose reference is their running estimate (self-consistent,
+# asymmetric self-consistent, differential, at orders 4 and 2) keep it in one
+# class, decided once from the phases and stored in it at every step, so that the
+# Hill kernels against it take their cheapest route: the closed form against an
+# isotropic estimate, the quadrature over the polar angle against a transversely
+# isotropic one and a shape of its axis, the quadrature over the half sphere
+# against a dense one. The class is the TensND tensor standing for it.
+
+"""
+    _estimate_class(iso, R_0, entries) -> class
+
+The class the running estimate is stored in: isotropic when `iso` (every phase
+keeps the estimate isotropic); otherwise transversely isotropic about an axis
+``\\underline{n}`` (`_ti_class`, whose values need not be major-symmetric), when
+the matrix kernel `R_0` and every phase are invariant about ``\\underline{n}``;
+dense otherwise.
+`entries` are the phases `(geom, sym, R)`, `R` the relaxation operator of the
+phase. ``\\underline{n}`` is the first axis met: that of the class of `R_0`, then,
+phase after phase not averaged over all orientations, that of its class, of its
+shape and of its orientation average. A phase is invariant about
+``\\underline{n}`` when it is averaged over all orientations, or when its shape is
+a sphere, a spheroid or a circular cylinder of axis ``\\underline{n}`` and its
+values belong to the class (an average about ``\\underline{n}`` leaving it as
+it is). In the plane, which has no axis, off the isotropic class is dense.
+"""
+_estimate_class(iso::Bool, R_0::VolterraOperator, entries) = iso ? _iso_class(R_0.class) : _estimate_class_off_iso(R_0, entries)
+
+_estimate_class_off_iso(R_0::VolterraOperator{<:_PlaneClass}, entries) = _dense_class(R_0.class)
+function _estimate_class_off_iso(R_0::VolterraOperator, entries)
+    n = _first_axis(_class_axis(R_0.class), (_entry_axis(e...) for e in entries)...)
+    n === nothing && return _dense_class(R_0.class)
+    c = _ti_class(Val(_order(R_0.class)), n)
+    return _invariant_about(c, R_0) && all(e -> _invariant_about(c, e...), entries) ? c : _dense_class(R_0.class)
 end
 
-# The Picard iteration of the self-consistent schemes on an isotropic estimate stored by
-# its blocks: `step` maps an estimate to the next; convergence on the Frobenius norm of
-# the full matrices (read on the blocks), relaxation by `damping`.
+# The first of the axes that is one.
+_first_axis() = nothing
+_first_axis(::Nothing, rest...) = _first_axis(rest...)
+_first_axis(n, rest...) = n
+
+# The axis a phase brings: none when it is averaged over all orientations.
+_entry_axis(geom, ::IsoSymmetrize, R) = nothing
+_entry_axis(geom, sym, R) = _first_axis(_class_axis(R.class), _shape_axis(geom), _symmetrize_axis(sym))
+_class_axis(c::TensTI) = TensND.axis(c)
+_class_axis(c) = nothing
+_symmetrize_axis(s::TISymmetrize) = s.axis
+_symmetrize_axis(s) = nothing
+
+# An operator is invariant about the axis of `c` when its values belong to `c`; a
+# phase, when its orientation average makes it so, or when its shape and its operator
+# are invariant (an average about that axis then leaves its quantities as they are).
+_invariant_about(c, R::VolterraOperator) = last(_converted(R, c, _CLASS_RTOL)) === nothing
+_invariant_about(c, geom, ::IsoSymmetrize, R) = true
+_invariant_about(c, geom, ::NoSymmetrize, R) = _shape_invariant_about(c, geom) && _invariant_about(c, R)
+_invariant_about(c, geom, s::TISymmetrize, R) =
+    TensND.isparallel(s.axis, TensND.axis(c)) && _invariant_about(c, geom, NoSymmetrize(), R)
+_shape_invariant_about(c, geom::_AxialShape) = _shares_axis(c, geom)
+_shape_invariant_about(c, geom) = false
+
+# The running estimate in its class: kept as is when it is there, converted when its
+# class is wider, refused when its values are off it.
+_as_estimate(R, ::TensISO) = _as_iso_estimate(R)
+_as_estimate(R, c) = convert_class(R, c; check = true)
+
+# The running estimate in the isotropic class: kept as is when it is there,
+# converted when its class is wider, refused when its values are off it.
+_as_iso_estimate(R::VolterraOperator{<:Union{TensISO{4}, TensISO{2}}}) = R
+_as_iso_estimate(R::VolterraOperator) = convert_class(R, _iso_class(R.class); check = true)
+
+# What the Hill kernels of one step share: the two scalar inverses of an isotropic
+# estimate, computed once; nothing otherwise, each kernel reading the estimate.
+_hill_reference(C_m::VolterraOperator{<:TensISO{4}}) = _alv_iso_inverses(C_m)
+_hill_reference(C_m::VolterraOperator) = nothing
+
+# The Hill kernel of the shape `g` against the estimate `C_m`, in the class of the
+# shape from the two inverses of an isotropic estimate, by `_hill_kernel_op` otherwise.
+_estimate_hill_kernel(g, C_m, (J_long, J_shear)::Tuple) = _hill_kernel_op(g, J_long, J_shear, C_m.grid)
+_estimate_hill_kernel(g, C_m, ::Nothing) = _hill_kernel_op(g, C_m)
+
+# The dilute concentration of a phase of stiffness `C` and shape `g` against the
+# estimate `C_m`, `ref` its `_hill_reference`.
+_dilute_in_classes(C, g, C_m, ref) = inv(I + _estimate_hill_kernel(g, C_m, ref) * (C - C_m))
+
+# ── The iteration in the classes of the operators ──────────────────────────
+#
+# The running estimate is stored by the blocks of its class: two n×n blocks when it
+# is isotropic. Each phase's Hill kernel is built against it (from the two scalar
+# inverses of an isotropic estimate, computed once per iteration); the
+# concentrations are averaged and divided in the block algebra, so that no 6n×6n
+# matrix is written out for an isotropic or transversely isotropic estimate.
+function _sc_alv_in_classes(
+        C_0, class, C_phases, geometries, fractions, symmetrizes, crack_data, ::Type{Tp};
+        abstol, reltol, maxiters, damping, verbose, select_best
+    ) where {Tp}
+    step(C_m) = _sc_alv_step_in_classes(C_m, class, C_phases, geometries, fractions, symmetrizes, crack_data)
+    return _fixed_point_in_classes(step, C_0, class, Tp, "SC-ALV"; abstol, reltol, maxiters, damping, verbose, select_best)
+end
+
+# The Picard iteration of the self-consistent schemes on an estimate stored by the
+# blocks of `class`: `step` maps an estimate to the next; convergence on the Frobenius
+# norm of the full matrices (read on the blocks), relaxation by `damping`.
 function _fixed_point_in_classes(
-        step::F, C_0, ::Type{Tp}, name;
+        step::F, C_0, class, ::Type{Tp}, name;
         abstol, reltol, maxiters, damping, verbose, select_best
     ) where {F, Tp}
-    C_m = _as_iso_estimate(_with_eltype(Tp, C_0))
+    C_m = _as_estimate(_with_eltype(Tp, C_0), class)
     best_resid = Inf
     C_best = C_m
     for iter in 1:maxiters
@@ -266,24 +375,19 @@ function _fixed_point_dense(step::F, X_0, name; abstol, reltol, maxiters, dampin
     return select_best ? X_best : X
 end
 
-# The dilute concentration of a phase of stiffness `C` and shape `g` against the
-# isotropic estimate `C_m`, whose two scalar inverses are given: its Hill kernel in the
-# class of the shape.
-_dilute_in_classes(C, g, C_m, J_long, J_shear) = inv(I + _hill_kernel_op(g, J_long, J_shear, C_m.grid) * (C - C_m))
-
-function _sc_alv_step_in_classes(C_m, C_phases, geometries, fractions, symmetrizes, crack_data)
-    J_long, J_shear = _alv_iso_inverses(C_m)
+function _sc_alv_step_in_classes(C_m, class, C_phases, geometries, fractions, symmetrizes, crack_data)
+    ref = _hill_reference(C_m)
     terms = map(C_phases, geometries, fractions, symmetrizes) do C, g, f, sym
-        A = _dilute_in_classes(C, g, C_m, J_long, J_shear)
+        A = _dilute_in_classes(C, g, C_m, ref)
         f * _maybe_symmetrize_alv(A, sym), f * _maybe_symmetrize_alv(C * A, sym)
     end
     A_avg = reduce(+, first.(terms))
     CA_avg = reduce(+, last.(terms))
-    isempty(crack_data) && return _as_iso_estimate(CA_avg * inv(A_avg))
+    isempty(crack_data) && return _as_estimate(CA_avg * inv(A_avg), class)
     # The Echoes form B ∘ A⁻¹ with the J_m of the estimate explicit: the crack
     # compliances enter the denominator without it (see `_sc_alv_step_echoes_form`).
     J_m = inv(C_m)
-    return _as_iso_estimate((CA_avg * J_m) * inv(A_avg * J_m + _crack_compliance_in_classes(C_m, crack_data)))
+    return _as_estimate((CA_avg * J_m) * inv(A_avg * J_m + _crack_compliance_in_classes(C_m, crack_data)), class)
 end
 
 # Σ_c sym(ε_c H̃_c(C_m)), the crack compliances against the isotropic estimate, each
@@ -295,11 +399,6 @@ function _crack_compliance_in_classes(C_m, crack_data)
     end
     return reduce(+, terms)
 end
-
-# The running estimate in the isotropic class: kept as is when it is there,
-# converted when its class is wider, refused when its values are off it.
-_as_iso_estimate(R::VolterraOperator{<:Union{TensISO{4}, TensISO{2}}}) = R
-_as_iso_estimate(R::VolterraOperator) = convert_class(R, _iso_class(R.class); check = true)
 
 # The concentration `A` and the average stress `B = Ñ + C ∘ A` of a layered
 # sphere against the running estimate `C`, from its recurrences: what a phase
