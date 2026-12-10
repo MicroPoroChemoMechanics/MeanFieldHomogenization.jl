@@ -107,3 +107,30 @@ let times = () -> collect(range(0.0, 1.0; length = 9)), law = () -> maxwell_iso(
         setup = () -> (cell(sphere()), times()), body = ctx -> homogenize_alv(ctx[1], MoriTanaka(), :C; times = ctx[2]),
     )
 end
+
+# ── Anisotropic reference of the Hill kernel ─────────────────────────────────
+
+let law = () -> ViscoLaw((t, t′) -> exp(-(t - t′) / (0.5 + t′)) * TensTI{4}(40.0, 6.0, 3.0, 1.5, 2.0, (0.0, 0.0, 1.0)) + TensTI{4}(4.0, 16.0, -1.0, 5.5, 1.0, (0.0, 0.0, 1.0)))
+    grid = n -> collect(range(0.0, 5.0; length = n))
+    # A spheroid of the axis of the reference: the quadrature over the polar angle.
+    bcase(
+        "alv/hill.ti_coaxial.n50"; group = :alv, tags = [:alv, :hill],
+        setup = () -> (Ellipsoid(1.0, 1.0, 0.2), law(), grid(50)), body = ctx -> hill_kernel(ctx...),
+    )
+    # A spheroid of another axis: the quadrature over the half sphere.
+    bcase(
+        "alv/hill.aniso.n20"; group = :alv, tags = [:alv, :hill],
+        setup = () -> (Ellipsoid(4.0, 1.0, 1.0), law(), grid(20)), body = ctx -> hill_kernel(ctx...),
+    )
+    # Aligned grains in the self-consistent scheme: a transversely isotropic estimate.
+    bcase(
+        "alv/sc.aligned.n9"; group = :alv, tags = [:scheme, :sc],
+        setup = () -> begin
+            rve = RVE()
+            add_phase!(rve, :M, Ellipsoid(1.0, 1.0, 0.3), Dict(:C => maxwell_iso(10.0, 4.0, 1.0, 0.5)); fraction = :rest)
+            add_phase!(rve, :I, Ellipsoid(1.0, 1.0, 0.3), Dict(:C => heaviside_law(TensISO{3}(60.0, 16.0))); fraction = 0.2)
+            (rve, collect(range(0.0, 1.0; length = 9)))
+        end,
+        body = ctx -> homogenize_alv(ctx[1], SelfConsistent(), :C; times = ctx[2], abstol = 1.0e-9),
+    )
+end

@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+## v0.36.0 — the aging Hill kernel against an anisotropic reference, aging schemes on an anisotropic medium
+
+### Added
+
+- **The aging Hill kernel against an anisotropic reference.** `hill_kernel`,
+  `second_hill_kernel`, `hill_kernel_order2` and `second_hill_kernel_order2`
+  accept any reference medium, for an ellipsoid, an ellipse of the plane and an
+  infinite cylinder: the kernel is the mean over the directions of the Green
+  kernel whose acoustic operator is inverted in the sense of Volterra, computed
+  by a quadrature graded for flat and elongated shapes. A transversely isotropic
+  reference with a spheroid or a circular cylinder of the same axis needs the
+  polar angle alone, and its kernel stays in the transversely isotropic class.
+  The keywords `rtol` and `nodes` control the rule. Against an anisotropic aging
+  reference the kernel has the minor symmetries only; the theory page gives the
+  derivation.
+- **Aging schemes on an anisotropic medium.** `Dilute`, `DiluteDual`,
+  `MoriTanaka`, `Maxwell` and `PonteCastanedaWillis` accept an anisotropic aging
+  matrix. `SelfConsistent`, `AsymmetricSelfConsistent` and `DifferentialScheme`,
+  at orders 4 and 2, accept aligned spheroids, ellipsoids and anisotropic
+  phases without `symmetrize = :iso`: their running estimate is kept isotropic,
+  transversely isotropic or dense as the cell requires. Crack families and
+  layered inclusions still need an isotropic estimate, and the Newton solver
+  too; the error names the phase and the way out.
+- A tutorial on two scales, on the laws of Barthélémy et al. (2016):
+  *Aligned spheroids in an aging matrix: an anisotropic reference*.
+
+### Changed
+
+- Cells that the aging schemes refused for want of an isotropic reference are
+  now computed. Results against an isotropic reference are unchanged.
+
 ### Compatibility
 
 - **TensND 0.22.1 to 0.23** (`[compat] TensND = "0.22.1, 0.23"`). TensND 0.23

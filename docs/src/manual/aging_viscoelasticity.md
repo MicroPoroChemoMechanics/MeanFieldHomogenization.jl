@@ -566,7 +566,8 @@ The Echoes form is also that of the elastic Mori–Tanaka scheme with cracks: th
 crack term in the average strain is what keeps it from the spurious percolation
 of a purely additive form at moderate density. The schemes on the running
 estimate need an isotropic orientation average of each family
-(`symmetrize = :iso`), see [section 7](@ref man-alv-iso-reference).
+(`symmetrize = :iso`) and an isotropic estimate, see
+[section 7](@ref man-alv-iso-reference).
 
 Scripts: `scripts/57_aging_creep_cracks.jl` (every crack-aware ALV scheme) and
 `scripts/15_cracks_iso_interface.jl` (elastic and conductive cracks with interfaces,
@@ -712,65 +713,90 @@ size(A_point_c)
 A layer of zero conductivity is admissible at any rank, in a sphere as in a
 cylinder: the layers it encloses are shielded and carry no field.
 
-## [7. The isotropic reference of the self-consistent and differential schemes](@id man-alv-iso-reference)
+## [7. The reference medium of the Hill kernels](@id man-alv-iso-reference)
 
-Every ALV Hill kernel — order 2 and order 4 alike — is built for an
-**isotropic** reference medium: that is the condition under which the
-time and space parts decouple and a closed form exists at all. This is
-not a restriction on the *result*, which is generally anisotropic; it is
-a restriction on what the kernel may be evaluated *against*.
+The ALV Hill kernel of an ellipsoid, of an ellipse of the plane or of an
+infinite cylinder is computed against any reference medium, at orders 4 and 2
+([theory](@ref th-visco-hill-aniso)). What the reference is decides its cost:
 
-That splits the schemes in two:
+| Reference | Hill kernel | Cost per kernel, ``n`` instants |
+|:----------|:------------|:--------------------------------|
+| isotropic | closed form: time and space decouple | two scalar Volterra inverses of size ``n`` |
+| transversely isotropic, shape of the same axis (spheroid, circular cylinder, sphere) | quadrature over the polar angle, result in the transversely isotropic class | per node, one inverse of size ``2n`` and one of size ``n`` |
+| any other | quadrature over the half sphere of the directions, dense result | per direction, one inverse of size ``3n`` |
 
-* `Voigt`, `Reuss`, `Dilute`, `DiluteDual`, `MoriTanaka`, `Maxwell`, `PCW`
-  evaluate the kernel against the **matrix**, which is fixed and
-  isotropic. Any inclusion shape and orientation is fine.
-* `SelfConsistent` and `DifferentialScheme` evaluate it against their
-  **running estimate** — the fixed point for the former, ``\mathbb{C}(\tau)`` for the
-  latter. An aligned non-spherical inclusion, or a crack (whose
-  contribution is transversely isotropic in its own frame), drags that
-  estimate out of the isotropic class, and the kernel would no longer be
-  valid there.
-
-!!! warning "Reference-updating ALV schemes need an isotropic running medium"
-    With `SelfConsistent` or `DifferentialScheme` in ALV, every inclusion
-    phase must keep the running estimate isotropic. Two ways to satisfy
-    that: **spherical inclusions** with an isotropic phase law, or an
-    **isotropic orientation average**, `symmetrize = :iso`, which is also
-    what randomly oriented inclusions or cracks mean physically. A
-    `LayeredSphere`, isotropic by construction, is always accepted; a
-    `LayeredCylinder`, transversely isotropic, takes the orientation average
-    among other shapes.
-
-    An RVE that satisfies neither raises an explicit `ArgumentError` naming
-    the offending phase, rather than silently reading iso parameters off a
-    matrix that is no longer isotropic. A non-isotropic ALV *matrix* is
-    refused for the same reason.
+The rule over the directions is refined until the instantaneous blocks of the
+kernel meet a relative tolerance, `rtol` (`1.0e-8` by default) in
+[`hill_kernel`](@ref) and [`hill_kernel_order2`](@ref); `nodes` imposes the
+rule. The schemes use the default.
 
 ```@example vo
-iso_cell = RVE()          # randomly oriented cracks: the orientation average makes this legitimate
+law_ti = ViscoLaw((t, t′) -> exp(-(t - t′) / (1 + t′)) * TensTI{4}(40.0, 6.0, 3.0, 1.5, 2.0, (0.0, 0.0, 1.0)))
+P = hill_kernel(Ellipsoid(1.0, 1.0, 0.2), law_ti, times)     # same axis: the polar angle alone
+size(P)
+```
+
+The schemes follow:
+
+* `Dilute`, `DiluteDual`, `MoriTanaka`, `Maxwell` and `PCW` take the kernels
+  against the **matrix**, of any anisotropy.
+* `SelfConsistent`, `AsymmetricSelfConsistent` and `DifferentialScheme` take
+  them against their **running estimate**, which aligned inclusions or
+  anisotropic phases take out of the isotropic class. The estimate is kept in
+  the narrowest class the cell allows, decided once from its phases:
+  isotropic; transversely isotropic when the matrix and every phase are
+  invariant about one axis; dense otherwise.
+
+Aligned oblate spheroids in the self-consistent scheme, without any orientation
+average: the estimate is transversely isotropic.
+
+```@example vo
+aligned = RVE()
+add_phase!(aligned, :M, Ellipsoid(1.0, 1.0, 0.3), Dict(:C => law_M); fraction = :rest)
+add_phase!(aligned, :I, Ellipsoid(1.0, 1.0, 0.3), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.3)
+homogenize_alv(aligned, SelfConsistent(), :C; times)
+```
+
+At order 2, aligned needles in the differential scheme:
+
+```@example vo
+needles = RVE()
+add_phase!(needles, :M, Sphere(), Dict(:K => law_κ); fraction = :rest)
+add_phase!(needles, :I, Spheroid(5.0), Dict(:K => TensISO{3}(10.0)); fraction = 0.2)
+homogenize_alv(needles, DifferentialScheme(), :K; times)
+```
+
+!!! warning "What still needs an isotropic reference"
+    The contribution of a **crack family** and the recurrences of a
+    **layered inclusion** are computed against an isotropic medium only. With
+    the schemes on the running estimate, a cell that contains one must keep
+    that estimate isotropic: spherical inclusions with isotropic laws, or an
+    **isotropic orientation average**, `symmetrize = :iso`, on every other
+    phase and on the crack family itself, which is what randomly oriented
+    inclusions or cracks mean. The **Newton** solver of
+    [section 9](@ref man-visco-sc-solver) marches on the blocks of an
+    isotropic estimate. A cell outside these cases raises an `ArgumentError`
+    naming the phase and the way out.
+
+```@example vo
+iso_cell = RVE()          # cracks in all orientations: the average keeps the estimate isotropic
 add_phase!(iso_cell, :M, Sphere(), Dict(:C => law_M); fraction = :rest)
 add_phase!(iso_cell, :I, Sphere(), Dict(:C => iso_stiffness(20.0, 10.0)); fraction = 0.3)
 add_phase!(iso_cell, :F, PennyCrack(1.0), Dict(:C => law_M); density = 0.1, symmetrize = :iso)
 homogenize_alv(iso_cell, SelfConsistent(), :C; times)
 ```
 
-At order 2, aligned spheroids need the same average:
+!!! note "The asymmetric self-consistent scheme off the isotropic class"
+    The elastic `AsymmetricSelfConsistent` restores the major symmetry of its
+    iterate at each step. The Hill kernel against an anisotropic aging medium
+    has no major symmetry, and the ALV scheme leaves its iterate as it is: with
+    laws constant in time and several inclusion phases that do not commute, its
+    instantaneous blocks then differ from the elastic estimate, by `2.0e-4` to
+    `2.0e-3` in relative value on the cells of the test suite.
 
-```@example vo
-needles = RVE()
-add_phase!(needles, :M, Sphere(), Dict(:K => law_κ); fraction = :rest)
-add_phase!(needles, :I, Spheroid(5.0), Dict(:K => TensISO{3}(10.0)); fraction = 0.2, symmetrize = :iso)
-homogenize_alv(needles, DifferentialScheme(), :K; times)
-```
-
-!!! note "The elastic schemes have no such restriction"
-    This is specific to ALV. In the elastic calculation the Hill tensor is
-    available for anisotropic references, so `homogenize(rve,
-    SelfConsistent())` and `homogenize(rve, DifferentialScheme())` handle a
-    running medium of any symmetry class — the differential scheme even
-    tracks it, growing its ODE state from the iso to the TI, ortho or fully
-    anisotropic layout as the phases require.
+The tutorial
+[Aligned spheroids in an aging matrix: an anisotropic reference](@ref tut-aging-anisotropic-reference)
+uses these kernels on two scales.
 
 ### [Coaxial layered cylinders: a transversely isotropic reference](@id man-alv-cylinders-ti)
 
@@ -835,8 +861,8 @@ homogenize_alv(iso_cell, DifferentialScheme(; formulation = :compliance), :C; ti
 ```
 
 Supported inclusions: ellipsoids and spheroids, `LayeredSphere`, and
-crack families through their density, at both orders — subject to the
-isotropic-reference requirement of [section 7](@ref man-alv-iso-reference). The
+crack families through their density, at both orders; the last two need an
+isotropic running medium ([section 7](@ref man-alv-iso-reference)). The
 self-consistent and the asymmetric self-consistent schemes accept the same
 inclusions at both orders.
 
