@@ -2,7 +2,8 @@
 #  tensor_helpers.jl
 #
 #  Low-level helpers for 4th-order tensor assembly and simple utilities
-#  (Kronecker delta, static arrays filled entry by entry, the fill of the
+#  (Kronecker delta, static arrays filled entry by entry, the wrap of a vector
+#  field as an order-1 tensor, the fill of the
 #  eight entries a symmetric tensor shares), the reading of a property of
 #  the plane as an isotropic tensor, and the refusal of an anisotropic
 #  reference by the solutions written for an isotropic one.  Shared by every sub-module.
@@ -21,6 +22,16 @@ Kronecker delta ``\\delta_{ij}`` in element type `T` — returns `one(T)` when
 @inline _sfill(f, ::Val{dims}) where {dims} = SArray{Tuple{dims...}}(
     ntuple(q -> f(Tuple(CartesianIndices(dims)[q])...), Val(prod(dims)))
 )
+
+# A vector field or average handed to the user: an order-1 TensND tensor in the
+# canonical basis, like every other tensor the package returns. `Tens` of a
+# `Vec` is an isbits `TensCanonical{1, 3, T, Vec{3, T}}` whose type is read on
+# the `Vec`, so the wrap is inferred and allocation-free; the components are
+# those of the `Vec`, and `components(v)` gives it back.
+# `promote`: a component that does not depend on the derivative may be a plain
+# number next to dual ones.
+@inline _vector_field(t::NTuple{3}) = _vector_field(TensND.Vec{3}(promote(t...)))
+@inline _vector_field(v::TensND.Vec{3}) = TensND.Tens(v)
 
 # `primal(x)`, the value under every level of dual numbers, is TensND's, and so
 # are the inferred constructors from a component array (`static_tens`,

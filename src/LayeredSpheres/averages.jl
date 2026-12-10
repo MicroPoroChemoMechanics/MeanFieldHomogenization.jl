@@ -200,7 +200,7 @@ function sphere_flux_average(
 end
 
 """
-    layer_gradient_average(sphere, K₀, ∇T∞, layer) -> Vec{3}
+    layer_gradient_average(sphere, K₀, ∇T∞, layer) -> Tens{1,3}
 
 Volume-averaged temperature gradient ``\\langle\\underline{\\operatorname{grad}}\\,T\\rangle_k = \\alpha_k\\,\\underline{\\operatorname{grad}}\\,T^{\\infty}`` inside the
 `layer`-th layer of a `LayeredSphere` in an isotropic matrix `K₀`.
@@ -227,11 +227,11 @@ function layer_gradient_average(
     1 ≤ layer ≤ N || throw(BoundsError(sphere, layer))
     α = _cond_concentration(sphere, _iso_scalar(K₀))[layer]
     g = TensND.canonical_vector(∇T∞)
-    return TensND.Vec{3}(ntuple(i -> α * g[i], 3))
+    return MFH_Core._vector_field(ntuple(i -> α * g[i], 3))
 end
 
 """
-    sphere_gradient_average(sphere, K₀, ∇T∞) -> Vec{3}
+    sphere_gradient_average(sphere, K₀, ∇T∞) -> Tens{1,3}
 
 Volume-averaged temperature gradient over the whole composite sphere,
 ``\\langle\\underline{\\operatorname{grad}}\\,T\\rangle_\\Omega = \\big(\\sum_k f_k\\,\\alpha_k\\big)\\,\\underline{\\operatorname{grad}}\\,T^{\\infty}``.
@@ -249,11 +249,11 @@ function sphere_gradient_average(
     f = ntuple(k -> layer_volume_fraction(sphere, k), Val(N))
     s = sum(f[k] * α[k] for k in 1:N)
     g = TensND.canonical_vector(∇T∞)
-    return TensND.Vec{3}(ntuple(i -> s * g[i], 3))
+    return MFH_Core._vector_field(ntuple(i -> s * g[i], 3))
 end
 
 """
-    layer_flux_average(sphere, K₀, ∇T∞, layer) -> Vec{3}
+    layer_flux_average(sphere, K₀, ∇T∞, layer) -> Tens{1,3}
 
 Volume-averaged flux ``\\langle\\underline{q}\\rangle_k = -k_k\\,\\langle\\underline{\\operatorname{grad}}\\,T\\rangle_k`` inside the `layer`-th
 layer, with the Fourier / Fick sign convention.
@@ -266,11 +266,11 @@ function layer_flux_average(
     ) where {T, N}
     k_here = _cond_layer_moduli(sphere)[layer]
     g = layer_gradient_average(sphere, K₀, ∇T∞, layer)
-    return TensND.Vec{3}(ntuple(i -> -k_here * g[i], 3))
+    return MFH_Core._vector_field(ntuple(i -> -k_here * g[i], 3))
 end
 
 """
-    sphere_flux_average(sphere, K₀, ∇T∞) -> Vec{3}
+    sphere_flux_average(sphere, K₀, ∇T∞) -> Tens{1,3}
 
 Volume-averaged flux over the composite sphere,
 ``\\langle\\underline{q}\\rangle_\\Omega = \\sum_k f_k\\,\\langle\\underline{q}\\rangle_k``, with the
@@ -283,5 +283,8 @@ function sphere_flux_average(
         ∇T∞,
     ) where {T, N}
     f = ntuple(k -> layer_volume_fraction(sphere, k), Val(N))
-    return sum(f[k] * layer_flux_average(sphere, K₀, ∇T∞, k) for k in 1:N)
+    # Summed on the canonical components (a `Vec`), wrapped once.
+    return MFH_Core._vector_field(
+        sum(f[k] * TensND.canonical_components(layer_flux_average(sphere, K₀, ∇T∞, k)) for k in 1:N)
+    )
 end

@@ -3,6 +3,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using ForwardDiff
+using Random
 
 # =============================================================================
 #  test_green_aniso.jl — real-space Green function and Green operator of an
@@ -72,33 +73,32 @@ end
 end
 
 @testset "Anisotropic Green operator — reduces to the isotropic closed form" begin
-    # For an ISOTROPIC stiffness the Christoffel inverse is a low-order
-    # trigonometric polynomial, so the rule is exact almost immediately: the
-    # operator is already at round-off by 16 nodes. Anything above that is
-    # noise, so the assertion is an absolute floor rather than a trend.
+    # For an ISOTROPIC stiffness the Christoffel inverse is `a 𝟏 + b ξ⊗ξ`, a
+    # trigonometric polynomial of degree 2 in the angle on the contour: the
+    # trapezoidal rule on the half turn is exact from 2 nodes on, and a single
+    # node is not.
     C₀ = _Ciso()
     for x in ([1.3, -0.7, 2.1], [2.0, 0.0, 0.0])
         Γiso = green_operator_iso(C₀, x)
         s = maximum(abs.(Γiso))
-        for nodes in (16, 32, 64)
+        for nodes in (2, 3, 8, 32)
             @test maximum(abs.(green_operator_aniso(C₀, x; nodes = nodes) .- Γiso)) < 1.0e-12 * s
         end
-        @test maximum(abs.(green_operator_aniso(C₀, x; nodes = 8) .- Γiso)) > 1.0e-12 * s
+        @test maximum(abs.(green_operator_aniso(C₀, x; nodes = 1) .- Γiso)) > 1.0e-12 * s
     end
 end
 
 @testset "Anisotropic Green operator — quadrature convergence" begin
     # A genuinely anisotropic reference is where the node count actually
-    # matters: the error against a fine reference must fall monotonically, and
-    # the package default (32) must sit well below the truncation error of the
-    # multipole expansion that consumes it.
+    # matters: the error against a fine reference falls geometrically, and the
+    # package default (32) reaches rounding on this cubic medium.
     C = _Ccub()
     x = [1.0, 2.0, 3.0]
     ref = green_operator_aniso(C, x; nodes = 128)
     s = maximum(abs.(ref))
-    errs = [maximum(abs.(green_operator_aniso(C, x; nodes = n) .- ref)) / s for n in (16, 24, 32)]
-    @test issorted(errs; rev = true)
-    @test errs[end] < 1.0e-4
+    errs = [maximum(abs.(green_operator_aniso(C, x; nodes = n) .- ref)) / s for n in (4, 8, 12, 32)]
+    @test issorted(errs[1:3]; rev = true) && errs[3] < errs[1] / 100
+    @test errs[end] < 1.0e-13
 end
 
 @testset "Anisotropic Green operator — conduction" begin
@@ -151,6 +151,29 @@ end
             for i in 1:3, j in 1:3, k in 1:3, l in 1:3
     ]
     @test maximum(abs, Γ .- Gfd) < 1.0e-5 * maximum(abs, Γ)
+end
+
+# The kernels read the stiffness on its canonical components: a cubic medium
+# turned by random rotations, and the point turned with it, must give the
+# turned Green function and operator. `turned(X, ℬ)` is the tensor whose
+# components in ℬ are the canonical components of X.
+@testset "Anisotropic Green — random frames" begin
+    rng = Random.Xoshiro(11)
+    turned(X, ℬ) = TensND.Tens(Array(TensND.canonical_components(X)), ℬ)
+    cc(X) = TensND.canonical_components(X)
+    C = _Ccub()
+    x = [0.3, -0.7, 0.55]
+    G = green_function_aniso(C, x)
+    Γ = green_operator_aniso(C, x)
+    for _ in 1:3
+        ℬ = TensND.random_basis(rng)
+        R = Matrix(basis_vectors(ℬ))
+        Cr = turned(C, ℬ)
+        @test Array(cc(green_function_aniso(Cr, R * x))) ≈ Array(cc(turned(G, ℬ))) rtol = 1.0e-12
+        @test Array(cc(green_operator_aniso(Cr, R * x))) ≈ Array(cc(turned(Γ, ℬ))) rtol = 1.0e-12
+        # The same stiffness held in the rotated basis gives the same operator.
+        @test Array(cc(green_operator_aniso(express(C, ℬ), x))) ≈ Array(cc(Γ)) rtol = 1.0e-12
+    end
 end
 
 @testset "green_operator — dispatch" begin

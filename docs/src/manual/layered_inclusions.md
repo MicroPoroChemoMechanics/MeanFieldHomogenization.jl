@@ -128,6 +128,25 @@ coated = LayeredSphere(
     convert. Passing a compliance where a stiffness is expected is silent and
     inverts the physics: a very compliant film reads as a very stiff one.
 
+The matrix an interface applies to the state of a mode, outside from inside, is
+[`interface_transfer`](@ref MeanFieldHomogenization.LayeredSpheres.interface_transfer):
+`Val(:spherical)` for ``(u_r, \sigma_{rr})``, `Val(:deviatoric)` for
+``(U, W, \sigma_{rr}, \sigma_{r\theta})``, and, in conduction, no mode for
+``(\hat T, \hat q_n)``. The arguments after the interface are the moduli of the
+inner layer and the radius.
+
+```@example layered
+interface_transfer(SpringInterface(1e3, 5e2), 10.0, 5.0, 0.5, Val(:spherical))
+```
+
+```@example layered
+interface_transfer(MembraneInterface(2.0, 1.0), 10.0, 5.0, 0.5, Val(:deviatoric))
+```
+
+```@example layered
+interface_transfer(KapitzaInterface(0.1), 1.0, 0.5)
+```
+
 An opening spring adds strain that belongs to no layer. The concentration
 tensor of the whole sphere, which the schemes use, counts it, including the
 opening of the outer interface, as Echoes does. `external = false` leaves that
@@ -172,6 +191,10 @@ layer_index(sphere, 0.6)                     # which layer that radius is in
 with `local_displacement`, `local_temperature`, `local_gradient`, `local_flux`
 and the four `local_*_*_concentration` couplings alongside. One binding serves both
 families, and the transport fields come from `LayeredSphereTransportFields`.
+
+The vector-valued results (displacement, temperature gradient, flux, and their
+averages in conduction) are order-1 tensors in the canonical basis, like every tensor of
+the package: `components(u)` gives the `Vec` of their components.
 
 !!! tip "`side` at an interface"
     A radius that falls *on* an interface is ambiguous, and across a

@@ -55,10 +55,22 @@ contributes, per unit volume ``V``,
 ```math
 \begin{aligned}
 \boldsymbol R &= \frac{8}{3k_0}\frac{a^3}{V}\,\underline n\otimes\underline n ,\\
-H_{ijkl} &= h\,\frac{a^3}{V}\Big[\tfrac14\big(\delta_{ik} n_j n_l + \delta_{il} n_j n_k
-+ \delta_{jk} n_i n_l + \delta_{jl} n_i n_k\big)\\
-&\qquad - \frac{\nu_0}{2}\,n_i n_j n_k n_l\Big],
+\mathbb H &= h\,\frac{a^3}{V}\Big[\underline n\stackrel{s}{\otimes}\boldsymbol 1\stackrel{s}{\otimes}\underline n
+- \frac{\nu_0}{2}\,\underline n\otimes\underline n\otimes\underline n\otimes\underline n\Big],
 \end{aligned}
+```
+
+```@raw html
+<div class="index-form">
+```
+
+```math
+H_{ijkl} = h\,\frac{a^3}{V}\Big[\tfrac14\big(\delta_{ik} n_j n_l + \delta_{il} n_j n_k
++ \delta_{jk} n_i n_l + \delta_{jl} n_i n_k\big) - \frac{\nu_0}{2}\,n_i n_j n_k n_l\Big]
+```
+
+```@raw html
+</div>
 ```
 
 with ``h = 32(1 - \nu_0^2)/(3(2 - \nu_0)E_0)`` (the package computes both; their
@@ -74,10 +86,24 @@ gives the compliance as a function of the resistivity, for any orientation
 distribution:
 
 ```math
-S_{ijkl} - S^0_{ijkl} \approx \frac{3hk_0}{32}\big(\delta_{ik}\Delta r_{jl} + \delta_{il}\Delta r_{jk}
-  + \delta_{jk}\Delta r_{il} + \delta_{jl}\Delta r_{ik}\big),
-\qquad \Delta\boldsymbol r = \boldsymbol r - \boldsymbol r_0 .
+\mathbb S - \mathbb S_0 \approx \frac{3hk_0}{8}\cdot\tfrac12\big(\boldsymbol 1\stackrel{s}{\boxtimes}\Delta\boldsymbol r
+  + \Delta\boldsymbol r\stackrel{s}{\boxtimes}\boldsymbol 1\big),
+\qquad \Delta\boldsymbol r = \boldsymbol r - \boldsymbol r_0 ,
 ```
+
+```@raw html
+<div class="index-form">
+```
+
+```math
+S_{ijkl} - S^0_{ijkl} \approx \frac{3hk_0}{32}\big(\delta_{ik}\Delta r_{jl} + \delta_{il}\Delta r_{jk}
+  + \delta_{jk}\Delta r_{il} + \delta_{jl}\Delta r_{ik}\big)
+```
+
+```@raw html
+</div>
+```
+
 
 For cracks of random orientations both sides are isotropic, and the exact
 changes of the Young modulus and of the conductivity are in a fixed ratio;

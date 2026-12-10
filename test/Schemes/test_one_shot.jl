@@ -19,6 +19,7 @@ using MeanFieldHomogenization
 using TensND
 using LinearAlgebra
 using ForwardDiff
+using Random
 
 const ATOL_ONE = 1.0e-10
 const RTOL_ONE = 1.0e-9
@@ -259,4 +260,81 @@ end
     @test C ≈ sympart(raw) rtol = 1.0e-12
     dC = @test_logs (:warn, r"no major symmetry") ForwardDiff.derivative(mt, f)
     @test dC ≈ sympart(N₁ / A_avg - N / A_avg * (A₁ - I₆) / A_avg) rtol = 1.0e-10
+end
+
+@testset "MoriTanaka — major_symmetric = false returns the raw estimate" begin
+    # Same two non-coaxial families as above. The raw estimate is assembled here from
+    # the dilute strain concentration tensors 𝔸ᵢ of the public `concentration_tensors`
+    # under `Dilute`:
+    #     ℂ_MT = ℂ₀ + Σ fᵢ (ℂᵢ − ℂ₀) : 𝔸ᵢ : (f₀ 𝕀 + Σ fᵢ 𝔸ᵢ)⁻¹ .
+    C₀ = TensISO{3}(3 * 20.0, 2 * 12.0)
+    C₂ = TensISO{3}(3 * 5.0, 2 * 2.0)
+    f₂ = 0.1
+    # bulk modulus k of the first family, shear modulus 2·50
+    cell(k, f) = begin
+        C₁ = TensISO{3}(k, 2 * 50.0)
+        rve = RVE(; T = typeof(k))
+        add_phase!(rve, :M, Sphere(), Dict(:C => C₀); fraction = :rest)
+        add_phase!(rve, :I, Ellipsoid(3.0, 2.0, 1.0; euler_angles = (0.4, 0.9, 0.2)), Dict(:C => C₁); fraction = f)
+        add_phase!(rve, :J, Ellipsoid(1.0, 1.0, 4.0; euler_angles = (1.2, 0.3, 0.8)), Dict(:C => C₂); fraction = f₂)
+        return rve
+    end
+    k₁ = 3 * 80.0
+    f = 0.2
+    # Components in the canonical basis, never in the own basis of a tensor.
+    cc(X) = TensND.canonical_components(X)
+
+    function closed_form(k, f)
+        C₁ = TensISO{3}(k, 2 * 50.0)
+        dil = concentration_tensors(cell(k, f), Dilute(:M), :C)
+        A₁, A₂ = gradient_gradient_concentration(dil, :I), gradient_gradient_concentration(dil, :J)
+        id = one(C₀)
+        A_avg = (1 - f - f₂) * id + f * A₁ + f₂ * A₂
+        N = f * ((C₁ - C₀) ⊡ A₁) + f₂ * ((C₂ - C₀) ⊡ A₂)
+        return C₀ + N ⊡ inv(A_avg)
+    end
+
+    rve = cell(k₁, f)
+    default = @test_logs (:warn, r"no major symmetry") homogenize(rve, MoriTanaka(:M), :C)
+    raw = @test_logs homogenize(rve, MoriTanaka(matrix = :M, major_symmetric = false), :C)
+    @test cc(homogenize(rve, MoriTanaka(:M, true), :C)) == cc(default)
+    @test MoriTanaka(:M).major_symmetric && !MoriTanaka(:M, false).major_symmetric
+
+    # (2) the raw estimate is the closed form
+    ref = closed_form(k₁, f)
+    @test cc(raw) ≈ cc(ref) rtol = 1.0e-10
+    # (4) the case discriminates: the raw estimate is not major-symmetric
+    @test norm(cc(raw) - cc(transpose(raw))) / norm(cc(raw)) > 1.0e-4
+    # (3) its major-symmetric part is the default result
+    @test cc((raw + transpose(raw)) / 2) ≈ cc(default) rtol = 1.0e-10
+
+    # (6) derivative in a modulus of the inclusion: ForwardDiff against that of the closed form
+    c(k) = cc(homogenize(cell(k, f), MoriTanaka(matrix = :M, major_symmetric = false), :C))
+    c_ref(k) = cc(closed_form(k, f))
+    @test ForwardDiff.derivative(c, k₁) ≈ ForwardDiff.derivative(c_ref, k₁) rtol = 1.0e-8
+end
+
+# The raw estimate turns with the microstructure: both families turned by the
+# same random rotation give the raw estimate turned, components read in the
+# canonical basis. `turned(X, ℬ)` is the tensor whose components in ℬ are the
+# canonical components of X.
+@testset "MoriTanaka — raw estimate in random frames" begin
+    rng = Random.Xoshiro(23)
+    turned(X, ℬ) = TensND.Tens(Array(TensND.canonical_components(X)), ℬ)
+    cc(X) = Array(TensND.canonical_components(X))
+    Q₁ = Matrix(basis_vectors(TensND.RotatedBasis(0.4, 0.9, 0.2)))
+    Q₂ = Matrix(basis_vectors(TensND.RotatedBasis(1.2, 0.3, 0.8)))
+    function cell(R)
+        rve = RVE()
+        add_phase!(rve, :M, Sphere(), Dict(:C => TensISO{3}(60.0, 24.0)); fraction = :rest)
+        add_phase!(rve, :I, Ellipsoid(3.0, 2.0, 1.0, R * Q₁), Dict(:C => TensISO{3}(240.0, 100.0)); fraction = 0.2)
+        add_phase!(rve, :J, Ellipsoid(1.0, 1.0, 4.0, R * Q₂), Dict(:C => TensISO{3}(15.0, 4.0)); fraction = 0.1)
+        return rve
+    end
+    raw(R) = homogenize(cell(R), MoriTanaka(matrix = :M, major_symmetric = false), :C)
+    C = raw(Matrix(1.0I, 3, 3))
+    for _ in 1:2
+        ℬ = TensND.random_basis(rng)
+        @test cc(raw(Matrix(basis_vectors(ℬ)))) ≈ cc(turned(C, ℬ)) rtol = 1.0e-10
+    end
 end

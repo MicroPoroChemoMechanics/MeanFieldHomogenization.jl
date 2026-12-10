@@ -97,21 +97,34 @@ DiluteDual(matrix::Union{Nothing, Symbol}) = DiluteDual{typeof(matrix)}(matrix)
 DiluteDual(; matrix::Union{Nothing, Symbol} = nothing) = DiluteDual(matrix)
 
 """
-    MoriTanaka() <: HomogenizationScheme
+    MoriTanaka(matrix = nothing, major_symmetric = true) <: HomogenizationScheme
+    MoriTanaka(; matrix = nothing, major_symmetric = true)
 
-Mori-Tanaka scheme [mori1973, christensen1990](@cite).
+Mori-Tanaka scheme [mori1973, christensen1990](@cite). `matrix` names the phase
+that plays the reference medium.
 
-With inclusion families of different shapes or orientations the Mori–Tanaka
-stiffness (conductivity) is not major-symmetric [benveniste1991](@cite), although
-an effective property deriving from an energy is: a known defect of the scheme. Its
-major-symmetric part is returned, as in Echoes, with a warning that gives the
-relative size of the part dropped.
+The raw estimate is ``\\mathbb{C}_0 + \\mathbb{N} : \\langle \\mathbb{A} \\rangle^{-1}``, a
+product of tensors that do not commute. With inclusion families of different
+shapes or orientations it is not major-symmetric [benveniste1991](@cite), although an
+effective property deriving from an energy is: a known defect of the scheme.
+
+- `major_symmetric = true` (default): the major-symmetric part of the raw estimate is
+  returned, as in Echoes, with a warning that gives the relative size of the part
+  dropped when it exceeds ``10^{-5}``.
+- `major_symmetric = false`: the raw estimate is returned as it is, without
+  projection and without warning. In conduction the property is a second-order
+  tensor and the symmetry in question is that of the tensor itself.
 """
 struct MoriTanaka{M} <: HomogenizationScheme
     matrix::M
+    # Read once per evaluation, after the solve: a run-time branch on the field
+    # costs nothing next to it.
+    major_symmetric::Bool
 end
-MoriTanaka(matrix::Union{Nothing, Symbol}) = MoriTanaka{typeof(matrix)}(matrix)
-MoriTanaka(; matrix::Union{Nothing, Symbol} = nothing) = MoriTanaka(matrix)
+MoriTanaka(matrix::Union{Nothing, Symbol}, major_symmetric::Bool = true) =
+    MoriTanaka{typeof(matrix)}(matrix, major_symmetric)
+MoriTanaka(; matrix::Union{Nothing, Symbol} = nothing, major_symmetric::Bool = true) =
+    MoriTanaka(matrix, major_symmetric)
 
 """
     Maxwell() <: HomogenizationScheme

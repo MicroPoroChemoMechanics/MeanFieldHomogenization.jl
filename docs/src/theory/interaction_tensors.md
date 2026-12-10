@@ -60,8 +60,20 @@ the brackets denoting symmetrization on ``(i,j)`` and on ``(k,l)``. In conductio
 same object is minus the Hessian of the scalar Green function ``G``,
 
 ```math
-\boldsymbol{G}^0_{ij}(\underline{x})
-  = -\frac{\partial^2 G}{\partial x_i\, \partial x_j}(\underline{x}) .
+\boldsymbol{G}^0(\underline{x})
+  = -\operatorname{grad}\operatorname{grad}G(\underline{x}) .
+```
+
+```@raw html
+<div class="index-form">
+```
+
+```math
+G^0_{ij}(\underline{x}) = -\frac{\partial^2 G}{\partial x_i\, \partial x_j}(\underline{x})
+```
+
+```@raw html
+</div>
 ```
 
 The leading minus is what makes this convention the coherent one. As a distribution the
@@ -276,7 +288,19 @@ terms of the bracket above carry the same overall convention: ``\mathbb{G}^0`` a
 For any two distinct inclusions,
 
 ```math
-T_{iijj} = 0 \qquad\text{and}\qquad T_{ijij} = 0 ,
+\boldsymbol{1}:\mathbb{T}^{ab}:\boldsymbol{1} = 0 \qquad\text{and}\qquad \mathbb{T}^{ab}::\mathbb{I} = 0 ,
+```
+
+```@raw html
+<div class="index-form">
+```
+
+```math
+T_{iijj} = 0 \qquad\text{and}\qquad T_{ijij} = 0
+```
+
+```@raw html
+</div>
 ```
 
 i.e. the interaction tensor has **no isotropic part** (in conduction, it is traceless).
@@ -298,8 +322,24 @@ frame —
 
 ```math
 \mathbb{T}^{ab} = |\Omega_b|\left[\mathbb{G}^0(\underline{r})
+  + \tfrac{1}{2}\,\operatorname{grad}\operatorname{grad}\, \mathbb{G}^0(\underline{r})
+    : \big(\boldsymbol{M}^2_a + \boldsymbol{M}^2_b\big) + \dots\right] ,
+```
+
+the gradient placing the index of the derivative last.
+
+```@raw html
+<div class="index-form">
+```
+
+```math
+\mathbb{T}^{ab}_{ijkl} = |\Omega_b|\left[\mathbb{G}^0_{ijkl}(\underline{r})
   + \tfrac{1}{2}\,\big(\boldsymbol{M}^2_a + \boldsymbol{M}^2_b\big)_{pq}\,
-    \partial_p\partial_q\, \mathbb{G}^0(\underline{r}) + \dots\right] .
+    \partial_p\partial_q\, \mathbb{G}^0_{ijkl}(\underline{r}) + \dots\right]
+```
+
+```@raw html
+</div>
 ```
 
 Truncating there is `method = :multipole`, the default for non-spherical geometries. It
@@ -316,16 +356,32 @@ the Barnett line integral [barnettPSSB1972, willis1975](@cite): for an arbitrary
 stiffness of space the displacement Green function is
 
 ```math
-G_{ij}(\underline{x}) = \frac{1}{8\pi^2 r}
+\boldsymbol{G}(\underline{x}) = \frac{1}{8\pi^2 r}
   \oint_{\underline{\xi}\perp\underline{n},\;\|\underline{\xi}\|=1}
-    \big[\boldsymbol{K}(\underline{\xi})\big]^{-1}_{ij}\,\mathrm{d}\varphi ,
+    \big[\boldsymbol{K}(\underline{\xi})\big]^{-1}\,\mathrm{d}\varphi ,
 \qquad
-K_{ij}(\underline{\xi}) = \xi_k\, C_{kijl}\, \xi_l ,
+\boldsymbol{K}(\underline{\xi}) = \underline{\xi}\cdot\mathbb{C}\cdot\underline{\xi} ,
+```
+
+```@raw html
+<div class="index-form">
+```
+
+```math
+G_{ij}(\underline{x}) = \frac{1}{8\pi^2 r}
+  \oint \big[\boldsymbol{K}(\underline{\xi})\big]^{-1}_{ij}\,\mathrm{d}\varphi ,
+\qquad
+K_{ij}(\underline{\xi}) = \xi_k\, C_{kijl}\, \xi_l
+```
+
+```@raw html
+</div>
 ```
 
 ``\boldsymbol{K}`` being the acoustic (Christoffel) tensor and the contour the unit
 circle in the plane perpendicular to ``\underline{n} = \underline{x}/r``. The
-integrand is smooth and periodic, so a Gauss-Legendre rule converges fast, and the
+integrand is smooth and has the period ``\pi``, since ``\boldsymbol{K}`` is even in
+``\underline{\xi}``: the trapezoidal rule on a half turn converges geometrically, and the
 whole expression is homogeneous of degree ``-1`` in ``\underline{x}``.
 
 In space, the Green *operator* takes two more derivatives of this. They are obtained by
@@ -378,7 +434,7 @@ C_{aijb}\,\partial_a\partial_b\,G_{jm}(\underline{x})+\delta_{im}\,\delta(\under
 
 With the transform ``\hat f(\underline{k})=\int f(\underline{x})\,\mathrm{e}^{-\mathrm{i}\,\underline{k}\cdot\underline{x}}\,\mathrm{d}S``,
 this reads ``\boldsymbol{K}(\underline{k})\cdot\hat{\boldsymbol{G}}(\underline{k})=\boldsymbol{1}``,
-with the acoustic tensor ``K_{ij}(\underline{k})=k_a\,C_{aijb}\,k_b``,
+with the acoustic tensor ``\boldsymbol{K}(\underline{k})=\underline{k}\cdot\mathbb{C}\cdot\underline{k}``,
 positive definite for every real ``\underline{k}\neq\underline{0}`` and
 homogeneous of degree 2. In polar coordinates,
 ``\underline{k}=\rho\,\underline{\xi}(\varphi)`` with the unit vector
@@ -417,17 +473,35 @@ gradient of ``\boldsymbol{G}`` is a Cauchy principal value. Its derivative is
 the Hadamard finite part of the integral of the derivative:
 
 ```math
-\partial_k\partial_l\,G_{ij}(\underline{x})
+\operatorname{grad}\operatorname{grad}\boldsymbol{G}(\underline{x})
 =\frac{1}{4\pi^2}\;\mathrm{f.p.}\!\int_0^{2\pi}
-\frac{h_{ijkl}(\varphi)}{(\underline{\xi}\cdot\underline{x})^2}\,\mathrm{d}\varphi ,
+\frac{\mathbb{D}(\varphi)}{(\underline{\xi}\cdot\underline{x})^2}\,\mathrm{d}\varphi ,
 \qquad
-h_{ijkl}=K^{-1}_{ij}(\underline{\xi})\,\xi_k\,\xi_l ,
+\mathbb{D}=\boldsymbol{K}^{-1}(\underline{\xi})\otimes\underline{\xi}\otimes\underline{\xi} ,
 ```
 
-an integral with a double pole, on which no quadrature rule can be applied as
+the gradients placing the indices of the derivatives last.
+
+```@raw html
+<div class="index-form">
+```
+
+```math
+\partial_k\partial_l\,G_{ij}(\underline{x})
+=\frac{1}{4\pi^2}\;\mathrm{f.p.}\!\int_0^{2\pi}
+\frac{D_{ijkl}(\varphi)}{(\underline{\xi}\cdot\underline{x})^2}\,\mathrm{d}\varphi ,
+\qquad
+D_{ijkl}=K^{-1}_{ij}(\underline{\xi})\,\xi_k\,\xi_l
+```
+
+```@raw html
+</div>
+```
+
+The integral has a double pole, on which no quadrature rule can be applied as
 it stands.
 
-**A regular integral.** ``h`` and ``(\underline{\xi}\cdot\underline{x})^2``
+**A regular integral.** ``\mathbb{D}`` and ``(\underline{\xi}\cdot\underline{x})^2``
 are even in ``\underline{\xi}``: the full turn is twice a half turn, taken
 centered on the pole. With ``r=\|\underline{x}\|``,
 ``\underline{n}=\underline{x}/r``, ``\underline{t}`` the unit vector at
@@ -436,8 +510,21 @@ centered on the pole. With ``r=\|\underline{x}\|``,
 ``\underline{\xi}\cdot\underline{x}=-r\sin\psi`` and
 
 ```math
+\operatorname{grad}\operatorname{grad}\boldsymbol{G}(\underline{x})
+=\frac{1}{2\pi^2r^2}\;\mathrm{f.p.}\!\int_{-\pi/2}^{\pi/2}\frac{\mathbb{D}(\psi)}{\sin^2\psi}\,\mathrm{d}\psi .
+```
+
+```@raw html
+<div class="index-form">
+```
+
+```math
 \partial_k\partial_l\,G_{ij}(\underline{x})
-=\frac{1}{2\pi^2r^2}\;\mathrm{f.p.}\!\int_{-\pi/2}^{\pi/2}\frac{h_{ijkl}(\psi)}{\sin^2\psi}\,\mathrm{d}\psi .
+=\frac{1}{2\pi^2r^2}\;\mathrm{f.p.}\!\int_{-\pi/2}^{\pi/2}\frac{D_{ijkl}(\psi)}{\sin^2\psi}\,\mathrm{d}\psi
+```
+
+```@raw html
+</div>
 ```
 
 Since ``1/\sin^2\psi=-(\cot\psi)'``, an integration by parts outside
@@ -445,24 +532,37 @@ Since ``1/\sin^2\psi=-(\cot\psi)'``, an integration by parts outside
 gives
 
 ```math
-\int_{\varepsilon<|\psi|<\pi/2}\frac{h}{\sin^2\psi}\,\mathrm{d}\psi
-=\bigl(h(\varepsilon)+h(-\varepsilon)\bigr)\cot\varepsilon
-+\int_{\varepsilon<|\psi|<\pi/2}h'(\psi)\cot\psi\,\mathrm{d}\psi .
+\int_{\varepsilon<|\psi|<\pi/2}\frac{\mathbb{D}}{\sin^2\psi}\,\mathrm{d}\psi
+=\bigl(\mathbb{D}(\varepsilon)+\mathbb{D}(-\varepsilon)\bigr)\cot\varepsilon
++\int_{\varepsilon<|\psi|<\pi/2}\mathbb{D}'(\psi)\cot\psi\,\mathrm{d}\psi .
 ```
 
-The first term is ``2h(0)/\varepsilon+O(\varepsilon)``: its divergent part is
+The first term is ``2\mathbb{D}(0)/\varepsilon+O(\varepsilon)``: its divergent part is
 what the finite part discards, and the rest vanishes. In the second,
 ``\cot`` is odd, and folding ``\psi<0`` onto ``\psi>0`` leaves a regular
 integral over a quarter turn:
 
 ```math
 \boxed{\;
-\partial_k\partial_l\,G_{ij}(\underline{x})
-=\frac{1}{2\pi^2r^2}\int_0^{\pi/2}\bigl[h'_{ijkl}(\psi)-h'_{ijkl}(-\psi)\bigr]\cot\psi\,\mathrm{d}\psi
+\operatorname{grad}\operatorname{grad}\boldsymbol{G}(\underline{x})
+=\frac{1}{2\pi^2r^2}\int_0^{\pi/2}\bigl[\mathbb{D}'(\psi)-\mathbb{D}'(-\psi)\bigr]\cot\psi\,\mathrm{d}\psi
 \;}
 ```
 
-The bracket is odd in ``\psi``, of order ``2h''(0)\,\psi`` at the origin, so
+```@raw html
+<div class="index-form">
+```
+
+```math
+\partial_k\partial_l\,G_{ij}(\underline{x})
+=\frac{1}{2\pi^2r^2}\int_0^{\pi/2}\bigl[D'_{ijkl}(\psi)-D'_{ijkl}(-\psi)\bigr]\cot\psi\,\mathrm{d}\psi
+```
+
+```@raw html
+</div>
+```
+
+The bracket is odd in ``\psi``, of order ``2\mathbb{D}''(0)\,\psi`` at the origin, so
 that the integrand is bounded there; it is analytic on ``[0,\pi/2]``, since
 ``\boldsymbol{K}`` is positive definite on every real direction. The operator
 ``\mathbb{G}^0`` follows by the symmetrization of section 1, and is
@@ -475,10 +575,26 @@ and the derivative of an inverse,
 
 ```math
 \begin{aligned}
-K'_{ij}&=(\eta_a\,\xi_b+\xi_a\,\eta_b)\,C_{aijb},\\
-h'_{ijkl}&=-\bigl(\boldsymbol{K}^{-1}\cdot\boldsymbol{K}'\cdot\boldsymbol{K}^{-1}\bigr)_{ij}\,\xi_k\,\xi_l\\
-&\quad+K^{-1}_{ij}\,(\eta_k\,\xi_l+\xi_k\,\eta_l) ,
+\boldsymbol{K}'&=\underline{\eta}\cdot\mathbb{C}\cdot\underline{\xi}+\underline{\xi}\cdot\mathbb{C}\cdot\underline{\eta},\\
+\mathbb{D}'&=-\bigl(\boldsymbol{K}^{-1}\cdot\boldsymbol{K}'\cdot\boldsymbol{K}^{-1}\bigr)\otimes\underline{\xi}\otimes\underline{\xi}\\
+&\quad+\boldsymbol{K}^{-1}\otimes\bigl(\underline{\eta}\otimes\underline{\xi}+\underline{\xi}\otimes\underline{\eta}\bigr) ,
 \end{aligned}
+```
+
+```@raw html
+<div class="index-form">
+```
+
+```math
+\begin{aligned}
+K'_{ij}&=(\eta_a\,\xi_b+\xi_a\,\eta_b)\,C_{aijb},\\
+D'_{ijkl}&=-\bigl(\boldsymbol{K}^{-1}\cdot\boldsymbol{K}'\cdot\boldsymbol{K}^{-1}\bigr)_{ij}\,\xi_k\,\xi_l
++K^{-1}_{ij}\,(\eta_k\,\xi_l+\xi_k\,\eta_l)
+\end{aligned}
+```
+
+```@raw html
+</div>
 ```
 
 in closed form: nothing is differentiated numerically.
@@ -509,9 +625,10 @@ Cg = Tens(canonical_components(C))                    # the same stiffness, its 
 norm(components(green_operator_aniso(Cg, x)) - Γ₀) / norm(Γ₀)
 ```
 
-**The quadrature.** A Gauss–Legendre rule of ``N`` nodes on
-``(0,\pi/2)`` (the keyword `nodes`, 32 by default) integrates an analytic
-function with an error that decreases geometrically with ``N``, at a rate set
+**The quadrature.** The midpoint rule of ``N`` nodes on
+``(0,\pi/2)`` (the keyword `nodes`, 32 by default): the integrand is even in
+``\psi`` and has the period ``\pi``, so this rule is the trapezoidal rule of a
+whole period, and its error decreases geometrically with ``N``, at a rate set
 by the distance to the interval of the nearest complex ``\psi`` where
 ``\det\boldsymbol{K}(\underline{\xi}(\psi))=0``. A strong anisotropy brings it
 closer, and asks for more nodes. On an orthotropic stiffness of contrast 40/6

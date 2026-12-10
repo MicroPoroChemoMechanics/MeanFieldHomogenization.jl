@@ -19,10 +19,25 @@
 # the Barnett line integral of `Core/green_aniso.jl` provides,
 #
 # ```math
+# \boldsymbol{G}(\underline{x}) = \frac{1}{8\pi^2 r}
+#   \oint_{\underline{\xi}\perp\underline{n}}
+#     \big[\boldsymbol{K}(\underline{\xi})\big]^{-1}\,\mathrm{d}\varphi ,
+# \qquad \boldsymbol{K}(\underline{\xi}) = \underline{\xi}\cdot\mathbb{C}\cdot\underline{\xi} .
+# ```
+#
+# ```@raw html
+# <div class="index-form">
+# ```
+#
+# ```math
 # G_{ij}(\underline{x}) = \frac{1}{8\pi^2 r}
 #   \oint_{\underline{\xi}\perp\underline{n}}
 #     \big[\boldsymbol{K}(\underline{\xi})\big]^{-1}_{ij}\,\mathrm{d}\varphi ,
-# \qquad K_{ij}(\underline{\xi}) = \xi_k\, C_{kijl}\, \xi_l .
+# \qquad K_{ij}(\underline{\xi}) = \xi_k\, C_{kijl}\, \xi_l
+# ```
+#
+# ```@raw html
+# </div>
 # ```
 #
 # Theory: [the interaction tensors](@ref th-interaction), [the cluster

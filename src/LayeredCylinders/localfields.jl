@@ -176,7 +176,7 @@ function _local_u(f::LayeredCylinderFields, r, z, Q, k::Int, ε∞)
     uᵣ = _two_modes(r, Aₑ, Bₑ) * e + _two_modes(r, A_z, B_z) * E[3, 3] + U * D + z * E[1, 3]
     uθ = -V * E[1, 2] + z * E[2, 3]
     u_z = z * E[3, 3] + (2 * φ - r) * E[1, 3]
-    return TensND.Vec{3}(ntuple(i -> Q[i, 1] * uᵣ + Q[i, 2] * uθ + Q[i, 3] * u_z, 3))
+    return MFH_Core._vector_field(ntuple(i -> Q[i, 1] * uᵣ + Q[i, 2] * uθ + Q[i, 3] * u_z, 3))
 end
 
 # ── Cached solution: conduction ──────────────────────────────────────────────
@@ -250,7 +250,7 @@ for (name, pre, post) in (
 end
 
 _apply(A::TensND.AbstractTens{4}, ε∞) = A ⊡ ε∞
-_apply(A::TensND.AbstractTens{2}, ∇T∞) = TensND.Vec{3}(
+_apply(A::TensND.AbstractTens{2}, ∇T∞) = MFH_Core._vector_field(
     Tuple(TensND.canonical_components(A) * collect(_canonical_vector(∇T∞)))
 )
 

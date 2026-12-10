@@ -569,6 +569,7 @@ fields = LayeredCylinderFields(bonded, C₀)
 E = Tens([0.0 0.0 0.0; 0.0 0.0 0.0; 0.0 0.0 1.0])     # axial strain
 jump = local_displacement(fields, 0.6, 0.0, 0.0, E; side = :outer) -
     local_displacement(fields, 0.6, 0.0, 0.0, E; side = :inner)
+canonical_components(jump)
 ```
 
 The radial opening of the spring under an axial strain is the Poisson effect

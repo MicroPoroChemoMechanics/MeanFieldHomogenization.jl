@@ -32,6 +32,7 @@ using MeanFieldHomogenization.Interactions: _pair_ball_iso
 using TensND
 using LinearAlgebra
 using ForwardDiff
+using Random
 
 _iso(E, ν) = TensISO{3}(3E / (3 * (1 - 2ν)), 2E / (2 * (1 + ν)))
 
@@ -602,5 +603,99 @@ end
     for rs in ((0.1, 0.5, 0.99), (1.01, 1.5, 1.99), (2.5, 6.0, 40.0))
         vals = tr3.(rs)
         @test maximum(vals) - minimum(vals) < 1.0e-14
+    end
+end
+
+# ── The vector fields and averages are order-1 TensND tensors ────────────────
+
+# The components of a dual-valued order-1 tensor, refused otherwise: the wrap
+# keeps the derivative.
+_lf_dual_vec(v) = v isa TensND.AbstractTens{1, 3} && eltype(v) <: ForwardDiff.Dual ?
+    collect(v) : error("not an order-1 tensor of duals: $(typeof(v))")
+
+@testset "local fields — vector results are order-1 tensors" begin
+    rng = Xoshiro(11)
+    K₀ = TensISO{3}(2.0)
+    sphK = LayeredSphere((1.0, 2.0), (TensISO{3}(20.0), TensISO{3}(0.5)))
+    solK = LayeredSphereTransportFields(sphK, K₀)
+    sol = LayeredSphereFields(LayeredSphere((1.0, 2.0), (LF_C₁, LF_C₂)), LF_C₀)
+    solH = LayeredSphereFields(LayeredSphere((1.0, 2.0), (LF_C₀, LF_C₀)), LF_C₀)
+    G = [0.3, -0.7, 1.0]
+    pts = ([0.4, -0.2, 0.7], [1.4, 0.5, -0.3])      # a layer, the matrix
+
+    @testset "type and components" begin
+        for x in pts
+            for v in (
+                    local_displacement(sol, x, LF_ε∞), local_gradient(solK, x, G),
+                    local_flux(solK, x, G), local_displacement(sol, x..., LF_ε∞),
+                )
+                @test v isa TensND.AbstractTens{1, 3, Float64}
+            end
+        end
+        for v in (
+                layer_gradient_average(sphK, K₀, G, 1), layer_flux_average(sphK, K₀, G, 2),
+                sphere_gradient_average(sphK, K₀, G), sphere_flux_average(sphK, K₀, G),
+            )
+            @test v isa TensND.AbstractTens{1, 3, Float64}
+        end
+        # Type-only change: the components are the former `Vec`, against the references
+        # of the file (affine displacement of a homogeneous stack, concentration
+        # tensors, layer concentration).
+        x = pts[1]
+        u = local_displacement(solH, x, LF_ε∞)
+        @test components(u) isa TensND.Vec{3, Float64}
+        @test collect(components(u)) ≈ Matrix(canonical_components(LF_ε∞)) * x rtol = 1.0e-12
+        A = Matrix(canonical_components(local_gradient_gradient_concentration(solK, x)))
+        Φ = Matrix(canonical_components(local_flux_gradient_concentration(solK, x)))
+        @test collect(components(local_gradient(solK, x, G))) ≈ A * G rtol = 1.0e-13
+        @test collect(components(local_flux(solK, x, G))) ≈ Φ * G rtol = 1.0e-13
+        Ak = Matrix(canonical_components(gradient_gradient_concentration(sphK, K₀; layer = 1)))
+        @test collect(components(layer_gradient_average(sphK, K₀, G, 1))) ≈ Ak * G rtol = 1.0e-13
+    end
+
+    @testset "derivatives through the tensor" begin
+        # linear in the remote load: the derivative is the field itself
+        d = ForwardDiff.derivative(t -> _lf_dual_vec(local_displacement(sol, pts[2], t * LF_ε∞)), 0.8)
+        @test d ≈ collect(local_displacement(sol, pts[2], LF_ε∞)) rtol = 1.0e-12
+        for fld in (local_gradient, local_flux)
+            d = ForwardDiff.derivative(t -> _lf_dual_vec(fld(solK, pts[1], t * G)), 0.8)
+            @test d ≈ collect(fld(solK, pts[1], G)) rtol = 1.0e-12
+        end
+        # along a modulus, against the derivative of the concentration tensors
+        sK(p) = LayeredSphereTransportFields(
+            LayeredSphere((1.0, 2.0), (TensISO{3}(20.0 * p), TensISO{3}(0.5))), K₀
+        )
+        for (fld, conc) in (
+                (local_gradient, local_gradient_gradient_concentration),
+                (local_flux, local_flux_gradient_concentration),
+            )
+            for x in pts
+                ref = ForwardDiff.derivative(p -> Matrix(canonical_components(conc(sK(p), x))) * G, 1.0)
+                @test ForwardDiff.derivative(p -> _lf_dual_vec(fld(sK(p), x, G)), 1.0) ≈ ref rtol = 1.0e-10
+            end
+        end
+        dav = ForwardDiff.derivative(
+            p -> _lf_dual_vec(sphere_flux_average(LayeredSphere((1.0, 2.0), (TensISO{3}(20.0 * p), TensISO{3}(0.5))), K₀, G)), 1.0
+        )
+        @test length(dav) == 3 && all(isfinite, dav)
+    end
+
+    @testset "objectivity under a random rotation" begin
+        R = Matrix(TensND.random_rotation(rng))
+        Q = TensND.Tens(R)
+        Qᵀ = TensND.Tens(Matrix(transpose(R)))
+        Er = (Q ⋅ LF_ε∞) ⋅ Qᵀ
+        for x in pts
+            @test collect(local_displacement(sol, R * x, Er)) ≈ collect(Q ⋅ local_displacement(sol, x, LF_ε∞)) rtol = 1.0e-11
+            for fld in (local_gradient, local_flux)
+                @test collect(fld(solK, R * x, R * G)) ≈ collect(Q ⋅ fld(solK, x, G)) rtol = 1.0e-11
+            end
+        end
+        for avg in (
+                (s, g) -> layer_gradient_average(s, K₀, g, 1), (s, g) -> layer_flux_average(s, K₀, g, 2),
+                (s, g) -> sphere_gradient_average(s, K₀, g), (s, g) -> sphere_flux_average(s, K₀, g),
+            )
+            @test collect(avg(sphK, R * G)) ≈ collect(Q ⋅ avg(sphK, G)) rtol = 1.0e-12
+        end
     end
 end

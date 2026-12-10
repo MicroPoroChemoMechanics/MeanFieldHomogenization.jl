@@ -531,7 +531,7 @@ end
 
 """
     local_gradient(f_or_sphere, [C₀,] x, ε∞; side = :outer) -> Tens{2,3}
-    local_gradient(f_or_sphere, [K₀,] x, ∇T∞; side = :outer) -> Vec{3}
+    local_gradient(f_or_sphere, [K₀,] x, ∇T∞; side = :outer) -> Tens{1,3}
 
 In elasticity, with a fourth-order matrix stiffness `C₀`:
 Local strain tensor at `x` under the remote uniform strain `ε∞`, i.e.
@@ -540,13 +540,14 @@ arguments `(r, θ, φ)`.
 
 In conduction, with a second-order matrix conductivity `K₀`:
 Local temperature gradient at `x` under the remote uniform gradient `∇T∞`,
-i.e. `local_gradient_gradient_concentration(…) · ∇T∞`.
+i.e. `local_gradient_gradient_concentration(…) · ∇T∞`. The result is an order-1
+tensor in the canonical basis; `components(g)` gives its `Vec`.
 """
 function local_gradient end
 
 """
     local_flux(f_or_sphere, [C₀,] x, ε∞; side = :outer) -> Tens{2,3}
-    local_flux(f_or_sphere, [K₀,] x, ∇T∞; side = :outer) -> Vec{3}
+    local_flux(f_or_sphere, [K₀,] x, ∇T∞; side = :outer) -> Tens{1,3}
 
 In elasticity, with a fourth-order matrix stiffness `C₀`:
 Local stress tensor at `x` under the remote uniform strain `ε∞`, i.e.
@@ -556,14 +557,16 @@ the point (the matrix `C₀` outside the composite sphere).
 In conduction, with a second-order matrix conductivity `K₀`:
 Local flux at `x` under the remote uniform gradient `∇T∞`, with the
 Fourier / Fick convention ``\\underline{q} = -k(\\underline{x})\\,\\underline{\\operatorname{grad}}\\,T(\\underline{x})``, ``k(\\underline{x})`` the conductivity of the
-region containing the point (the matrix outside).
+region containing the point (the matrix outside). The result is an order-1 tensor in the
+canonical basis; `components(q)` gives its `Vec`.
 """
 function local_flux end
 
 """
-    local_displacement(f_or_sphere, [C₀,] x, ε∞; side = :outer) -> Vec{3}
+    local_displacement(f_or_sphere, [C₀,] x, ε∞; side = :outer) -> Tens{1,3}
 
-Local displacement at `x` under the remote uniform strain `ε∞`:
+Local displacement at `x` under the remote uniform strain `ε∞`, an order-1 tensor in the
+canonical basis (`components(u)` gives its `Vec`):
 
 ```math
 \\underline{u} = \\frac{\\mathrm{tr}\\,\\boldsymbol{\\varepsilon}^{\\infty}}{3}\\,f(r)\\,\\underline{n}
@@ -624,7 +627,7 @@ function _local_u(f::LayeredSphereFields, r, n, k::Int, ε∞)
     fr = f_over_r * r
     gr = g_over_r * r
     hr = h_over_r * r
-    return TensND.Vec{3}(
+    return MFH_Core._vector_field(
         ntuple(i -> e_v * fr * n[i] + gr * En[i] + hr * s * n[i], 3)
     )
 end
@@ -820,7 +823,7 @@ function local_gradient(
         f::LayeredSphereTransportFields, x, ∇T∞; side::Symbol = :outer, layer = nothing
     )
     r, n = _radial_frame(x)
-    return _local_gradient_vec(f, r, n, _resolve_layer(f.sphere, r; side, layer), ∇T∞)
+    return MFH_Core._vector_field(_local_gradient_vec(f, r, n, _resolve_layer(f.sphere, r; side, layer), ∇T∞))
 end
 
 function local_gradient(
@@ -828,7 +831,7 @@ function local_gradient(
         side::Symbol = :outer, layer = nothing,
     )
     rr, n = _radial_frame(r, θ, φ)
-    return _local_gradient_vec(f, rr, n, _resolve_layer(f.sphere, rr; side, layer), ∇T∞)
+    return MFH_Core._vector_field(_local_gradient_vec(f, rr, n, _resolve_layer(f.sphere, rr; side, layer), ∇T∞))
 end
 
 function local_flux(
@@ -836,7 +839,7 @@ function local_flux(
     )
     r, n = _radial_frame(x)
     k = _resolve_layer(f.sphere, r; side, layer)
-    return -_region_conductivity(f, k) * _local_gradient_vec(f, r, n, k, ∇T∞)
+    return MFH_Core._vector_field(-_region_conductivity(f, k) * _local_gradient_vec(f, r, n, k, ∇T∞))
 end
 
 function local_flux(
@@ -845,7 +848,7 @@ function local_flux(
     )
     rr, n = _radial_frame(r, θ, φ)
     k = _resolve_layer(f.sphere, rr; side, layer)
-    return -_region_conductivity(f, k) * _local_gradient_vec(f, rr, n, k, ∇T∞)
+    return MFH_Core._vector_field(-_region_conductivity(f, k) * _local_gradient_vec(f, rr, n, k, ∇T∞))
 end
 
 # ── Convenience methods taking `(sphere, C₀)` / `(sphere, K₀)` directly ──────

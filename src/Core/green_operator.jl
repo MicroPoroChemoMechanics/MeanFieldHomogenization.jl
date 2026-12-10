@@ -76,10 +76,17 @@ the second gradient of the Kelvin solution reads
 ```
 
 A uniform polarization ``\\boldsymbol{\\tau}`` carried by a volume ``V`` around the origin
-induces the strain ``-V\\,\\mathbb{G}^0(\\underline{x}):\\boldsymbol{\\tau}`` at ``\\underline{x}`` — exact in the far
-field, and *exact at any separation* when the source region is a ball, because
-each component of ``\\mathbb{G}^0`` is then averaged over a region where it is
-harmonic.
+induces the strain ``-V\\,\\mathbb{G}^0(\\underline{x}):\\boldsymbol{\\tau}`` at ``\\underline{x}``
+to leading order in the size of the source, which is exact in the far field. When the
+source is a ball of radius ``b``, the solid mean-value expansion of
+``\\mathbb{G}^0`` over the ball adds the correction
+``\\frac{b^2}{10}\\,\\Delta\\mathbb{G}^0(\\underline{x})`` to the factor of ``V``, and nothing
+more because ``\\mathbb{G}^0`` is biharmonic outside the source. The strain
+averaged over a receiving ball of radius ``a`` carries ``(a^2+b^2)/10`` in place of
+``b^2/10``: this is the closed form of `_pair_ball_iso`, see
+[`interaction_tensor`](@ref MeanFieldHomogenization.Interactions.interaction_tensor). In conduction the Green operator is harmonic, the
+correction vanishes and the point-dipole field is exact at any separation outside
+the ball; in elasticity it does not.
 
 Returned as a `Tens{4,3}` with both minor symmetries and the major symmetry.
 Throws a `DomainError` at the origin. Type-generic (`Float64`,

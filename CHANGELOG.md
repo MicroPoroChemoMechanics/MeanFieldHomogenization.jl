@@ -1,5 +1,69 @@
 # Changelog
 
+## v0.35.0 — vector fields as tensors, the raw Mori–Tanaka estimate, interface transfer matrices, a periodic rule for the anisotropic Green operators
+
+### Breaking
+
+- **TensND 0.22 is required** (`[compat] TensND = "0.22"`). In TensND 0.22,
+  `transpose` of an order-4 tensor is the major transpose on every type;
+  no function of this package transposed an order-4 tensor, so none changes.
+- **Vector fields and averages are order-1 tensors.** `local_displacement`,
+  the conduction `local_gradient` and `local_flux` of the layered sphere, the
+  layered cylinder and the layered spheroid, and the phase averages
+  `layer_gradient_average`, `sphere_gradient_average`, `layer_flux_average`
+  and `sphere_flux_average` return a `Tens{1,3}` in the canonical basis
+  instead of a `Vec{3}` (or a tuple for the spheroid). Like every other tensor
+  the package returns, they now enter the tensor algebra of TensND (`⋅`, `⊗`,
+  changes of basis) directly. Indexing and destructuring are unchanged, since
+  a `Tens` is an array; `components(v)` gives the `Vec` back.
+- **The anisotropic Green operators move in their last digits.**
+  `green_function_aniso` and `green_operator_aniso`, in three dimensions and
+  in the plane, integrate over a period of a smooth periodic
+  function: the trapezoidal rule (the midpoint rule in the plane) replaces
+  Gauss–Legendre, at the same default number of nodes and the same cost. The
+  results move by the error of the former rule, up to `1.7e-5` relative on a
+  cubic medium in three dimensions and `2e-5` on a plane of contrast 20, and
+  now reach rounding at 32 nodes on the isotropic, cubic and transversely
+  isotropic media measured against a 256-bit reference. The interaction
+  tensors of an anisotropic reference and every scheme that reads them move
+  by as much.
+
+### Added
+
+- **`MoriTanaka(; major_symmetric = false)`** returns the raw estimate
+  ``\mathbb{C}_0 + \mathbb{N} : \langle \mathbb{A} \rangle^{-1}``, without the
+  projection on the major-symmetric tensors and without the warning. The
+  default is unchanged.
+- **`interface_transfer`**, the transfer matrix of an interface of a layered
+  sphere (perfect, springs, membrane, Kapitza resistance, surface
+  conductance) in the spherical and deviatoric modes of elasticity and for
+  each degree in conduction: the matrices the solver carries across the
+  layers, now public and documented with the jumps they encode.
+
+### Fixed
+
+- The conduction `local_gradient` and `local_flux` of the layered spheroid
+  failed when the azimuth carried a ForwardDiff derivative and the two other
+  coordinates did not: the frame of the confocal coordinates was built in the
+  type of those two. The coordinates are now promoted together before the
+  frame is built.
+- The docstring of `green_operator_iso` stated the dipole term exact at any
+  separation for a ball: true in conduction; in elasticity the interaction of
+  two balls carries the correction ``(a^2 + b^2)/10\,\Delta`` that
+  `pair_ball_iso` computes.
+
+### Documentation
+
+- The theory and manual pages written in index notation (interaction
+  tensors, viscoelasticity, layered sphere, interacting cracks, corrected cell,
+  conformal mapping, cross-property connections, fracture compliance, plane
+  problems) are in intrinsic tensor notation; hovering a formula shows its
+  index form.
+- The roadmap lists the Hill tensor outside an ellipsoid.
+- The documentation site keeps `dev` and `stable` only: each version is a
+  full copy of about 390 MB, and the Pages deployment timed out past a
+  gigabyte.
+
 ## v0.34.0 — spheres that do not share a center, membranes on the elastic spheroid, extended precision
 
 ### Breaking

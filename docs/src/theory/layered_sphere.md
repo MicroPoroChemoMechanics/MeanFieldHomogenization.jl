@@ -228,7 +228,7 @@ equation (using ``x = \kappa/\mu``):
 |  4   | ``r^{-2}``        | ``(3(x+1)/r^2,\ 1/r^2)``                     |
 
 The corresponding traction amplitudes are obtained from Hooke's law
-``\sigma_{ij} = \lambda\,\delta_{ij}\,\varepsilon_{kk} + 2\mu\,\varepsilon_{ij}``:
+``\boldsymbol\sigma = \lambda\,\mathrm{tr}(\boldsymbol\varepsilon)\,\boldsymbol 1 + 2\mu\,\boldsymbol\varepsilon``:
 
 ```math
 \begin{aligned}
@@ -614,6 +614,8 @@ of harmonic degree ``\ell``,
 ``\operatorname{div}_{\mathrm s}\underline{\operatorname{grad}}_{\mathrm s}\,Y_\ell=-\ell(\ell+1)\,Y_\ell/r^2``,
 so that ``[\![q_n]\!]=-\ell(\ell+1)\,k^{\mathrm s}\,T/r^2``: the matrix above.
 
+The matrices of this section are returned by [`interface_transfer`](@ref).
+
 These matrices act on the state without the factor ``r``. On the state ``Y``
 of a system of the first order the same interface has the matrix
 ``\boldsymbol{D}(r_k)\,\boldsymbol{J}\,\boldsymbol{D}(r_k)^{-1}``: a spring adds
@@ -796,7 +798,7 @@ missing.  Write ``\underline n = \underline x/r``,
 
 which is the ``u_r = U P_2``, ``u_\theta = W\,\mathrm dP_2/\mathrm d\theta`` convention
 above through ``U = 2(g+h)``, ``W = g``.  Differentiating with
-``\partial n_i/\partial x_j = (\delta_{ij} - n_i n_j)/r`` gives, with
+``\operatorname{\mathbf{grad}}\,\underline n = (\boldsymbol 1 - \underline n\otimes\underline n)/r`` gives, with
 ``s = \underline n\cdot\boldsymbol\varepsilon^{\infty\mathrm d}\cdot\underline n``,
 
 ```math

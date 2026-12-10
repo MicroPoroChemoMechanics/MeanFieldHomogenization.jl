@@ -174,7 +174,7 @@ end
 # ── Exports ─────────────────────────────────────────────────────────────────
 export LayeredSphere, AbstractInterface, PerfectInterface
 export SpringInterface, MembraneInterface
-export spring_compliances, spring_stiffnesses
+export spring_compliances, spring_stiffnesses, interface_transfer
 export KapitzaInterface, SurfaceConductiveInterface
 export layer_count, layer_radius, layer_modulus, layer_interface,
     layer_volume_fraction, outer_radius

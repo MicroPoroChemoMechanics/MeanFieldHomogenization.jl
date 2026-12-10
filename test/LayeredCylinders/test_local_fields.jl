@@ -191,3 +191,87 @@ end
         @test collect(local_displacement(f, x, Er)) ≈ collect(local_displacement(f, x, E))
     end
 end
+
+# The vector fields and averages are order-1 TensND tensors; their components
+# are the former `Vec`, checked against the concentration tensors, and they
+# follow a rotation of the whole configuration (loading, point and axis).
+@testset "LayeredCylinder — vector results are order-1 tensors" begin
+    rng = Xoshiro(5)
+    # `local`: the testset binds `cyl` and `cylK` too, and a nested function that
+    # assigns an enclosing local rebinds it, so `build(axr)` would replace them.
+    function build(ax)
+        local cyl, cylK
+        cyl = LayeredCylinder((0.6, 1.0), (lc_ti(30.0, 12.0, 9.0, 150.0, 14.0; axis = ax), lc_ti(4.0, 2.0, 1.5, 7.0, 1.5; axis = ax)); axis = ax)
+        cylK = LayeredCylinder((0.6, 1.0), (lc_K(5.0, 7.0; axis = ax), lc_K(1.0, 2.0; axis = ax)); axis = ax)
+        return (
+            cyl, LayeredCylinderFields(cyl, lc_ti(5.0, 1.0, 2.0, 9.0, 3.0; axis = ax)),
+            cylK, LayeredCylinderTransportFields(cylK, lc_K(2.0, 3.0; axis = ax)), lc_K(2.0, 3.0; axis = ax),
+        )
+    end
+    ax = (0.0, 0.0, 1.0)
+    cyl, f, cylK, g, K0 = build(ax)
+    E = TensND.static_tens([0.3 0.1 -0.2; 0.1 -0.4 0.25; -0.2 0.25 0.7], TensND.CanonicalBasis{3, Float64}())
+    G = [0.3, -0.2, 0.9]
+    pts = ((0.3, 0.2, 0.1), (0.7, 0.2, 0.4), (1.5, -0.4, 0.2))      # fiber, coating, matrix
+
+    @testset "type and components" begin
+        for x in pts
+            for v in (local_displacement(f, x, E), local_gradient(g, x, G), local_flux(g, x, G))
+                @test v isa TensND.AbstractTens{1, 3, Float64}
+            end
+            A = lc_cc(local_gradient_gradient_concentration(g, x))
+            Φ = lc_cc(local_flux_gradient_concentration(g, x))
+            @test collect(components(local_gradient(g, x, G))) ≈ Matrix(A) * G rtol = 1.0e-13
+            @test collect(components(local_flux(g, x, G))) ≈ Matrix(Φ) * G rtol = 1.0e-13
+        end
+        @test components(local_displacement(f, pts[1], E)) isa TensND.Vec{3, Float64}
+        for v in (
+                layer_gradient_average(cylK, K0, G, 1), layer_flux_average(cylK, K0, G, 2),
+                cylinder_gradient_average(cylK, K0, G), cylinder_flux_average(cylK, K0, G),
+            )
+            @test v isa TensND.AbstractTens{1, 3, Float64}
+        end
+    end
+
+    @testset "derivatives through the tensor" begin
+        dualvec(v) = v isa TensND.AbstractTens{1, 3} && eltype(v) <: ForwardDiff.Dual ?
+            collect(v) : error("not an order-1 tensor of duals: $(typeof(v))")
+        x = pts[2]
+        d = ForwardDiff.derivative(t -> dualvec(local_displacement(f, x, t * E)), 0.8)
+        @test d ≈ collect(local_displacement(f, x, E)) rtol = 1.0e-12
+        gK(p) = LayeredCylinderTransportFields(
+            LayeredCylinder((0.6, 1.0), (lc_K(5.0 * p, 7.0), lc_K(1.0, 2.0))), lc_K(2.0, 3.0)
+        )
+        for (fld, conc) in (
+                (local_gradient, local_gradient_gradient_concentration),
+                (local_flux, local_flux_gradient_concentration),
+            )
+            for x in pts[1:2]
+                ref = ForwardDiff.derivative(p -> Matrix(lc_cc(conc(gK(p), x))) * G, 1.0)
+                @test ForwardDiff.derivative(p -> dualvec(fld(gK(p), x, G)), 1.0) ≈ ref rtol = 1.0e-10
+            end
+        end
+    end
+
+    @testset "objectivity under a random rotation" begin
+        R = Matrix(TensND.random_rotation(rng))
+        Q = TensND.Tens(R)
+        Qᵀ = TensND.Tens(Matrix(transpose(R)))
+        axr = Tuple(R * collect(ax))
+        _, fr, cylKr, gr, K0r = build(axr)
+        Er = (Q ⋅ E) ⋅ Qᵀ
+        for x in pts
+            xr = Tuple(R * collect(x))
+            @test collect(local_displacement(fr, xr, Er)) ≈ collect(Q ⋅ local_displacement(f, x, E)) rtol = 1.0e-10
+            for fld in (local_gradient, local_flux)
+                @test collect(fld(gr, xr, R * G)) ≈ collect(Q ⋅ fld(g, x, G)) rtol = 1.0e-10
+            end
+        end
+        for avg in (
+                (c, K, v) -> layer_gradient_average(c, K, v, 1), (c, K, v) -> layer_flux_average(c, K, v, 2),
+                cylinder_gradient_average, cylinder_flux_average,
+            )
+            @test collect(avg(cylKr, K0r, R * G)) ≈ collect(Q ⋅ avg(cylK, K0, G)) rtol = 1.0e-10
+        end
+    end
+end

@@ -194,8 +194,20 @@ and ``\boldsymbol{\beta} = \varepsilon\langle\underline{n}\otimes\underline{n}\o
 (eqs. (3), (4), (9)):
 
 ```math
-\Delta S_{ijkl} = h\Bigl[\tfrac14\bigl(\delta_{ik}\alpha_{jl} + \delta_{il}\alpha_{jk} + \delta_{jk}\alpha_{il} + \delta_{jl}\alpha_{ik}\bigr) + \psi\,\beta_{ijkl}\Bigr],
+\Delta\mathbb S = h\Bigl[\tfrac12\bigl(\boldsymbol 1\stackrel{s}{\boxtimes}\boldsymbol\alpha + \boldsymbol\alpha\stackrel{s}{\boxtimes}\boldsymbol 1\bigr) + \psi\,\boldsymbol\beta\Bigr],
 \qquad h = \frac{32(1 - \nu_0^2)}{3(2 - \nu_0)E_0},
+```
+
+```@raw html
+<div class="index-form">
+```
+
+```math
+\Delta S_{ijkl} = h\Bigl[\tfrac14\bigl(\delta_{ik}\alpha_{jl} + \delta_{il}\alpha_{jk} + \delta_{jk}\alpha_{il} + \delta_{jl}\alpha_{ik}\bigr) + \psi\,\beta_{ijkl}\Bigr]
+```
+
+```@raw html
+</div>
 ```
 
 ```math

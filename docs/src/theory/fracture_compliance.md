@@ -227,7 +227,7 @@ normal traction of the cracks of normal ``\underline n`` by ``-\sigma n_3^2``. A
 with ``\boldsymbol A = \langle n_3^2\,\underline n\otimes\underline n\rangle`` and
 ``\mathbb B = \langle n_3^2\,\underline n\otimes\underline n\otimes\underline n\otimes\underline n\rangle``,
 moments of order four and six of the sphere:
-``A_{ij} = (\delta_{ij} + 2\,\delta_{i3}\delta_{j3})/15``, and ``105\,B_{ijkl}`` is the sum of the
+``\boldsymbol A = (\boldsymbol 1 + 2\,\underline e_3\otimes\underline e_3)/15``, and ``105\,B_{ijkl}`` is the sum of the
 products of Kronecker deltas over the 15 ways of pairing the six indices
 ``(i, j, k, l, 3, 3)``. For the exponential closure ``f = \exp(\sigma_n/\sigma_c)`` in
 compression, ``\kappa = h\,\varepsilon_o/\sigma_c``. The components that the waves along
@@ -245,12 +245,28 @@ compression, ``\kappa = h\,\varepsilon_o/\sigma_c``. The components that the wav
 
 The stiffness changes by ``\mathrm d\mathbb C/\mathrm d\sigma = -\mathbb C:(\mathrm d\mathbb S/\mathrm d\sigma):\mathbb C = \kappa\,\mathbb Y``,
 ``\mathbb Y = \mathbb C:\mathbb X:\mathbb C``, and with the isotropic reference
-``C_{ijkl} = \lambda\,\delta_{ij}\delta_{kl} + \mu(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk})``,
+``\mathbb C = \lambda\,\boldsymbol 1\otimes\boldsymbol 1 + 2\mu\,\mathbb I``,
 
 ```math
-Y_{ijkl} = \lambda^2\,\delta_{ij}\delta_{kl}\,X_{mmnn}
-  + 2\lambda\mu\,\bigl(\delta_{ij}\,X_{mmkl} + X_{ijmm}\,\delta_{kl}\bigr) + 4\mu^2\,X_{ijkl} .
+\mathbb Y = \lambda^2\,(\boldsymbol 1:\mathbb X:\boldsymbol 1)\,\boldsymbol 1\otimes\boldsymbol 1
+  + 2\lambda\mu\,\bigl(\boldsymbol 1\otimes(\boldsymbol 1:\mathbb X) + (\mathbb X:\boldsymbol 1)\otimes\boldsymbol 1\bigr) + 4\mu^2\,\mathbb X ,
 ```
+
+```@raw html
+<div class="index-form">
+```
+
+```math
+C_{ijkl} = \lambda\,\delta_{ij}\delta_{kl} + \mu(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk}),
+\qquad
+Y_{ijkl} = \lambda^2\,\delta_{ij}\delta_{kl}\,X_{mmnn}
+  + 2\lambda\mu\,\bigl(\delta_{ij}\,X_{mmkl} + X_{ijmm}\,\delta_{kl}\bigr) + 4\mu^2\,X_{ijkl}
+```
+
+```@raw html
+</div>
+```
+
 
 **The waves.** The modulus ``M = \rho_0V^2`` of a wave of propagation
 ``\underline n`` and polarization ``\underline q`` is

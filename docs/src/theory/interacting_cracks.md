@@ -199,7 +199,7 @@ antisymmetrically under ``\tau`` (the opposite parities). The package checks
 these fields against the equations they must solve, at points above and below
 the plane: equilibrium ``\underline{\operatorname{div}}\,\boldsymbol\sigma = \underline 0``,
 the compatibility of Beltrami and Michell,
-``\Delta\sigma_{ij} + \partial_i\partial_j\operatorname{tr}\boldsymbol\sigma/(1+\nu) = 0``
+``\Delta\boldsymbol\sigma + \operatorname{\mathbf{grad}}\,\underline{\operatorname{grad}}\,\operatorname{tr}\boldsymbol\sigma/(1+\nu) = \boldsymbol 0``
 (both by automatic differentiation, to the rounding of the arithmetic), and the
 tractions ``-p`` and ``-\tau`` on the faces.
 
