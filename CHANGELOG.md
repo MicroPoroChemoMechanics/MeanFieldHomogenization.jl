@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Compatibility
+
+- **TensND 0.22.1 to 0.23** (`[compat] TensND = "0.22.1, 0.23"`). TensND 0.23
+  changes its pointwise coordinate systems, which this package does not use;
+  0.22.1 types the frames of the spheroidal charts on all three coordinates,
+  so the local fields of the layered spheroid no longer promote them.
+
 ## v0.35.0 — vector fields as tensors, the raw Mori–Tanaka estimate, interface transfer matrices, a periodic rule for the anisotropic Green operators
 
 ### Breaking
