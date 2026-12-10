@@ -162,20 +162,31 @@ the elastic field is
 
 ```math
 \begin{aligned}
-u_i(\underline x) &= \frac{\partial G_{ij}}{\partial x_k}(\underline x)\,M_{jk},
+\underline u(\underline x) &= \operatorname{\mathbf{grad}}\,\boldsymbol G(\underline x) : \boldsymbol M
 \\
-\underline u(\underline x)
      &= \frac{1}{16\pi\mu_0(1-\nu_0)r^{2}}
        \Bigl[-2(1-2\nu_0)\,\boldsymbol M\!\cdot\!\underline{n} + \mathrm{tr}(\boldsymbol M)\,\underline{n}
              - 3(\underline{n}\!\cdot\! \boldsymbol M\!\cdot\!\underline{n})\,\underline{n}\Bigr],
 \end{aligned}
 ```
 
+```@raw html
+<div class="index-form">
+```
+
+```math
+u_i(\underline x) = \frac{\partial G_{ij}}{\partial x_k}(\underline x)\,M_{jk}
+```
+
+```@raw html
+</div>
+```
+
 Written out for a symmetric moment, the gradient of the Kelvin solution is
 
 ```math
 \begin{aligned}
-G_{ij}(\underline{x}) &= \frac{A}{r}\bigl[(3-4\nu_0)\,\delta_{ij} + n_i n_j\bigr],
+\boldsymbol G(\underline{x}) &= \frac{A}{r}\bigl[(3-4\nu_0)\,\boldsymbol 1 + \underline n\otimes\underline n\bigr],
 \qquad A = \frac{1}{16\pi\mu_0(1-\nu_0)} ,
 \\
 \frac{\partial G_{ij}}{\partial x_k}
@@ -183,10 +194,22 @@ G_{ij}(\underline{x}) &= \frac{A}{r}\bigl[(3-4\nu_0)\,\delta_{ij} + n_i n_j\bigr
 \end{aligned}
 ```
 
+```@raw html
+<div class="index-form">
+```
+
+```math
+G_{ij}(\underline{x}) = \frac{A}{r}\bigl[(3-4\nu_0)\,\delta_{ij} + n_i n_j\bigr]
+```
+
+```@raw html
+</div>
+```
+
 and the transport one, with ``G = 1/(4\pi k_0 r)``,
 
 ```math
-T(\underline{x}) = \frac{\partial G}{\partial x_k}(\underline{x})\,M_k
+T(\underline{x}) = \underline{\operatorname{grad}}\,G(\underline{x})\cdot\underline M
      = -\frac{\underline M\cdot\underline{x}}{4\pi k_0 r^{3}} ,
 ```
 

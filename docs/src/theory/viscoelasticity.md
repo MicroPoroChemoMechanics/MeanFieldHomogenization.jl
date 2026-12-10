@@ -972,9 +972,21 @@ aging material, the relaxation kernel of space is written with two scalar
 kernels ``\lambda`` and ``\mu``,
 
 ```math
-\sigma_{ij}=\lambda\circ\varepsilon_{kk}\,\delta_{ij}+2\mu\circ\varepsilon_{ij},
+\boldsymbol{\sigma}=\lambda\circ(\mathrm{tr}\,\boldsymbol{\varepsilon})\,\boldsymbol{1}+2\mu\circ\boldsymbol{\varepsilon},
 \qquad
 \mathbb{C}=(3\lambda+2\mu)\,\mathbb{J}+2\mu\,\mathbb{K} ,
+```
+
+```@raw html
+<div class="index-form">
+```
+
+```math
+\sigma_{ij}=\lambda\circ\varepsilon_{kk}\,\delta_{ij}+2\mu\circ\varepsilon_{ij}
+```
+
+```@raw html
+</div>
 ```
 
 and the indices ``\alpha,\beta,\gamma`` run over the plane ``(1,2)``.

@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  prune_docs_versions.sh: keep the documentation of the latest versions only
-#  on the gh-pages branch. Run by the Documentation workflow after a deployment.
+#  prune_docs_versions.sh: remove the documentation of older versions from the
+#  gh-pages branch. Run by the Documentation workflow after a deployment.
 #
-#      prune_docs_versions.sh [KEEP]          # KEEP defaults to 3
+#      prune_docs_versions.sh [KEEP]          # KEEP defaults to 0
 #
 #  DocumenterVitepress writes one full copy of the site per minor version
-#  (v0.4, v0.5, …) beside `dev` and `stable`. GitHub Pages deploys the whole
-#  branch within ten minutes; past about a gigabyte the deployment times out
-#  and the site stays on its previous state.
+#  (v0.4, v0.5, …) beside `dev` and `stable`, about 390 MB each: the formulas
+#  are typeset as SVG inside every page. GitHub Pages deploys the whole branch
+#  within ten minutes; past about a gigabyte the deployment times out and the
+#  site stays on its previous state. `stable` is already a copy of the latest
+#  version, so the default keeps `dev` and `stable` only (0.8 GB).
 #
 #  The script keeps `dev`, `stable` and the KEEP highest `vX.Y` folders, removes
 #  the others and their lines of `versions.js`, and pushes with the deploy key
@@ -21,7 +23,7 @@
 # =============================================================================
 set -euo pipefail
 
-keep=${1:-3}
+keep=${1:-0}
 repo=${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is not set}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -58,7 +60,7 @@ prune() {
     done
     git add versions.js
     git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-        commit -q -m "Keep the documentation of the latest $keep versions"
+        commit -q -m "Remove the documentation of ${remove[*]} from the site"
     git push -q origin gh-pages
 }
 

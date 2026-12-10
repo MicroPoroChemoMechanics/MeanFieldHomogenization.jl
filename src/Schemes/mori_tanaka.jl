@@ -28,7 +28,7 @@ for conductivity (`:K`).
 function _evaluate(rve::RVE, scheme::MoriTanaka, ::Val{p}; kw...) where {p}
     m = matrix_name(scheme, rve)
     P₀ = phase_property(rve, m, p)
-    return _mt_kernel(rve, P₀, m, Val(p); kw...)
+    return _mt_kernel(rve, scheme, P₀, m, Val(p); kw...)
 end
 
 # The phase properties come out of heterogeneous containers, so each phase's
@@ -37,13 +37,13 @@ end
 # dispatches per phase instead of one per tensor operation. The 4th-order
 # (elasticity) and 2nd-order (conductivity) kernels differ only by the
 # contraction, which `_compose` carries.
-function _mt_kernel(rve, P₀::_PropertyTens, m::Symbol, ::Val{p}; kw...) where {p}
+function _mt_kernel(rve, scheme::MoriTanaka, P₀::_PropertyTens, m::Symbol, ::Val{p}; kw...) where {p}
     A_avg = volume_fraction(rve, m) * one(P₀)   # ⟨A_dil⟩, matrix carries A_dil = I
     Nsum = zero(P₀)
     for name in inclusion_phase_names(rve, m)
         A_avg, Nsum = _mt_step(rve.amounts[name], A_avg, Nsum, rve, name, p, P₀; kw...)
     end
-    return _mt_close(P₀, Nsum, A_avg)
+    return _mt_close(scheme, P₀, Nsum, A_avg)
 end
 
 # `N : ⟨A⟩⁻¹` is a product of tensors that do not commute: with families of
@@ -51,9 +51,14 @@ end
 # known defect of the scheme, since an effective stiffness (conductivity) derives
 # from an energy. The estimate is projected on the major-symmetric tensors, as the
 # self-consistent iterate is (`_major_symmetrize`) and as ECHOES stores every
-# property, and a warning says how much the scheme lost.
-function _mt_close(P₀, Nsum, A_avg)
-    P = P₀ + _compose(Nsum, inv(A_avg))
+# property, and a warning says how much the scheme lost. With
+# `major_symmetric = false` the raw estimate is returned as it is.
+_mt_close(scheme::MoriTanaka, P₀, Nsum, A_avg) =
+    _mt_close(Val(scheme.major_symmetric), P₀ + _compose(Nsum, inv(A_avg)))
+
+_mt_close(::Val{false}, P) = P
+
+function _mt_close(::Val{true}, P)
     P_sym = _major_symmetrize(P)
     _warn_mt_asymmetry(Val(TensND.is_hard_numeric(eltype(P))), P, P_sym)
     return P_sym

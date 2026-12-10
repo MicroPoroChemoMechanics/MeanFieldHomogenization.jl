@@ -62,13 +62,17 @@ end
 # The unit vectors (e_q, e_p, e_φ) of the confocal coordinates at (q, p, φ), from
 # the charts of TensND, which order them (e_φ, e_p, e_q): q real for a prolate
 # spheroid, q = i τ for an oblate one. They do not depend on the focal
-# distance, and the chart is taken of unit focal distance.
+# distance, and the chart is taken of unit focal distance. The coordinates are
+# passed in their promoted type: TensND types the frame on `p` and `q` alone, so
+# an azimuth that carries a derivative (that of a remote gradient, for one)
+# would otherwise be converted to the type of `q`.
 @inline function _base_fond(q, p, φ)
     E = _confocal_unit_vectors(q, p, φ)
     return (E[1, 3], E[2, 3], E[3, 3]), (E[1, 2], E[2, 2], E[3, 2]), (E[1, 1], E[2, 1], E[3, 1])
 end
-_confocal_unit_vectors(q::Complex, p, φ) = TensND.unit_vectors(TensND.OblateSpheroidalChart(one(real(q))), (φ, p, imag(q)))
-_confocal_unit_vectors(q, p, φ) = TensND.unit_vectors(TensND.ProlateSpheroidalChart(one(q)), (φ, p, q))
+_confocal_unit_vectors(q::Complex, p, φ) =
+    TensND.unit_vectors(TensND.OblateSpheroidalChart(one(real(q))), promote(φ, p, imag(q)))
+_confocal_unit_vectors(q, p, φ) = TensND.unit_vectors(TensND.ProlateSpheroidalChart(one(q)), promote(φ, p, q))
 
 """
     _spheroid_field_coeffs(s, k₀) -> (Xa, Xt)
@@ -118,10 +122,12 @@ function _local_T_spheroid(
 end
 
 """
-    local_gradient(s, k₀, q, p, φ; H_axial = 1.0, H_trans = 0.0) -> (g₁, g₂, g₃)
+    local_gradient(s, k₀, q, p, φ; H_axial = 1.0, H_trans = 0.0) -> Tens{1,3}
 
-Temperature gradient ``\\underline{\\operatorname{grad}}\\,T`` at `(q, p, φ)` (own frame, real Cartesian
-triple), under the same remote loading as [`local_temperature`](@ref).
+Temperature gradient ``\\underline{\\operatorname{grad}}\\,T`` at `(q, p, φ)` (own frame), an order-1
+tensor in the canonical basis of that frame whose components are the real Cartesian
+triple (`components(g)` gives its `Vec`), under the same remote loading as
+[`local_temperature`](@ref).
 
 Valid on the revolution axis (``|p| = 1``) as well, where the ``(q, p, \\varphi)`` chart
 itself degenerates: the two `0/0` the naive expression carries there are
@@ -133,7 +139,7 @@ function local_gradient(
         s::LayeredSpheroid{T, N}, k₀, q, p, φ; H_axial = 1.0, H_trans = 0.0,
     ) where {T, N}
     Xa, Xt = _spheroid_field_coeffs(s, k₀)
-    return _local_grad_spheroid(s, Xa, Xt, q, p, φ, H_axial, H_trans)
+    return MFH_Core._vector_field(_local_grad_spheroid(s, Xa, Xt, q, p, φ, H_axial, H_trans))
 end
 
 function _local_grad_spheroid(
@@ -209,17 +215,17 @@ function _local_grad_spheroid(
 end
 
 """
-    local_flux(s, k₀, q, p, φ; H_axial = 1.0, H_trans = 0.0) -> (u₁, u₂, u₃)
+    local_flux(s, k₀, q, p, φ; H_axial = 1.0, H_trans = 0.0) -> Tens{1,3}
 
 Heat/mass flux ``\\underline{q} = -k(\\underline{x})\\,\\underline{\\operatorname{grad}}\\,T`` at `(q, p, φ)` (own frame), ``k(\\underline{x})`` the
 conductivity of the layer containing the point (or `k₀` outside the
-spheroid).
+spheroid). Same return type as [`local_gradient`](@ref).
 """
 function local_flux(
         s::LayeredSpheroid{T, N}, k₀, q, p, φ; H_axial = 1.0, H_trans = 0.0,
     ) where {T, N}
     Xa, Xt = _spheroid_field_coeffs(s, k₀)
-    return _local_flux_spheroid(s, k₀, Xa, Xt, q, p, φ, H_axial, H_trans)
+    return MFH_Core._vector_field(_local_flux_spheroid(s, k₀, Xa, Xt, q, p, φ, H_axial, H_trans))
 end
 
 function _local_flux_spheroid(
@@ -279,11 +285,15 @@ local_temperature(
 
 local_gradient(
     f::LayeredSpheroidTransportFields, q, p, φ; H_axial = 1.0, H_trans = 0.0
-) = _local_grad_spheroid(f.spheroid, f.Xa, f.Xt, q, p, φ, H_axial, H_trans)
+) = MFH_Core._vector_field(
+    _local_grad_spheroid(f.spheroid, f.Xa, f.Xt, q, p, φ, H_axial, H_trans)
+)
 
 local_flux(
     f::LayeredSpheroidTransportFields, q, p, φ; H_axial = 1.0, H_trans = 0.0
-) = _local_flux_spheroid(f.spheroid, f.k₀, f.Xa, f.Xt, q, p, φ, H_axial, H_trans)
+) = MFH_Core._vector_field(
+    _local_flux_spheroid(f.spheroid, f.k₀, f.Xa, f.Xt, q, p, φ, H_axial, H_trans)
+)
 
 """
     _split_remote_gradient(G) -> (H_axial, H_trans, φ₀)
@@ -328,32 +338,35 @@ function local_temperature(f::LayeredSpheroidTransportFields, q, p, φ, ∇T∞)
 end
 
 """
-    local_gradient(s_or_fields, [k₀,] q, p, φ, ∇T∞) -> NTuple{3}
+    local_gradient(s_or_fields, [k₀,] q, p, φ, ∇T∞) -> Tens{1,3}
 
 Temperature gradient at `(q, p, φ)` under a remote uniform gradient `∇T∞`
-given as a vector in the spheroid's own frame; the result is a Cartesian
-triple in that same frame.
+given as a vector in the spheroid's own frame; the result is an order-1 tensor in
+the canonical basis of that same frame.
 """
 local_gradient(s::LayeredSpheroid, k₀, q, p, φ, ∇T∞) =
     local_gradient(LayeredSpheroidTransportFields(s, k₀), q, p, φ, ∇T∞)
 
 function local_gradient(f::LayeredSpheroidTransportFields, q, p, φ, ∇T∞)
     Ha, Ht, φ₀ = _split_remote_gradient(∇T∞)
-    return _rotz(local_gradient(f, q, p, φ - φ₀; H_axial = Ha, H_trans = Ht), φ₀)
+    g = _local_grad_spheroid(f.spheroid, f.Xa, f.Xt, q, p, φ - φ₀, Ha, Ht)
+    return MFH_Core._vector_field(_rotz(g, φ₀))
 end
 
 """
-    local_flux(s_or_fields, [k₀,] q, p, φ, ∇T∞) -> NTuple{3}
+    local_flux(s_or_fields, [k₀,] q, p, φ, ∇T∞) -> Tens{1,3}
 
 Flux ``\\underline{q} = -k(\\underline{x})\\,\\underline{\\operatorname{grad}}\\,T`` at `(q, p, φ)` under a remote uniform gradient `∇T∞`
-given as a vector in the spheroid's own frame.
+given as a vector in the spheroid's own frame; same return type as
+[`local_gradient`](@ref).
 """
 local_flux(s::LayeredSpheroid, k₀, q, p, φ, ∇T∞) =
     local_flux(LayeredSpheroidTransportFields(s, k₀), q, p, φ, ∇T∞)
 
 function local_flux(f::LayeredSpheroidTransportFields, q, p, φ, ∇T∞)
     Ha, Ht, φ₀ = _split_remote_gradient(∇T∞)
-    return _rotz(local_flux(f, q, p, φ - φ₀; H_axial = Ha, H_trans = Ht), φ₀)
+    g = _local_flux_spheroid(f.spheroid, f.k₀, f.Xa, f.Xt, q, p, φ - φ₀, Ha, Ht)
+    return MFH_Core._vector_field(_rotz(g, φ₀))
 end
 
 """

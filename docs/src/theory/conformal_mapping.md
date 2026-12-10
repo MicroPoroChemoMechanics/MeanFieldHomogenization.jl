@@ -303,8 +303,9 @@ bulk modulus, ``m=(C_{2222}-C_{2233})/2`` the shear modulus of the plane,
 ``l=C_{1122}``, ``n=C_{1111}`` and ``p=C_{1212}`` the shear modulus along the
 axis. The three problems keep their solutions, with other constants.
 
-- *Plane strain.* The law of the plane is
-  ``\sigma_{\alpha\beta}=(k-m)\,\varepsilon_{\gamma\gamma}\,\delta_{\alpha\beta}+2m\,\varepsilon_{\alpha\beta}``,
+- *Plane strain.* The law of the plane, in terms of the stress, the strain and
+  the identity of the plane, is
+  ``\boldsymbol\sigma=(k-m)\,\mathrm{tr}(\boldsymbol\varepsilon)\,\boldsymbol 1+2m\,\boldsymbol\varepsilon``,
   that of an isotropic material with ``\lambda+\mu=k`` and ``\mu=m``. Since
   ``\kappa=(\lambda+3\mu)/(\lambda+\mu)`` ([muskhelishvili1977](@cite),
   equation (32.2)), the factor of section 4 becomes

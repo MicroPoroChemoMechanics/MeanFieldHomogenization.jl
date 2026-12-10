@@ -63,12 +63,25 @@ isotropic about the axis. Two states are met in practice.
   a body that is long along the axis. The law of the plane is
 
   ```math
-  \sigma_{\alpha\beta}=(k-\mu)\,\varepsilon_{\gamma\gamma}\,\delta_{\alpha\beta}+2\mu\,\varepsilon_{\alpha\beta},
+  \boldsymbol\sigma=(k-\mu)\,\mathrm{tr}(\boldsymbol\varepsilon)\,\boldsymbol 1+2\mu\,\boldsymbol\varepsilon,
   \qquad k=\frac{C_{2222}+C_{2233}}{2},\quad\mu=\frac{C_{2222}-C_{2233}}{2} ,
   ```
 
-  with ``k`` the plane-strain bulk modulus and ``\mu`` the shear modulus of
-  the plane.
+  ```@raw html
+  <div class="index-form">
+  ```
+
+  ```math
+  \sigma_{\alpha\beta}=(k-\mu)\,\varepsilon_{\gamma\gamma}\,\delta_{\alpha\beta}+2\mu\,\varepsilon_{\alpha\beta}
+  ```
+
+  ```@raw html
+  </div>
+  ```
+
+  with ``\boldsymbol\sigma``, ``\boldsymbol\varepsilon`` and ``\boldsymbol 1`` the
+  stress, the strain and the identity of the plane, ``k`` the plane-strain bulk
+  modulus and ``\mu`` the shear modulus of the plane.
 - **Plane stress**, ``\sigma_{11}=\sigma_{12}=\sigma_{13}=0``: a thin plate
   loaded in its plane, for the mean fields through its thickness
   ([muskhelishvili1977](@cite), section 26). The axial strain follows from

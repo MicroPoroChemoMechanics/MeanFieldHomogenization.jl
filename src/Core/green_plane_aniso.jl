@@ -30,7 +30,11 @@
 #       ∂ₖ∂ₗ G_ij(x) = 1/(2π² r²) ∫₀^{π/2} [h′_ijkl(ψ) − h′_ijkl(−ψ)] cot ψ dψ .
 #
 #  The integrand is analytic on [0, π/2] (the difference is odd, cot has a
-#  simple pole), and a Gauss-Legendre rule converges geometrically. h′ is
+#  simple pole). It is also even in ψ and has the period π (h′ does, since ξ
+#  and its derivative both change sign over half a turn), so the midpoint rule
+#  on (0, π/2) is the trapezoidal rule of a whole period, and converges
+#  geometrically: faster than a Gauss-Legendre rule of as many nodes (orthotropic
+#  plane of contrast 20, 32 nodes: 1e-7 against 2e-5 for Gauss-Legendre). h′ is
 #  written in closed form, from (K⁻¹)′ = −K⁻¹ K′ K⁻¹ and
 #  K′ = ξ′·C·ξ + ξ·C·ξ′: no derivative is taken numerically, and no root of
 #  the characteristic polynomial of the Stroh formalism is needed, so that the
@@ -71,13 +75,14 @@ function _plane_green_hessian(C, x::AbstractVector, nodes::Int)
     r = sqrt(r²)
     n = SVector{2}(x[1] / r, x[2] / r)
     t = SVector{2}(-n[2], n[1])
-    ψ, w = gauss_legendre_nodes(nodes, 0.0, π / 2)
     H = zero(SArray{Tuple{2, 2, 2, 2}, promote_type(eltype(C), eltype(x))})
-    @inbounds for m in eachindex(ψ)
-        sψ, cψ = sincos(ψ[m])
-        H = H + (w[m] * cψ / sψ) * (_plane_green_integrand(C, t, n, sψ, cψ, 1) - _plane_green_integrand(C, t, n, sψ, cψ, -1))
+    # Midpoint rule on (0, π/2): ψₘ = (m − 1/2) π / (2 nodes), all of weight
+    # π / (2 nodes); the end ψ = 0, where cot ψ is singular, is not a node.
+    @inbounds for m in 1:nodes
+        sψ, cψ = sincospi((m - 1 / 2) / (2 * nodes))
+        H = H + (cψ / sψ) * (_plane_green_integrand(C, t, n, sψ, cψ, 1) - _plane_green_integrand(C, t, n, sψ, cψ, -1))
     end
-    return H / (2 * π^2 * r²)
+    return H / (4 * π * nodes * r²)
 end
 
 """
@@ -97,7 +102,7 @@ stiffness `C₀` (any tensor of the plane: orthotropic, square, general),
 
 with ``K_{ij}(\\underline{\\xi}) = \\xi_a C_{aijb}\\,\\xi_b`` the acoustic tensor on
 the unit circle. The finite part is integrated by parts into a regular
-integral over a quarter turn, on which a Gauss-Legendre rule of `nodes` points
+integral over a quarter turn, on which the midpoint rule of `nodes` points
 converges geometrically
 ([The Green operator of an anisotropic plane](@ref th-plane-green)). It is
 homogeneous of degree ``-2`` in ``\\underline{x}``, and reduces to

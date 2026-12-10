@@ -124,3 +124,77 @@ function _shear_interface_T(intf::MembraneInterface, κ, μ, r)
     M[4, 2] = (6 * κs + 4 * μs) * inv_r²
     return M
 end
+
+# ── Public entry ─────────────────────────────────────────────────────────────
+#
+# One name for the three kernels, the loading mode selecting the state vector
+# by dispatch.  The wrappers add nothing to the kernels the solver calls
+# directly, so the solver's path and its allocations are unchanged.
+
+"""
+    interface_transfer(intf, κ, μ, r, ::Val{:spherical}) -> Matrix(2×2)
+    interface_transfer(intf, κ, μ, r, ::Val{:deviatoric}) -> Matrix(4×4)
+    interface_transfer(intf, k, r[, n = 1]) -> Matrix(2×2)
+
+Transfer matrix ``\\boldsymbol{J}`` of the interface `intf` of a layered sphere at
+the radius `r`: the state just outside the interface is ``\\boldsymbol{J}`` times
+the state just inside,
+
+```math
+X(r^+) = \\boldsymbol{J}\\,X(r^-).
+```
+
+The state ``X`` is the one the solver carries across the layers, without the
+factor ``r`` on the tractions:
+
+| Mode | Call | State ``X`` |
+|:--|:--|:--|
+| spherical (``Y_0``) | `Val(:spherical)` | ``(u_r,\\ \\sigma_{rr})`` |
+| deviatoric (``Y_2``) | `Val(:deviatoric)` | ``(U,\\ W,\\ \\sigma_{rr},\\ \\sigma_{r\\theta})`` |
+| conduction, degree `n` | no mode | ``(\\hat T,\\ \\hat q_n)`` |
+
+In the deviatoric mode the radial functions are those of
+``u_r = U\\,P_2``, ``u_\\theta = W\\,\\mathrm{d}P_2/\\mathrm{d}\\theta`` and of the
+tractions ``\\sigma_{rr}``, ``\\sigma_{r\\theta}`` they generate. In conduction,
+``\\hat T`` is the radial function of the temperature of the harmonic of degree `n`
+(`n = 1` for a uniform gradient) and ``\\hat q_n = -k\\,\\partial_r\\hat T`` that of
+the outward normal flux.
+
+`κ`, `μ` (`k` in conduction) are the moduli of the layer on the inner side. No
+jump depends on them: they only enter the element type of the result, which is
+the promotion of that of `intf`, of `κ`, `μ` and of `r`. The matrix is built
+with `one` and `zero` of that type, so that it carries `ForwardDiff.Dual` and
+symbolic numbers.
+
+  - [`PerfectInterface`](@ref): the identity.
+  - [`SpringInterface`](@ref): the displacements jump by the compliances times the
+    tractions, ``[\\![U]\\!] = s_n\\,\\sigma_{rr}``, ``[\\![W]\\!] = s_t\\,\\sigma_{r\\theta}``
+    (the spherical mode uses ``s_n`` only).
+  - [`MembraneInterface`](@ref): the tractions jump by the surface stress,
+    ``4\\kappa^{\\mathrm s}/r^2`` times ``u_r`` in the spherical mode.
+  - [`KapitzaInterface`](@ref): ``[\\![\\hat T]\\!] = -\\rho\\,\\hat q_n``.
+  - [`SurfaceConductiveInterface`](@ref): ``[\\![\\hat q_n]\\!] = -n(n+1)\\,k^{\\mathrm s}\\,\\hat T/r^2``.
+
+The jumps are derived in
+[Layered sphere, section 4](@ref th-layered-sphere-interfaces).
+
+```jldoctest
+julia> using MeanFieldHomogenization
+
+julia> interface_transfer(PerfectInterface(), 1.0, 1.0, 0.5, Val(:spherical)) == [1.0 0.0; 0.0 1.0]
+true
+
+julia> interface_transfer(PerfectInterface(), 1.0, 1.0, 0.5, Val(:deviatoric)) == [i == j for i in 1:4, j in 1:4]
+true
+```
+"""
+function interface_transfer end
+
+interface_transfer(intf::AbstractInterface, κ, μ, r, ::Val{:spherical}) =
+    _bulk_interface_T(intf, κ, μ, r)
+
+interface_transfer(intf::AbstractInterface, κ, μ, r, ::Val{:deviatoric}) =
+    _shear_interface_T(intf, κ, μ, r)
+
+interface_transfer(intf::AbstractInterface, k, r, n::Integer = 1) =
+    _cond_interface_T(n, intf, k, r)

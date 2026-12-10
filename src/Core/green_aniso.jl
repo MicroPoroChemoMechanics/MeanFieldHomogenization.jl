@@ -77,11 +77,8 @@ function _perp_basis(n̂)
 end
 
 # Gauss-Legendre rules are a function of the node count alone, so they are
-# built once and kept.  This matters far more than it looks: the anisotropic
-# Green operator differentiates its quadrature with nested duals, so an
-# uncached rule would re-solve a 64x64 symmetric eigenproblem on *every* dual
-# evaluation — measured at ~1.2 s per interaction tensor before caching, ~1 ms
-# after.
+# built once and kept: an uncached rule re-solves an n×n symmetric eigenproblem
+# at every call, and the quadratures of the pair tensors ask for one per pair.
 const _GL_CACHE = Dict{Int, Tuple{Vector{Float64}, Vector{Float64}}}()
 const _GL_LOCK = ReentrantLock()
 
@@ -124,8 +121,9 @@ K_{ij}(\\underline{\\xi}) = \\xi_k\\, C_{kijl}\\, \\xi_l ,
 ```
 
 with ``r = \\|\\underline{x}\\|`` and ``\\underline{n} = \\underline{x}/r``. The
-integrand is smooth and periodic, so a Gauss-Legendre rule converges fast: the
-Green *function* itself is at machine accuracy by 16 nodes.
+integrand is smooth and has the period ``\\pi`` (``\\boldsymbol{K}`` is even in
+``\\underline{\\xi}``), so the trapezoidal rule of `nodes` points on a half turn
+converges geometrically.
 
 Reduces to the Kelvin solution for an isotropic `C₀`, which is how the
 implementation is tested. Type-generic, including `ForwardDiff.Dual` — the
@@ -148,13 +146,15 @@ function _green_function_aniso(C, x::AbstractVector, nodes::Int)
     )
     n̂ = SVector{3}(x[1] / r, x[2] / r, x[3] / r)
     u₁, u₂ = _perp_basis(n̂)
-    t, w = gauss_legendre_nodes(nodes, 0.0, 2π)
+    # K(ξ) is even in ξ, so the integrand has the period π: the trapezoidal
+    # rule of `nodes` points on a half turn is that of `2 nodes` points on the
+    # full turn, and on a periodic analytic integrand it converges geometrically.
     G = zero(SMatrix{3, 3, T})
-    @inbounds for m in eachindex(t)
-        ξ = cos(t[m]) * u₁ + sin(t[m]) * u₂
-        G = G + w[m] * inv(_christoffel(C, ξ))
+    @inbounds for m in 1:nodes
+        s, c = sincospi((m - 1) / nodes)
+        G = G + inv(_christoffel(C, c * u₁ + s * u₂))
     end
-    return G / (8 * π^2 * r)
+    return G / (4 * π * nodes * r)
 end
 
 """
@@ -174,18 +174,19 @@ The second gradient is taken with `ForwardDiff` through the line integral of
 [`green_function_aniso`](@ref) — exact, and reusing one verified expression
 rather than a second hand-derived one.
 
-Two derivatives cost accuracy, so the operator needs a finer rule than the
-function — and how much finer depends on the anisotropy. For an *isotropic*
-stiffness the Christoffel inverse is a low-order trigonometric polynomial and
-the rule is exact by 16 nodes. For a genuinely anisotropic one (a cubic
-stiffness with its shear constant detuned by a third) the measured relative
-error against a 128-node reference is `1.4e-2` at 16 nodes, `8e-4` at 24,
-`1.7e-5` at 32 and `1.5e-12` at 64.
+The trapezoidal rule of `nodes` points on a half turn converges geometrically,
+at a rate set by the anisotropy. Relative error of the operator at
+``\\underline{x} = (0.3, -0.7, 0.55)``, against a reference computed in 256-bit
+arithmetic:
 
-The default of 32 sits well below the truncation error of the multipole
-expansion that consumes it, at half the cost of 64 (the cost is linear in the
-node count: about 50 µs per interaction tensor at 32 nodes on a desktop
-machine). Raise it for a strongly anisotropic reference.
+| stiffness | 8 nodes | 16 nodes | 24 nodes | 32 nodes |
+|:--|:--|:--|:--|:--|
+| isotropic | `5e-16` | `4e-16` | `4e-16` | `4e-16` |
+| cubic, shear constant detuned by a third | `3e-2` | `4e-10` | `1e-15` | `5e-16` |
+| transversely isotropic, ``C_{1111}/C_{3333} = 20`` | `8e-2` | `3e-7` | `2e-11` | `7e-16` |
+
+The default of 32 reaches rounding on these three media; the cost is linear in
+the node count. Raise it for a more contrasted reference.
 
 Considerably more expensive than the isotropic closed form
 ([`green_operator_iso`](@ref)) — tens of microseconds against a fraction of

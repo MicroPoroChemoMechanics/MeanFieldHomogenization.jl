@@ -123,6 +123,20 @@ decides when the iteration stops.
     `RVE` does not carry. They act on a [`ParticleAssembly`](@ref) instead — see
     [the particle-assembly page](@ref man-assemblies).
 
+### [The raw Mori–Tanaka estimate](@id man-schemes-raw-mt)
+
+With inclusion families of different shapes or orientations,
+the Mori–Tanaka estimate has no major symmetry ([theory](@ref th-scheme-mori-tanaka)).
+`homogenize` returns its major-symmetric part and warns when the part dropped is
+not negligible; `major_symmetric = false` returns the estimate as the formula
+gives it, without projection and without warning:
+
+```@example schemes
+C_sym = homogenize(rve, MoriTanaka(matrix = :M), :C)
+C_raw = homogenize(rve, MoriTanaka(matrix = :M, major_symmetric = false), :C)
+C_sym ≈ C_raw    # true when the estimate is already major-symmetric
+```
+
 ## [A series of calls: the Hill cache](@id man-hill-cache)
 
 In an anisotropic matrix a Hill tensor is a cubature, about a millisecond, and

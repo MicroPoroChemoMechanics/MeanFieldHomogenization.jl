@@ -3,6 +3,8 @@ using LinearAlgebra
 using MeanFieldHomogenization
 using MeanFieldHomogenization.LayeredSpheroids: _base_fond
 using TensND
+using ForwardDiff
+using Random
 
 # =============================================================================
 #  test_local_fields.jl — pointwise temperature/gradient/flux
@@ -270,5 +272,76 @@ end
         #       by the reflection y → -y, so the field there is along ê₁ only.
         @test abs(real(g_ax[2])) < 1.0e-12
         @test abs(real(g_ax[3])) < 1.0e-12
+    end
+end
+
+# =============================================================================
+#  The gradient and the flux are Cartesian components in the spheroid's own
+#  frame (revolution axis ≡ ê₃), so they come back as order-1 TensND tensors of
+#  the canonical basis of that frame. Only a rotation about the axis leaves the
+#  configuration unchanged: the azimuth shifts by its angle.
+# =============================================================================
+
+@testset "local fields — vector results are order-1 tensors" begin
+    s = _two_layer_spheroid()
+    f = LayeredSpheroidTransportFields(s, K0)
+    G = [0.3, -0.7, 1.0]
+    q₁, q₂ = real(s.q[1]), real(s.q[2])
+    pts = (((1 + q₁) / 2, -0.2, 2.0), ((q₁ + q₂) / 2, 0.4, 0.7), (3.0, 0.6, 0.1))      # core, shell, matrix
+
+    @testset "type and components" begin
+        for (q, p, φ) in pts
+            for v in (
+                    local_gradient(s, K0, q, p, φ; H_axial = 1.0, H_trans = 0.3),
+                    local_flux(f, q, p, φ; H_axial = 0.5, H_trans = 1.0),
+                    local_gradient(f, q, p, φ, G), local_flux(s, K0, q, p, φ, G),
+                )
+                @test v isa TensND.AbstractTens{1, 3, Float64}
+            end
+            # Type-only change: the components are the former triple, against the
+            # concentration tensors.
+            A = Matrix(canonical_components(local_gradient_gradient_concentration(f, q, p, φ)))
+            Φ = Matrix(canonical_components(local_flux_gradient_concentration(f, q, p, φ)))
+            @test components(local_gradient(f, q, p, φ, G)) isa TensND.Vec{3, Float64}
+            @test collect(components(local_gradient(f, q, p, φ, G))) ≈ A * G rtol = 1.0e-12
+            @test collect(components(local_flux(f, q, p, φ, G))) ≈ Φ * G rtol = 1.0e-12
+        end
+    end
+
+    @testset "derivatives through the tensor" begin
+        dualvec(v) = v isa TensND.AbstractTens{1, 3} && eltype(v) <: ForwardDiff.Dual ?
+            collect(v) : error("not an order-1 tensor of duals: $(typeof(v))")
+        q, p, φ = pts[2]
+        # linear in each canonical loading: the derivative is the unit-loading field
+        da = ForwardDiff.derivative(h -> dualvec(local_gradient(f, q, p, φ; H_axial = h, H_trans = 0.0)), 0.7)
+        @test da ≈ collect(local_gradient(f, q, p, φ; H_axial = 1.0, H_trans = 0.0)) rtol = 1.0e-12
+        dg = ForwardDiff.derivative(t -> dualvec(local_flux(f, q, p, φ, t * G)), 0.7)
+        @test dg ≈ collect(local_flux(f, q, p, φ, G)) rtol = 1.0e-12
+        # along the conductivity of the core, against the concentration tensors
+        sp(k) = LayeredSpheroidTransportFields(
+            LayeredSpheroid((2.9, 3.0), (sqrt(2.9^2 - 8.0), 1.0), (TensISO{3}(k), K2); Nseries = 8), K0
+        )
+        for (fld, conc) in (
+                (local_gradient, local_gradient_gradient_concentration),
+                (local_flux, local_flux_gradient_concentration),
+            )
+            ref = ForwardDiff.derivative(k -> Matrix(canonical_components(conc(sp(k), q, p, φ))) * G, 5.0)
+            @test ForwardDiff.derivative(k -> dualvec(fld(sp(k), q, p, φ, G)), 5.0) ≈ ref rtol = 1.0e-9
+        end
+    end
+
+    # The fields are written in the own frame of the spheroid, whose only
+    # rotations are those about its axis: random angles.
+    @testset "objectivity under random rotations about the axis" begin
+        rng = Random.Xoshiro(31)
+        for α in 2π .* rand(rng, 3)
+            R = [cos(α) -sin(α) 0.0; sin(α) cos(α) 0.0; 0.0 0.0 1.0]
+            Q = TensND.Tens(R)
+            for (q, p, φ) in pts
+                for fld in (local_gradient, local_flux)
+                    @test collect(fld(f, q, p, φ + α, R * G)) ≈ collect(Q ⋅ fld(f, q, p, φ, G)) rtol = 1.0e-11
+                end
+            end
+        end
     end
 end

@@ -114,6 +114,8 @@ the major-symmetric part of the estimate, as it does for the
 that gives the relative size of the part dropped when it exceeds ``10^{-5}``. That
 part does no work: the strain energy ``\boldsymbol E:\mathbb C:\boldsymbol E`` of
 the estimate is that of its symmetric part.
+The keyword `major_symmetric = false` of [`MoriTanaka`](@ref) returns the raw
+estimate instead ([manual](@ref man-schemes-raw-mt)).
 
 The scheme reads one phase as the matrix, and the estimate depends on that
 choice ([Who is the matrix?](@ref man-who-is-the-matrix)). In conduction it is

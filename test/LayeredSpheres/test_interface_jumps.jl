@@ -2,6 +2,7 @@ using Test
 using MeanFieldHomogenization
 using TensND
 using ForwardDiff
+import Symbolics
 
 const MFH_IJ = MeanFieldHomogenization
 const LS_IJ = MeanFieldHomogenization.LayeredSpheres
@@ -320,4 +321,108 @@ end
     @test all(isfinite, ε)
     @test abs(ε[1, 1] + ε[2, 2] + ε[3, 3]) ≤ 1.0e-14
     @test_throws ArgumentError local_flux(fields, [0.1, 0.2, 0.3], ε∞)
+end
+
+# =============================================================================
+#  `interface_transfer`: the matrix that carries the state across an interface.
+#  The references are the jump conditions of the theory page applied to a
+#  state, and the effective modulus of a sphere given by the package.
+# =============================================================================
+
+@testset "interface_transfer — the identity, the jump conditions, a composed sphere" begin
+    κ, μ, r = 10.0, 5.0, 0.5
+    sph, dev = Val(:spherical), Val(:deviatoric)
+    kn, kt, κs, μs = 50.0, 20.0, 2.0, 1.0
+    spring, membrane = SpringInterface(kn, kt), MembraneInterface(κs, μs)
+
+    # (a) A perfect interface carries the state unchanged.
+    @test interface_transfer(PerfectInterface(), κ, μ, r, sph) == [1.0 0.0; 0.0 1.0]
+    @test interface_transfer(PerfectInterface(), κ, μ, r, dev) == [i == j for i in 1:4, j in 1:4]
+    @test interface_transfer(PerfectInterface(), 2.0, r) == [1.0 0.0; 0.0 1.0]
+    @test interface_transfer(PerfectInterface(), 2.0, r, 2) == [1.0 0.0; 0.0 1.0]
+
+    # (b) The jump conditions, written on the state.
+    # Spherical mode: the state of the elementary solution u = A r + B / r².
+    A, B = 0.3, -0.2
+    u, σ = A * r + B / r^2, 3κ * A - 4μ * B / r^3
+    @test interface_transfer(spring, κ, μ, r, sph) * [u, σ] ≈ [u + σ / kn, σ] rtol = 1.0e-14
+    @test interface_transfer(membrane, κ, μ, r, sph) * [u, σ] ≈ [u, σ + 4κs * u / r^2] rtol = 1.0e-14
+    # Deviatoric mode, on an arbitrary state (U, W, σ_rr, σ_rθ).
+    U, W, σrr, σrθ = 0.3, -0.2, 1.1, 0.7
+    X = [U, W, σrr, σrθ]
+    @test interface_transfer(spring, κ, μ, r, dev) * X ≈ [U + σrr / kn, W + σrθ / kt, σrr, σrθ] rtol = 1.0e-14
+    @test interface_transfer(membrane, κ, μ, r, dev) * X ≈ [
+        U, W,
+        σrr + (4κs * U - 12κs * W) / r^2,
+        σrθ + (-2κs * U + (6κs + 4μs) * W) / r^2,
+    ] rtol = 1.0e-14
+    # Conduction: [T] = -ρ q_n, [q_n] = -n(n+1) kˢ T / r².
+    T̂, q̂ = 0.4, -1.3
+    @test interface_transfer(KapitzaInterface(0.1), 3.0, r) * [T̂, q̂] ≈ [T̂ - 0.1 * q̂, q̂] rtol = 1.0e-14
+    for n in (1, 2, 3)
+        @test interface_transfer(SurfaceConductiveInterface(0.7), 3.0, r, n) * [T̂, q̂] ≈
+            [T̂, q̂ - n * (n + 1) * 0.7 * T̂ / r^2] rtol = 1.0e-14
+    end
+
+    # (c) A two-layer sphere solved by hand with the public matrices: a membrane
+    # at the core, a spring at the outer radius. The layers transfer the
+    # amplitudes (A, B) of u = A r + B / r², σ = 3κA - 4μB / r³.
+    a, R = 0.6, 1.0
+    κ₁, μ₁, κ₂, μ₂ = 10.0, 4.0, 3.0, 1.0
+    kn₂, kt₂, κs₁, μs₁ = 8.0, 3.0, 1.3, 0.7
+    state(κ, μ, ρ) = [ρ 1 / ρ^2; 3κ -4μ / ρ^3]
+    X_core = state(κ₁, μ₁, a) * [1.0, 0.0]
+    X_in = interface_transfer(MembraneInterface(κs₁, μs₁), κ₁, μ₁, a, sph) * X_core
+    X_out = state(κ₂, μ₂, R) * (state(κ₂, μ₂, a) \ X_in)
+    X_far = interface_transfer(SpringInterface(kn₂, kt₂), κ₂, μ₂, R, sph) * X_out
+    k_hand = R * X_far[2] / (3X_far[1])     # a homogeneous sphere has σ = 3k u / R
+    k₀, μ₀ = 2.0, 1.5
+    C₀ = iso_stiffness(k₀, μ₀)
+    s = LayeredSphere(
+        (a, R), (iso_stiffness(κ₁, μ₁), iso_stiffness(κ₂, μ₂));
+        interfaces = (MembraneInterface(κs₁, μs₁), SpringInterface(kn₂, kt₂)),
+    )
+    α = _iso(gradient_gradient_concentration(s, C₀, C₀))[1]
+    k_pkg = ((3k₀ + 4μ₀) / α - 4μ₀) / 3
+    @test k_hand ≈ k_pkg rtol = 1.0e-10
+end
+
+@testset "interface_transfer — inference, ForwardDiff, Symbolics" begin
+    κ, μ, r = 10.0, 5.0, 0.5
+    sph, dev = Val(:spherical), Val(:deviatoric)
+    spring, membrane = SpringInterface(50.0, 20.0), MembraneInterface(2.0, 1.0)
+    for itf in (PerfectInterface(), spring, membrane)
+        @inferred interface_transfer(itf, κ, μ, r, sph)
+        @inferred interface_transfer(itf, κ, μ, r, dev)
+    end
+    @inferred interface_transfer(KapitzaInterface(0.1), 3.0, r)
+    @inferred interface_transfer(SurfaceConductiveInterface(0.7), 3.0, r, 2)
+
+    # The derivative with respect to the stiffness: s_n = 1 / kₙ.
+    kₙ = 50.0
+    dsp(m) = ForwardDiff.derivative(k -> interface_transfer(SpringInterface(k, 20.0), κ, μ, r, m), kₙ)
+    @test dsp(sph) ≈ [0.0 -1 / kₙ^2; 0.0 0.0] rtol = 1.0e-13
+    @test dsp(dev)[1, 3] ≈ -1 / kₙ^2 rtol = 1.0e-13
+    @test iszero(dsp(dev)[2, 4])
+    # ... and with respect to the surface modulus and to the radius.
+    dκs = ForwardDiff.derivative(k -> interface_transfer(MembraneInterface(k, 1.0), κ, μ, r, dev), 2.0)
+    @test dκs[3:4, 1:2] ≈ [4 -12; -2 6] / r^2 rtol = 1.0e-13
+    dr = ForwardDiff.derivative(x -> interface_transfer(membrane, κ, μ, x, sph), r)
+    @test dr[2, 1] ≈ -8 * 2.0 / r^3 rtol = 1.0e-13
+
+    # Symbolic: no branch on a value, the entries are the jump conditions.
+    Symbolics.@variables kn kt κs μs ρ x κ₀ μ₀
+    zero_expr(y) = isequal(Symbolics.simplify(y; expand = true), 0)
+    Tb = interface_transfer(SpringInterface(kn, kt), κ₀, μ₀, x, sph)
+    @test all(zero_expr, Tb - [1 1 / kn; 0 1])
+    Td = interface_transfer(MembraneInterface(κs, μs), κ₀, μ₀, x, dev)
+    @test all(
+        zero_expr, Td - [
+            1 0 0 0; 0 1 0 0;
+            4κs / x^2 -12κs / x^2 1 0;
+            -2κs / x^2 (6κs + 4μs) / x^2 0 1
+        ]
+    )
+    Tk = interface_transfer(KapitzaInterface(ρ), κ₀, x)
+    @test all(zero_expr, Tk - [1 -ρ; 0 1])
 end

@@ -419,6 +419,24 @@ dI₁₁(q) = 2q * asin(1 / q) - 2q / sqrt(q^2 - 1)     # its derivative, closed
 ForwardDiff.derivative(I₁₁, 1.3) / dI₁₁(1.3) - 1
 ```
 
+Since the coupling matrices keep the precision of the data, the truncation
+``\mathcal{N}`` (`Nseries`) is limited only by the convergence of the series.
+On a prolate core of aspect ratio 3 with a Kapitza resistance ``0.2``, in a
+confocal coating, the concentration tensor converges geometrically, by a factor
+of 30 to 40 per unit of ``\mathcal{N}``, against a reference computed at
+``\mathcal{N} = 40`` with 256 bits:
+
+| ``\mathcal{N}`` | 2 | 6 | 10 | 14 | 16 | 30 |
+|:--|:--|:--|:--|:--|:--|:--|
+| `Float64` | ``2.4\times10^{-5}`` | ``2.5\times10^{-9}`` | ``1.9\times10^{-12}`` | ``2.7\times10^{-15}`` | ``1.4\times10^{-16}`` | ``4.4\times10^{-16}`` |
+| `BigFloat`, 256 bits | ``2.4\times10^{-5}`` | ``2.5\times10^{-9}`` | ``1.9\times10^{-12}`` | ``2.5\times10^{-15}`` | ``1.0\times10^{-16}`` | ``5.6\times10^{-26}`` |
+
+`Float64` reaches rounding at ``\mathcal{N} \approx 16`` and stays there beyond:
+a larger truncation costs time but no accuracy. Below rounding, the extended
+precision follows the same geometric decrease. The elastic solver stops
+earlier, at about ``\mathcal{N} = 12`` in `Float64`, because its least-squares
+system is wider (see [`spheroid_elastic_coefficients`](@ref)).
+
 ## 8. Integration with the schemes
 
 `LayeredSpheroid` enters the schemes exactly like `LayeredSphere` (see
