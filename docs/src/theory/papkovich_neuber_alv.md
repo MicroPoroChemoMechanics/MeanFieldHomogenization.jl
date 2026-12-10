@@ -29,13 +29,13 @@ force, equilibrium and the constitutive law read
 \boldsymbol\sigma = \lambda\circ\operatorname{tr}\boldsymbol\varepsilon\,\boldsymbol 1
   + 2\mu\circ\boldsymbol\varepsilon
   = \lambda\circ\operatorname{div}\underline u\,\boldsymbol 1
-  + \mu\circ\big(\underline{\operatorname{grad}}\,\underline u + {}^t\underline{\operatorname{grad}}\,\underline u\big) .
+  + \mu\circ\big(\underline{\operatorname{grad}}\,\underline u + (\underline{\operatorname{grad}}\,\underline u)^{\!T}\big) .
 ```
 
 The kernels do not depend on the position, so that a spatial derivative passes
 through a Volterra product: ``\operatorname{div}(\lambda\circ X) = \lambda\circ\operatorname{div}X``,
 and likewise for ``\underline{\operatorname{grad}}`` and ``\Delta``. With
-``\operatorname{div}({}^t\underline{\operatorname{grad}}\,\underline u) = \underline{\operatorname{grad}}\operatorname{div}\underline u``
+``\operatorname{div}\big((\underline{\operatorname{grad}}\,\underline u)^{\!T}\big) = \underline{\operatorname{grad}}\operatorname{div}\underline u``
 and ``\operatorname{div}(\underline{\operatorname{grad}}\,\underline u) = \Delta\underline u``,
 the equilibrium becomes the Navier equation
 

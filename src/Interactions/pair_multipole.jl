@@ -126,7 +126,7 @@ end
 
 Normalized second moment ``M^2_{pq} = \\frac{1}{V}\\int_\\Omega y_p\\,y_q\\,\\mathrm{d}V`` of an inclusion about
 its centroid, expressed in the global frame. For an ellipsoid of semi-axes
-``(a_1, \\dots, a_d)`` it is ``\\mathbf{Q}\\,\\mathrm{diag}(a_1^2, \\dots, a_d^2)\\,\\mathbf{Q}^{T}/(d + 2)``,
+``(a_1, \\dots, a_d)`` it is ``\\mathbf{Q}\\,\\mathrm{diag}(a_1^2, \\dots, a_d^2)\\,\\mathbf{Q}^{\\!T}/(d + 2)``,
 with ``\\mathbf{Q}`` the matrix whose columns are the principal axes.
 """
 function _second_moment(ell::Ellipsoid{dim}) where {dim}

@@ -58,7 +58,7 @@ nothing #hide
 ### The Hill tensor as an integral over the unit sphere
 
 The paper starts from the expression of the Hill tensor of the ellipsoid
-``\boldsymbol{x}\cdot(\boldsymbol{A}^{T}\cdot\boldsymbol{A})^{-1}\cdot\boldsymbol{x}\le1``
+``\boldsymbol{x}\cdot(\boldsymbol{A}^{\!T}\cdot\boldsymbol{A})^{-1}\cdot\boldsymbol{x}\le1``
 in a matrix ``\mathbb{C}`` as an integral over the unit sphere (eq. 1):
 
 ```math
@@ -119,7 +119,7 @@ nothing #hide
 The matrix and the shape of this section are deliberately generic: a
 triclinic stiffness, and a non-symmetric ``\boldsymbol{A}``, a rotation
 ``\boldsymbol{Q}`` times a symmetric tensor ``\boldsymbol{S}`` of semi-axes
-``(2, 1, 1/2)``. As ``\boldsymbol{A}^{T}\cdot\boldsymbol{A} = \boldsymbol{S}^2``,
+``(2, 1, 1/2)``. As ``\boldsymbol{A}^{\!T}\cdot\boldsymbol{A} = \boldsymbol{S}^2``,
 the ellipsoid is that of ``\boldsymbol{S}``, which the package builds from its
 semi-axes and principal directions:
 
@@ -182,25 +182,25 @@ removes.
 In eq. 1 the shape enters through ``\boldsymbol{A}^{-1}\cdot\underline{\zeta}``
 only. Writing ``\mathbb{B} = \boldsymbol{A}^{-1}\stackrel{s}{\boxtimes}\boldsymbol{A}^{-1}``,
 the acoustic tensor and the symmetrized product become
-``\underline{y}\cdot\mathbb{C}\cdot\underline{y} = \underline{\zeta}\cdot(\mathbb{B}^{T}:\mathbb{C}:\mathbb{B})\cdot\underline{\zeta}``
+``\underline{y}\cdot\mathbb{C}\cdot\underline{y} = \underline{\zeta}\cdot(\mathbb{B}^{\!T}:\mathbb{C}:\mathbb{B})\cdot\underline{\zeta}``
 and ``\underline{y}\stackrel{s}{\otimes}\boldsymbol{N}\stackrel{s}{\otimes}\underline{y}
-= \mathbb{B}:(\underline{\zeta}\stackrel{s}{\otimes}\boldsymbol{N}\stackrel{s}{\otimes}\underline{\zeta}):\mathbb{B}^{T}``
+= \mathbb{B}:(\underline{\zeta}\stackrel{s}{\otimes}\boldsymbol{N}\stackrel{s}{\otimes}\underline{\zeta}):\mathbb{B}^{\!T}``
 (eq. 3). Any two pairs ``(\boldsymbol{A},\mathbb{C})`` and
 ``(\tilde{\boldsymbol{A}},\tilde{\mathbb{C}})`` that give the same
-``\mathbb{B}^{T}:\mathbb{C}:\mathbb{B}`` (eq. 4) therefore have Hill tensors
+``\mathbb{B}^{\!T}:\mathbb{C}:\mathbb{B}`` (eq. 4) therefore have Hill tensors
 related by (eq. 7)
 
 ```math
 \begin{gathered}
-\mathbb{P}(\boldsymbol{A},\mathbb{C}) = \mathbb{M}:\mathbb{P}(\tilde{\boldsymbol{A}},\tilde{\mathbb{C}}):\mathbb{M}^{T},
+\mathbb{P}(\boldsymbol{A},\mathbb{C}) = \mathbb{M}:\mathbb{P}(\tilde{\boldsymbol{A}},\tilde{\mathbb{C}}):\mathbb{M}^{\!T},
 \\
 \mathbb{M} = (\boldsymbol{A}^{-1}\cdot\tilde{\boldsymbol{A}})\stackrel{s}{\boxtimes}(\boldsymbol{A}^{-1}\cdot\tilde{\boldsymbol{A}}),
 \qquad
-\tilde{\mathbb{C}} = \mathbb{M}^{T}:\mathbb{C}:\mathbb{M}.
+\tilde{\mathbb{C}} = \mathbb{M}^{\!T}:\mathbb{C}:\mathbb{M}.
 \end{gathered}
 ```
 
-The transposition is the major one, ``(\mathbb{M}^{T})_{ijkl} = \mathbb{M}_{klij}``,
+The transposition is the major one, ``(\mathbb{M}^{\!T})_{ijkl} = \mathbb{M}_{klij}``,
 and ``\tilde{\mathbb{C}}`` is a stiffness whenever ``\mathbb{C}`` is one. The
 relation holds for any invertible ``\tilde{\boldsymbol{A}}``; here a second
 rotated triaxial shape:
@@ -220,7 +220,7 @@ end
 With ``\tilde{\boldsymbol{A}} = \boldsymbol{1}`` the transformed shape is the
 unit sphere (eq. 8), the [reduction to a sphere](@ref th-hill-reduction-sphere):
 **every Hill tensor is that of a sphere in the medium**
-``\tilde{\mathbb{C}} = \mathbb{B}^{T}:\mathbb{C}:\mathbb{B}``. A numerical
+``\tilde{\mathbb{C}} = \mathbb{B}^{\!T}:\mathbb{C}:\mathbb{B}``. A numerical
 method may treat the sphere only, where ``\|\boldsymbol{A}\cdot\underline{\xi}\|=1``;
 here the residue algorithm of the package takes the sphere:
 
@@ -239,7 +239,7 @@ with ``\boldsymbol{D}`` symmetric positive definite, is isotropic for
 carries it through the stretch (eq. 11):
 
 ```math
-\mathbb{B}^{T}:\mathbb{C}:\mathbb{B}
+\mathbb{B}^{\!T}:\mathbb{C}:\mathbb{B}
 = \lambda\,\boldsymbol{D}'\otimes\boldsymbol{D}' + 2\mu\,\boldsymbol{D}'\stackrel{s}{\boxtimes}\boldsymbol{D}',
 \qquad \boldsymbol{D}' = \boldsymbol{A}^{-T}\cdot\boldsymbol{D}\cdot\boldsymbol{A}^{-1}.
 ```
