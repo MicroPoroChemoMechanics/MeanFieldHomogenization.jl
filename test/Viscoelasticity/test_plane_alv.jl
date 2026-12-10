@@ -155,8 +155,12 @@ const PA_SCHEMES = (Voigt(), Reuss(), Dilute(), DiluteDual(), MoriTanaka(), Maxw
     end
     # the plane has no axis to average about
     @test_throws ArgumentError homogenize_alv(pa_cell(PA_C0, PA_C1, f; inclusion = ellipse, symmetrize = TISymmetrize((0.0, 0.0, 1.0))), MoriTanaka(), :C; times = PA_TIMES)
-    # the Hill kernel is known against an isotropic matrix only
-    @test_throws ArgumentError homogenize_alv(pa_cell(PA_DENSE4, PA_C1, f), MoriTanaka(), :C; times = PA_TIMES)
+    # an orthotropic matrix of the plane, stored dense: the Hill kernel against it,
+    # not against its isotropic projection
+    dense = pa_plane_ortho(8.0, 5.0, 2.0, 1.5)
+    R = homogenize_alv(pa_cell(dense, PA_C1, f), MoriTanaka(), :C; times = PA_TIMES)
+    E = homogenize(pa_cell(dense, PA_C1, f), MoriTanaka(), :C)
+    @test Matrix(R) ≈ pa_constant(E) rtol = 1.0e-6
     # the schemes written on full matrices of space are refused
     for scheme in (DifferentialScheme(), AsymmetricSelfConsistent(), SelfConsistent(algorithm = NewtonDefault()))
         @test_throws ArgumentError homogenize_alv(pa_cell(PA_C0, PA_C1, f), scheme, :C; times = PA_TIMES)

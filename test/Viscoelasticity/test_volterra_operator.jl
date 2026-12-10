@@ -302,10 +302,14 @@ end
     # Components that do not compare are kept full.
     Symbolics.@variables a
     @test V._depolarization_blocks(nothing, SMatrix{3, 3}(a, 0, 0, 0, a, 0, 0, 0, 2a), skew)[1] isa DenseClass
-    # A reference of another class is refused, as by the dense kernel: the time-space
-    # decoupling holds for an isotropic reference only.
+    # A reference of another class is not projected on the isotropic one: the diagonal
+    # blocks of its kernel are the elastic Hill tensors of its instantaneous values.
     Kti = VolterraOperator(ViscoLaw((t, tp) -> TensTI{2}(2.0 + exp(tp - t), 3.0, (0.0, 0.0, 1.0))), times)
-    @test_throws "only iso ALV matrix" V._hill_kernel_order2_op(Sphere(), Kti)
+    P, M = Matrix(V._hill_kernel_order2_op(Sphere(), Kti)), Matrix(Kti)
+    for i in eachindex(times)
+        block = (3i - 2):(3i)
+        @test P[block, block] ≈ canonical_components(hill_tensor(Sphere(), Tens(M[block, block]))) rtol = 1.0e-7
+    end
 end
 
 @testset "The modes of a law, at both orders" begin

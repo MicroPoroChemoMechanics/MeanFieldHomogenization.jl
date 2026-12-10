@@ -117,7 +117,7 @@ end
     ti_matrix = RVE()
     add_phase!(ti_matrix, :M, Sphere(), Dict(:C => heaviside_law(TensTI{4}(4.0, 6.0, 1.0, 1.5, 2.0, (0.0, 0.0, 1.0)))); fraction = :rest)
     add_phase!(ti_matrix, :I, Sphere(), Dict(:C => TensISO{3}(180.0, 60.0)); fraction = 0.3)
-    @test_throws "known against an isotropic reference only" homogenize_alv(ti_matrix, AsymmetricSelfConsistent(:M), :C; times)
+    @test_throws "out of the isotropic class" homogenize_alv(ti_matrix, AsymmetricSelfConsistent(:M), :C; times)
 end
 
 @testset "pcw_alv — elastic limit (sphere distribution)" begin

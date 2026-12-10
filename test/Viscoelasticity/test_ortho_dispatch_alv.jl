@@ -76,14 +76,29 @@ end
     end
 end
 
-@testset "ortho dispatch — the schemes with concentrations refuse an orthotropic matrix" begin
-    # Their ALV Hill kernel against the matrix is known for an isotropic one only;
-    # they used to read the isotropic projection of the orthotropic matrix and return
-    # an orthotropic result built on it.
+@testset "ortho dispatch — the schemes with concentrations, elastic limit of an orthotropic matrix" begin
+    # Their ALV Hill kernel is taken against the orthotropic matrix itself, not its
+    # isotropic projection: with constant laws, every diagonal block is the elastic
+    # estimate built on the same tensors. The Hill kernel needs positive definite
+    # moduli, which `_ortho_tensor` is not: a tensor of its own here.
     times = collect(0.0:0.5:1.5)
-    rve = _ortho_rve(fraction = 0.2)
+    n = length(times)
+    spd_ortho(s) = TensND.TensOrtho(20.0s, 30.0s, 40.0s, 8.0s, 6.0s, 7.0s, 5.0s, 6.0s, 7.0s, _ORTHO_FRAME)
+    @test minimum(eigvals(Symmetric(mandel(canonical_components(spd_ortho(1.0)))))) > 0
+    cell(C_M, C_I) = (
+        rve = RVE(; distribution_shape = Sphere());
+        add_phase!(rve, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => C_M); fraction = :rest);
+        add_phase!(rve, :I, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => C_I); fraction = 0.2);
+        rve
+    )
+    rve = cell(heaviside_law(spd_ortho(1.0)), heaviside_law(spd_ortho(2.0)))
+    rve_el = cell(spd_ortho(1.0), spd_ortho(2.0))
     for scheme in (Dilute(), MoriTanaka(), Maxwell())
-        @test_throws "known against an isotropic reference only" homogenize_alv(rve, scheme, :C; times = times)
+        C = Matrix(homogenize_alv(rve, scheme, :C; times = times))
+        E = mandel(canonical_components(homogenize(rve_el, scheme, :C)))
+        for i in 1:n
+            @test C[(6i - 5):(6i), (6i - 5):(6i)] ≈ E rtol = 1.0e-6
+        end
     end
 end
 

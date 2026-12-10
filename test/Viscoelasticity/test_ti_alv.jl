@@ -44,10 +44,17 @@ end
     C_ref = voigt_alv([trapezoidal_matrix(C_M_law, times), trapezoidal_matrix(C_I_law, times)], [0.8, 0.2])
     @test C_eff ≈ C_ref rtol = 1.0e-13
     @test homogenize_alv(rve, Reuss(), :C; times).class isa TensTI
-    # A scheme with concentrations needs the ALV Hill kernel against the matrix, known
-    # for an isotropic one only: refused, where the matrix used to be projected on the
-    # isotropic class.
-    @test_throws "known against an isotropic reference only" homogenize_alv(rve, MoriTanaka(), :C; times)
+    # A scheme with concentrations takes the ALV Hill kernel against the TI matrix
+    # itself, not its isotropic projection: in the elastic limit, every diagonal block
+    # is the elastic estimate built on the same tensors.
+    rve_el = RVE()
+    add_phase!(rve_el, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => TensTI{4}(4.0, 6.0, 1.0, 1.5, 2.0, _TI_AXIS)); fraction = :rest)
+    add_phase!(rve_el, :I, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => TensISO{3}(3 * 10.0, 2 * 4.0)); fraction = 0.2)
+    E_M = mandel(canonical_components(homogenize(rve_el, MoriTanaka(), :C)))
+    C_mt = Matrix(homogenize_alv(rve, MoriTanaka(), :C; times))
+    for i in 1:n
+        @test C_mt[(6i - 5):(6i), (6i - 5):(6i)] ≈ E_M rtol = 1.0e-6
+    end
 end
 
 @testset "TI blocks keep the precision of their element type" begin
