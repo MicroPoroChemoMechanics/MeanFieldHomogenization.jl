@@ -9,8 +9,9 @@ module Conductivity
 
 using LinearAlgebra
 using TensND
+import Tensors
 using QuadGK
-using StaticArrays: SMatrix
+using StaticArrays: SMatrix, SVector
 
 import ..Core
 using ..Core
@@ -24,5 +25,6 @@ using ..Elasticity: Ellipsoid, Spherical, Prolate, Oblate, Triaxial,
 include("hill_order2_3d.jl")
 include("hill_order2_2d.jl")
 include("api.jl")
+include("hill_order2_exterior.jl")
 
 end # module

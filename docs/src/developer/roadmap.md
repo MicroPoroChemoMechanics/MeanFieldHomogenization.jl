@@ -11,14 +11,16 @@ package already does is described in the [manual](@ref man-index) and the
 
 ## Open
 
-- **The Hill tensor outside an ellipsoid.** [`hill_tensor`](@ref) gives the
-  uniform field inside an ellipsoid; the field at a point outside a uniformly
-  polarized ellipsoid, in conduction and in elasticity, is not available. It is
-  what the local fields around an inclusion and the interaction terms of the
-  assemblies at short distance need: in conduction in an anisotropic matrix, by
-  the transformation to an isotropic problem and the confocal parameter of the
-  point; in elasticity, from the exterior potentials of the ellipsoid in an
-  isotropic matrix first.
+- **Uses of the Hill tensor outside an ellipsoid.** [`hill_tensor`](@ref) gives
+  the tensor at a point outside an ellipsoid or an ellipse
+  ([theory](@ref th-hill-exterior)): in conduction for any conductivity, in
+  elasticity for any stiffness. Not built on it yet: a function returning the
+  local fields around an ellipsoidal inhomogeneity (the three lines of the
+  theory page, §6), and the interaction terms of the assemblies at short
+  distance, which still use multipole expansions. Not written: the tensor
+  outside an infinite cylinder in space (the plane problem gives its
+  transverse part only), outside a crack, and for an incompressible
+  anisotropic matrix.
 - **Cracks in conduction.** A resistive (Kapitza-like) crack is the scalar
   `α_interface`: exact inside the integral equation of a
   [`PlanarCrack`](@ref) (any contour, any anisotropy), an approximation exact in

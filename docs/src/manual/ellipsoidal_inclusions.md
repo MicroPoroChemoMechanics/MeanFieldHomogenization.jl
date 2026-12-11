@@ -52,6 +52,91 @@ plotly_scene(shape_traces(ell); uid = "man-ellipsoid", height = 440,
 Every other spheroid and the degenerate limits below are drawn side by side in
 [The inclusion zoo](@ref man-inclusion-gallery).
 
+## [The Hill tensor at a point](@id man-hill-at-a-point)
+
+A uniform polarization ``\boldsymbol{\tau}`` of the ellipsoid creates the strain
+``-\mathbb{P}(\underline{x}):\boldsymbol{\tau}`` at the point ``\underline{x}``,
+inside or outside ([The Hill tensor outside an ellipsoid](@ref th-hill-exterior)).
+A third argument to [`hill_tensor`](@ref) gives ``\mathbb{P}(\underline{x})``:
+
+```julia
+hill_tensor(ell, C₀, x; abstol = 1e-8, reltol = 1e-6, maxiters = 1_000_000)
+```
+
+- `x` is counted from the center of the ellipsoid, as a vector of its
+  canonical components or as a TensND tensor of order 1;
+- inside the ellipsoid, boundary included, the result is the uniform tensor
+  `hill_tensor(ell, C₀)`; outside, it depends on the point and decays as
+  ``\|\underline{x}\|^{-d}``;
+- `ell` is an `Ellipsoid` of space or of the plane, `Sphere(a)` included; `C₀`
+  is a stiffness (order 4) or a conductivity (order 2) of any symmetry class.
+
+| `C₀` | outside the ellipsoid |
+| :-- | :-- |
+| a conductivity, any symmetry | closed form, through the confocal ellipsoid of the point |
+| an isotropic stiffness, `TensISO{4}` | closed form |
+| any other stiffness | integral over a band of directions, to the tolerances `abstol`, `reltol`, `maxiters` |
+
+The keywords act on that integral only. With symbols the side of the point
+cannot be decided: the point is taken outside, and only the sphere and the disc
+in an isotropic matrix are written ([theory, section 5](@ref th-hill-exterior)).
+The result is a dense tensor in the frame of the ellipsoid, on both sides.
+
+```@example ellipsoids
+using LinearAlgebra
+C₀ = iso_stiffness_young_poisson(210.0e3, 0.3)
+P(x) = hill_tensor(ell, C₀, x)
+norm(P([1.0, 0.5, 0.2]) - hill_tensor(ell, C₀))         # a point inside
+```
+
+```@example ellipsoids
+e₁, e₂, e₃ = (𝐞(i, 3, Float64) for i in 1:3)                # unit vectors, as numbers
+x = 4e₁ + e₂ + 0.5e₃                                       # a point outside, as a tensor
+norm(P(x) - P([4.0, 1.0, 0.5])) / norm(P(x))
+```
+
+```@example ellipsoids
+Cti = TensTI{4}(10.0, 4.0, 3.0, 9.0, 2.5, (0.0, 0.6, 0.8))   # transversely isotropic
+K₀ = Tens([4.0 0.3 0.1; 0.3 3.0 0.2; 0.1 0.2 2.0])         # anisotropic conductivity
+norm(hill_tensor(ell, Cti, x; reltol = 1e-8)), norm(hill_tensor(ell, K₀, x))
+```
+
+The same call with symbols, for a sphere of radius ``a`` in a conductor
+``k_0\boldsymbol{1}`` at the distance ``r`` along ``\underline{e}_1``:
+
+```@example ellipsoids
+import Symbolics
+Symbolics.@variables a r k₀
+Symbolics.simplify.(components(hill_tensor(Sphere(a), TensISO{3}(k₀), r * 𝐞(1, 3, Int))))
+```
+
+The field around an ellipsoidal inhomogeneity ``\mathbb{C}^{I}`` under the
+remote strain ``\boldsymbol{E}`` follows in three lines
+([theory, section 6](@ref th-hill-exterior)):
+
+```math
+\boldsymbol{\varepsilon}^{I} = \big(\mathbb{I}+\mathbb{P}:(\mathbb{C}^{I}-\mathbb{C})\big)^{-1}:\boldsymbol{E} ,
+\qquad
+\boldsymbol{\tau} = (\mathbb{C}^{I}-\mathbb{C}):\boldsymbol{\varepsilon}^{I} ,
+\qquad
+\boldsymbol{\varepsilon}(\underline{x}) = \boldsymbol{E}-\mathbb{P}(\underline{x}):\boldsymbol{\tau} .
+```
+
+```@example ellipsoids
+Cᴵ = 10C₀                                                  # a stiff inhomogeneity
+E = inv(C₀) ⊡ (e₁ ⊗ e₁)                                    # under a unit stress along e₁
+εᴵ = inv(one(C₀) + hill_tensor(ell, C₀) ⊡ (Cᴵ - C₀)) ⊡ E
+τ = (Cᴵ - C₀) ⊡ εᴵ
+ε(x) = E - hill_tensor(ell, C₀, x) ⊡ τ
+e₁ ⋅ (C₀ ⊡ ε(x)) ⋅ e₁                                      # σ₁₁ at x
+```
+
+The strain is ``\boldsymbol{\varepsilon}^{I}`` inside, where the stress is
+``\mathbb{C}^{I}:\boldsymbol{\varepsilon}^{I} = \mathbb{C}:\boldsymbol{\varepsilon}^{I}+\boldsymbol{\tau}``.
+In conduction the same lines hold with tensors of order 2 and `⋅` in place of
+`⊡`. The tutorial [The field around an inclusion](@ref tut-field-around-inclusion)
+draws these fields around a pore, a hole and a spheroid.
+
 ## Degenerate limits
 
 When an `Ellipsoid` constructor receives a real semi-axis equal to
@@ -75,4 +160,6 @@ The two families an `Ellipsoid` call redirects to are described next:
 [Cylindrical inclusions](@ref man-cylindrical-inclusions) for the fiber limit,
 then [Cracks](@ref man-cracks) for the flat one. The tutorial
 [Hill polarization tensors in practice](@ref tut-hill-tensors) evaluates the
-tensors of this page across shapes and matrix symmetries.
+tensors of this page across shapes and matrix symmetries, and
+[The field around an inclusion](@ref tut-field-around-inclusion) the tensor at
+a point.

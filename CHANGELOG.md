@@ -1,6 +1,29 @@
 # Changelog
 
-## Unreleased
+## v0.37.0 — the Hill tensor at a point outside an ellipsoid
+
+### Added
+
+- **The Hill tensor at a point outside an ellipsoid.** `hill_tensor(ell, C₀, x)`
+  returns the Hill tensor of an ellipsoid of space or an ellipse of the plane at
+  the point `x`: the uniform tensor inside, and outside the tensor that gives
+  the field of a uniform polarization of the inclusion, hence the field around
+  an inhomogeneity under a remote loading. In conduction (any conductor) and in
+  isotropic elasticity it is a closed form on the confocal ellipsoid through
+  the point; for any other stiffness, an integral over the band of directions
+  that the point sees. Derivatives with respect to the point, the semi-axes and
+  the moduli by ForwardDiff; symbols for a ball or a disc in an isotropic
+  matrix. The theory page *The Hill tensor outside an ellipsoid* gives the
+  derivations, the tutorial *The field around an inclusion* the uses.
+
+### Changed
+
+- **Mori–Tanaka estimate: no dynamic dispatch in its closing step.** The closing step of
+  `MoriTanaka` chose its symmetrization through a type built from a run-time
+  field, which cost a dynamic dispatch per evaluation since 0.35.0. It is a
+  branch again: an isotropic two-phase estimate takes 0.96 µs instead of
+  1.10 µs, and its plane counterpart 0.96 µs instead of 1.21 µs, with the same
+  numbers bit for bit.
 
 ## v0.36.0 — the aging Hill kernel against an anisotropic reference, aging schemes on an anisotropic medium
 

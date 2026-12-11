@@ -77,6 +77,7 @@ The Manual follows the sections of Theory, in the same order:
 | Subject | Theory | Manual | Tutorial |
 | :-- | :-- | :-- | :-- |
 | the Eshelby problem | [The Eshelby inclusion problem](@ref th-eshelby-problem) | [Ellipsoidal inclusions](@ref man-ellipsoidal-inclusions) | [Hill polarization tensors in practice](@ref tut-hill-tensors) |
+| the field around an inclusion | [The Hill tensor outside an ellipsoid](@ref th-hill-exterior) | [The Hill tensor at a point](@ref man-hill-at-a-point) | [The field around an inclusion](@ref tut-field-around-inclusion) |
 | cracks | [Crack opening displacement and compliance](@ref th-cod-tensors) | [Cracks](@ref man-cracks) | [Cracks and crack density](@ref tut-cracks) |
 | morphological patterns | [Layered sphere](@ref th-layered-sphere) | [Layered inclusions](@ref man-layered) | [n-layer sphere](@ref tut-layered-sphere) |
 | inclusions beyond the ellipsoid | [Toroidal inclusions](@ref th-toroidal-inclusions) | [Toroidal inclusions](@ref man-toroidal-inclusions) | |

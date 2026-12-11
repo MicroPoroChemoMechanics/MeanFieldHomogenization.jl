@@ -101,6 +101,7 @@ const PUBLISHED_SCRIPTS = [
     "99_multipole_spheroids.jl" => "multipole_spheroids",
     "96_nano_spheroids.jl" => "nano_spheroids",
     "97_hill_reduction.jl" => "hill_reduction",
+    "116_field_around_inclusion.jl" => "field_around_inclusion",
     "98_hill_transformation_2020.jl" => "hill_transformation",
     "100_derivative_routes.jl" => "derivative_routes",
     "101_layered_sphere_radial_symbolic.jl" => "layered_sphere_radial_symbolic",

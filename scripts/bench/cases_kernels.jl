@@ -34,6 +34,31 @@ bcase(
     skip_if = () -> Base.get_extension(MeanFieldHomogenization, :MeanFieldHomogenizationDECUHRExt) === nothing,
 )
 
+# ── Hill tensor at an exterior point ────────────────────────────────────────
+# The closed forms (isotropic elasticity, conduction in any conductor) and the
+# band integral of a transversely isotropic matrix.
+
+bcase(
+    "kernels/hill.exterior.iso.321";
+    group = :kernels, tags = [:hill, :exterior],
+    setup = () -> (Ellipsoid(3.0, 2.0, 1.0), TensISO{3}(30.0, 8.0), [2.0, 3.0, 1.5]),
+    body = ctx -> hill_tensor(ctx[1], ctx[2], ctx[3]),
+)
+
+bcase(
+    "kernels/hill.exterior.conduction.aniso.321";
+    group = :kernels, tags = [:hill, :exterior, :conduction],
+    setup = () -> (Ellipsoid(3.0, 2.0, 1.0), K_aniso(), [2.0, 3.0, 1.5]),
+    body = ctx -> hill_tensor(ctx[1], ctx[2], ctx[3]),
+)
+
+bcase(
+    "kernels/hill.exterior.ti.321";
+    group = :kernels, tags = [:hill, :exterior, :quadrature],
+    setup = () -> (Ellipsoid(3.0, 2.0, 1.0), C_ti(), [2.0, 3.0, 1.5]),
+    body = ctx -> hill_tensor(ctx[1], ctx[2], ctx[3]),
+)
+
 # Oblate spheroid: exercises the `α = max(1, -log10(ω))` change of variable.
 bcase(
     "kernels/hill.nqgk.oblate.tri";

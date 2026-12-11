@@ -96,7 +96,8 @@ _hill_order2_aniso(A::AbstractMatrix, K_arr::AbstractMatrix) =
 
 # ForwardDiff duals: `eigen` and `svd` have no derivatives to give, and at a
 # repeated eigenvalue no axes. The same tensor
-# is, in any dimension d and with G = A·Aᵀ,
+# is, in any dimension d and with G = Aᵀ·A (the shape the closed form above
+# diagonalizes; A·Aᵀ for a symmetric A),
 #
 #     P = (det A / 2) ∫₀^∞ (G + u K)⁻¹ det(G + u K)^{-1/2} du ,
 #
@@ -136,7 +137,7 @@ _hill_order2_integral(A::AbstractMatrix, K_arr::AbstractMatrix) =
     _hill_order2_integral(SMatrix{size(A, 1), size(A, 1)}(A), K_arr)
 
 function _hill_order2_integral(A::SMatrix{d, d}, K_arr::AbstractMatrix) where {d}
-    G = A * A'
+    G = A' * A
     K = SMatrix{d, d}(K_arr)
     # u = c (t / (1 − t))², c a scale of G over K: the integrand, which
     # decays as u^{-(d+2)/2}, is then smooth on [0, 1] at both ends.

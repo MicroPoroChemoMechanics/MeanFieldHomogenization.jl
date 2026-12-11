@@ -53,12 +53,14 @@ end
 # self-consistent iterate is (`_major_symmetrize`) and as ECHOES stores every
 # property, and a warning says how much the scheme lost. With
 # `major_symmetric = false` the raw estimate is returned as it is.
-_mt_close(scheme::MoriTanaka, P₀, Nsum, A_avg) =
-    _mt_close(Val(scheme.major_symmetric), P₀ + _compose(Nsum, inv(A_avg)))
+# A branch on the field, not a `Val` built from it: a run-time value turned into
+# a type costs a dynamic dispatch per evaluation.
+function _mt_close(scheme::MoriTanaka, P₀, Nsum, A_avg)
+    P = P₀ + _compose(Nsum, inv(A_avg))
+    return scheme.major_symmetric ? _mt_symmetrized(P) : P
+end
 
-_mt_close(::Val{false}, P) = P
-
-function _mt_close(::Val{true}, P)
+function _mt_symmetrized(P)
     P_sym = _major_symmetrize(P)
     _warn_mt_asymmetry(Val(TensND.is_hard_numeric(eltype(P))), P, P_sym)
     return P_sym

@@ -182,8 +182,10 @@ in the first two examples the reduction needs no quadrature at all.
 
 ## Where to go next
 
-Every tensor above is the Hill tensor of one inclusion with a fixed
-orientation. [Symmetrization showcase: exact average vs best-fit projection](@ref tut-symmetrization)
+Every tensor above is the uniform Hill tensor of one inclusion with a fixed
+orientation. [The field around an inclusion](@ref tut-field-around-inclusion)
+takes the tensor at a point, inside or outside the inclusion, and draws the
+field it creates. [Symmetrization showcase: exact average vs best-fit projection](@ref tut-symmetrization)
 averages such tensors over the orientations of a population, and compares the
 exact average with a best-fit projection onto a symmetry class. The closed
 form of the first example is written out in

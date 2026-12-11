@@ -179,3 +179,12 @@ do not (`Symbolics.Num <: Real` notwithstanding).
 @inline _one_semi_axis(::Val{false}, a, b) = isequal(a, b)
 
 # Whether `x` carries a derivative at any nesting level: TensND's `carries_partials`.
+
+"""
+    _frame_matrix(basis, Val(D)) -> SMatrix{D, D}
+
+The vectors of an orthonormal `basis` of dimension `D` as the columns of a static
+matrix: `Q' * x` gives the components in the basis of a vector `x` given by its
+canonical ones.
+"""
+_frame_matrix(basis, ::Val{D}) where {D} = SMatrix{D, D}(TensND.basis_vectors(basis, Val(:cov)))
