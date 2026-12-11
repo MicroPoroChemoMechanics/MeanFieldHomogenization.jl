@@ -185,8 +185,8 @@ The tensor
 ```
 
 of an ellipsoid, in its frame. With ``\\boldsymbol{E}_i = \\underline{e}_i\\otimes\\underline{e}_i``,
-``\\mathbb{N} = \\sum_{i,j} N_{ij}\\,(\\boldsymbol{E}_i\\otimes\\boldsymbol{E}_j
-+ 2\\,\\boldsymbol{E}_i\\stackrel{s}{\\boxtimes}\\boldsymbol{E}_j)`` and
+``\\mathbb{N} = \\sum_{i,j} N_{ij}\\,(\\boldsymbol{E}_i\\otimes\\boldsymbol{E}_j +
+2\\,\\boldsymbol{E}_i\\stackrel{s}{\\boxtimes}\\boldsymbol{E}_j)`` and
 ``\\mathbb{N}:\\boldsymbol{1} = \\boldsymbol{B}^{-1}``, the ``N_{ij}`` of [`_newton_pairs`](@ref).
 """
 function _newton_tensor(ell::Ellipsoid{d}, ::Type{T}) where {d, T}

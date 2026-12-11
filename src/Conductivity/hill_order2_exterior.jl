@@ -51,7 +51,7 @@ the axes of `ell`, and
 \\qquad \\underline{m} = \\boldsymbol{B}_\\lambda^{-1}\\cdot\\underline{x} ,
 ```
 
-``\\boldsymbol{P}(\\Omega_\\lambda)`` by [`_hill_order2_aniso`](@ref) from a Cholesky
+``\\boldsymbol{P}(\\Omega_\\lambda)`` by `_hill_order2_aniso` from a Cholesky
 factor of ``\\boldsymbol{B}_\\lambda``. Comparable numbers only: the root
 ``\\lambda`` is selected by a comparison.
 """
