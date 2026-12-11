@@ -53,6 +53,7 @@ pages = [
             "theory/hill_tensors.md",
             "theory/concentration.md",
             "theory/interaction_tensors.md",
+            "theory/hill_exterior.md",
         ],
         # A crack is a degenerate ellipsoid, so it stays close to the
         # foundations; the page on degenerate shapes treats its closed forms
@@ -259,6 +260,7 @@ pages = [
         "The Eshelby problem" => [
             "tutorials/generated/hill_tensors.md",
             "tutorials/generated/hill_reduction.md",
+            "tutorials/generated/field_around_inclusion.md",
             "tutorials/generated/symmetrization.md",
             "tutorials/generated/custom_inclusion_contract.md",
             "tutorials/generated/neural_inclusion.md",

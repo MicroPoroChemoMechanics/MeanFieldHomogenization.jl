@@ -119,6 +119,7 @@ the plane, through the same chain with tensors of dimension 2.
 | [Hill polarization tensors](@ref th-hill-tensors) | the closed forms of ``\mathbb{P}``, shape by shape and symmetry class by symmetry class |
 | [Concentration and contribution tensors](@ref th-concentration) | the response of an inhomogeneity to a remote load, and its contribution to the effective stiffness |
 | [Two-inclusion interaction tensors](@ref th-interaction) | the field one inclusion induces in another, through the Green operator — the ingredient of the N-body schemes — and the Green operator of an anisotropic medium, in space and in the plane |
+| [The Hill tensor outside an ellipsoid](@ref th-hill-exterior) | the Hill tensor at a point outside the inclusion: a band of directions for any matrix, the confocal ellipsoid through the point in conduction and in isotropic elasticity — the field around an inclusion |
 
 ## Cracks and degenerate shapes
 

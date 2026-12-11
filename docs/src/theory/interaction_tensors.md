@@ -685,9 +685,11 @@ truncation is legitimate.
 
 ## Where to go next
 
-The next chapter returns to a single inclusion, in its flat limit:
-[Crack opening displacement and compliance](@ref th-cod-tensors) describes a
-crack by how much it opens rather than by a volume fraction and a stiffness.
+The next page takes the receiver down to a point:
+[The Hill tensor outside an ellipsoid](@ref th-hill-exterior) gives the field
+an ellipsoid creates around itself, in closed form where the matrix allows it.
+The chapter after it returns to a single inclusion, in its flat limit:
+[Crack opening displacement and compliance](@ref th-cod-tensors).
 The two schemes built on ``\mathbb{T}^{ab}`` come at
 the end of the chapter on schemes: [The cluster model](@ref th-cluster) solves
 for the mean strain of every inclusion inside a cluster of neighbors, and
