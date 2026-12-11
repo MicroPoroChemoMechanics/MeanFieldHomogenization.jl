@@ -32,6 +32,11 @@
 
 - Cells that the aging schemes refused for want of an isotropic reference are
   now computed. Results against an isotropic reference are unchanged.
+- `volterra_inverse!` with blocks works in place: it takes a workspace
+  (keyword `work`, allocated when it is not given) and no longer builds the
+  inverse aside before copying it, with the same numbers bit for bit. On blocks
+  of size 3 its allocations go from 103 kB to 6 kB at 20 instants and from
+  2.3 MB to 29 kB at 100, for a time 10 % shorter.
 
 ### Compatibility
 

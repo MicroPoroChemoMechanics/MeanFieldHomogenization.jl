@@ -303,7 +303,9 @@ _raw_properties(cell, prop) = [
 # The classes a result is tried in, cheapest first: isotropic, those of the phase
 # properties (a law's value, an operator's class), transversely isotropic about
 # the axis of each layered cylinder of the cell and about e₃, orthotropic in the
-# canonical frame.
+# canonical frame, then transversely isotropic about the axis of each spheroid or
+# circular cylinder: a scheme that integrates a full matrix (the differential one)
+# returns the estimate of spheroids of a tilted axis in its class.
 function _candidate_classes(rve, prop, times)
     ℬ = TensND.CanonicalBasis{3, Float64}()
     phase = Any[c for c in (_property_class(v, times) for v in _raw_properties(rve, prop)) if c isa _StructuredClass]
@@ -314,6 +316,7 @@ function _candidate_classes(rve, prop, times)
         _ISO4, _ISO2, _ISO4_PLANE, _ISO2_PLANE, phase..., axes...,
         TensTI{4}(1.0, 1.0, 0.0, 1.0, 1.0, (0.0, 0.0, 1.0)), TensTI{2}(1.0, 1.0, (0.0, 0.0, 1.0)),
         TensOrtho{4, 3, Float64}(ntuple(_ -> 1.0, 9), ℬ), TensOrtho{2, 3, Float64}((1.0, 1.0, 1.0), ℬ),
+        (c for g in _cell_geometries(rve) for c in _revolution_classes(_shape_axis(g)))...,
     ]
 end
 # The geometries of the phases of a cell (none for a cell without phases).
@@ -324,6 +327,9 @@ _axis_classes(g::LayeredCylinder) = (
     TensTI{4}(1.0, 1.0, 0.0, 1.0, 1.0, g.axis), TensTI{2}(1.0, 1.0, g.axis),
 )
 _axis_classes(g) = ()
+# The transversely isotropic classes about the axis of a shape of revolution.
+_revolution_classes(::Nothing) = ()
+_revolution_classes(n) = (_ti_class(Val(4), n), _ti_class(Val(2), n))
 _property_class(law::AbstractViscoLaw, times) = _class_of(visco_eval(law, first(times), first(times)))
 _property_class(R::VolterraOperator, times) = R.class
 _property_class(C::TensND.AbstractTens, times) = _class_of(C)

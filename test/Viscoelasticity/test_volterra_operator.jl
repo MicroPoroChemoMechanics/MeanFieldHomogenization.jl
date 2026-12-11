@@ -272,7 +272,7 @@ end
     k = ViscoLaw((t, tp) -> TensISO{3}(2.0 + exp(tp - t)))
     angles = (0.4, 0.9, 0.2)
     Q = basis_vectors(RotatedBasis(angles...))
-    rotated(M) = (R = kron(Matrix(1.0I, length(times), length(times)), Q); R * M * transpose(R))
+    rotated(M) = (R = kron(Matrix{eltype(Q)}(I, length(times), length(times)), Q); R * M * transpose(R))
     function cell(shape; sym = nothing)
         r = RVE(; distribution_shape = Sphere())
         add_phase!(r, :M, Sphere(), Dict(:C => k); fraction = :rest)

@@ -143,13 +143,13 @@ function _hill_kernel_general(
     Ms = [_acoustic_part(C, Bs[i], Bs[l], n) for (i, l) in pairs]
     Zs = [zeros(T, m * n, m * n) for _ in pairs]
     K = zeros(T, m * n, m * n)
-    X = similar(K)
+    X, W = similar(K), similar(K)
     for (ξ, w) in dirs
         fill!(K, zero(T))
         for (M, (i, l)) in zip(Ms, pairs)
             axpy!(ξ[i] * ξ[l], M, K)
         end
-        volterra_inverse!(X, K; block_size = m)
+        _acoustic_inverse!(X, K, W, Val(m))
         for (Z, (i, l)) in zip(Zs, pairs)
             axpy!(w * ξ[i] * ξ[l], X, Z)
         end
@@ -161,6 +161,13 @@ function _hill_kernel_general(
     end
     return P
 end
+
+# X̃ = K̃⁻¹ in the sense of Volterra, the blocks of K̃ being of size m: the acoustic
+# tensors on the diagonal are inverted as static matrices, as `_hill_instantaneous`
+# inverts them.
+_acoustic_inverse!(X, K, W, ::Val{1}) = volterra_inverse!(X, K; block_size = 1)
+_acoustic_inverse!(X, K, W, ::Val{m}) where {m} =
+    _volterra_inverse_halving!(fill!(X, zero(eltype(X))), K, m, W, A -> inv(SMatrix{m, m}(A)))
 
 # M̃ᵢₗ: the block (p, q) is 𝑩ᵢᵀ C̃ₚ_q 𝑩ₗ, plus 𝑩ₗᵀ C̃ₚ_q 𝑩ᵢ when i ≠ l, so that
 # K̃(ξ) = Σ_{i≤l} ξᵢ ξₗ M̃ᵢₗ.

@@ -61,15 +61,18 @@ function volterra_inverse(M::AbstractMatrix; block_size::Int = 6)
 end
 
 """
-    volterra_inverse!(out::AbstractMatrix, M::AbstractMatrix; block_size = 6) -> out
+    volterra_inverse!(out::AbstractMatrix, M::AbstractMatrix; block_size = 6, work = similar(out)) -> out
 
 In-place version of [`volterra_inverse`](@ref).  Writes the Volterra
 inverse of `M` directly into the pre-allocated `out` (which must have
-the same size as `M`).  Returns `out`.
+the same size as `M` and not share its memory).  Returns `out`.
+
+`work` is a matrix of the size of `out` whose content is lost: a caller that
+inverts many matrices of one size passes the same one to every call.
 """
 function volterra_inverse!(
         out::AbstractMatrix, M::AbstractMatrix;
-        block_size::Int = 6
+        block_size::Int = 6, work::AbstractMatrix = similar(out)
     )
     B = block_size
     B ≥ 1 || throw(ArgumentError("volterra_inverse!: block_size must be ≥ 1"))
@@ -95,7 +98,7 @@ function volterra_inverse!(
         return out
     end
 
-    B == 1 || return copyto!(out, _volterra_inverse_halving(M, B))
+    B == 1 || return _volterra_inverse_halving!(out, M, B, work)
     _volterra_forward_scalar!(out, M, n)
     return out
 end
@@ -137,55 +140,59 @@ end
 
 const _HALVING_BASE = 16
 
-function _volterra_inverse_halving(M::AbstractMatrix, B::Int)
+_volterra_inverse_halving(M::AbstractMatrix, B::Int) =
+    _volterra_inverse_halving!(zeros(eltype(M), size(M)), M, B, similar(M))
+
+# The inverse of a diagonal block, by LAPACK on a copy.
+_block_inverse(A::AbstractMatrix) = inv(Matrix(A))
+
+# `out` holds zeros above its diagonal blocks on entry. `W` is the workspace: each
+# level writes C·A⁻¹ in the block of `W` that faces the one it fills in `out`, so
+# that the levels never overlap. `block_inverse` inverts a diagonal block: a caller
+# whose blocks have a size known at compile time passes a static inverse.
+function _volterra_inverse_halving!(
+        out::AbstractMatrix, M::AbstractMatrix, B::Int, W::AbstractMatrix, block_inverse::F = _block_inverse
+    ) where {F}
     sz = size(M, 1)
     nb = sz ÷ B
-    nb ≤ _HALVING_BASE && return _volterra_forward_block!(zeros(eltype(M), sz, sz), M, nb, B)
+    nb ≤ _HALVING_BASE && return _volterra_forward_block!(out, M, nb, B, W, block_inverse)
     h = (nb ÷ 2) * B
     lo, hi = 1:h, (h + 1):sz
-    A⁻¹ = _volterra_inverse_halving(view(M, lo, lo), B)
-    D⁻¹ = _volterra_inverse_halving(view(M, hi, hi), B)
-    out = zeros(promote_type(eltype(A⁻¹), eltype(D⁻¹)), sz, sz)
-    out[lo, lo] .= A⁻¹
-    out[hi, hi] .= D⁻¹
-    out[hi, lo] .= .-(D⁻¹ * (view(M, hi, lo) * A⁻¹))
+    A⁻¹ = _volterra_inverse_halving!(view(out, lo, lo), view(M, lo, lo), B, view(W, lo, lo), block_inverse)
+    D⁻¹ = _volterra_inverse_halving!(view(out, hi, hi), view(M, hi, hi), B, view(W, hi, hi), block_inverse)
+    X = mul!(view(out, hi, lo), D⁻¹, mul!(view(W, hi, lo), view(M, hi, lo), A⁻¹))
+    X .= .-X
     return out
 end
 
 # ── Block forward substitution (B×B per block, generic B) ───────────────────
 
+# `W` is a workspace of the size of `inv_M`; two of its blocks are used.
 @inline function _volterra_forward_block!(
         inv_M::AbstractMatrix, M::AbstractMatrix,
-        n::Int, B::Int
-    )
+        n::Int, B::Int, W::AbstractMatrix, block_inverse::F
+    ) where {F}
     T = eltype(inv_M)
-    # Pre-invert the diagonal blocks once.  We need them for both the
-    # diagonal placement and the forward-substitution division below.
-    diag_inv = Vector{Matrix{T}}(undef, n)
+    block(i) = ((i - 1) * B + 1):(i * B)
+    # The inverses of the diagonal blocks, in place: the substitution below
+    # reads them there.
     @inbounds for i in 1:n
-        rows = ((i - 1) * B + 1):(i * B)
-        diag_inv[i] = inv(Matrix(view(M, rows, rows)))
+        inv_M[block(i), block(i)] = block_inverse(view(M, block(i), block(i)))
     end
+    n == 1 && return inv_M
+    acc = view(W, block(1), block(1))
+    minus_inv = view(W, block(2), block(1))
 
     @inbounds for j in 1:n
-        col_block = ((j - 1) * B + 1):(j * B)
-
-        # Diagonal block.
-        rows_j = col_block
-        inv_M[rows_j, col_block] = diag_inv[j]
-
         # Off-diagonal blocks below row `j`.
         for i in (j + 1):n
-            rows_i = ((i - 1) * B + 1):(i * B)
-            acc = zeros(T, B, B)
+            fill!(acc, zero(T))
             for k in j:(i - 1)
-                rows_k = ((k - 1) * B + 1):(k * B)
-                M_ik = view(M, rows_i, rows_k)
-                inv_kj = view(inv_M, rows_k, col_block)
                 # acc += M_ik * inv_kj
-                mul!(acc, M_ik, inv_kj, one(T), one(T))
+                mul!(acc, view(M, block(i), block(k)), view(inv_M, block(k), block(j)), one(T), one(T))
             end
-            inv_M[rows_i, col_block] = -diag_inv[i] * acc
+            minus_inv .= .-view(inv_M, block(i), block(i))
+            mul!(view(inv_M, block(i), block(j)), minus_inv, acc)
         end
     end
     return inv_M

@@ -82,10 +82,7 @@ const _SAA_TI = TensTI{4}(120.0, 30.0, 10.0, 20.0, 25.0, _SAA_E3)
     for (label, C_M, phases, class) in cases, scheme in _saa_schemes()
         cell_of = w -> _saa_cell(w, C_M, phases)
         R = homogenize_alv(cell_of(heaviside_law), scheme, :C; times = _SAA_TIMES)
-        # The differential scheme returns a full matrix, which `homogenize_alv` stores
-        # in a class whose axis is that of a phase law, e₃ or a layered cylinder: a
-        # tilted axis of the shapes alone leaves it dense.
-        @test R.class isa (scheme isa DifferentialScheme && label == "spheroids of a random axis" ? DenseClass : class)
+        @test R.class isa class
         diag, below = _saa_elastic_gap(R, _saa_elastic(cell_of, scheme, :C))
         @test diag < 1.0e-8
         @test below < 1.0e-10
@@ -93,6 +90,9 @@ const _SAA_TI = TensTI{4}(120.0, 30.0, 10.0, 20.0, 25.0, _SAA_E3)
     # The transversely isotropic estimate of tilted spheroids is about their axis.
     R = homogenize_alv(_saa_cell(heaviside_law, _SAA_CM, ((:I, tilted, _SAA_CI, 0.3),)), SelfConsistent(), :C; times = _SAA_TIMES)
     @test TensND.isparallel(TensND.axis(R.class), TensND.tens_basis(tilted.basis, 3))
+    # So is that of the differential scheme, which integrates a full matrix.
+    R = homogenize_alv(_saa_cell(heaviside_law, _SAA_CM, ((:I, tilted, _SAA_CI, 0.3),)), DifferentialScheme(), :C; times = _SAA_TIMES)
+    @test R.class isa TensTI{4} && TensND.isparallel(TensND.axis(R.class), TensND.tens_basis(tilted.basis, 3))
     # A spheroid of axis e₃ with an orientation average about e₃ keeps the class.
     ti_avg = _saa_cell(heaviside_law, _SAA_CM, ((:I, Spheroid(0.3), _SAA_CI, 0.3),); sym = TISymmetrize(_SAA_E3))
     @test homogenize_alv(ti_avg, SelfConsistent(), :C; times = _SAA_TIMES).class isa TensTI{4}
