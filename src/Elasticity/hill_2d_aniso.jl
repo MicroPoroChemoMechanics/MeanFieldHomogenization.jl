@@ -4,6 +4,68 @@
 # =============================================================================
 
 """
+    _hill_integrand16(C, ζ, T) -> SVector{16, T}
+
+The integrand of the Hill tensor of the plane at the direction ``\\underline{\\zeta}``,
+``\\boldsymbol{\\Gamma} = \\underline{\\zeta}\\overset{s}{\\otimes}\\boldsymbol{K}(\\underline{\\zeta})^{-1}\\overset{s}{\\otimes}\\underline{\\zeta}``
+with ``\\boldsymbol{K} = \\underline{\\zeta}\\cdot\\mathbb{C}\\cdot\\underline{\\zeta}`` the acoustic
+tensor of the stiffness array `C`: its 16 components in the order α, β, γ, δ with δ
+fastest, on the stack (one call per quadrature node). Shared by the interior
+tensor and the tensor at an exterior point.
+"""
+@inline function _hill_integrand16(C, ζ, ::Type{T}) where {T}
+    K11 = ζ[1] * (C[1, 1, 1, 1] * ζ[1] + C[1, 1, 1, 2] * ζ[2]) +
+        ζ[2] * (C[2, 1, 1, 1] * ζ[1] + C[2, 1, 1, 2] * ζ[2])
+    K12 = ζ[1] * (C[1, 1, 2, 1] * ζ[1] + C[1, 1, 2, 2] * ζ[2]) +
+        ζ[2] * (C[2, 1, 2, 1] * ζ[1] + C[2, 1, 2, 2] * ζ[2])
+    K21 = ζ[1] * (C[1, 2, 1, 1] * ζ[1] + C[1, 2, 1, 2] * ζ[2]) +
+        ζ[2] * (C[2, 2, 1, 1] * ζ[1] + C[2, 2, 1, 2] * ζ[2])
+    K22 = ζ[1] * (C[1, 2, 2, 1] * ζ[1] + C[1, 2, 2, 2] * ζ[2]) +
+        ζ[2] * (C[2, 2, 2, 1] * ζ[1] + C[2, 2, 2, 2] * ζ[2])
+
+    det_K = K11 * K22 - K12 * K21
+    iK11 = K22 / det_K
+    iK12 = -K12 / det_K
+    iK21 = -K21 / det_K
+    iK22 = K11 / det_K
+
+    iK = ((iK11, iK12), (iK21, iK22))
+
+    # The 16 components in the order α, β, γ, δ with δ fastest, on the
+    # stack: one call per quadrature node.
+    return SVector{16, T}(
+        ntuple(Val(16)) do n
+            δ = (n - 1) % 2 + 1
+            γ = (n - 1) ÷ 2 % 2 + 1
+            β = (n - 1) ÷ 4 % 2 + 1
+            α = (n - 1) ÷ 8 + 1
+            T(0.25) * (
+                ζ[α] * (iK[β][γ] * ζ[δ] + iK[β][δ] * ζ[γ]) +
+                    ζ[β] * (iK[α][γ] * ζ[δ] + iK[α][δ] * ζ[γ])
+            )
+        end
+    )
+end
+
+# The 2×2×2×2 array of a Hill tensor of the plane from its 16 components as
+# `_hill_integrand16` orders them, projected on the minor and major symmetries.
+function _plane_hill_array(vals)
+    # `vals` runs over (α, β, γ, δ) with δ fastest; `reshape` puts the first
+    # index fastest, hence the reversal of the four indices.
+    P_arr = permutedims(reshape(collect(vals), 2, 2, 2, 2), (4, 3, 2, 1))
+
+    # Project on the minor and major symmetries. Averaged in place, an entry
+    # already overwritten entered the average of the next member of its orbit,
+    # and the result was not exactly symmetric; each orbit is now averaged
+    # once, in the order of its smallest index, and that value given to all
+    # its members.
+    _orbit_mean(I) = sum(P_arr[J...] for J in _orbit8(minimum(_orbit8(I...))...)) / 8
+    P_sym = [_orbit_mean((α, β, γ, δ)) for α in 1:2, β in 1:2, γ in 1:2, δ in 1:2]
+
+    return P_sym
+end
+
+"""
     _hill_2d_aniso(ell::Ellipsoid{2}, C₀; abstol, reltol, maxiters) -> AbstractTens{4,2}
 
 Hill polarization tensor of a 2-D ellipse in an arbitrarily
@@ -24,41 +86,7 @@ function _hill_2d_aniso(
 
     C₀_arr = T.(Array(TensND.components(C₀, ell.basis)))   # in the ellipse's frame
 
-    function γ_integrand(ψ)
-        ζ = (cos(ψ), sin(ψ) / ρ)
-
-        K11 = ζ[1] * (C₀_arr[1, 1, 1, 1] * ζ[1] + C₀_arr[1, 1, 1, 2] * ζ[2]) +
-            ζ[2] * (C₀_arr[2, 1, 1, 1] * ζ[1] + C₀_arr[2, 1, 1, 2] * ζ[2])
-        K12 = ζ[1] * (C₀_arr[1, 1, 2, 1] * ζ[1] + C₀_arr[1, 1, 2, 2] * ζ[2]) +
-            ζ[2] * (C₀_arr[2, 1, 2, 1] * ζ[1] + C₀_arr[2, 1, 2, 2] * ζ[2])
-        K21 = ζ[1] * (C₀_arr[1, 2, 1, 1] * ζ[1] + C₀_arr[1, 2, 1, 2] * ζ[2]) +
-            ζ[2] * (C₀_arr[2, 2, 1, 1] * ζ[1] + C₀_arr[2, 2, 1, 2] * ζ[2])
-        K22 = ζ[1] * (C₀_arr[1, 2, 2, 1] * ζ[1] + C₀_arr[1, 2, 2, 2] * ζ[2]) +
-            ζ[2] * (C₀_arr[2, 2, 2, 1] * ζ[1] + C₀_arr[2, 2, 2, 2] * ζ[2])
-
-        det_K = K11 * K22 - K12 * K21
-        iK11 = K22 / det_K
-        iK12 = -K12 / det_K
-        iK21 = -K21 / det_K
-        iK22 = K11 / det_K
-
-        iK = ((iK11, iK12), (iK21, iK22))
-
-        # The 16 components in the order α, β, γ, δ with δ fastest, on the
-        # stack: one call per quadrature node.
-        return SVector{16, T}(
-            ntuple(Val(16)) do n
-                δ = (n - 1) % 2 + 1
-                γ = (n - 1) ÷ 2 % 2 + 1
-                β = (n - 1) ÷ 4 % 2 + 1
-                α = (n - 1) ÷ 8 + 1
-                T(0.25) * (
-                    ζ[α] * (iK[β][γ] * ζ[δ] + iK[β][δ] * ζ[γ]) +
-                        ζ[β] * (iK[α][γ] * ζ[δ] + iK[α][δ] * ζ[γ])
-                )
-            end
-        )
-    end
+    γ_integrand(ψ) = _hill_integrand16(C₀_arr, (cos(ψ), sin(ψ) / ρ), T)
 
     # One VECTOR-valued quadrature instead of 16 scalar ones.  The integrand
     # builds all 16 components at every node regardless, so the previous
@@ -69,19 +97,7 @@ function _hill_2d_aniso(
         γ_integrand, 0.0, π;
         atol = abstol, rtol = reltol, maxevals = maxiters
     )
-    # `vals` runs over (α, β, γ, δ) with δ fastest; `reshape` puts the first
-    # index fastest, hence the reversal of the four indices.
-    P_arr = permutedims(reshape(collect(vals) ./ π, 2, 2, 2, 2), (4, 3, 2, 1))
-
-    # Project on the minor and major symmetries. Averaged in place, an entry
-    # already overwritten entered the average of the next member of its orbit,
-    # and the result was not exactly symmetric; each orbit is now averaged
-    # once, in the order of its smallest index, and that value given to all
-    # its members.
-    _orbit_mean(I) = sum(P_arr[J...] for J in _orbit8(minimum(_orbit8(I...))...)) / 8
-    P_sym = [_orbit_mean((α, β, γ, δ)) for α in 1:2, β in 1:2, γ in 1:2, δ in 1:2]
-
-    return TensND.symmetric_tens(P_sym, ell.basis)
+    return TensND.symmetric_tens(_plane_hill_array(vals ./ π), ell.basis)
 end
 
 # The eight index tuples a tensor with minor and major symmetries maps to one value.

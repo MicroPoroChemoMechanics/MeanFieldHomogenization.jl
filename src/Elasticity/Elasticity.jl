@@ -9,6 +9,7 @@ module Elasticity
 
 using LinearAlgebra
 using TensND
+import Tensors
 using QuadGK
 using StaticArrays: SVector, SMatrix, SArray
 using ..Elliptic
@@ -36,6 +37,8 @@ include("hill_2d_iso.jl")
 include("hill_2d_aniso.jl")
 include("surface_stiffness.jl")
 include("api.jl")
+include("hill_exterior.jl")
+include("hill_exterior_aniso.jl")
 include("param_conversions.jl")
 include("cubic.jl")
 

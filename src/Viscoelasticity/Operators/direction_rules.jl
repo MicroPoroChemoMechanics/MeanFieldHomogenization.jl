@@ -123,7 +123,7 @@ _alv_directions(ell, n::Int) = throw(
 
 # The vectors of the frame of an inclusion, by their canonical components.
 function _frame_vectors(ℬ, ::Val{D}) where {D}
-    Q = SMatrix{D, D}(TensND.basis_vectors(ℬ, Val(:cov)))
+    Q = MFH_Core._frame_matrix(ℬ, Val(D))
     return ntuple(k -> Q[:, k], Val(D))
 end
 

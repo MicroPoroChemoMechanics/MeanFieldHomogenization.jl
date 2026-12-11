@@ -175,6 +175,7 @@ end
     rungroup("Elasticity") && @testset "Elasticity" begin
         include("Elasticity/test_hill.jl")
         include("Elasticity/test_hill_2d.jl")
+        include("Elasticity/test_hill_exterior.jl")
         include("Elasticity/test_hill_cylinder.jl")
         include("Elasticity/test_hill_random_bases.jl")
         include("Elasticity/test_hill_inference.jl")
@@ -219,6 +220,7 @@ end
     rungroup("Conductivity") && @testset "Conductivity" begin
         include("Conductivity/test_hill_order2.jl")
         include("Conductivity/test_hill_cylinder.jl")
+        include("Conductivity/test_hill_exterior.jl")
         include("Conductivity/test_eshelby.jl")
         include("Conductivity/test_concentration.jl")
     end
