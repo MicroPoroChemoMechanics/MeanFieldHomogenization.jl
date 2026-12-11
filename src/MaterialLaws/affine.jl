@@ -38,7 +38,7 @@ composite they form, which Levin's theorem gives for two phases:
 f_1\\,\\big(\\bar{\\boldsymbol{\\varepsilon}}_1 - \\mathbb{A}_1:\\boldsymbol{E}\\big)
 = (\\mathbb{L}_1 - \\mathbb{L}_2)^{-1}:\\big(\\tilde{\\boldsymbol{\\tau}} - \\langle\\boldsymbol{\\tau}\\rangle\\big),
 \\qquad
-\\tilde{\\boldsymbol{\\tau}} = \\sum_r f_r\\,\\mathbb{A}_r^{T}:\\boldsymbol{\\tau}_r .
+\\tilde{\\boldsymbol{\\tau}} = \\sum_r f_r\\,\\mathbb{A}_r^{\\!T}:\\boldsymbol{\\tau}_r .
 ```
 
 `cell` is an [`RVE`](@ref MeanFieldHomogenization.Schemes.RVE) or a [`Laminate`](@ref MeanFieldHomogenization.Laminates.Laminate) of the two phases, `scheme`

@@ -141,6 +141,7 @@ Theory: [Levin's theorem](@ref th-levin).
 | [Derivatives through the aging-viscoelastic calculation](@ref tut-alv-sensitivities) | `ForwardDiff` through the Volterra assembly: the `set_param` lens for RVE parameters, closure capture for moduli and relaxation times |
 | [A creeping laminate](@ref tut-laminate-alv) | the exact multilayer in aging viscoelasticity: the same algebra with Volterra products in place of tensor products |
 | [An aging layered spheroid, checked three ways](@ref tut-aging-layered-spheroid) | the confocal layered spheroid with aging layers against the elastic spheroid, the Eshelby solution of one spheroid, and the correspondence principle with a Laplace–Carson inversion; what aging changes |
+| [Aligned spheroids in an aging matrix: an anisotropic reference](@ref tut-aging-anisotropic-reference) | the Hill kernel against a transversely isotropic aging medium and its loss of the major symmetry; that medium as the matrix of a second scale and as the running estimate of a self-consistent scheme with aligned grains, on the laws of [barthelemyIJSS2016](@cite) |
 
 ## Differentiation and solvers
 

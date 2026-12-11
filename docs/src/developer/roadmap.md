@@ -47,6 +47,23 @@ package already does is described in the [manual](@ref man-index) and the
   Anderson of the material laws (`_anderson`, depth 4, in
   `src/MaterialLaws/algorithms.jl`) is the starting point; it has to act on the
   canonical components of a tensor and carry dual numbers.
+- **Aging Hill kernel against an anisotropic reference**
+  ([theory](@ref th-visco-hill-aniso)), computed for ellipsoids, ellipses and
+  infinite cylinders. Open:
+  - **cracks and layered inclusions against an anisotropic aging medium**: the
+    crack compliances and the layered recurrences are written for an isotropic
+    one, so that the self-consistent and differential schemes take them with an
+    isotropic estimate only, and no scheme takes cracks in an anisotropic aging
+    matrix;
+  - a **route for an orthotropic reference and an ellipsoid of the same axes**,
+    between the quadrature over the polar angle and the one over the half
+    sphere, if cells of that symmetry come to dominate a computation;
+  - the **Newton solver** of the self-consistent schemes off the isotropic
+    class, and the asymmetric self-consistent, differential and order-2 schemes
+    in a cell of the plane with an anisotropic estimate;
+  - the Gauss–Legendre nodes of the rule come from the package's own
+    `gauss_legendre_nodes`; they would come from TensND once it exposes the
+    nodes of its rules over the sphere and the circle.
 - Optional structured `TensTI{4,T,8}` fast path for the ALV TI schemes: the
   structured classes stop at five and six coefficients, so the exact azimuthal
   average falls back to dense blocks.

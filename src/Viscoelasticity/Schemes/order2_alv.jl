@@ -100,9 +100,9 @@ with ``\\widetilde{\\boldsymbol{K}}_0 = \\widetilde{k}_0\\,\\boldsymbol{1}`` the
 """
 function hill_kernel_order2(
         ell, K_0_law::ALVProperty,
-        times::AbstractVector{<:Real}
+        times::AbstractVector{<:Real}; kw...
     )
-    return hill_kernel_order2_at(ell, _trapezoidal_relaxation(K_0_law, times, 3))
+    return hill_kernel_order2_at(ell, _trapezoidal_relaxation(K_0_law, times, 3); kw...)
 end
 
 """
@@ -116,10 +116,10 @@ counterpart of [`second_hill_kernel`](@ref).
 """
 function second_hill_kernel_order2(
         ell, K_0_law::ALVProperty,
-        times::AbstractVector{<:Real}
+        times::AbstractVector{<:Real}; kw...
     )
     K_0 = _trapezoidal_relaxation(K_0_law, times, 3)
-    return K_0 - K_0 * hill_kernel_order2_at(ell, K_0) * K_0
+    return K_0 - K_0 * hill_kernel_order2_at(ell, K_0; kw...) * K_0
 end
 
 """
@@ -131,9 +131,10 @@ differential scheme needs, its reference being the *running* effective
 medium.  Same `_at` convention as the order-4 crack and layered-sphere
 kernels.
 """
-function hill_kernel_order2_at(ell, K_0::AbstractMatrix)
-    _is_iso_order2_block(K_0) ||
-        throw(ArgumentError("hill_kernel_order2: only iso ALV matrix is currently supported"))
+function hill_kernel_order2_at(ell, K_0::AbstractMatrix; kw...)
+    # Off the isotropic class, the mean over the directions; it holds on the class
+    # too, where the decoupling below is the cheaper and the exact one.
+    _is_iso_order2_block(K_0) || return _hill_kernel_aniso(ell, K_0, Val(2); kw...)
     α_0 = iso_order2_params_from_blocks(K_0)
     α_0_inv = volterra_inverse(α_0; block_size = 1)
     # Canonical components: the 3n×3n matrices of the ALV algebra are written in
@@ -144,15 +145,26 @@ function hill_kernel_order2_at(ell, K_0::AbstractMatrix)
     return kron(Matrix{T}(α_0_inv), Matrix{T}(IA))   # block (i, j) = α⁻¹[i, j] I^A
 end
 
+# In the plane, any reference by the mean over the directions of the circle: the
+# isotropy test above reads blocks of the space.
+hill_kernel_order2_at(ell::Elasticity.Ellipsoid{2}, K_0::AbstractMatrix; kw...) = _hill_kernel_aniso(ell, K_0, Val(2); kw...)
+
 # The order-2 ALV Hill kernel against an isotropic reference stored by its block λ,
 # in the class of the geometry tensor 𝐈ᴬ of the inclusion: block k is λ⁻¹ ⊗ bₖ(𝐈ᴬ).
-function _hill_kernel_order2_op(ell, K::VolterraOperator{<:TensISO{2, 3}})
+function _hill_kernel_order2_op(ell, K::VolterraOperator{<:TensISO{2, 3}}; kw...)
     λ⁻¹ = volterra_inverse(K.blocks[1]; block_size = 1)
     c, b = _depolarization_blocks(ell)
     return VolterraOperator(c, map(bₖ -> kron(λ⁻¹, Matrix(bₖ)), b), K.grid)
 end
-# A reference of another class: its isotropic part, as the dense kernel reads it.
-_hill_kernel_order2_op(ell, K::VolterraOperator) = VolterraOperator(hill_kernel_order2_at(ell, Matrix(K)), K.grid)
+# A reference of another class: as the dense kernel reads it, by the decoupling when
+# its values are isotropic and by the mean over the directions otherwise.
+_hill_kernel_order2_op(ell, K::VolterraOperator; kw...) = VolterraOperator(hill_kernel_order2_at(ell, Matrix(K); kw...), K.grid)
+# A transversely isotropic reference and a shape of its axis: over the polar angle alone.
+function _hill_kernel_order2_op(ell::_AxialShape, K::VolterraOperator{<:_TI2Class}; kw...)
+    M = Matrix(K)
+    return _is_iso_order2_block(M) || !_shares_axis(K.class, ell) ? VolterraOperator(hill_kernel_order2_at(ell, M; kw...), K.grid) :
+        _hill_kernel_order2_ti(ell, K; kw...)
+end
 
 # 𝐈ᴬ in the cheapest class that holds it: isotropic for a sphere; otherwise, being
 # diagonal in the frame of the inclusion, transversely isotropic about one of its axes

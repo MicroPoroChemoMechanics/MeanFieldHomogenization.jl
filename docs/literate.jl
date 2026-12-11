@@ -66,6 +66,7 @@ const PUBLISHED_SCRIPTS = [
     "36_laminate_multiscale.jl" => "laminate_multiscale",
     "39_laminate_alv.jl" => "laminate_alv",
     "112_aging_layered_spheroid.jl" => "aging_layered_spheroid",
+    "115_aging_anisotropic_reference.jl" => "aging_anisotropic_reference",
     "35_spheroid_interfaces.jl" => "layered_spheroid_interfaces",
     "37_spheroid_hc_conductivity.jl" => "layered_spheroid_hc",
     "43_secant_elastoplasticity.jl" => "secant_elastoplasticity",

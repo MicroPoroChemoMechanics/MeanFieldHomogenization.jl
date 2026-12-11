@@ -114,8 +114,17 @@ end
         X = volterra_inverse(M; block_size = B)
         @test X ≈ inv(M) rtol = 1.0e-12
         @test all(iszero, (X[i, j] for i in 1:(B * n), j in 1:(B * n) if (j - 1) ÷ B > (i - 1) ÷ B))
-        out = similar(M)
-        @test MeanFieldHomogenization.Viscoelasticity.volterra_inverse!(out, M; block_size = B) ≈ X
+        # In place: the same numbers, whatever `out` and the workspace held, and
+        # with a workspace shared by successive calls.
+        out, work = fill(7.0, size(M)), fill(NaN, size(M))
+        @test MeanFieldHomogenization.Viscoelasticity.volterra_inverse!(out, M; block_size = B) == X
+        for s in (0.0, 1.0)
+            Ms = M .+ s .* lower(B, n, 1.0)
+            @test MeanFieldHomogenization.Viscoelasticity.volterra_inverse!(out, Ms; block_size = B, work) ==
+                volterra_inverse(Ms; block_size = B)
+        end
+        # A single instant: the inverse of the block.
+        @test volterra_inverse(M[1:B, 1:B]; block_size = B) ≈ inv(M[1:B, 1:B]) rtol = 1.0e-13
         d = ForwardDiff.derivative(s -> volterra_inverse(lower(B, n, 0.0) .+ s .* lower(B, n, 1.0); block_size = B), 0.0)
         @test d ≈ -X * lower(B, n, 1.0) * X rtol = 1.0e-10
     end

@@ -62,17 +62,16 @@ end
 # The unit vectors (e_q, e_p, e_φ) of the confocal coordinates at (q, p, φ), from
 # the charts of TensND, which order them (e_φ, e_p, e_q): q real for a prolate
 # spheroid, q = i τ for an oblate one. They do not depend on the focal
-# distance, and the chart is taken of unit focal distance. The coordinates are
-# passed in their promoted type: TensND types the frame on `p` and `q` alone, so
-# an azimuth that carries a derivative (that of a remote gradient, for one)
-# would otherwise be converted to the type of `q`.
+# distance, and the chart is taken of unit focal distance. TensND types the
+# frame on the three coordinates, so an azimuth that carries a derivative (that
+# of a remote gradient, for one) keeps it.
 @inline function _base_fond(q, p, φ)
     E = _confocal_unit_vectors(q, p, φ)
     return (E[1, 3], E[2, 3], E[3, 3]), (E[1, 2], E[2, 2], E[3, 2]), (E[1, 1], E[2, 1], E[3, 1])
 end
 _confocal_unit_vectors(q::Complex, p, φ) =
-    TensND.unit_vectors(TensND.OblateSpheroidalChart(one(real(q))), promote(φ, p, imag(q)))
-_confocal_unit_vectors(q, p, φ) = TensND.unit_vectors(TensND.ProlateSpheroidalChart(one(q)), promote(φ, p, q))
+    TensND.unit_vectors(TensND.OblateSpheroidalChart(one(real(q))), (φ, p, imag(q)))
+_confocal_unit_vectors(q, p, φ) = TensND.unit_vectors(TensND.ProlateSpheroidalChart(one(q)), (φ, p, q))
 
 """
     _spheroid_field_coeffs(s, k₀) -> (Xa, Xt)

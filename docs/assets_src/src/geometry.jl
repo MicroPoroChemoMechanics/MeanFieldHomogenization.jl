@@ -24,7 +24,7 @@ function eshelby_inhomogeneity()
         c = Point(160, 220)
         unbounded_box(c, 250, 300; label_tensor = "bb(C)")
         ell(c + Point(0, 10), 58, 30, -0.35; fill = BLUE, stroke = nothing)
-        label(m("bb(C)^I"), c + Point(0, 10); size = 24, color = "#ffffff")
+        label(m("bb(C)_1"), c + Point(0, 10); size = 24, color = "#ffffff")
         remote_loading(c + Point(125, -150), "underline(u) = bold(E) dot underline(x)")
     end
 end

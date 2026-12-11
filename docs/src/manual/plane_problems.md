@@ -556,9 +556,10 @@ end
 An ellipse, the elliptic hole included in elasticity and in conduction, and a
 segment accept any anisotropy of the plane. The other restrictions are these.
 
-- **Aging viscoelasticity takes a matrix isotropic in the plane**: its Hill
-  kernel is known against an isotropic reference only. The schemes it applies
-  are listed in [Cells of the plane](@ref man-visco-plane).
+- **Aging viscoelasticity** takes a matrix of any anisotropy of the plane, the
+  Hill kernel of an ellipse being then a mean over the directions of the
+  circle ([The reference medium of the Hill kernels](@ref man-alv-iso-reference)).
+  The schemes it applies are listed in [Cells of the plane](@ref man-visco-plane).
 - **The plane has no transversely isotropic class**: `TISymmetrize` and
   `symmetry = (:TI, …)` are refused in a cell of the plane.
 - Laminates and conducting cracks ([`ConductiveCrack`](@ref)) are not

@@ -48,7 +48,7 @@
 # \begin{aligned}
 # f_1\,\big(\bar{\boldsymbol{\varepsilon}}_1 - \mathbb{A}_1:\boldsymbol{E}\big)
 # &= (\mathbb{L}_1 - \mathbb{L}_2)^{-1}:\big(\tilde{\boldsymbol{\tau}} - \langle\boldsymbol{\tau}\rangle\big),\\
-# \tilde{\boldsymbol{\tau}} &= \sum_r f_r\,\mathbb{A}_r^{T}:\boldsymbol{\tau}_r,\\
+# \tilde{\boldsymbol{\tau}} &= \sum_r f_r\,\mathbb{A}_r^{\!T}:\boldsymbol{\tau}_r,\\
 # \langle\boldsymbol{\tau}\rangle &= \sum_r f_r\,\boldsymbol{\tau}_r ,
 # \end{aligned}
 # ```

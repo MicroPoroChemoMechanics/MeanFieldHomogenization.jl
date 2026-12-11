@@ -1,0 +1,141 @@
+{
+ "schema": "mfh-literature/1",
+ "source": {
+  "key": "barthelemyIJSS2016",
+  "doi": "10.1016/j.ijsolstr.2016.06.035",
+  "citation": "Barthélémy, J.-F., Giraud, A., Lavergne, F., Sanahuja, J. (2016). The Eshelby inclusion problem in ageing linear viscoelasticity. International Journal of Solids and Structures, 97-98, 530-542.",
+  "location": "Section 6.2: Eq. (62) and Table 2 (laws of the matrix and of the inhomogeneity), first paragraph (oblate spheroid of axis e3 and aspect ratio 0.2)"
+ },
+ "transcription": {
+  "from": "the authors' post-print of the published article (PDF), text layer",
+  "checked_against_source": true,
+  "note": "Eq. (62), Table 2 and the aspect ratio were read from the text layer of the post-print, twice and independently; the published layout was not seen. The paper states its units as arbitrary. The DOI was resolved at Crossref (title, authors, year, volume and pages agree)."
+ },
+ "quantities": {
+  "nu_matrix": {
+   "value": 0.25,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 2, Section 6.2",
+   "description": "Poisson ratio of the matrix, constant in time"
+  },
+  "E_matrix": {
+   "value": 1.0,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 2, Section 6.2",
+   "description": "Young modulus E of the matrix in Eq. (62)"
+  },
+  "s1_matrix": {
+   "value": 2.0,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 2, Section 6.2",
+   "description": "compliance s1 of the first Kelvin chain of the matrix"
+  },
+  "s2_matrix": {
+   "value": 3.0,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 2, Section 6.2",
+   "description": "compliance s2 of the second Kelvin chain of the matrix"
+  },
+  "tau1_matrix": {
+   "value": 2.0,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 2, Section 6.2",
+   "description": "characteristic time of the first Kelvin chain of the matrix"
+  },
+  "tau2_matrix": {
+   "value": 10.0,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 2, Section 6.2",
+   "description": "characteristic time of the second Kelvin chain of the matrix"
+  },
+  "tau_a_matrix": {
+   "value": 30.0,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 2, Section 6.2",
+   "description": "aging time of the matrix in f_a(t') = exp(-(t'/tau_a)^2)"
+  },
+  "nu_inhomogeneity": {
+   "value": 0.15,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 2, Section 6.2",
+   "description": "Poisson ratio of the inhomogeneity, constant in time"
+  },
+  "E_inhomogeneity": {
+   "value": 10.0,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 2, Section 6.2",
+   "description": "Young modulus E of the inhomogeneity in Eq. (62)"
+  },
+  "s1_inhomogeneity": {
+   "value": 0.5,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 2, Section 6.2",
+   "description": "compliance s1 of the first Kelvin chain of the inhomogeneity"
+  },
+  "s2_inhomogeneity": {
+   "value": 0.7,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 2, Section 6.2",
+   "description": "compliance s2 of the second Kelvin chain of the inhomogeneity"
+  },
+  "tau1_inhomogeneity": {
+   "value": 0.1,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 2, Section 6.2",
+   "description": "characteristic time of the first Kelvin chain of the inhomogeneity"
+  },
+  "tau2_inhomogeneity": {
+   "value": 7.0,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 2, Section 6.2",
+   "description": "characteristic time of the second Kelvin chain of the inhomogeneity"
+  },
+  "tau_a_inhomogeneity": {
+   "value": 15.0,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Table 2, Section 6.2",
+   "description": "aging time of the inhomogeneity in f_a(t') = exp(-(t'/tau_a)^2)"
+  },
+  "aspect_ratio": {
+   "value": 0.2,
+   "unit": "1",
+   "kind": "published",
+   "uncertainty": null,
+   "location": "Section 6.2, first paragraph",
+   "description": "aspect ratio c/a of the oblate spheroid of axis e3 (radii a = b = 5, c = 1)"
+  }
+ },
+ "tables": {},
+ "notes": [
+  "Eq. (62): uniaxial compliance L_E(t, t') = 1/E + f_a(t') [s1 (1 - exp(-(t - t')/tau1)) + s2 (1 - exp(-(t - t')/tau2))], with f_a(t') = exp(-(t'/tau_a)^2); with a constant Poisson ratio the compliance tensor is L_E(t, t') [(1 - 2 nu) J + (1 + nu) K].",
+  "The paper solves the concentration problem of one spheroid in the infinite matrix (its Figs. 4 and 5); it gives no homogenized estimate, and no curve of it is used here."
+ ]
+}

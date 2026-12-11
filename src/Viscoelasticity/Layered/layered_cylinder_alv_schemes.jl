@@ -5,9 +5,9 @@
 #
 #  Two situations:
 #
-#   * cylinders among phases with a Hill kernel. The ALV Hill kernel exists for
-#     an isotropic reference only, so the estimate stays isotropic and a
-#     cylinder, transversely isotropic, enters like a layered sphere but under an
+#   * cylinders among phases with a Hill kernel. The radial problems of a
+#     cylinder are solved against an isotropic estimate there, so a cylinder,
+#     transversely isotropic, enters like a layered sphere but under an
 #     isotropic orientation average only (the methods of the first section);
 #
 #   * every phase a cylinder, all of one axis, without orientation average. No
@@ -56,7 +56,7 @@ function _diff_alv_solid_operator(geom::LayeredCylinder, rve, name, prop, sym, t
         _alv_iso_error("differential_alv", name, "the transversely isotropic contribution")
     return nothing
 end
-_diff_alv_solid_contribution(r, ::LayeredCylinder, C_curr, C_op, J_long, J_shear, times) =
+_diff_alv_solid_contribution(r, ::LayeredCylinder, C_curr, C_op, ref, times) =
     property_contribution_alv(r.geom, C_curr, times)
 
 # ── Every phase a cylinder, all of one axis ──────────────────────────────────
@@ -292,7 +292,7 @@ function _diff_cylinders_rhs!(du, u, p, τ)
     dφ, _, _ = _diff_alv_increments(p.solid_data, τ, T)
     map(p.solid_data, dφ) do r, dφᵢ
         # The plain matrix products of `_diff_alv2_add!` serve both block sizes.
-        iszero(dφᵢ) || _diff_alv2_add!(Δ, property_contribution_alv(r.geom, X_curr, p.times), dφᵢ, p.dual, P_curr, nothing)
+        iszero(dφᵢ) || _diff_alv2_add!(Δ, property_contribution_alv(r.geom, X_curr, p.times), dφᵢ, p.dual, P_curr, nothing, nothing)
         return nothing
     end
     return nothing

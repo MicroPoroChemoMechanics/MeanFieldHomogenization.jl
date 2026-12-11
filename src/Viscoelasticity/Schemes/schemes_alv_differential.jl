@@ -6,26 +6,27 @@
 #           `C̃`, assemble Norris terms via Sherman-Morrison and crack
 #           density terms, return the flattened tensor derivative.
 #  Solver : the SciML `solve` with `Tsit5` default.
+#
+#  The running medium is rebuilt at each evaluation in the class of the
+#  estimate (`_estimate_class`, schemes_alv_sc.jl): isotropic, transversely
+#  isotropic or dense. The file also holds what the schemes on the running
+#  estimate share: the predicate of the isotropic class and the refusals.
 # =============================================================================
 
 """
     _alv_diff_keeps_iso(geom, sym, C_r) -> Bool
 
-Whether a solid phase leaves the **running** effective medium of the
-differential ALV ODE inside the isotropic class.
+Whether a phase keeps the **running** effective medium of the ALV schemes on
+it (self-consistent, asymmetric self-consistent, differential) in the isotropic
+class: a sphere of isotropic behavior `C_r`, a layered sphere, or any phase
+under an isotropic orientation average (`symmetrize = :iso`), which is what
+randomly oriented inclusions or cracks mean physically.
 
-This matters only for the differential scheme.  The ALV Hill kernel
-[`hill_kernel`](@ref) exists for an isotropic reference **only**, and
-where Mori-Tanaka or the dilute scheme evaluate it against the (fixed,
-isotropic) matrix, the differential scheme evaluates it against the
-running estimate ``\\widetilde{\\mathbb{C}}^{\\mathrm{hom}}(\\tau)`` — which an aligned, non-spherical inclusion
-progressively takes out of the iso class.  Rather than silently reading
-``(\\alpha, \\beta)`` off a matrix that is no longer isotropic, the ODE refuses to
-start (see [`differential_alv`](@ref)).
-
-An isotropic orientation average (`symmetrize = :iso`) restores the
-property for any shape, which is what randomly oriented inclusions or
-cracks mean physically.
+When every phase does, the estimate is stored in the isotropic class and the
+ALV Hill kernel against it is the closed form of [`hill_kernel`](@ref), time and
+space decoupled. Otherwise it is stored in the class of
+`_estimate_class` (transversely isotropic, or dense), and the kernel is
+computed against it by a quadrature over the directions.
 """
 function _alv_diff_keeps_iso(geom, sym::AbstractSymmetrize, C_r)
     sym isa IsoSymmetrize && return true
@@ -38,21 +39,37 @@ _alv_geom_is_spherical(::Ellipsoid{3, Elasticity.Spherical}) = true
 # The disk: a shape of the plane invariant by its rotations.
 _alv_geom_is_spherical(::Ellipsoid{2, Elasticity.Circular}) = true
 
-# Error message shared by the ALV schemes whose reference is the running estimate
+# The refusals shared by the ALV schemes whose reference is the running estimate
 # (differential and self-consistent, orders 4 and 2), naming the scheme, the
-# offending phase and the two ways out.
+# offending phase and the ways out. A crack family or a layered inclusion is
+# computed against an isotropic estimate only: one that would take the estimate
+# out of the class is refused by `_alv_iso_error`, and one in a cell whose other
+# phases do by `_alv_refuse_iso_only`.
 function _alv_iso_error(who::AbstractString, name::Symbol, what::AbstractString)
     return throw(
         ArgumentError(
-            "$who: $what of phase :$(name) would take the " *
-                "running effective medium out of the isotropic class, for which " *
-                "no ALV Hill kernel exists. Either give the phase an isotropic " *
-                "orientation average (`symmetrize = :iso` in `add_phase!`), or " *
-                "use a scheme whose reference medium stays the (isotropic) " *
-                "matrix — Mori-Tanaka, dilute, Maxwell, PCW."
+            "$who: $what of phase :$(name) would take the running effective medium out of " *
+                "the isotropic class, against which alone it is computed. " * _alv_iso_way_out("the phase")
         )
     )
 end
+_alv_refuse_iso_only(who::AbstractString, iso_only, ::TensISO) = nothing
+function _alv_refuse_iso_only(who::AbstractString, iso_only, class)
+    isempty(iso_only) && return nothing
+    name, what = first(iso_only)
+    throw(
+        ArgumentError(
+            "$who: $what of phase :$(name) is computed against an isotropic running " *
+                "effective medium only, and the matrix or the other phases of the cell make " *
+                "that medium $(_estimate_name(class)). " * _alv_iso_way_out("them")
+        )
+    )
+end
+_alv_iso_way_out(whom) =
+    "Give $whom an isotropic orientation average (`symmetrize = :iso` in `add_phase!`), " *
+    "or use a scheme whose reference medium stays the matrix: Mori-Tanaka, dilute, Maxwell, PCW."
+_estimate_name(::TensTI) = "transversely isotropic"
+_estimate_name(c) = "anisotropic"
 
 """
     differential_alv(rve::RVE, prop::Symbol; times,
@@ -87,11 +104,13 @@ inverts the result — the same choice as the elastic
 
 Supported inclusion geometries: ellipsoids / spheroids (through the ALV
 Hill kernel), `LayeredSphere` (through the bulk + shear ALV
-recurrences) and flat cracks (`CrackDensity`).  Because the reference of
-the ODE is the *running* medium and the ALV Hill kernel is isotropic
-only, every phase must keep that medium isotropic — see
-[`_alv_diff_keeps_iso`](@ref); the ODE throws an explicit `ArgumentError`
-otherwise instead of returning a wrong answer.
+recurrences) and flat cracks (`CrackDensity`). The reference of the ODE is
+the *running* medium, kept in the class its phases allow (see
+[`_alv_diff_keeps_iso`](@ref)): isotropic, where the Hill kernel against it is
+the closed form; transversely isotropic about an axis every phase and the
+matrix are invariant about; dense otherwise, the kernel being then computed by a
+quadrature over the directions at each evaluation of the right-hand side. Layered
+spheres and crack families are computed against an isotropic medium only.
 """
 function differential_alv(
         rve::RVE, prop::Symbol;
@@ -111,15 +130,6 @@ function differential_alv(
     C_M_law isa ALVProperty ||
         throw(ArgumentError("differential_alv: matrix property is neither a viscoelastic law, a relaxation operator nor an elastic tensor"))
     C_M_full = _trapezoidal_relaxation(C_M_law, times, 6)
-    _is_iso_block(C_M_full) ||
-        throw(
-        ArgumentError(
-            "differential_alv: the ALV matrix must be isotropic (the " *
-                "differential ODE evaluates the ALV Hill kernel against its " *
-                "running effective medium, and that kernel exists for an " *
-                "isotropic reference only)."
-        )
-    )
     n = length(times)
 
     # Per-phase data : split solids vs cracks.
@@ -144,8 +154,8 @@ function differential_alv(
             ph.geometry isa MFH_Core.AbstractCrack ||
                 throw(ArgumentError("differential_alv: phase $name has CrackDensity but geometry $(typeof(ph.geometry)) is not a crack"))
             sym = phase_symmetrize(rve, name)
-            # A crack contributes a TI tensor in its own frame; only an
-            # isotropic orientation average keeps the running medium iso.
+            # A crack contributes a TI tensor in its own frame, computed against an
+            # isotropic running medium: only an isotropic orientation average keeps it so.
             sym isa IsoSymmetrize ||
                 _alv_iso_error("differential_alv", name, "the transversely isotropic crack contribution")
             Rn_mat = _trapezoidal_relaxation_scalar(get(ph.properties, :Rn, nothing), times)
@@ -162,6 +172,17 @@ function differential_alv(
             )
         end
     end
+
+    # The class of the running medium; the layered spheres and the crack families
+    # are computed against an isotropic one.
+    entries = Any[(sd.geom, sd.sym, sd.C_r) for sd in solid_data if sd.C_r !== nothing]
+    iso = _is_iso_block(C_M_full) && all(sd -> _alv_diff_keeps_iso(sd.geom, sd.sym, sd.C_r), solid_data)
+    class = _estimate_class(iso, _relaxation_operator(C_M_law, TimeGrid(times)), entries)
+    iso_only = vcat(
+        [(sd.name, "the layered inclusion") for sd in solid_data if sd.C_r === nothing],
+        [(cd.name, "the crack family") for cd in crack_data]
+    )
+    _alv_refuse_iso_only("differential_alv", iso_only, class)
 
     # Trajectory : default proportional path.
     paths = _resolve_paths_alv(something(trajectory, Schemes.Proportional()), rve, nsteps, m)
@@ -188,6 +209,7 @@ function differential_alv(
         times = times,
         grid = TimeGrid(times),
         dual = dual,
+        class = class,
     )
     return _diff_alv_integrate(_diff_alv_ode_rhs!, C_M_full, Tp, ode_p, 6; alg, abstol, reltol, solver_kwargs)
 end
@@ -253,10 +275,7 @@ function _diff_alv_solid_operator(geom, rve, name, prop, sym, times)
     C_r_law = phase_property(rve, name, prop)
     C_r_law isa ALVProperty ||
         throw(ArgumentError("differential_alv: phase $name property is neither a viscoelastic law, a relaxation operator nor an elastic tensor"))
-    C_r = _relaxation_operator(C_r_law, TimeGrid(times))
-    _alv_diff_keeps_iso(geom, sym, C_r) ||
-        _alv_iso_error("differential_alv", name, "the shape or the anisotropy")
-    return C_r
+    return _relaxation_operator(C_r_law, TimeGrid(times))
 end
 
 # ── ALV ODE RHS ─────────────────────────────────────────────────────────────
@@ -277,15 +296,14 @@ function _diff_alv_ode_rhs!(du, u, p, τ)
     # and the sum as well.
     dφ, f0, sum_df = _diff_alv_increments(p.solid_data, τ, T)
 
-    # The running medium is isotropic (the setup refuses what would take it out
-    # of the class): its two blocks, and their Volterra inverses, shared across the
-    # solid phases.
-    C_op = _iso_operator(C_curr, p.grid, Val(4))
-    J_long, J_shear = _alv_iso_inverses(C_op)
+    # The running medium in the class of the estimate, and what the Hill kernels of
+    # the solid phases share against it (the two Volterra inverses of an isotropic one).
+    C_op = _estimate_operator(C_curr, p.grid, p.class)
+    ref = _hill_reference(C_op)
     map(p.solid_data, dφ) do r, dφᵢ
         iszero(dφᵢ) || _diff_alv_add!(
-            Δ, _maybe_symmetrize_alv(_diff_alv_solid_contribution(r, r.geom, C_curr, C_op, J_long, J_shear, p.times), r.sym),
-            dφᵢ, p.dual, P_curr, p.grid
+            Δ, _maybe_symmetrize_alv(_diff_alv_solid_contribution(r, r.geom, C_curr, C_op, ref, p.times), r.sym),
+            dφᵢ, p.dual, P_curr, p.grid, p.class
         )
         return nothing
     end
@@ -304,7 +322,7 @@ function _diff_alv_ode_rhs!(du, u, p, τ)
         # In the classes of its operators, against the isotropic operator of the
         # running medium.
         Ñ = property_contribution_alv_at(r.geom, C_op; Rn_mat = r.Rn_mat, Rt_mat = r.Rt_mat)
-        _diff_alv_add!(Δ, _maybe_symmetrize_alv(delta_property_alv(r.geom, Ñ, 1.0), r.sym), dφᶜ, p.dual, P_curr, p.grid)
+        _diff_alv_add!(Δ, _maybe_symmetrize_alv(delta_property_alv(r.geom, Ñ, 1.0), r.sym), dφᶜ, p.dual, P_curr, p.grid, p.class)
         return nothing
     end
     return nothing
@@ -313,11 +331,18 @@ end
 # The contribution of a solid phase against the running medium: from its
 # Hill kernel for an ellipsoid, from the bulk and shear ALV recurrences of the
 # whole composite sphere for a layered one, which has no Hill kernel.
-_diff_alv_solid_contribution(r, ::LayeredSphere, C_curr, C_op, J_long, J_shear, times) =
+_diff_alv_solid_contribution(r, ::LayeredSphere, C_curr, C_op, ref, times) =
     property_contribution_alv_at(r.geom, C_curr, times)
 # An ellipsoid: its dilute contribution in the classes of its operators.
-_diff_alv_solid_contribution(r, geom, C_curr, C_op, J_long, J_shear, times) =
-    (r.C_r - C_op) * _dilute_in_classes(r.C_r, geom, C_op, J_long, J_shear)
+_diff_alv_solid_contribution(r, geom, C_curr, C_op, ref, times) =
+    (r.C_r - C_op) * _dilute_in_classes(r.C_r, geom, C_op, ref)
+
+# The operator of the running medium, the full matrix `M`, in the class of the
+# estimate: read on its isotropic blocks, or converted, its values checked to belong
+# to the class.
+_estimate_operator(M::AbstractMatrix, grid, ::TensISO{4}) = _iso_operator(M, grid, Val(4))
+_estimate_operator(M::AbstractMatrix, grid, ::TensISO{2}) = _iso_operator(M, grid, Val(2))
+_estimate_operator(M::AbstractMatrix, grid, class) = convert_class(VolterraOperator(M, grid), class; check = true)
 
 # The isotropic operator of a full matrix the running medium is known to be.
 _iso_operator(M::AbstractMatrix, grid, ::Val{4}) = VolterraOperator(_ISO4, iso_params_from_blocks(M), grid)
@@ -325,19 +350,23 @@ _iso_operator(M::AbstractMatrix, grid, ::Val{2}) = VolterraOperator(_ISO2, (iso_
 
 # Adds `weight` times a stiffness contribution to the right-hand side, mapped to
 # its compliance counterpart −J̃ ∘ Ñ ∘ J̃ in the dual form.
-function _diff_alv_add!(Δ, contrib::AbstractMatrix, weight, dual::Bool, J_curr, grid)
+function _diff_alv_add!(Δ, contrib::AbstractMatrix, weight, dual::Bool, J_curr, grid, class)
     term = dual ? -_alv_prod(J_curr, _alv_prod(contrib, J_curr)) : contrib
     @. Δ += weight * term
     return nothing
 end
-# Stored by blocks: computed in the classes, added into the full derivative in
-# place. The setup keeps every term isotropic (`_alv_diff_keeps_iso`); the
-# conversion checks it for an operator stored in a wider class.
-function _diff_alv_add!(Δ, contrib::VolterraOperator, weight, dual::Bool, J_curr, grid)
-    term = dual ? (J = _iso_operator(J_curr, grid, Val(_order(contrib.class))); -(J * contrib * J)) : contrib
-    _add_iso!(Δ, weight, _as_iso_estimate(term))
+# Stored by blocks: computed in the classes, the compliance of the running medium
+# in the class of the estimate, and added into the full derivative.
+function _diff_alv_add!(Δ, contrib::VolterraOperator, weight, dual::Bool, J_curr, grid, class)
+    term = dual ? (J = _estimate_operator(J_curr, grid, class); -(J * contrib * J)) : contrib
+    _add_in_class!(Δ, weight, term, class)
     return nothing
 end
+# An isotropic estimate: every term is isotropic (`_alv_diff_keeps_iso`), added in
+# place from its blocks, the conversion checking it for an operator stored in a
+# wider class. Any other: the full matrix of the term.
+_add_in_class!(Δ, w, term, ::TensISO) = _add_iso!(Δ, w, _as_iso_estimate(term))
+_add_in_class!(Δ, w, term, class) = (Δ .+= w .* Matrix(term); nothing)
 _add_iso!(Δ, w, R::VolterraOperator{<:TensISO{4, 3}}) = _add_iso_blocks!(Δ, w, R.blocks...)
 _add_iso!(Δ, w, R::VolterraOperator{<:TensISO{2, 3}}) = _add_iso_order2_blocks!(Δ, w, R.blocks[1])
 

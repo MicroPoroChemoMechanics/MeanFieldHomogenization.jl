@@ -131,10 +131,18 @@ end
     end
 end
 
-@testset "hill_kernel — a reference off the isotropic class is refused" begin
-    # The kernel is built from the bulk and shear parameters of an isotropic reference;
-    # read off a transversely isotropic one, they projected it on the isotropic class
-    # without a word.
-    ti = heaviside_law(TensTI{4}(4.0, 6.0, 1.0, 1.5, 2.0, (0.0, 0.0, 1.0)))
-    @test_throws "known against an isotropic reference only" hill_kernel(Sphere(), ti, [0.0, 1.0])
+@testset "hill_kernel — a reference off the isotropic class, elastic limit" begin
+    # A transversely isotropic reference is not projected on the isotropic class: with
+    # a law constant in time, the kernel is block diagonal and its blocks are the
+    # elastic Hill tensor against that reference.
+    C0 = TensTI{4}(4.0, 6.0, 1.0, 1.5, 2.0, (0.0, 0.0, 1.0))
+    times = [0.0, 1.0]
+    for ell in (Sphere(), Spheroid(0.3))
+        P = hill_kernel(ell, heaviside_law(C0), times)
+        P_M = _to_mandel(MeanFieldHomogenization.Elasticity.hill_tensor(ell, C0))
+        @test P[1:6, 1:6] ≈ P_M rtol = 1.0e-7
+        @test P[7:12, 7:12] ≈ P_M rtol = 1.0e-7
+        @test maximum(abs, P[7:12, 1:6]) ≤ 1.0e-12
+        @test all(iszero, P[1:6, 7:12])
+    end
 end

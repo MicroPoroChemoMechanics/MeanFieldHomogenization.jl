@@ -6,7 +6,8 @@
 #      dK̃/dτ = Σ_α dφ_α/dτ · (K̃_α − K̃) ∘ Ã_α^dil(K̃)
 #
 #  with the same Sherman-Morrison volume balance and the same
-#  trajectories.  State: `vec(K̃)` of size `(3n)²`.
+#  trajectories.  State: `vec(K̃)` of size `(3n)²`, the running medium rebuilt
+#  in the class of the estimate (`_estimate_class`) at each evaluation.
 # =============================================================================
 
 """
@@ -24,9 +25,12 @@ matrix.
 instead, through ``\\widetilde{\\boldsymbol{H}}_i = -\\widetilde{\\boldsymbol{R}}\\stackrel{\\circ}{\\cdot}\\widetilde{\\boldsymbol{N}}_i\\stackrel{\\circ}{\\cdot}\\widetilde{\\boldsymbol{R}}``, and inverts the result.
 
 As in the order-4 case the reference of the ODE is the running
-effective medium, and the order-2 ALV Hill kernel exists for an
-isotropic reference only — every inclusion must therefore be spherical
-or carry an isotropic orientation average.
+effective medium, kept in the class its phases allow: isotropic (spheres of
+isotropic conductivity, layered spheres, `symmetrize = :iso`), where the
+order-2 Hill kernel is the closed form; transversely isotropic about an axis
+every phase and the matrix are invariant about; dense otherwise, the kernel being
+a quadrature over the directions. Layered spheres and crack families are
+computed against an isotropic medium only.
 """
 function differential_alv_order2(
         rve::RVE, prop::Symbol;
@@ -46,15 +50,6 @@ function differential_alv_order2(
     K_M_law isa ALVProperty ||
         throw(ArgumentError("differential_alv_order2: matrix property is neither a viscoelastic law, a relaxation operator nor an elastic tensor"))
     K_0 = _trapezoidal_relaxation(K_M_law, times, 3)
-    _is_iso_order2_block(K_0) ||
-        throw(
-        ArgumentError(
-            "differential_alv_order2: the ALV matrix must be isotropic (the " *
-                "differential ODE evaluates the order-2 ALV Hill kernel against " *
-                "its running effective medium, and that kernel exists for an " *
-                "isotropic reference only)."
-        )
-    )
     grid = TimeGrid(times)
 
     solid_data = NamedTuple[]
@@ -63,8 +58,8 @@ function differential_alv_order2(
         amt = rve.amounts[name]
         ph = rve.phases[name]
         sym = phase_symmetrize(rve, name)
-        # A crack family: its resistivity against the running medium, which only
-        # an isotropic orientation average keeps isotropic.
+        # A crack family: its resistivity against the running medium, computed against
+        # an isotropic one, which only an isotropic orientation average keeps so.
         if _is_crack_family(amt)
             ph.geometry isa MFH_Core.AbstractCrack ||
                 throw(ArgumentError("differential_alv_order2: phase $name has CrackDensity but geometry $(typeof(ph.geometry)) is not a crack"))
@@ -81,16 +76,25 @@ function differential_alv_order2(
         # Stored by the blocks of its class: the right-hand side computes each
         # contribution in the classes of its operators.
         K_r_blocks = _alv2_phase_kernel(ph.geometry, K_r_law, K_0, times)
-        _alv2_keeps_iso(ph.geometry, sym, K_r_blocks) ||
-            _alv_iso_error("differential_alv_order2", name, "the shape or the anisotropy")
+        ph.geometry isa _LayeredALV && !_alv2_keeps_iso(ph.geometry, sym, K_r_blocks) &&
+            _alv_iso_error("differential_alv_order2", name, "the transversely isotropic contribution")
         K_r = _as_class_operator(K_r_blocks, grid, _algebra_candidates(()))
         push!(
             solid_data, (
                 name = name, geom = ph.geometry, K_r = K_r,
                 target = _amount_value(rve, name), sym = sym,
+                iso = _alv2_keeps_iso(ph.geometry, sym, K_r_blocks), law = K_r_law,
             )
         )
     end
+    # The class of the running medium (`_sc2_estimate_class`); the layered spheres and
+    # the crack families are computed against an isotropic one.
+    class = _sc2_estimate_class(_is_iso_order2_block(K_0) && all(sd -> sd.iso, solid_data), K_M_law, solid_data, times)
+    iso_only = vcat(
+        [(sd.name, "the layered inclusion") for sd in solid_data if sd.geom isa _LayeredALV],
+        [(cd.name, "the crack family") for cd in crack_data]
+    )
+    _alv_refuse_iso_only("differential_alv_order2", iso_only, class)
 
     paths = _resolve_paths_alv(something(trajectory, Schemes.Proportional()), rve, nsteps, m)
 
@@ -103,7 +107,7 @@ function differential_alv_order2(
     # eltype it actually produces, exactly as `T_contrib` does for the
     # elastic `DifferentialScheme`.
     Tp = eltype(K_0)
-    K_0_op = _iso_operator(K_0, grid, Val(2))
+    K_0_op = _estimate_operator(K_0, grid, class)
     for sd in solid_data
         Tp = promote_type(
             Tp, eltype(sd.K_r), typeof(sd.target),
@@ -118,14 +122,14 @@ function differential_alv_order2(
     # A tuple of concrete records, each carrying its own trajectory: the
     # right-hand side runs over it without a dynamic dispatch per phase.
     ode_p = (
-        sz = sz, dual = dual, times = times, grid = grid,
+        sz = sz, dual = dual, times = times, grid = grid, class = class,
         solid_data = Tuple(merge(r, (path = paths[r.name],)) for r in solid_data),
         crack_data = Tuple(merge(r, (path = paths[r.name],)) for r in crack_data),
     )
     return _diff_alv_integrate(_diff_alv2_ode_rhs!, K_0, Tp, ode_p, 3; alg, abstol, reltol, solver_kwargs)
 end
 
-# The dilute contribution of one phase against the isotropic running medium `K_op`:
+# The dilute contribution of one phase against the running medium `K_op`:
 # in the classes of its operators for an ellipsoid, from the recurrence of a layered
 # sphere, which has no Hill kernel, on full matrices.
 _diff_alv2_contribution(geom, K_r, K_op, times) = (K_r - K_op) * _dilute2_in_classes(K_r, geom, K_op)
@@ -134,20 +138,20 @@ _diff_alv2_contribution(s::_LayeredALV, K_r, K_op, times) = property_contributio
 # Adds `weight` times a contribution to the right-hand side, mapped to its resistivity
 # counterpart −R̃ ∘ Ñ ∘ R̃ in the dual form: on full matrices for a layered sphere,
 # in the classes otherwise, as at order 4.
-function _diff_alv2_add!(Δ, contrib::AbstractMatrix, weight, dual::Bool, P_curr, grid)
+function _diff_alv2_add!(Δ, contrib::AbstractMatrix, weight, dual::Bool, P_curr, grid, class)
     term = dual ? -(P_curr * contrib * P_curr) : contrib
     @. Δ += weight * term
     return nothing
 end
-_diff_alv2_add!(Δ, contrib::VolterraOperator, weight, dual::Bool, P_curr, grid) =
-    _diff_alv_add!(Δ, contrib, weight, dual, P_curr, grid)
+_diff_alv2_add!(Δ, contrib::VolterraOperator, weight, dual::Bool, P_curr, grid, class) =
+    _diff_alv_add!(Δ, contrib, weight, dual, P_curr, grid, class)
 
 function _diff_alv2_ode_rhs!(du, u, p, τ)
     T = eltype(u)
     P_curr = reshape(u, p.sz, p.sz)
-    # The running medium is isotropic (the setup refuses what would take it out of
-    # the class): its block, inverted in the class in the dual form.
-    P_op = _iso_operator(P_curr, p.grid, Val(2))
+    # The running medium in the class of the estimate, inverted in the class in the
+    # dual form.
+    P_op = _estimate_operator(P_curr, p.grid, p.class)
     K_op = p.dual ? inv(P_op) : P_op
     Δ = reshape(du, p.sz, p.sz)
     fill!(Δ, zero(T))
@@ -159,7 +163,7 @@ function _diff_alv2_ode_rhs!(du, u, p, τ)
         # The order-2 projector: the order-4 one on (3n × 3n) blocks mixed two
         # consecutive time blocks and took the running medium out of its class.
         contrib = _maybe_symmetrize_alv2(_diff_alv2_contribution(r.geom, r.K_r, K_op, p.times), r.sym)
-        _diff_alv2_add!(Δ, contrib, dφᵢ, p.dual, P_curr, p.grid)
+        _diff_alv2_add!(Δ, contrib, dφᵢ, p.dual, P_curr, p.grid, p.class)
         return nothing
     end
 
@@ -172,7 +176,7 @@ function _diff_alv2_ode_rhs!(du, u, p, τ)
         iszero(dφᶜ) && return nothing
         R̃ = _crack_resistivity_alv(r.geom, only(K_op.blocks), r.A_int, p.grid)
         Ñ = -(K_op * delta_inverse_property_alv(r.geom, R̃, one(T)) * K_op)
-        _diff_alv2_add!(Δ, _maybe_symmetrize_alv2(Ñ, r.sym), dφᶜ, p.dual, P_curr, p.grid)
+        _diff_alv2_add!(Δ, _maybe_symmetrize_alv2(Ñ, r.sym), dφᶜ, p.dual, P_curr, p.grid, p.class)
         return nothing
     end
     return nothing

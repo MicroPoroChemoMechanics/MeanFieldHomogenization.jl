@@ -40,7 +40,7 @@ end
 
 # ── The morphologies ──────────────────────────────────────────────────────────
 
-"An RVE under u = E⋅x is a sum of single-inclusion problems in ℂ₀ under u = E⁰⋅x."
+"An RVE under u = E⋅x, approximated by a sum of single-inclusion problems in ℂ₀ under u = E⁰⋅x."
 function rve_decomposition()
     return sheet("schemes/rve_decomposition", 900, 290) do
         rng = StableRNG(7)
@@ -49,7 +49,7 @@ function rve_decomposition()
         kinds = (Ellipsoidal(), Needle(), Coated(), Ellipsoidal(), Needle(), Coated(), Ellipsoidal(), Needle(), Coated(), Ellipsoidal())
         draw_all(scatter(rng, kinds, in_ellipse(c, A - 10, B - 10); gap = 10))
         remote_loading(c + Point(A * cos(π / 4), -B * sin(π / 4)), "underline(u) = bold(E) dot underline(x)")
-        label(m("equiv"), Point(355, 180); size = 30)
+        label(m("approx"), Point(355, 180); size = 30)
         for (k, (x, fam)) in enumerate(zip((445, 615, 785), THREE_FAMILIES))
             aux_box(Point(x, 190), 130, 170)
             draw_inclusion(fam, Point(x, 195), -0.5, 1.3)

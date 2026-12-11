@@ -15,10 +15,11 @@ using LinearAlgebra
 const _ORTHO_FRAME = TensND.CanonicalBasis{3, Float64}()
 
 # A genuinely orthotropic tensor: the three normal moduli and the three shear
-# moduli are all distinct, so it is neither isotropic nor TI about any axis.
+# moduli are all distinct, so it is neither isotropic nor TI about any axis. It is
+# positive definite, as the Hill kernels require.
 _ortho_tensor(s) = TensND.TensOrtho(
-    20.0s, 8.0s, 6.0s,       # C11, C12, C13
-    30.0s, 7.0s, 40.0s,      # C22, C23, C33
+    20.0s, 30.0s, 40.0s,     # C11, C22, C33
+    8.0s, 6.0s, 7.0s,        # C12, C13, C23
     5.0s, 6.0s, 7.0s,        # C44, C55, C66
     _ORTHO_FRAME
 )
@@ -76,14 +77,27 @@ end
     end
 end
 
-@testset "ortho dispatch — the schemes with concentrations refuse an orthotropic matrix" begin
-    # Their ALV Hill kernel against the matrix is known for an isotropic one only;
-    # they used to read the isotropic projection of the orthotropic matrix and return
-    # an orthotropic result built on it.
+@testset "ortho dispatch — the schemes with concentrations, elastic limit of an orthotropic matrix" begin
+    # Their ALV Hill kernel is taken against the orthotropic matrix itself, not its
+    # isotropic projection: with constant laws, every diagonal block is the elastic
+    # estimate built on the same tensors.
     times = collect(0.0:0.5:1.5)
-    rve = _ortho_rve(fraction = 0.2)
+    n = length(times)
+    @test minimum(eigvals(Symmetric(mandel(canonical_components(_ortho_tensor(1.0)))))) > 0
+    cell(C_M, C_I) = (
+        rve = RVE(; distribution_shape = Sphere());
+        add_phase!(rve, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => C_M); fraction = :rest);
+        add_phase!(rve, :I, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => C_I); fraction = 0.2);
+        rve
+    )
+    rve = cell(heaviside_law(_ortho_tensor(1.0)), heaviside_law(_ortho_tensor(2.0)))
+    rve_el = cell(_ortho_tensor(1.0), _ortho_tensor(2.0))
     for scheme in (Dilute(), MoriTanaka(), Maxwell())
-        @test_throws "known against an isotropic reference only" homogenize_alv(rve, scheme, :C; times = times)
+        C = Matrix(homogenize_alv(rve, scheme, :C; times = times))
+        E = mandel(canonical_components(homogenize(rve_el, scheme, :C)))
+        for i in 1:n
+            @test C[(6i - 5):(6i), (6i - 5):(6i)] ≈ E rtol = 1.0e-6
+        end
     end
 end
 

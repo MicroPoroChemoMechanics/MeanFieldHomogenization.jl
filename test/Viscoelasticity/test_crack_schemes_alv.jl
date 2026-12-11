@@ -385,10 +385,10 @@ end
     end
 end
 
-@testset "SC with cracks of one orientation — the anisotropic estimate is refused" begin
-    # The self-consistent estimate must stay isotropic for the ALV Hill kernel against
-    # it: a family of parallel cracks makes it transversely isotropic, which is refused
-    # with the class it does not belong to, instead of being projected silently.
+@testset "SC with cracks of one orientation — refused" begin
+    # A crack family is computed against an isotropic running estimate only: a family
+    # of parallel cracks, not averaged in orientation, is refused by name instead of
+    # being projected silently.
     times = [0.0, 0.5, 1.0]
     matrix = maxwell_iso(10.0, 6.0, 0.8, 2.5)
     r = RVE()

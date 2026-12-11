@@ -104,20 +104,24 @@ end
     # Newton solves the same equation.
     @test Matrix(homogenize_alv(rve, AsymmetricSelfConsistent(:M; algorithm = NewtonDefault(), reltol = 1.0e-12), :C; times)) ≈
         Matrix(homogenize_alv(rve, AsymmetricSelfConsistent(:M; reltol = 1.0e-14), :C; times)) rtol = 1.0e-10
-    # Aligned spheroids or cracks not averaged in orientation: refused by name, they used
-    # to be projected on the isotropic class (0.6 % off the elastic estimate).
-    aligned = RVE()
-    add_phase!(aligned, :M, Sphere(), Dict(:C => matrix); fraction = :rest)
-    add_phase!(aligned, :I, Spheroid(0.3), Dict(:C => TensISO{3}(180.0, 60.0)); fraction = 0.3)
-    @test_throws "the shape or the anisotropy of phase :I" homogenize_alv(aligned, AsymmetricSelfConsistent(:M), :C; times)
+    # Aligned spheroids, or a matrix transversely isotropic about e₃: an estimate
+    # transversely isotropic about e₃, the elastic one under constant kernels.
+    for (C_M, shape) in ((TensISO{3}(60.0, 18.0), Spheroid(0.3)), (TensTI{4}(40.0, 6.0, 3.0, 1.5, 2.0, (0.0, 0.0, 1.0)), Sphere()))
+        el, al = RVE(), RVE()
+        for (r, w) in ((el, identity), (al, heaviside_law))
+            add_phase!(r, :M, Sphere(), Dict(:C => w(C_M)); fraction = :rest)
+            add_phase!(r, :I, shape, Dict(:C => w(TensISO{3}(180.0, 60.0))); fraction = 0.3)
+        end
+        R = homogenize_alv(al, AsymmetricSelfConsistent(:M; reltol = 1.0e-14), :C; times)
+        @test R.class isa TensTI{4}
+        _check_alv_elastic(Matrix(R), _to_mandel(homogenize(el, AsymmetricSelfConsistent(:M; reltol = 1.0e-14), :C)), length(times); rtol = 1.0e-9, atol = 1.0e-9)
+    end
+    # A crack family not averaged in orientation is computed against an isotropic
+    # estimate only: refused by name.
     tilted = RVE()
     add_phase!(tilted, :M, Sphere(), Dict(:C => matrix); fraction = :rest)
     add_phase!(tilted, :F, EllipticCrack(1.0, 0.4; euler_angles = (0.4, 0.9, 0.2)), Dict(:C => matrix); density = 0.008)
     @test_throws "the transversely isotropic crack contribution of phase :F" homogenize_alv(tilted, AsymmetricSelfConsistent(:M), :C; times)
-    ti_matrix = RVE()
-    add_phase!(ti_matrix, :M, Sphere(), Dict(:C => heaviside_law(TensTI{4}(4.0, 6.0, 1.0, 1.5, 2.0, (0.0, 0.0, 1.0)))); fraction = :rest)
-    add_phase!(ti_matrix, :I, Sphere(), Dict(:C => TensISO{3}(180.0, 60.0)); fraction = 0.3)
-    @test_throws "known against an isotropic reference only" homogenize_alv(ti_matrix, AsymmetricSelfConsistent(:M), :C; times)
 end
 
 @testset "pcw_alv — elastic limit (sphere distribution)" begin
@@ -252,19 +256,24 @@ end
     )
 end
 
-# The ALV Hill kernel is built for an isotropic reference; the differential
-# scheme evaluates it against its RUNNING medium, so anything that takes that
-# medium out of the iso class must be refused, not silently mis-evaluated.
-@testset "differential_alv — isotropy guard" begin
+# The differential scheme evaluates the ALV Hill kernel against its RUNNING medium,
+# kept in the class its phases allow; a crack family is computed against an
+# isotropic medium only.
+@testset "differential_alv — class of the running medium" begin
     C_M_t = TensISO{3}(3 * 20.0, 2 * 8.0)
     C_I_t = TensISO{3}(3 * 50.0, 2 * 20.0)
     times = collect(range(0.0, 1.0; length = 4))
 
-    # Aligned (non-spherical) inclusion.
-    aligned = RVE()
-    add_phase!(aligned, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => heaviside_law(C_M_t)); fraction = :rest)
-    add_phase!(aligned, :I, Spheroid(0.2), Dict(:C => heaviside_law(C_I_t)); fraction = 0.2)
-    @test_throws ArgumentError homogenize_alv(aligned, DifferentialScheme(), :C; times = times)
+    # Aligned spheroids: a medium transversely isotropic about e₃, the elastic one
+    # under constant kernels.
+    aligned, aligned_el = RVE(), RVE()
+    for (r, w) in ((aligned, heaviside_law), (aligned_el, identity))
+        add_phase!(r, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => w(C_M_t)); fraction = :rest)
+        add_phase!(r, :I, Spheroid(0.2), Dict(:C => w(C_I_t)); fraction = 0.2)
+    end
+    R = homogenize_alv(aligned, DifferentialScheme(abstol = 1.0e-10, reltol = 1.0e-10), :C; times = times)
+    @test R.class isa TensTI{4}
+    _check_alv_elastic(Matrix(R), _to_mandel(homogenize(aligned_el, DifferentialScheme(), :C)), length(times); rtol = 1.0e-6, atol = 1.0e-6)
 
     # …accepted with an isotropic orientation average.
     randomized = RVE()
@@ -282,16 +291,17 @@ end
     add_phase!(cracked, :CR, PennyCrack(1.0), Dict(:C => heaviside_law(C_M_t)); density = 0.1)
     @test_throws ArgumentError homogenize_alv(cracked, DifferentialScheme(), :C; times = times)
 
-    # A non-isotropic ALV matrix is refused outright.
+    # A matrix transversely isotropic about e₃ around spheres: the same class.
     n̂ = (0.0, 0.0, 1.0)
     C_TI = TensND.TensTI{4, Float64, 5}((20.0, 30.0, 10.0, 8.0, 9.0), n̂)
-    ti_matrix = RVE()
-    add_phase!(ti_matrix, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => heaviside_law(C_TI)); fraction = :rest)
-    add_phase!(
-        ti_matrix, :I, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => heaviside_law(C_I_t));
-        fraction = 0.2
-    )
-    @test_throws ArgumentError homogenize_alv(ti_matrix, DifferentialScheme(), :C; times = times)
+    ti_matrix, ti_matrix_el = RVE(), RVE()
+    for (r, w) in ((ti_matrix, heaviside_law), (ti_matrix_el, identity))
+        add_phase!(r, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => w(C_TI)); fraction = :rest)
+        add_phase!(r, :I, Ellipsoid(1.0, 1.0, 1.0), Dict(:C => w(C_I_t)); fraction = 0.2)
+    end
+    R = homogenize_alv(ti_matrix, DifferentialScheme(abstol = 1.0e-10, reltol = 1.0e-10), :C; times = times)
+    @test R.class isa TensTI{4}
+    _check_alv_elastic(Matrix(R), _to_mandel(homogenize(ti_matrix_el, DifferentialScheme(), :C)), length(times); rtol = 1.0e-6, atol = 1.0e-6)
 
     # An inclusion carrying the volume complement has no amount to integrate up
     # to. Called directly, `differential_alv` took it for a crack family and
@@ -386,10 +396,10 @@ end
     @test !isapprox(step_response(R_sph, 1), step_response(R_obl, 1); rtol = 1.0e-3)
 end
 
-@testset "differential_alv_order2 — an anisotropic sphere is refused" begin
-    # The order-2 Hill kernel exists against an isotropic running medium only:
-    # a sphere of anisotropic conductivity takes it out of that class, as a
-    # spheroid does.
+@testset "differential_alv_order2 — an anisotropic sphere, an aligned spheroid" begin
+    # A sphere of conductivity transversely isotropic about e₃, or a spheroid of
+    # axis e₃, makes the running medium transversely isotropic about e₃: under
+    # constant kernels, the elastic estimate.
     times = collect(range(0.0, 1.0; length = 4))
     cell(inclusion, K; kw...) = begin
         rve = RVE()
@@ -398,8 +408,15 @@ end
         rve
     end
     K_ti = TensND.TensTI{2}(10.0, 2.0, (0.0, 0.0, 1.0))
-    @test_throws "the shape or the anisotropy of phase :I" homogenize_alv(cell(Ellipsoid(1.0, 1.0, 1.0), K_ti), DifferentialScheme(), :K; times)
-    @test_throws "the shape or the anisotropy of phase :I" homogenize_alv(cell(Ellipsoid(1.0, 1.0, 0.3), TensISO{3}(10.0)), DifferentialScheme(), :K; times)
+    for (shape, K_I) in ((Ellipsoid(1.0, 1.0, 1.0), K_ti), (Ellipsoid(1.0, 1.0, 0.3), TensISO{3}(10.0)))
+        R = homogenize_alv(cell(shape, K_I), DifferentialScheme(abstol = 1.0e-10, reltol = 1.0e-10), :K; times)
+        @test R.class isa TensTI{2}
+        el = RVE()
+        add_phase!(el, :M, Ellipsoid(1.0, 1.0, 1.0), Dict(:K => TensISO{3}(1.0)); fraction = :rest)
+        add_phase!(el, :I, shape, Dict(:K => K_I); fraction = 0.3)
+        E = Array(canonical_components(homogenize(el, DifferentialScheme(), :K)))
+        @test all(i -> isapprox(Matrix(R)[(3i - 2):(3i), (3i - 2):(3i)], E; rtol = 1.0e-6), eachindex(times))
+    end
     # Its isotropic orientation average is accepted, and is isotropic.
     K = homogenize_alv(cell(Ellipsoid(1.0, 1.0, 1.0), K_ti; symmetrize = :iso), DifferentialScheme(), :K; times)
     @test MeanFieldHomogenization.Viscoelasticity._is_iso_order2_block(K; tol = 1.0e-9)

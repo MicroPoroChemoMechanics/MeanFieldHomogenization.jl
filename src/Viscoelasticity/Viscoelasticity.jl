@@ -112,6 +112,9 @@ include("Operators/volterra_operator.jl")
 include("Operators/plane_states_alv.jl")      # plane strain and plane stress of an aging material
 include("Operators/conversions.jl")
 include("Operators/hill_alv.jl")
+include("Operators/direction_rules.jl")          # rules over the directions, for an anisotropic reference
+include("Operators/hill_alv_aniso.jl")           # Hill kernel against any reference, orders 2 and 4
+include("Operators/hill_alv_ti.jl")              # transversely isotropic reference, shape of the same axis
 include("Schemes/schemes_alv.jl")
 include("Schemes/alv_scheme_algebra.jl")
 include("Schemes/schemes_alv_sc.jl")

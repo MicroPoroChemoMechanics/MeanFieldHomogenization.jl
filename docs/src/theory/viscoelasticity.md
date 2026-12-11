@@ -362,7 +362,8 @@ elastic ones**, computed once per shape — and the time dependence in two
 becomes two ``n \times n`` scalar ones. [`hill_kernel`](@ref) discretizes the
 matrix law, extracts ``(3k, 2\mu)``, inverts ``k+\tfrac{4}{3}\mu`` and ``\mu``
 in the Volterra sense, and assembles against [`tens_UA`](@ref) and
-[`tens_VA`](@ref). An anisotropic reference kernel has no such fast path.
+[`tens_VA`](@ref). An anisotropic reference kernel is treated
+[below](@ref th-visco-hill-aniso).
 
 **Why the longitudinal modulus, and not the bulk one.** The Hill tensor inverts
 the acoustic tensor of the reference. For an isotropic one,
@@ -468,9 +469,311 @@ form [barthelemyIJSS2016](@cite)
 \end{aligned}
 ```
 
-An anisotropic reference kernel does not enjoy this decoupling; as in
-elasticity, that is the case where the surface integral must be evaluated
-numerically.
+### [Anisotropic reference: the mean over the directions](@id th-visco-hill-aniso)
+
+Let the reference ``\mathbb{C}`` be any tensor of kernels with the minor
+symmetries, whose instantaneous moduli ``\mathbb{C}(t,t)`` are positive
+definite. This section establishes the formula of the Hill kernel in that case,
+states which symmetries it keeps, and gives the way it is computed.
+
+**The formula.** The Volterra operators act on time and the Fourier transform
+on space, so that they commute. With
+``\hat{f}(\underline{\xi}) = \int f(\underline{x})\,\mathrm{e}^{-\mathrm{i}\underline{\xi}\cdot\underline{x}}\,\mathrm{d}V_x``,
+the equilibrium equation of §2 becomes, at each ``\underline{\xi}``,
+
+```math
+\boldsymbol{K}(\underline{\xi})\stackrel{\circ}{\cdot}\underline{\hat{u}}(\underline{\xi})
+= \mathrm{i}\,\hat{\chi}_{\mathcal{E}}(\underline{\xi})\,\boldsymbol{\tau}\cdot\underline{\xi},
+\qquad
+\boldsymbol{K}(\underline{\xi}) = \underline{\xi}\cdot\mathbb{C}\cdot\underline{\xi},
+```
+
+where the acoustic tensor ``\boldsymbol{K}(\underline{\xi})`` is a second-order
+tensor of kernels, ``K_{jk}(t,t') = \xi_i\,C_{ijkl}(t,t')\,\xi_l``. Its
+instantaneous value ``\boldsymbol{K}(\underline{\xi})(t,t)`` is the acoustic
+tensor of the instantaneous moduli, positive definite for
+``\underline{\xi}\neq\underline{0}``: this is the condition for
+``\boldsymbol{K}(\underline{\xi})`` to have a Volterra inverse. The strain
+``\boldsymbol{\hat{\varepsilon}} = \mathrm{i}\,\underline{\xi}\stackrel{s}{\otimes}\underline{\hat{u}}``
+follows:
+
+```math
+\boldsymbol{\hat{\varepsilon}}(\underline{\xi})
+= -\,\hat{\chi}_{\mathcal{E}}(\underline{\xi})\,
+  \boldsymbol{\Gamma}(\underline{\xi})\stackrel{\circ}{:}\boldsymbol{\tau},
+\qquad
+\boldsymbol{\Gamma}(\underline{\xi})
+= \underline{\xi}\stackrel{s}{\otimes}
+  \boldsymbol{K}(\underline{\xi})^{-1^{\circ}}
+  \stackrel{s}{\otimes}\underline{\xi} .
+```
+
+For each pair ``(t,t')`` the components of ``\boldsymbol{\Gamma}`` are
+functions of ``\underline{\xi}`` homogeneous of degree zero and even. For such
+a function ``g``, the inverse transform of ``\hat{\chi}_{\mathcal{E}}\,g`` is
+uniform inside the ellipsoid
+``\mathcal{E} = \{\|\boldsymbol{A}^{-1}\cdot\underline{x}\|\le 1\}``, where it
+equals the mean of ``g(\boldsymbol{A}^{-1}\cdot\underline{\zeta})`` over the
+unit sphere of ``\underline{\zeta}``: this is the geometric result behind the
+[elastic Hill tensor](@ref th-hill-tensors), which involves neither the moduli
+nor time. Applied to every component of ``\boldsymbol{\Gamma}`` at every
+``(t,t')``, it gives the uniform strain
+``\boldsymbol{\varepsilon} = -\mathbb{P}\stackrel{\circ}{:}\boldsymbol{\tau}``
+with
+
+```math
+\mathbb{P}
+= \frac{1}{4\pi}\int_{\|\underline{\zeta}\|=1}
+  \boldsymbol{\Gamma}(\boldsymbol{A}^{-1}\cdot\underline{\zeta})\,\mathrm{d}S_{\zeta},
+```
+
+which is the integral at the top of this section after the change of variable
+``\underline{\zeta} = \boldsymbol{A}\cdot\underline{\xi}/\|\boldsymbol{A}\cdot\underline{\xi}\|``.
+
+**Symmetries.** ``\boldsymbol{\Gamma}``, hence ``\mathbb{P}``, has the minor
+symmetries by construction. If the reference has the major symmetry as a tensor
+of kernels, ``C_{ijkl}(t,t') = C_{klij}(t,t')``, the acoustic tensor is
+symmetric, ``K_{jk} = K_{kj}``, but its Volterra inverse is not: the inverse of
+a symmetric matrix whose entries do not commute is not symmetric. For two
+components,
+
+```math
+\begin{pmatrix} a & b \\ b & d \end{pmatrix}^{-1^{\circ}}
+= \begin{pmatrix}
+    s^{-1^{\circ}} & -\,s^{-1^{\circ}}\circ b\circ d^{-1^{\circ}} \\
+    -\,d^{-1^{\circ}}\circ b\circ s^{-1^{\circ}} & \bullet
+  \end{pmatrix},
+\qquad
+s = a - b\circ d^{-1^{\circ}}\circ b ,
+```
+
+and the two off-diagonal kernels differ unless ``b``, ``d`` and ``s`` commute.
+**The Hill kernel against an anisotropic aging reference has therefore no major
+symmetry**, ``P_{ijkl}(t,t') \neq P_{klij}(t,t')`` in general. It recovers it in
+three cases: at ``t = t'``, where ``\mathbb{P}(t,t)`` is the elastic Hill
+tensor of the instantaneous moduli; for a separable law
+``\mathbb{C}(t,t') = r(t,t')\,\mathbb{C}_{\mathrm{el}}``, for which
+``\mathbb{P} = r^{-1^{\circ}}\,\mathbb{P}_{\mathrm{el}}``
+([barthelemyIJSS2016](@cite), §5.3); and for an isotropic
+reference, whose acoustic tensor is a combination of the two projectors
+``\underline{\xi}\otimes\underline{\xi}`` and
+``\boldsymbol{1}-\underline{\xi}\otimes\underline{\xi}``.
+
+The same lack of commutation is why the elastic closed forms do not carry over.
+The [residue sums](@ref th-hill-residue-groups) and the
+[coaxial transversely isotropic formulas](@ref th-hill-ti-coaxial) write the
+inverse of the acoustic tensor as its adjugate over its determinant and
+integrate the resulting rational function; neither exists for a matrix of
+kernels. The mean over the directions is taken numerically.
+
+**Discretization.** On ``n`` instants the reference is the
+``6n\times 6n`` matrix ``\widetilde{\mathbb{C}}`` of §1, of blocks
+``\mathbb{C}_{pq}`` in Kelvin–Mandel components. Let
+``\boldsymbol{B}(\underline{\xi})`` be the ``6\times 3`` matrix of
+``\underline{u}\mapsto\underline{\xi}\stackrel{s}{\otimes}\underline{u}`` in
+these components; it is linear in ``\underline{\xi}``,
+``\boldsymbol{B}(\underline{\xi}) = \sum_i \xi_i\,\boldsymbol{B}_i``. Then, block
+by block in time,
+
+```math
+\begin{aligned}
+\widetilde{\boldsymbol{K}}(\underline{\xi})_{pq}
+&= \boldsymbol{B}(\underline{\xi})^{\!T}\,\mathbb{C}_{pq}\,\boldsymbol{B}(\underline{\xi})
+= \sum_{i,l}\xi_i\,\xi_l\,\bigl(\boldsymbol{B}_i^{\!T}\,\mathbb{C}_{pq}\,\boldsymbol{B}_l\bigr),
+\\
+\widetilde{\boldsymbol{\Gamma}}(\underline{\xi})_{pq}
+&= \boldsymbol{B}(\underline{\xi})\,
+  \bigl[\widetilde{\boldsymbol{K}}(\underline{\xi})^{-1}\bigr]_{pq}\,
+  \boldsymbol{B}(\underline{\xi})^{\!T} ,
+\end{aligned}
+```
+
+where ``\widetilde{\boldsymbol{K}}(\underline{\xi})`` is a ``3n\times 3n``
+block-triangular matrix and its inverse the discrete Volterra inverse. The
+matrices ``\boldsymbol{B}_i^{\!T}\,\mathbb{C}_{pq}\,\boldsymbol{B}_l`` do not
+depend on the direction and are assembled once; each direction then costs one
+Volterra inverse of ``3n\times 3n``, and the Hill kernel is
+
+```math
+\widetilde{\mathbb{P}}_{pq}
+= \sum_{i,l}\boldsymbol{B}_i\,
+  \bigl\langle \xi_i\,\xi_l\,\widetilde{\boldsymbol{K}}(\underline{\xi})^{-1}\bigr\rangle_{pq}\,
+  \boldsymbol{B}_l^{\!T},
+\qquad
+\underline{\xi} = \boldsymbol{A}^{-1}\cdot\underline{\zeta},
+```
+
+``\langle\bullet\rangle`` being the mean over the unit sphere of
+``\underline{\zeta}``. Nothing here assumes the blocks ``\mathbb{C}_{pq}``
+symmetric, so that the reference may itself be the estimate of a scheme. The
+same lines hold at order 2 with ``\boldsymbol{B}(\underline{\xi})`` the column
+``\underline{\xi}`` and a scalar acoustic kernel
+``\underline{\xi}\cdot\boldsymbol{K}\cdot\underline{\xi}``, in the plane with
+the mean over the unit circle (``\boldsymbol{B}`` of size ``3\times 2``), and
+for an infinite cylinder in a medium of space with the mean over the unit
+circle of its section.
+
+**The rule over the directions.** The integrand is even: the mean is taken on a
+half sphere, in the frame of the ellipsoid, by a product rule. In the azimuth
+the integrand is periodic and analytic, and the trapezoidal rule converges
+geometrically. In ``z = \cos\theta`` the direction
+``\boldsymbol{A}^{-1}\cdot\underline{\zeta}`` of a flat shape of aspect ratio
+``\omega`` turns from the axis to the equatorial plane within the layer
+``z\lesssim\omega`` (and within a cap around the pole for an elongated one),
+which a Gauss–Legendre rule in ``z`` resolves only with a number of nodes of
+order ``1/\omega``. The rule is therefore applied after the change of variable
+``z = \omega\sinh(L\,u)``, which spreads the layer over the interval of ``u``:
+the number of nodes then grows like ``\log(1/\omega)``. A similar periodic
+change of variable in the azimuth handles a section far from circular.
+
+The number of nodes is chosen on the instantaneous blocks alone: the diagonal
+blocks ``\widetilde{\mathbb{P}}_{pp}`` are the elastic Hill tensors of the
+``\mathbb{C}_{pp}``, computed by the same rule with ``3\times 3`` inverses, and
+the rule is refined until they meet the relative tolerance `rtol`. The whole
+kernel is then computed once with the rule retained (its error follows that of
+the diagonal blocks, within a factor measured below 3 on aging laws of contrast
+30). The keyword `nodes` imposes the rule instead.
+
+[`hill_kernel`](@ref) takes this path whenever the reference is not isotropic.
+On a separable law the result is known exactly, which checks the rule against
+the elastic [`hill_tensor`](@ref):
+
+```@example alv_aniso_hill
+using MeanFieldHomogenization, TensND, LinearAlgebra
+
+r(t, s) = exp(-(t - s) / (0.5 + s))                          # an aging scalar kernel
+ℂ₁ = TensTI{4}(40.0, 6.0, 3.0, 1.5, 2.0, (0.0, 0.0, 1.0))    # transversely isotropic moduli
+times = collect(range(0.0, 2.0; length = 6))
+ell = Ellipsoid(1.0, 0.5, 0.2)
+
+P = hill_kernel(ell, ViscoLaw((t, s) -> r(t, s) * ℂ₁), times)
+P_el = TensND.mandel(TensND.canonical_components(hill_tensor(ell, ℂ₁; reltol = 1.0e-12, abstol = 1.0e-13)))
+r̃ = trapezoidal_matrix(ViscoLaw(r), times)
+norm(P - kron(volterra_inverse(r̃; block_size = 1), P_el)) / norm(P)
+```
+
+A law with two tensor terms, ``r_1\,\mathbb{C}_1 + r_2\,\mathbb{C}_2`` with
+``\mathbb{C}_1`` and ``\mathbb{C}_2`` symmetric positive definite, still gives
+a symmetric kernel: the two acoustic tensors
+``\boldsymbol{K}_a = \underline{\xi}\cdot\mathbb{C}_a\cdot\underline{\xi}`` are
+diagonalized by one congruence,
+``\boldsymbol{K}_a = \boldsymbol{W}^{\!T}\cdot\boldsymbol{D}_a\cdot\boldsymbol{W}``,
+so that the inverse is
+``\boldsymbol{W}^{-1}\cdot(r_1\boldsymbol{D}_1+r_2\boldsymbol{D}_2)^{-1^{\circ}}\cdot\boldsymbol{W}^{-T}``
+with a diagonal matrix of scalar inverses in the middle. With three terms, the
+blocks between two different instants lose their symmetry, while the
+instantaneous ones keep it:
+
+```@example alv_aniso_hill
+ℂ₂ = TensTI{4}(4.0, 16.0, -1.0, 5.5, 1.0, (0.0, 0.0, 1.0))
+ℂ₃ = TensISO{3}(30.0, 2.0)
+r₃(t, s) = (1 + 0.5s) / (1 + 0.5s + t - s)
+P = hill_kernel(ell, ViscoLaw((t, s) -> r(t, s) * ℂ₁ + r₃(t, s) * ℂ₂ + ℂ₃), times)
+block(p, q) = P[(6p - 5):(6p), (6q - 5):(6q)]
+asymmetry(M) = norm(M - M') / norm(M)
+(asymmetry(block(6, 6)), asymmetry(block(6, 1)))
+```
+
+### [Transversely isotropic reference and shape of the same axis](@id th-visco-hill-ti)
+
+When the reference is transversely isotropic about ``\underline{n}`` and the
+inclusion is a spheroid, or a circular cylinder, of axis ``\underline{n}``, the
+mean over the azimuth is taken in closed form and a single quadrature, over the
+polar angle, remains.
+
+Take the direction
+``\underline{\xi} = \sin\theta\,\underline{e}_\rho + \cos\theta\,\underline{n}``
+and complete ``(\underline{e}_\rho,\underline{n})`` by
+``\underline{e}_\varphi = \underline{n}\times\underline{e}_\rho``. The six
+symmetric tensors
+
+```math
+\begin{aligned}
+\boldsymbol{b}_1 &= \underline{n}\otimes\underline{n}, &
+\boldsymbol{d}_1 &= \tfrac{1}{\sqrt{2}}\bigl(\underline{e}_\rho\otimes\underline{e}_\rho-\underline{e}_\varphi\otimes\underline{e}_\varphi\bigr), &
+\boldsymbol{g}_\rho &= \sqrt{2}\,\underline{n}\stackrel{s}{\otimes}\underline{e}_\rho,
+\\
+\boldsymbol{b}_2 &= \tfrac{1}{\sqrt{2}}\bigl(\boldsymbol{1}-\underline{n}\otimes\underline{n}\bigr), &
+\boldsymbol{d}_2 &= \sqrt{2}\,\underline{e}_\rho\stackrel{s}{\otimes}\underline{e}_\varphi, &
+\boldsymbol{g}_\varphi &= \sqrt{2}\,\underline{n}\stackrel{s}{\otimes}\underline{e}_\varphi
+\end{aligned}
+```
+
+are orthonormal, and a transversely isotropic tensor of kernels reads on them
+
+```math
+\mathbb{C} = \sum_{a,b=1}^{2} c_{ab}\,\boldsymbol{b}_a\otimes\boldsymbol{b}_b
++ c_5\,(\boldsymbol{d}_1\otimes\boldsymbol{d}_1+\boldsymbol{d}_2\otimes\boldsymbol{d}_2)
++ c_6\,(\boldsymbol{g}_\rho\otimes\boldsymbol{g}_\rho+\boldsymbol{g}_\varphi\otimes\boldsymbol{g}_\varphi),
+```
+
+with six kernels (``c_{12}\neq c_{21}`` when the major symmetry is lost); the
+two sums in parentheses do not depend on the choice of
+``\underline{e}_\rho``. The strain of a displacement
+``\underline{u} = u_\rho\,\underline{e}_\rho+u_\varphi\,\underline{e}_\varphi+u_n\,\underline{n}``
+is
+
+```math
+\begin{aligned}
+\underline{\xi}\stackrel{s}{\otimes}\underline{u}
+={}& \cos\theta\,u_n\,\boldsymbol{b}_1
++ \frac{\sin\theta\,u_\rho}{\sqrt{2}}\,(\boldsymbol{b}_2+\boldsymbol{d}_1)
++ \frac{\cos\theta\,u_\rho+\sin\theta\,u_n}{\sqrt{2}}\,\boldsymbol{g}_\rho
+\\
+&+ \frac{u_\varphi}{\sqrt{2}}\,(\sin\theta\,\boldsymbol{d}_2+\cos\theta\,\boldsymbol{g}_\varphi),
+\end{aligned}
+```
+
+so that ``(u_\rho,u_n)`` reaches
+``(\boldsymbol{b}_1,\boldsymbol{b}_2,\boldsymbol{d}_1,\boldsymbol{g}_\rho)``
+only and ``u_\varphi`` reaches ``(\boldsymbol{d}_2,\boldsymbol{g}_\varphi)``
+only. The reference does not couple these two families, and the acoustic tensor
+splits into a ``2\times 2`` block of kernels and a scalar kernel:
+
+```math
+\begin{aligned}
+K_{\rho\rho} &= \tfrac12\sin^2\theta\,(c_{22}+c_5)+\tfrac12\cos^2\theta\,c_6, &
+K_{\rho n} &= \sin\theta\cos\theta\,\bigl(\tfrac{1}{\sqrt{2}}\,c_{21}+\tfrac12\,c_6\bigr),
+\\
+K_{nn} &= \cos^2\theta\,c_{11}+\tfrac12\sin^2\theta\,c_6, &
+K_{n\rho} &= \sin\theta\cos\theta\,\bigl(\tfrac{1}{\sqrt{2}}\,c_{12}+\tfrac12\,c_6\bigr),
+\\
+K_{\varphi\varphi} &= \tfrac12\sin^2\theta\,c_5+\tfrac12\cos^2\theta\,c_6 .
+\end{aligned}
+```
+
+``\boldsymbol{\Gamma}(\underline{\xi})`` has then components
+``\Gamma_{\alpha\beta}(\theta)`` on the six tensors that do not depend on the
+azimuth ``\varphi`` of ``\underline{e}_\rho``, and none between the two
+families. When ``\underline{e}_\rho`` turns about ``\underline{n}``,
+``\boldsymbol{b}_1`` and ``\boldsymbol{b}_2`` do not move, the pair
+``(\boldsymbol{d}_1,\boldsymbol{d}_2)`` turns by ``2\varphi`` and the pair
+``(\boldsymbol{g}_\rho,\boldsymbol{g}_\varphi)`` by ``\varphi``. The weight of
+the mean depending on ``\theta`` alone for a shape of axis ``\underline{n}``,
+the mean over ``\varphi`` cancels every product of two tensors that turn by
+different angles and leaves
+
+```math
+\begin{aligned}
+\langle\boldsymbol{\Gamma}\rangle_\varphi
+={}& \sum_{a,b=1}^{2}\Gamma_{b_a b_b}\,\boldsymbol{b}_a\otimes\boldsymbol{b}_b
++ \frac{\Gamma_{d_1d_1}+\Gamma_{d_2d_2}}{2}\,(\boldsymbol{d}_1\otimes\boldsymbol{d}_1+\boldsymbol{d}_2\otimes\boldsymbol{d}_2)
+\\
+&+ \frac{\Gamma_{g_\rho g_\rho}+\Gamma_{g_\varphi g_\varphi}}{2}\,(\boldsymbol{g}_\rho\otimes\boldsymbol{g}_\rho+\boldsymbol{g}_\varphi\otimes\boldsymbol{g}_\varphi):
+\end{aligned}
+```
+
+the Hill kernel is transversely isotropic about ``\underline{n}``, with six
+kernels. Each node in ``\theta`` costs one Volterra inverse of ``2n\times 2n``
+and one of ``n\times n``, instead of one of ``3n\times 3n`` for each direction
+of the half sphere; a circular cylinder of axis ``\underline{n}`` needs the
+single direction ``\theta = \pi/2``. At order 2 the acoustic kernel is the
+scalar ``\sin^2\theta\,k_t+\cos^2\theta\,k_n`` and the mean of
+``\underline{\xi}\otimes\underline{\xi}`` over the azimuth is
+``\tfrac12\sin^2\theta\,(\boldsymbol{1}-\underline{n}\otimes\underline{n})+\cos^2\theta\,\underline{n}\otimes\underline{n}``.
+
+The result is stored in the transversely isotropic class of
+[§7](@ref th-visco-classes).
 
 ## 4. From the inclusion to the inhomogeneity
 
@@ -556,8 +859,12 @@ the Volterra algebra:
 [elastic derivation](@ref th-scheme-maxwell) carries over unchanged, since
 it uses nothing but the linearity of the integral equation. The two
 self-consistent schemes and the differential one take the running estimate as
-reference, so that their Hill kernels, built for an isotropic reference, require
-every phase to keep that estimate isotropic.
+reference: their Hill kernels are those of
+[an anisotropic reference](@ref th-visco-hill-aniso) as soon as aligned
+inclusions or anisotropic phases take that estimate out of the isotropic class.
+The contributions of the cracks ([§8](@ref th-visco-cracks)) and the recurrences
+of the layered inclusions are established against an isotropic medium, and
+these schemes take them with an isotropic estimate only.
 
 The one new difficulty is bookkeeping: the Volterra products do not commute, so the
 order of the factors is prescribed — even in the isotropic case, where every

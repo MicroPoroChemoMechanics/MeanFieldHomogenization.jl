@@ -502,7 +502,7 @@ integral, of a continuous integrand, vanishes only if
 ### [Reduction to a sphere](@id th-hill-reduction-sphere)
 
 Every ellipsoid can be described by a symmetric positive definite
-``\boldsymbol{A} = \boldsymbol{R}\cdot\mathrm{diag}(a,b,c)\cdot\boldsymbol{R}^{T}``,
+``\boldsymbol{A} = \boldsymbol{R}\cdot\mathrm{diag}(a,b,c)\cdot\boldsymbol{R}^{\!T}``,
 its semi-axes and their orientation. In the ``\underline{\zeta}`` form above,
 the shape then enters only through the vector
 ``\boldsymbol{A}^{-1}\cdot\underline{\zeta}``, and pulling

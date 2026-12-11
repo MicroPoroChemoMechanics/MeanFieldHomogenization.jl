@@ -47,7 +47,7 @@ import DECUHR, Integrals          # the `:decuhr` back-end lives in an extension
 ## The reduction, and the numerical back-ends to hold it to
 
 [`shape_tensor`](@ref MeanFieldHomogenization.Core.shape_tensor) gives the
-symmetric ``\boldsymbol{A} = \boldsymbol{R}\cdot\mathrm{diag}(a,b,c)\cdot\boldsymbol{R}^{T}``
+symmetric ``\boldsymbol{A} = \boldsymbol{R}\cdot\mathrm{diag}(a,b,c)\cdot\boldsymbol{R}^{\!T}``
 of an ellipsoid, its semi-axes and their orientation, from which the stretch
 ``\mathbb{B}`` follows. How the Hill tensor of the unit sphere in
 ``\tilde{\mathbb{C}}`` is computed is passed as a function, since that is

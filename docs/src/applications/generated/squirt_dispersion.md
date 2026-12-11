@@ -281,8 +281,10 @@ function dispersion(normals, ε, ξ, n = e₃)
     return (velocities(high(cell), ρ, n) - velocities(low(cell), ρ, n)) ./ V_solid
 end
 ΔV = dispersion(icosahedron, 0.3, 1.0e-3)
-(computed = (ΔV_S = ΔV[2], ratio_PS = ΔV[1] / ΔV[2]),
-    published = (ΔV_S = quantity("dispersion_S_random"), ratio_PS = quantity("dispersion_ratio_PS_random")))
+(
+    computed = (ΔV_S = ΔV[2], ratio_PS = ΔV[1] / ΔV[2]),
+    published = (ΔV_S = quantity("dispersion_S_random"), ratio_PS = quantity("dispersion_ratio_PS_random")),
+)
 ````
 
 The article quotes an S-wave dispersion close to ``5\times10^{-2}`` at

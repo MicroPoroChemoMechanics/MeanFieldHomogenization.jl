@@ -41,9 +41,11 @@ solved by Newton-Raphson with a `ForwardDiff` Jacobian, a backtracking Armijo li
 search and a Picard step when the line search fails.
 
 The phases are those of the Picard iteration: phases with a Hill kernel, layered
-spheres, and, at order 4, crack families. Each must keep the estimate isotropic: a
-sphere of isotropic behavior, a layered sphere, or an isotropic orientation average
-(`symmetrize = :iso`), which a crack family always needs.
+spheres, and, at order 4, crack families. The unknowns being those of an isotropic
+estimate, each phase must keep it isotropic: a sphere of isotropic behavior, a
+layered sphere, or an isotropic orientation average (`symmetrize = :iso`), which a
+crack family always needs. A cell whose estimate leaves the isotropic class is
+refused, and solved by the Picard iteration.
 
 # Keyword arguments
 
@@ -94,7 +96,7 @@ function _alv_newton(
     who = _alv_newton_who(kind)
     init in (:picard, :matrix) ||
         throw(ArgumentError("$who: init must be :picard or :matrix; got :$(init)"))
-    data = _sc_newton_data(order, rve, prop, times, matrix, who)
+    data = _sc_newton_data(kind, order, rve, prop, times, matrix, who)
     θ_M = _sc_newton_params(order, _sc_newton_matrix_kernel(order, data))
     # The parameters carry the promoted eltype of every input (kernels, fractions,
     # geometry tensors, crack data, layers), so that outer `ForwardDiff.Dual`
@@ -119,9 +121,28 @@ end
 _alv_newton_who(::Val{:sc}) = _SC_NEWTON_WHO
 _alv_newton_who(::Val{:asc}) = "asymmetric_self_consistent_alv (Newton)"
 
-# The phases of each order, on full matrices, the matrix first.
-_sc_newton_data(::Val{4}, rve, prop, times, m, who) = _sc_alv_dense_data(_sc_alv_phases(rve, prop, times, m, who))
-_sc_newton_data(::Val{2}, rve, prop, times, m, who) = _sc2_phases(rve, prop, times, m, who)
+# The phases of each order, on full matrices, the matrix first, for an isotropic
+# estimate.
+function _sc_newton_data(kind, ::Val{4}, rve, prop, times, m, who)
+    d = _sc_alv_phases(rve, prop, times, m, who, kind)
+    _alv_newton_iso_only(who, d.class)
+    return _sc_alv_dense_data(d)
+end
+function _sc_newton_data(kind, ::Val{2}, rve, prop, times, m, who)
+    K_M, data, cracks, class = _sc2_phases(rve, prop, times, m, who)
+    _alv_newton_iso_only(who, class)
+    return K_M, data, cracks
+end
+
+# The unknowns of the march are the blocks of an isotropic estimate.
+_alv_newton_iso_only(who, ::TensISO) = nothing
+_alv_newton_iso_only(who, class) = throw(
+    ArgumentError(
+        "$who: the Newton solver marches on the blocks of an isotropic estimate, and the " *
+            "phases of this cell make it $(_estimate_name(class)); use the Picard iteration, " *
+            "`algorithm = AndersonDefault()` (the default)"
+    )
+)
 
 _sc_newton_matrix_kernel(::Val{4}, dense) = dense.C_0
 _sc_newton_matrix_kernel(::Val{2}, (K_M, _, _)) = K_M

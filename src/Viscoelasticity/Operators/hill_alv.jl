@@ -1,58 +1,60 @@
 # =============================================================================
-#  hill_alv.jl — discrete ALV Hill polarization tensor kernel.
+#  hill_alv.jl: the aging Hill kernel of an ellipsoidal inclusion, its entry
+#  points and the closed form against an isotropic reference.
 #
-#  For an ellipsoidal inclusion in an **isotropic** ALV matrix, the
-#  Hill kernel admits the time-space decoupling formula
+#  Against an isotropic reference, time and space decouple:
 #
-#      P̃_E(t,t') = ⟨k + 4μ/3⟩^{-vol}(t,t') · U^A
-#                + ⟨μ⟩^{-vol}(t,t')        · (V^A − U^A)
+#      P̃ = (λ + 2μ)⁻¹ ⊗ 𝕌ᴬ + μ⁻¹ ⊗ (𝕍ᴬ − 𝕌ᴬ),
 #
-#  where `U^A` and `V^A` are the purely geometric 4-tensors of the
-#  inclusion (already implemented as `tens_UA`, `tens_VA` in the
-#  `Elasticity` sub-module) and the scalar Volterra inverses are
-#  computed by `volterra_inverse` on the trapezoidal matrices of
-#  `(k(t,t') + 4μ(t,t')/3)` and `μ(t,t')` respectively.
-#
-#  Reference: appendix of the ECHOES manual, "ALV Hill (polarization)
-#  tensor kernel" (`viscoelastic_hill_kernel.qmd`),
-#  [@barthelemyIJSS2016, §4 ; @barthelemyIJES2019, App. A].
+#  the inverses being those of Volterra of the longitudinal and shear kernels
+#  (the two eigenvalues of the acoustic operator) and 𝕌ᴬ, 𝕍ᴬ the geometric
+#  tensors of the elastic theory (`tens_UA`, `tens_VA`)
+#  [@barthelemyIJSS2016, §4 ; @barthelemyIJES2019, App. A]. Against any other
+#  reference the kernel is the mean over the directions of
+#  `hill_alv_aniso.jl`, taken over the polar angle alone when the reference is
+#  transversely isotropic about the axis of the shape (`hill_alv_ti.jl`).
 # =============================================================================
 
+# The relative tolerance of the rule over the directions, on the instantaneous
+# blocks of the kernel.
+const _ALV_HILL_RTOL = 1.0e-8
+
 """
-    hill_kernel(ell::AbstractEllipsoidalInclusion,
-                C0_law::ALVProperty,
-                times::AbstractVector{<:Real}) -> Matrix
+    hill_kernel(ell, C0_law::ALVProperty, times::AbstractVector{<:Real}; rtol, nodes) -> Matrix
 
-Discrete ALV Hill polarization tensor kernel for the inclusion `ell`
-in an **isotropic** ALV matrix described by `C0_law` (a `ViscoLaw`
-returning a `TensND.TensISO{4,3}` 4-tensor at each ``(t, t')``).
+Discrete ALV Hill kernel of the inclusion `ell` (an ellipsoid, or an infinite
+cylinder) in the reference medium of relaxation law `C0_law`: the
+``6n\\times 6n`` lower-block-triangular matrix, ``n`` = `length(times)`, in the
+Kelvin-Mandel blocks of [`trapezoidal_matrix`](@ref).
 
-The output is a ``6n\\times 6n`` lower-block-triangular `Matrix{T}` with
-``n`` = `length(times)`, in the same Mandel block convention as
-`trapezoidal_matrix`.
+Against an **isotropic** reference, time and space decouple
+([theory](@ref th-viscoelasticity)): with ``(\\alpha, \\beta) = (3k, 2\\mu)`` the
+``n\\times n`` kernels of the law, ``J_{\\mathrm{long}}`` and
+``J_{\\mathrm{shear}}`` the scalar Volterra inverses of the longitudinal kernel
+``(\\alpha + 2\\beta)/3`` and of the shear kernel ``\\beta/2`` (the two
+eigenvalues of the acoustic tensor),
 
-Implementation follows the time-space decoupling formula of the
-ECHOES manual appendix `viscoelastic_hill_kernel.qmd`:
+``[\\widetilde{\\mathbb{P}}]_{ij} = (J_{\\mathrm{long}})_{ij}\\,\\mathbb{U}^{\\boldsymbol{A}} + (J_{\\mathrm{shear}})_{ij}\\,(\\mathbb{V}^{\\boldsymbol{A}} - \\mathbb{U}^{\\boldsymbol{A}})``,
 
-  1. Discretize the matrix kernel `C0_law` on `times` to a ``6n\\times 6n``
-     block matrix ``\\widetilde{\\mathbb{C}}_0``.
-  2. Extract the iso scalar parameter matrices ``(\\alpha, \\beta)`` of ``\\widetilde{\\mathbb{C}}_0``
-     (``\\alpha = 3k``, ``\\beta = 2\\mu`` per Mandel convention).
-  3. Build the longitudinal ``M_{\\mathrm{long}} = (\\alpha + 2\\beta)/3`` and the shear
-     ``M_{\\mathrm{shear}} = \\beta/2`` ``n\\times n`` matrices: the two eigenvalues
-     of the acoustic tensor, which the Hill tensor inverts. The bulk and shear
-     kernels follow linearly, ``k = M_{\\mathrm{long}} - \\tfrac{4}{3} M_{\\mathrm{shear}}``
-     and ``\\mu = M_{\\mathrm{shear}}``; their inverses do not (see the theory page).
-  4. Take the scalar Volterra inverses
-     ``J_{\\mathrm{long}} = M_{\\mathrm{long}}^{-1^{\\circ}}`` and ``J_{\\mathrm{shear}} = M_{\\mathrm{shear}}^{-1^{\\circ}}``.
-  5. Compute the Mandel forms ``\\mathrm{Mat}(\\mathbb{U}^{\\boldsymbol{A}})`` and
-     ``\\mathrm{Mat}(\\mathbb{V}^{\\boldsymbol{A}})`` of the elastic
-     auxiliary tensors `tens_UA(ell)` and `tens_VA(ell)`.
-  6. Assemble block-by-block:
-     ``[\\widetilde{\\mathbb{P}}]_{ij} = (J_{\\mathrm{long}})_{ij}\\,\\mathrm{Mat}(\\mathbb{U}^{\\boldsymbol{A}}) + (J_{\\mathrm{shear}})_{ij}\\,\\mathrm{Mat}(\\mathbb{V}^{\\boldsymbol{A}} - \\mathbb{U}^{\\boldsymbol{A}})``.
+with the geometric tensors [`tens_UA`](@ref) and [`tens_VA`](@ref).
+
+Against **any other** reference the kernel is the mean over the directions
+``\\underline{\\zeta}`` of the unit sphere of
+``\\underline{\\xi}\\stackrel{s}{\\otimes}(\\underline{\\xi}\\cdot\\mathbb{C}_0\\cdot\\underline{\\xi})^{-1^{\\circ}}\\stackrel{s}{\\otimes}\\underline{\\xi}``,
+``\\underline{\\xi} = \\boldsymbol{A}^{-1}\\cdot\\underline{\\zeta}``, computed by
+quadrature ([theory](@ref th-visco-hill-aniso)): over the polar angle alone for
+a transversely isotropic reference and a spheroid or a circular cylinder of the
+same axis, over the half sphere otherwise. The kernel then has the minor
+symmetries only. The rule is refined until the instantaneous blocks meet the
+relative tolerance `rtol` (default `$(_ALV_HILL_RTOL)`), unless `nodes` gives
+its number of nodes per panel; both keywords are ignored for an isotropic
+reference. The instantaneous moduli must be positive definite.
 """
-hill_kernel(ell, C0_law::ALVProperty, times::AbstractVector{<:Real}) =
-    _hill_kernel_iso(ell, _trapezoidal_relaxation(C0_law, times, 6))
+function hill_kernel(ell, C0_law::ALVProperty, times::AbstractVector{<:Real}; kw...)
+    R_M = _trapezoidal_relaxation(C0_law, times, 6)
+    _is_iso_block(R_M) && return _hill_kernel_iso(ell, R_M)
+    return Matrix(_hill_operator_off_iso(ell, _relaxation_operator(C0_law, TimeGrid(times)), R_M; kw...))
+end
 
 # Steps 2-6 on the 6n×6n RELAXATION matrix of the iso reference (step 1: the
 # trapezoidal compliance inverted if the law is in `:creep` mode).
@@ -85,15 +87,15 @@ on it. Same ``6n\\times 6n`` lower-block-triangular Mandel layout as
 `trapezoidal_matrix`; for a law constant in time each diagonal block is the
 elastic ``\\mathbb{Q}``.
 """
-function second_hill_kernel(ell, C0_law::ALVProperty, times::AbstractVector{<:Real})
+function second_hill_kernel(ell, C0_law::ALVProperty, times::AbstractVector{<:Real}; kw...)
     R_M = _trapezoidal_relaxation(C0_law, times, 6)
-    return R_M - R_M * _hill_kernel_iso(ell, R_M) * R_M
+    return R_M - R_M * hill_kernel(ell, C0_law, times; kw...) * R_M
 end
 
 # The longitudinal ``(\alpha + 2\beta)/3`` and shear ``\beta/2`` Volterra
 # inverses of an isotropic block matrix: what its Hill kernel is made of. A reference
 # off the isotropic class is refused: reading (α, β) off it would project it there
-# without a word, and the ALV Hill kernel is known against an isotropic one only.
+# without a word.
 function _alv_iso_inverses(C::AbstractMatrix)
     _is_iso_block(C) || _alv_hill_iso_error()
     α, β = iso_params_from_blocks(C)
@@ -104,9 +106,8 @@ _alv_iso_inverses(R::VolterraOperator{<:DenseClass{4, 2}}) =
     _is_iso_block(R) ? _alv_iso_inverses(convert_class(R, _ISO4_PLANE)) : _alv_hill_iso_error()
 _alv_hill_iso_error() = throw(
     ArgumentError(
-        "the ALV Hill kernel is known against an isotropic reference only, and this one " *
-            "is not; for a scheme on the running estimate, every phase must keep it " *
-            "isotropic (a sphere of isotropic behavior, a layered sphere, or symmetrize = :iso)"
+        "the decoupled ALV Hill kernel reads the two inverses of an isotropic reference, and " *
+            "this one is not isotropic; against any other reference the kernel is `hill_kernel`"
     )
 )
 
@@ -123,7 +124,7 @@ end
 # built in the class of the geometry tensors of the inclusion (transversely
 # isotropic about the axis of a spheroid, isotropic for a sphere): block k is
 # J_long ⊗ uₖ + J_shear ⊗ dₖ, uₖ and dₖ the blocks of 𝕌ᴬ and 𝕍ᴬ − 𝕌ᴬ.
-function _hill_kernel_op(ell, R::VolterraOperator{<:TensISO{4}})
+function _hill_kernel_op(ell, R::VolterraOperator{<:TensISO{4}}; kw...)
     J_long, J_shear = _alv_iso_inverses(R)
     return _hill_kernel_op(ell, J_long, J_shear, R.grid)
 end
@@ -142,8 +143,20 @@ function _alv_iso_inverses(R::VolterraOperator{<:TensISO{4, d}}) where {d}
     return volterra_inverse(@.((α + (d - 1) * β) / d); block_size = 1), volterra_inverse(β ./ 2; block_size = 1)
 end
 
-# A reference of another class: its isotropic part, read on the full matrix, as
-# the dense kernel does.
-_hill_kernel_op(ell, R::VolterraOperator) = VolterraOperator(_hill_kernel_iso(ell, Matrix(R)), R.grid)
-# In the plane, whose full matrices the dense kernel does not read.
-_hill_kernel_op(ell, R::VolterraOperator{<:DenseClass{4, 2}}) = _hill_kernel_op(ell, _alv_iso_inverses(R)..., R.grid)
+# A reference of another class: the decoupling when its values are isotropic, as
+# the dense kernel reads them (both hold there; the closed form is the cheaper
+# and the exact one), and the mean over the directions otherwise.
+function _hill_kernel_op(ell, R::VolterraOperator; kw...)
+    M = Matrix(R)
+    return _is_iso_block(M) ? VolterraOperator(_hill_kernel_iso(ell, M), R.grid) : _hill_operator_off_iso(ell, R, M; kw...)
+end
+# Off the isotropic class: over the half sphere of the directions; over the polar
+# angle alone for a transversely isotropic reference and a shape of its axis
+# (the method of `hill_alv_ti.jl`).
+_hill_operator_off_iso(ell, R::VolterraOperator, M::AbstractMatrix; kw...) = _hill_operator_aniso(ell, R, M, Val(4); kw...)
+# In the plane, whose full matrices the dense kernel does not read: the decoupling
+# when the operator belongs to the isotropic class of the plane.
+function _hill_kernel_op(ell, R::VolterraOperator{<:DenseClass{4, 2}}; kw...)
+    R_iso, failure = _converted(R, _ISO4_PLANE, _CLASS_RTOL)
+    return failure === nothing ? _hill_kernel_op(ell, R_iso) : _hill_operator_aniso(ell, R, Matrix(R), Val(4); kw...)
+end
