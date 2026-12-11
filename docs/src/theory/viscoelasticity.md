@@ -578,19 +578,19 @@ by block in time,
 ```math
 \begin{aligned}
 \widetilde{\boldsymbol{K}}(\underline{\xi})_{pq}
-&= \boldsymbol{B}(\underline{\xi})^{\mathsf{T}}\,\mathbb{C}_{pq}\,\boldsymbol{B}(\underline{\xi})
-= \sum_{i,l}\xi_i\,\xi_l\,\bigl(\boldsymbol{B}_i^{\mathsf{T}}\,\mathbb{C}_{pq}\,\boldsymbol{B}_l\bigr),
+&= \boldsymbol{B}(\underline{\xi})^{\!T}\,\mathbb{C}_{pq}\,\boldsymbol{B}(\underline{\xi})
+= \sum_{i,l}\xi_i\,\xi_l\,\bigl(\boldsymbol{B}_i^{\!T}\,\mathbb{C}_{pq}\,\boldsymbol{B}_l\bigr),
 \\
 \widetilde{\boldsymbol{\Gamma}}(\underline{\xi})_{pq}
 &= \boldsymbol{B}(\underline{\xi})\,
   \bigl[\widetilde{\boldsymbol{K}}(\underline{\xi})^{-1}\bigr]_{pq}\,
-  \boldsymbol{B}(\underline{\xi})^{\mathsf{T}} ,
+  \boldsymbol{B}(\underline{\xi})^{\!T} ,
 \end{aligned}
 ```
 
 where ``\widetilde{\boldsymbol{K}}(\underline{\xi})`` is a ``3n\times 3n``
 block-triangular matrix and its inverse the discrete Volterra inverse. The
-matrices ``\boldsymbol{B}_i^{\mathsf{T}}\,\mathbb{C}_{pq}\,\boldsymbol{B}_l`` do not
+matrices ``\boldsymbol{B}_i^{\!T}\,\mathbb{C}_{pq}\,\boldsymbol{B}_l`` do not
 depend on the direction and are assembled once; each direction then costs one
 Volterra inverse of ``3n\times 3n``, and the Hill kernel is
 
@@ -598,7 +598,7 @@ Volterra inverse of ``3n\times 3n``, and the Hill kernel is
 \widetilde{\mathbb{P}}_{pq}
 = \sum_{i,l}\boldsymbol{B}_i\,
   \bigl\langle \xi_i\,\xi_l\,\widetilde{\boldsymbol{K}}(\underline{\xi})^{-1}\bigr\rangle_{pq}\,
-  \boldsymbol{B}_l^{\mathsf{T}},
+  \boldsymbol{B}_l^{\!T},
 \qquad
 \underline{\xi} = \boldsymbol{A}^{-1}\cdot\underline{\zeta},
 ```
@@ -657,9 +657,9 @@ A law with two tensor terms, ``r_1\,\mathbb{C}_1 + r_2\,\mathbb{C}_2`` with
 a symmetric kernel: the two acoustic tensors
 ``\boldsymbol{K}_a = \underline{\xi}\cdot\mathbb{C}_a\cdot\underline{\xi}`` are
 diagonalized by one congruence,
-``\boldsymbol{K}_a = \boldsymbol{W}^{\mathsf{T}}\cdot\boldsymbol{D}_a\cdot\boldsymbol{W}``,
+``\boldsymbol{K}_a = \boldsymbol{W}^{\!T}\cdot\boldsymbol{D}_a\cdot\boldsymbol{W}``,
 so that the inverse is
-``\boldsymbol{W}^{-1}\cdot(r_1\boldsymbol{D}_1+r_2\boldsymbol{D}_2)^{-1^{\circ}}\cdot\boldsymbol{W}^{-\mathsf{T}}``
+``\boldsymbol{W}^{-1}\cdot(r_1\boldsymbol{D}_1+r_2\boldsymbol{D}_2)^{-1^{\circ}}\cdot\boldsymbol{W}^{-T}``
 with a diagonal matrix of scalar inverses in the middle. With three terms, the
 blocks between two different instants lose their symmetry, while the
 instantaneous ones keep it:

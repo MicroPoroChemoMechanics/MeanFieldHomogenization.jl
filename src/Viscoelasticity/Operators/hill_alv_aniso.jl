@@ -134,8 +134,9 @@ The mean over the directions `dirs` (components and weights) of
 the inverse being that of Volterra.
 """
 function _hill_kernel_general(
-        C::AbstractMatrix, Bs::NTuple{D, SMatrix{d, m, Float64}}, dirs::Vector{Tuple{SVector{D, Tξ}, Float64}}
-    ) where {D, d, m, Tξ}
+        C::AbstractMatrix, Bs::NTuple{D, SMatrix}, dirs::Vector{Tuple{SVector{D, Tξ}, Float64}}
+    ) where {D, Tξ}
+    d, m = size(first(Bs))
     n = size(C, 1) ÷ d
     T = promote_type(eltype(C), Tξ)
     pairs = _direction_pairs(Val(D))
