@@ -663,13 +663,14 @@ is [goodier1933](@cite)
 ν = 0.2
 C = iso_stiffness_young_poisson(1.0, ν)
 sph = Sphere(1.0)
-Σ = 𝐞(3) ⊗ 𝐞(3)                                  # unit axial stress
+e₁, e₃ = 𝐞(1, 3, Float64), 𝐞(3, 3, Float64)      # unit vectors, as numbers
+Σ = e₃ ⊗ e₃                                      # unit axial stress
 E = inv(C) ⊡ Σ                                    # remote strain
-εᴵ = inv(tens_Id4() - hill_tensor(sph, C) ⊡ C) ⊡ E      # strain of the cavity
+εᴵ = inv(one(C) - hill_tensor(sph, C) ⊡ C) ⊡ E    # strain of the cavity
 τ = -(C ⊡ εᴵ)                                     # its polarization
 σ(x) = C ⊡ (E - hill_tensor(sph, C, x) ⊡ τ)
-x = nextfloat(1.0) * 𝐞(1)                         # on the equator, matrix side
-𝐞(3) ⋅ σ(x) ⋅ 𝐞(3), (27 - 15ν) / (2 * (7 - 5ν))
+x = nextfloat(1.0) * e₁                           # on the equator, matrix side
+e₃ ⋅ σ(x) ⋅ e₃, (27 - 15ν) / (2 * (7 - 5ν))
 ```
 
 The same three lines give the field around a cavity of any shape. Around an
@@ -680,9 +681,9 @@ stress concentrates on the equator and the poles are unloaded:
 using Plots
 gr()
 obl = Ellipsoid(1.0, 1.0, 0.25)
-εᴵ = inv(tens_Id4() - hill_tensor(obl, C) ⊡ C) ⊡ E
+εᴵ = inv(one(C) - hill_tensor(obl, C) ⊡ C) ⊡ E
 τ = -(C ⊡ εᴵ)
-σ₃₃(r, z) = (r / 1.0)^2 + (z / 0.25)^2 > 1 ? 𝐞(3) ⋅ (C ⊡ (E - hill_tensor(obl, C, [r, 0.0, z]) ⊡ τ)) ⋅ 𝐞(3) : NaN
+σ₃₃(r, z) = (r / 1.0)^2 + (z / 0.25)^2 > 1 ? e₃ ⋅ (C ⊡ (E - hill_tensor(obl, C, [r, 0.0, z]) ⊡ τ)) ⋅ e₃ : NaN
 r = range(-3, 3; length = 241)
 z = range(-2, 2; length = 161)
 heatmap(r, z, σ₃₃; aspect_ratio = :equal, clims = (0, 3), color = :viridis, xlabel = "x₁ / a", ylabel = "x₃ / a",

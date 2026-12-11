@@ -85,12 +85,13 @@ nothing #hide
 
 a = 1.0
 k₀ = 1.0
-K = k₀ * tens_Id2()
-H = 𝐞(3)
+K = TensISO{3}(k₀)
+e₁, e₂, e₃ = (𝐞(i, 3, Float64) for i in 1:3)
+H = e₃
 gradT = gradient_field(Sphere(a), K, 0 * K, H)
 r = range(0, 4a; length = 401)
-on_equator = [gradT(ρ * 𝐞(1)) ⋅ H for ρ in r]
-on_axis = [gradT(ρ * 𝐞(3)) ⋅ H for ρ in r]
+on_equator = [gradT(ρ * e₁) ⋅ H for ρ in r]
+on_axis = [gradT(ρ * e₃) ⋅ H for ρ in r]
 plot(
     r / a, on_equator; lw = 2, color = :crimson, label = "equator, x = r e₁",
     xlabel = "r / a", ylabel = "∂T/∂x₃ / H", legend = :right, size = (640, 400)
@@ -104,7 +105,7 @@ vline!([1.0]; lw = 1, ls = :dash, color = :grey, label = "")
 # poles, where the normal flux of an insulator is zero and the tangential
 # gradient is zero by symmetry. On the equator, matrix side, and at the center:
 
-gradT(nextfloat(a) * 𝐞(1)) ⋅ H, gradT(0 * 𝐞(1)) ⋅ H
+gradT(nextfloat(a) * e₁) ⋅ H, gradT(0 * e₁) ⋅ H
 
 # The two values coincide: across the equator the normal is ``\underline{e}_1``,
 # and the tangential component ``\partial T/\partial x_3`` is continuous.
@@ -154,7 +155,7 @@ nothing #hide
 # In the plane, an `Ellipsoid(a, b)` is an ellipse of semi-axes ``a \ge b``,
 # its major axis along ``\underline{e}_1``, and the stiffness is that of the
 # plane, of bulk modulus ``k`` and shear modulus ``\mu``; the basis vectors of
-# the plane are `𝐞(i, 2)`. A hole, ``\mathbb{C}^{I} = 0``, of minor semi-axis
+# the plane are `𝐞(i, 2, Float64)`. A hole, ``\mathbb{C}^{I} = 0``, of minor semi-axis
 # ``b = 1``, is pulled by the remote stress
 # ``\boldsymbol{\Sigma} = \Sigma\,\underline{e}_2\otimes\underline{e}_2``, normal
 # to its major axis, with ``\Sigma = 1``. The normal stress across the ligament
@@ -162,10 +163,10 @@ nothing #hide
 
 k, μ = 1.0, 0.4
 C = iso_stiffness(Val(2), k, μ)
-e₁, e₂ = 𝐞(1, 2), 𝐞(2, 2)
+e₁, e₂ = 𝐞(1, 2, Float64), 𝐞(2, 2, Float64)
 Σ = e₂ ⊗ e₂
 b = 1.0
-hole_stress(C, Σ, a, b) = stress_field(Ellipsoid(a, b), C, 0 * C, Σ, indicator((a, 𝐞(1, 2)), (b, 𝐞(2, 2))))
+hole_stress(C, Σ, a, b) = stress_field(Ellipsoid(a, b), C, 0 * C, Σ, indicator((a, e₁), (b, e₂)))
 nothing #hide
 
 # The tip is taken four roundings past ``x_1 = a``, so that it lies in the
@@ -173,7 +174,7 @@ nothing #hide
 # ``\underline{x} = x_1\,\underline{e}_1`` with ``x_1 > a``, for four ratios
 # ``a/b``:
 
-tip(a) = nextfloat(1.0, 4) * a * 𝐞(1, 2)
+tip(a) = nextfloat(1.0, 4) * a * e₁
 ratios = (1, 2, 3, 5)
 s = range(0, 4; length = 401)
 fig_ligament = plot(; xlabel = "(x₁ - a) / b", ylabel = "σ₂₂ / Σ", legend = :topright, size = (640, 400))
@@ -218,13 +219,14 @@ ForwardDiff.derivative(a -> hole_stress(C, Σ, a, b)(tip(a)) ⊡ Σ, 3b), 2 / b
 # ``\sigma_{33} = \boldsymbol{\sigma}:\boldsymbol{\Sigma}``.
 
 a, c = 1.0, 2.0
+e₁, e₂, e₃ = (𝐞(i, 3, Float64) for i in 1:3)
 spheroid = Ellipsoid(a, a, c)
-χ = indicator((a, 𝐞(1)), (a, 𝐞(2)), (c, 𝐞(3)))
+χ = indicator((a, e₁), (a, e₂), (c, e₃))
 C = iso_stiffness_young_poisson(1.0, 0.25)
-Σ = 𝐞(3) ⊗ 𝐞(3)
+Σ = e₃ ⊗ e₃
 
 "The values of `σ(x) ⊡ Σ` on the grid `x₁ × x₃` of the meridian plane."
-on_meridian(σ, Σ, x₁, x₃) = [σ(x * 𝐞(1) + z * 𝐞(3)) ⊡ Σ for z in x₃, x in x₁]
+on_meridian(σ, Σ, x₁, x₃) = [σ(x * e₁ + z * e₃) ⊡ Σ for z in x₃, x in x₁]
 
 stiff_field = stress_field(spheroid, C, 10C, Σ, χ)
 soft_field = stress_field(spheroid, C, C / 10, Σ, χ)
@@ -255,7 +257,7 @@ plot(panels...; layout = (1, 2), size = (980, 520))
 # stress inside, uniform, then on the equator and at the pole, matrix side:
 
 for (name, σ) in (("stiff", stiff_field), ("soft", soft_field))
-    @printf "%-6s inside %.3f   equator %.3f   pole %.3f\n" name σ(0 * 𝐞(1)) ⊡ Σ σ(nextfloat(a) * 𝐞(1)) ⊡ Σ σ(nextfloat(c) * 𝐞(3)) ⊡ Σ
+    @printf "%-6s inside %.3f   equator %.3f   pole %.3f\n" name σ(0 * e₁) ⊡ Σ σ(nextfloat(a) * e₁) ⊡ Σ σ(nextfloat(c) * e₃) ⊡ Σ
 end
 
 # At the pole the normal is ``\underline{e}_3`` and ``\sigma_{33}``, a normal

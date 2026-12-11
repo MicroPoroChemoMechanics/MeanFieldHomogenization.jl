@@ -90,7 +90,8 @@ norm(P([1.0, 0.5, 0.2]) - hill_tensor(ell, C₀))         # a point inside
 ```
 
 ```@example ellipsoids
-x = 4𝐞(1) + 𝐞(2) + 0.5𝐞(3)                               # a point outside, as a tensor
+e₁, e₂, e₃ = (𝐞(i, 3, Float64) for i in 1:3)                # unit vectors, as numbers
+x = 4e₁ + e₂ + 0.5e₃                                       # a point outside, as a tensor
 norm(P(x) - P([4.0, 1.0, 0.5])) / norm(P(x))
 ```
 
@@ -106,7 +107,7 @@ The same call with symbols, for a sphere of radius ``a`` in a conductor
 ```@example ellipsoids
 import Symbolics
 Symbolics.@variables a r k₀
-Symbolics.simplify.(components(hill_tensor(Sphere(a), TensISO{3}(k₀), r * 𝐞(1))))
+Symbolics.simplify.(components(hill_tensor(Sphere(a), TensISO{3}(k₀), r * 𝐞(1, 3, Int))))
 ```
 
 The field around an ellipsoidal inhomogeneity ``\mathbb{C}^{I}`` under the
@@ -123,11 +124,11 @@ remote strain ``\boldsymbol{E}`` follows in three lines
 
 ```@example ellipsoids
 Cᴵ = 10C₀                                                  # a stiff inhomogeneity
-E = inv(C₀) ⊡ (𝐞(1) ⊗ 𝐞(1))                                # under a unit stress along e₁
+E = inv(C₀) ⊡ (e₁ ⊗ e₁)                                    # under a unit stress along e₁
 εᴵ = inv(one(C₀) + hill_tensor(ell, C₀) ⊡ (Cᴵ - C₀)) ⊡ E
 τ = (Cᴵ - C₀) ⊡ εᴵ
 ε(x) = E - hill_tensor(ell, C₀, x) ⊡ τ
-𝐞(1) ⋅ (C₀ ⊡ ε(x)) ⋅ 𝐞(1)                                  # σ₁₁ at x
+e₁ ⋅ (C₀ ⊡ ε(x)) ⋅ e₁                                      # σ₁₁ at x
 ```
 
 The strain is ``\boldsymbol{\varepsilon}^{I}`` inside, where the stress is
